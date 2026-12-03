@@ -1,0 +1,41 @@
+# Installed by the Agentic SDLC framework. Checks that the tracker works and that the SDLC
+# state is consistent: gate order, evidence on done tasks, must-have coverage, and approvals
+# backed by human decisions in .sdlc/history.jsonl.
+name: SDLC governance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdlc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tracker self-test
+        run: python -m unittest discover -s sdlc/tools -v
+
+      - name: Validate SDLC state
+        run: |
+          if [ ! -f .sdlc/project.json ]; then
+            echo "No SDLC project initialized yet; skipping state validation."
+            exit 0
+          fi
+          python sdlc/tools/sdlc.py status
+          python sdlc/tools/sdlc.py validate
+
+      - name: Traceability summary
+        if: always() && hashFiles('.sdlc/project.json') != ''
+        run: |
+          python sdlc/tools/sdlc.py status | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          python sdlc/tools/sdlc.py trace >> "$GITHUB_STEP_SUMMARY"

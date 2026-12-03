@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import sdlc  # noqa: E402
 
 
-class SdlcCliTest(unittest.TestCase):
+class TrackerCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -41,6 +41,8 @@ class SdlcCliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("gate", "request", gate, "--artifact", str(doc), "--summary", "s"), 0, self.err)
         self.assertEqual(self.human("gate", "approve", gate, "--by", "Pat", typed=f"APPROVE {gate}"), 0, self.err)
 
+
+class SdlcCliTest(TrackerCase):
     def test_init_detects_requirement_document(self):
         project = json.loads((self.root / ".sdlc" / "project.json").read_text())
         self.assertEqual(project["requirement_sources"], ["requirements/spec.md"])
@@ -113,6 +115,89 @@ class SdlcCliTest(unittest.TestCase):
             self.approve(gate)
         self.assertEqual(self.run_cli("validate"), 1)
         self.assertIn("REQ-002", self.out)
+
+    def test_validate_detects_hand_edited_approval(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")
+        self.approve("G1")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        path = self.root / ".sdlc" / "project.json"
+        project = json.loads(path.read_text())
+        project["gates"]["G2"]["status"] = "approved"
+        path.write_text(json.dumps(project))
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("G2 is approved but history.jsonl has no matching human decision", self.out)
+
+
+class FakeGh:
+    """Minimal in-memory stand-in for the gh CLI."""
+
+    def __init__(self, issues=None):
+        self.issues = issues or []
+        self.calls = []
+
+    def __call__(self, args, stdin=None):
+        self.calls.append(args)
+        if args[:2] == ["issue", "list"]:
+            return json.dumps(self.issues)
+        if args[:2] == ["issue", "create"]:
+            number = len(self.issues) + 1
+            title = args[args.index("--title") + 1]
+            self.issues.append({"number": number, "state": "OPEN", "title": title, "body": stdin})
+            return f"https://github.com/o/r/issues/{number}\n"
+        issue = next((i for i in self.issues if str(i["number"]) == args[2]), None) if len(args) > 2 else None
+        if args[:2] == ["issue", "edit"]:
+            issue.update(title=args[args.index("--title") + 1], body=stdin)
+        elif args[:2] == ["issue", "close"]:
+            issue["state"] = "CLOSED"
+        elif args[:2] == ["issue", "reopen"]:
+            issue["state"] = "OPEN"
+        return ""
+
+    def mutations(self):
+        return [c[:2] for c in self.calls if c[:2] != ["issue", "list"] and c[0] != "label"]
+
+
+class IssuesSyncTest(TrackerCase):
+    def sync(self, gh, *extra):
+        with mock.patch.object(sdlc, "run_gh", gh):
+            return self.run_cli("issues", "sync", *extra)
+
+    def test_sync_creates_updates_and_closes(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")
+        self.run_cli("task", "add", "--title", "Build login", "--req", "REQ-001")
+        self.run_cli("task", "add", "--title", "Old chore", "--type", "chore")
+        self.run_cli("task", "update", "T-002", "--status", "cancelled")
+        gh = FakeGh()
+
+        self.assertEqual(self.sync(gh, "--dry-run"), 0, self.err)
+        self.assertEqual(gh.mutations(), [])
+
+        self.assertEqual(self.sync(gh), 0, self.err)
+        self.assertEqual(gh.mutations(), [["issue", "create"]])
+        self.assertIn("user can sign in", gh.issues[0]["body"])
+        tasks = json.loads((self.root / ".sdlc" / "tasks.json").read_text())
+        self.assertEqual(tasks[0]["issue"], 1)
+
+        gh.calls.clear()
+        self.assertEqual(self.sync(gh), 0)
+        self.assertEqual(gh.mutations(), [])
+
+        for gate in ("G1", "G2", "G3"):
+            self.approve(gate)
+        self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "pytest: 3 passed")
+        gh.calls.clear()
+        self.assertEqual(self.sync(gh), 0)
+        self.assertEqual(gh.mutations(), [["issue", "edit"], ["issue", "close"]])
+        self.assertIn("pytest: 3 passed", gh.issues[0]["body"])
+
+    def test_sync_relinks_existing_issue_instead_of_duplicating(self):
+        self.run_cli("task", "add", "--title", "Scaffold", "--type", "chore")
+        gh = FakeGh([{"number": 7, "state": "CLOSED", "title": "[T-001] Scaffold",
+                      "body": "<!-- sdlc:T-001 -->\nold"}])
+        self.assertEqual(self.sync(gh), 0, self.err)
+        self.assertEqual(gh.mutations(), [["issue", "edit"], ["issue", "reopen"]])
+        tasks = json.loads((self.root / ".sdlc" / "tasks.json").read_text())
+        self.assertEqual(tasks[0]["issue"], 7)
 
 
 if __name__ == "__main__":

@@ -18,11 +18,20 @@ analysis, drafting, coding and verification. You answer questions and approve ev
 
 ## Quick start
 
-Prerequisites: VS Code with GitHub Copilot Chat (agent mode), Python 3.10+, and git.
+Prerequisites: VS Code with GitHub Copilot Chat (agent mode), Python 3.10+, and git. Optional:
+the GitHub CLI (`gh`) for Issues sync.
 
-1. Copy this framework into your new repo (or use this repo as a template).
-2. Put your requirement document in [requirements/](requirements/). Markdown or plain text works best.
-3. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
+1. Install the framework into your new (or existing) repo with your requirement document:
+
+   ```
+   python sdlc/tools/install.py C:\path\to\my-app --requirements C:\docs\requirements.md --name "My App" --git-init
+   ```
+
+   Only framework files are copied. Running it again is safe: files you changed are skipped
+   unless you pass `--force`, which upgrades them. Use `--dry-run` to preview. Your `docs/`,
+   `.sdlc/` and requirement documents are never touched.
+2. (Without the installer: copy the framework files and put your document in [requirements/](requirements/).)
+3. Open the repo in VS Code. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
 4. Answer the clarifying questions. The AI writes the SRS and registers requirements.
 5. When asked, review the artifacts and approve the gate **in your own terminal**:
 
@@ -64,20 +73,37 @@ python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, human
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
-python sdlc/tools/sdlc.py validate
+python sdlc/tools/sdlc.py validate                          # also checks approvals against history.jsonl
+python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tasks to GitHub Issues
 ```
 
 Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every decision.
+
+## CI and GitHub integration
+
+- **Governance workflow.** [.github/workflows/sdlc-governance.yml](.github/workflows/sdlc-governance.yml)
+  runs on every push and pull request. It runs the tracker self-tests and `sdlc validate`, and adds
+  status and traceability to the run summary. `validate` fails if:
+  - a gate or deployment was approved by editing `.sdlc/*.json` instead of a recorded human decision
+  - a task is marked done without evidence
+  - a must-have requirement has no task
+- **Project CI templates.** [sdlc/templates/ci/](sdlc/templates/ci/README.md) has Python, Node, .NET and
+  Java/Maven pipelines. The planning workflow uses one of them for the first "Scaffold + CI" task.
+- **GitHub Issues.** `issues sync` creates one issue per open task, labelled `sdlc` and `sdlc:<type>`.
+  Each issue lists its requirements, acceptance criteria as checkboxes, dependencies and evidence.
+  The sync updates issues when tasks change, closes them when tasks are done or cancelled, and reopens
+  issues closed on GitHub while the task is still open. The tracker is the source of truth. It uses
+  your `gh` login; run `gh auth login` first.
 
 ## Layout
 
 ```
 AGENTS.md                 portable operating rules for any AI assistant
-.github/                  Copilot adapters: copilot-instructions.md, prompts/, agents/
+.github/                  Copilot adapters (copilot-instructions.md, prompts/, agents/) + governance workflow
 sdlc/core/                lifecycle, gates, evidence policy
 sdlc/workflows/           one interactive workflow per SDLC activity
-sdlc/templates/           SRS, ADR, architecture, plan, test, review, deployment, CR, bug, BRD, ...
-sdlc/tools/               tracker CLI + tests
+sdlc/templates/           SRS, ADR, architecture, plan, test, review, deployment, CR, bug, BRD, CI pipelines, ...
+sdlc/tools/               tracker CLI (sdlc.py), installer (install.py) + tests
 requirements/             your input documents
 docs/, .sdlc/             created by `init`: generated artifacts and tracker state
 ```
@@ -90,11 +116,13 @@ Python tracker.
 
 ## Limits of this version
 
-- Approval enforcement relies on an interactive terminal check and on the agent rules. It
-  prevents accidental self-approval, not a deliberately malicious agent. Review `.sdlc/history.jsonl`
-  and protect your main branch.
-- There are no built-in integrations yet: issue trackers, CI templates and cloud deployment targets
-  are chosen per project during design. These are planned next increments.
+- Approval enforcement relies on an interactive terminal check, the agent rules, and the CI
+  history check. Together they catch accidental or hand-edited approvals, but not a deliberately
+  malicious actor who forges history too. Protect your main branch and require pull request reviews.
+- Issues sync is one-way (tracker → GitHub). It doesn't yet cover Azure Boards or Jira, and it
+  doesn't sync milestones or Projects boards.
+- Deployment targets are chosen per project during design. The framework provides the approval
+  flow and plan templates, not cloud-specific scripts.
 
 ## Developing the framework
 

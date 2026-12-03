@@ -11,7 +11,9 @@ Precondition: `gate check G2` exits 0.
    tasks are always:
    - project scaffold, build, and lint
    - a test harness with one passing test
-   - a CI pipeline
+   - a CI pipeline, started from a template in [`templates/ci/`](../templates/ci/README.md) that matches
+     the stack in the ADRs and copied to `.github/workflows/ci.yml`. Keep
+     `.github/workflows/sdlc-governance.yml` alongside it.
    - a walking skeleton deployable to a dev environment
 3. Register each task:
 
@@ -33,6 +35,9 @@ Precondition: `gate check G2` exits 0.
    ```
 
    After human approval, run `phase implementation` and continue with [implement.md](implement.md).
+7. **Optional: GitHub Issues.** If the repository is on GitHub, ask whether the team wants the
+   backlog mirrored to GitHub Issues (one issue per task). If yes, follow
+   [status.md](status.md) step 6.
 
 **Default definition of done:**
 - The code is merged and peer-reviewed.

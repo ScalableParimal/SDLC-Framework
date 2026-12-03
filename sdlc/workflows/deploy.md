@@ -38,3 +38,8 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
 
 Promote one environment at a time: dev → staging → production. Each environment gets its own
 deployment request and approval.
+
+If deployment runs through GitHub Actions, generate the workflow from the approved plan, and
+protect staging and production with GitHub **environments** that have required reviewers. That
+way the tracker approval is matched by an approval inside GitHub. See
+[`templates/ci/README.md`](../templates/ci/README.md).

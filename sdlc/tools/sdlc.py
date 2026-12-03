@@ -12,6 +12,8 @@ import argparse
 import datetime as _dt
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -137,6 +139,12 @@ class Store:
     def log(self, event: str, **details) -> None:
         with (self.dir / "history.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps({"at": now(), "event": event, **details}) + "\n")
+
+    def history(self) -> list[dict]:
+        path = self.dir / "history.jsonl"
+        if not path.exists():
+            return []
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     def rel(self, path_str: str) -> str:
         path = Path(path_str)
@@ -468,7 +476,160 @@ def cmd_task_list(args) -> int:
         if args.status and t["status"] != args.status:
             continue
         reqs = ",".join(t["requirements"]) or "-"
-        print(f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} {t['title']}")
+        issue = f"  (#{t['issue']})" if t.get("issue") else ""
+        print(f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} {t['title']}{issue}")
+    return 0
+
+
+# -------------------------------------------------------------- GitHub issues
+
+ISSUE_LABEL = "sdlc"
+ISSUE_CLOSED_STATUSES = ("done", "cancelled")
+
+
+def run_gh(args: list[str], stdin: str | None = None) -> str:
+    if not shutil.which("gh"):
+        raise SdlcError("GitHub CLI (gh) not found. Install it and run: gh auth login")
+    proc = subprocess.run(
+        ["gh", *args], input=stdin, capture_output=True, text=True, encoding="utf-8"
+    )
+    if proc.returncode != 0:
+        raise SdlcError(f"gh {' '.join(args[:2])} failed: {proc.stderr.strip()}")
+    return proc.stdout
+
+
+def issue_marker(task_id: str) -> str:
+    return f"<!-- sdlc:{task_id} -->"
+
+
+def issue_title(task: dict) -> str:
+    return f"[{task['id']}] {task['title']}"
+
+
+def issue_body(s: Store, task: dict) -> str:
+    lines = [
+        issue_marker(task["id"]),
+        f"**SDLC task** `{task['id']}` · type: {task['type']} · status: **{task['status']}**"
+        + (f" · estimate: {task['estimate']}" if task.get("estimate") else ""),
+        "",
+    ]
+    if task["requirements"]:
+        lines.append("### Requirements")
+        for req_id in task["requirements"]:
+            req = next((r for r in s.requirements if r["id"] == req_id), None)
+            lines.append(f"- **{req_id}** {req['title'] if req else '(unknown)'}")
+            for criterion in (req or {}).get("acceptance", []):
+                lines.append(f"  - [ ] {criterion}")
+        lines.append("")
+    if task.get("depends_on"):
+        lines.append("### Depends on")
+        for dep_id in task["depends_on"]:
+            dep = next((t for t in s.tasks if t["id"] == dep_id), {})
+            ref = f" (#{dep['issue']})" if dep.get("issue") else ""
+            lines.append(f"- {dep_id}{ref} {dep.get('title', '')}".rstrip())
+        lines.append("")
+    if task["evidence"]:
+        lines.append("### Verification evidence")
+        lines.extend(f"- {e}" for e in task["evidence"])
+        lines.append("")
+    lines.append(
+        "_Managed by `sdlc issues sync`. Change the task with `python sdlc/tools/sdlc.py task update`; "
+        "edits to this title or body are overwritten._"
+    )
+    return "\n".join(lines)
+
+
+def _norm(text: str) -> str:
+    return (text or "").replace("\r\n", "\n").strip()
+
+
+def cmd_issues_sync(args) -> int:
+    s = open_store(args)
+    repo = ["--repo", args.repo] if args.repo else []
+    listed = json.loads(run_gh([
+        "issue", "list", *repo, "--label", ISSUE_LABEL, "--state", "all",
+        "--limit", "1000", "--json", "number,state,title,body",
+    ]) or "[]")
+    by_number = {i["number"]: i for i in listed}
+    by_marker = {}
+    for i in listed:
+        m = re.search(r"<!-- sdlc:(T-\d+) -->", i.get("body") or "")
+        if m:
+            by_marker[m.group(1)] = i
+
+    dry = args.dry_run
+    labels_ready = False
+    counts = {"created": 0, "updated": 0, "closed": 0, "reopened": 0, "unchanged": 0, "skipped": 0}
+
+    def ensure_labels() -> None:
+        nonlocal labels_ready
+        if labels_ready or dry:
+            return
+        run_gh(["label", "create", ISSUE_LABEL, *repo, "--color", "5319E7",
+                "--description", "Tracked by the Agentic SDLC framework", "--force"])
+        for t in TASK_TYPES:
+            run_gh(["label", "create", f"sdlc:{t}", *repo, "--color", "C5DEF5", "--force"])
+        labels_ready = True
+
+    def act(message: str) -> None:
+        print(("[dry-run] " if dry else "") + message)
+
+    for task in s.tasks:
+        want_closed = task["status"] in ISSUE_CLOSED_STATUSES
+        issue = by_number.get(task.get("issue")) or by_marker.get(task["id"])
+        if issue and task.get("issue") != issue["number"]:
+            task["issue"] = issue["number"]
+            s.save_all()
+        title, body = issue_title(task), issue_body(s, task)
+        labels = ["--label", ISSUE_LABEL, "--label", f"sdlc:{task['type']}"]
+
+        if not issue:
+            if want_closed and not args.include_closed:
+                counts["skipped"] += 1
+                continue
+            act(f"create issue for {task['id']}: {title}")
+            counts["created"] += 1
+            if dry:
+                continue
+            ensure_labels()
+            url = run_gh(["issue", "create", *repo, "--title", title, "--body-file", "-", *labels], stdin=body)
+            number = int(url.strip().rstrip("/").rsplit("/", 1)[-1])
+            task["issue"] = number
+            s.save_all()
+            issue = {"number": number, "state": "OPEN", "title": title, "body": body}
+
+        number = str(issue["number"])
+        changed = False
+        if issue["title"] != title or _norm(issue.get("body")) != _norm(body):
+            act(f"update #{number} ({task['id']})")
+            counts["updated"] += 1
+            changed = True
+            if not dry:
+                ensure_labels()
+                run_gh(["issue", "edit", number, *repo, "--title", title, "--body-file", "-",
+                        "--add-label", ISSUE_LABEL, "--add-label", f"sdlc:{task['type']}"], stdin=body)
+        is_closed = issue["state"].upper() == "CLOSED"
+        if want_closed and not is_closed:
+            act(f"close #{number} ({task['id']} is {task['status']})")
+            counts["closed"] += 1
+            changed = True
+            if not dry:
+                run_gh(["issue", "close", number, *repo, "--comment",
+                        f"Closed by `sdlc issues sync`: {task['id']} is {task['status']}."])
+        elif not want_closed and is_closed:
+            act(f"reopen #{number}: {task['id']} is still {task['status']} in the tracker "
+                "(mark it done with evidence via `task update` if it is really finished)")
+            counts["reopened"] += 1
+            changed = True
+            if not dry:
+                run_gh(["issue", "reopen", number, *repo])
+        if not changed:
+            counts["unchanged"] += 1
+
+    if not dry:
+        s.save_all()
+        s.log("issues-sync", repo=args.repo or "", **counts)
+    print(("Dry run: " if dry else "Synced: ") + ", ".join(f"{k}={v}" for k, v in counts.items()))
     return 0
 
 
@@ -605,7 +766,32 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                 r["id"] in t["requirements"] for t in s.tasks
             ):
                 errors.append(f"Must-have {r['id']} has no task.")
+    errors.extend(audit_issues(s))
     return errors, warnings
+
+
+def audit_issues(s: Store) -> list[str]:
+    """Decisions in state must match a human decision in history.jsonl (catches hand-edited state)."""
+    events = s.history()
+    errors = []
+    for gid in GATE_ORDER:
+        status = s.project["gates"][gid]["status"]
+        if status not in ("approved", "rejected"):
+            continue
+        decision = "gate-approve" if status == "approved" else "gate-reject"
+        last_request = max(
+            (i for i, e in enumerate(events) if e["event"] == "gate-request" and e.get("gate") == gid),
+            default=None,
+        )
+        if last_request is None or not any(
+            e["event"] == decision and e.get("gate") == gid for e in events[last_request + 1:]
+        ):
+            errors.append(f"{gid} is {status} but history.jsonl has no matching human decision (state edited by hand?).")
+    approved_deploys = {e.get("id") for e in events if e["event"] == "deploy-approve"}
+    for d in s.project["deployments"]:
+        if d["status"] != "requested" and d["id"] not in approved_deploys:
+            errors.append(f"{d['id']} is {d['status']} but history.jsonl has no human deploy approval.")
+    return errors
 
 
 def cmd_validate(args) -> int:
@@ -715,6 +901,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_deploy_record)
     p = dep.add_parser("list")
     p.set_defaults(func=cmd_deploy_list)
+
+    issues = sub.add_parser("issues", help="Mirror tasks to GitHub Issues (needs gh)").add_subparsers(
+        dest="action", required=True
+    )
+    p = issues.add_parser("sync", help="Create/update/close one issue per task; the tracker is the source of truth")
+    p.add_argument("--repo", help="OWNER/REPO (default: the current git remote)")
+    p.add_argument("--dry-run", action="store_true", help="Show what would change without touching GitHub")
+    p.add_argument("--include-closed", action="store_true", help="Also create issues for done/cancelled tasks")
+    p.set_defaults(func=cmd_issues_sync)
 
     p = sub.add_parser("trace", help="Requirement -> task -> test traceability matrix")
     p.add_argument("--out", help="Write markdown to this path (relative to project root)")

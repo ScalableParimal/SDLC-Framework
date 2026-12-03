@@ -41,6 +41,7 @@ Cross-cutting workflows can run in any phase:
 | Deployments need G4 and a per-deployment human approval | `deploy request` / `deploy approve` |
 | Approvals need an interactive human with typed confirmation | `gate approve`, `deploy approve` |
 | Requirement edits after the baseline become `change-pending` until G1 is re-approved | `req add` / `req update` |
+| Every approved or rejected gate and every approved deployment matches a human decision in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
 
 ## Re-baselining after a change
 

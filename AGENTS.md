@@ -35,6 +35,8 @@ files under `.github/` only point here.
    changed, what was verified, and what is next.
 8. **Safety.** Never commit secrets. Never run destructive commands (data deletion,
    force-push, production changes) without explicit approval for that exact command.
+   Show writes to external systems (for example `issues sync`) as a `--dry-run` first, and
+   run them only after the user confirms.
 
 ## End of every turn
 
