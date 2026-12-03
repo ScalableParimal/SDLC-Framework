@@ -2,7 +2,7 @@
 
 Type: Release readiness
 
-Reviewer: AI (proposed); human review pending
+Reviewer: AI (recommendation); G4 approved by ScalableParimal
 
 ## Findings
 
@@ -42,5 +42,6 @@ Known limitations and risks remain documented in the
 [delivery plan](../plan/delivery-plan.md), [architecture](../design/architecture.md), and
 [ADRs](../adr/). In particular, fixture tests do not establish live scanner behavior, and
 automated results are not a security certification. The product owner should review those
-residual risks before release. No risk acceptance is inferred here. G4 has not been requested;
-the product owner must agree before the review workflow requests it.
+residual risks before release. No risk acceptance is inferred here. The tracker records G4 as
+approved and the project in the `release` phase. This approval does not publish R1.0 or authorize
+a deployment.

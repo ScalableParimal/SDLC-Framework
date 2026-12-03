@@ -116,3 +116,6 @@
 {"at": "2026-12-03T17:30:59+00:00", "event": "phase", "old": "implementation", "new": "testing"}
 {"at": "2026-12-03T17:32:42+00:00", "event": "task-update", "id": "T-028", "status": "done", "evidence": ["Fixture end-to-end used FakeCommandRunner; no scanner binary or external DAST target was invoked. python -m unittest discover -s sdlc\\tools -v: 95 passed, 0 failed, 0 skipped. python sdlc\\tools\\sdlc.py validate: OK. Test report: docs/test/test-report-unreleased.md. Traceability: 9/9 active must requirements covered. git diff --check: clean."]}
 {"at": "2026-12-03T17:34:17+00:00", "event": "phase", "old": "testing", "new": "review"}
+{"at": "2026-12-03T17:59:54+00:00", "event": "gate-request", "gate": "G4", "artifacts": ["docs/review/review-R1.0.md", "docs/test/test-report-R1.0.md"], "summary": "R1.0 release readiness: Go"}
+{"at": "2026-12-03T18:02:07+00:00", "event": "gate-approve", "gate": "G4", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T18:02:25+00:00", "event": "phase", "old": "review", "new": "release"}

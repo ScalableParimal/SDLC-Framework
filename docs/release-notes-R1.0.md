@@ -1,6 +1,6 @@
 # Release notes - R1.0 candidate (2026-12-03)
 
-Status: Candidate only; not released. G4 release readiness has not been requested.
+Status: G4 release readiness approved; R1.0 has not been released.
 
 ## Highlights
 
@@ -29,8 +29,8 @@ No release-specific bug fixes were recorded.
 
 ## Known issues
 
-- The hosted governance workflow has not been run against this candidate. The working tree has no
-  configured Git remote and contains uncommitted candidate changes.
+- The [hosted governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47167590203)
+  passed on candidate commit `5468337`. See the [test report](test/test-report-R1.0.md) for scope.
 - Local test coverage uses synthetic scanner fixtures and fake command runners. No live scanner
   binaries or external DAST target were exercised; automated results are not a security
   certification.
