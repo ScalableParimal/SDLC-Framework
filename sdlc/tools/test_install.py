@@ -28,8 +28,28 @@ class InstallTest(unittest.TestCase):
         spec = Path(self.tmp.name) / "spec.md"
         spec.write_text("# Spec\n", encoding="utf-8")
         self.assertEqual(self.run_install("--requirements", str(spec), "--name", "Demo"), 0, self.out)
-        for rel in ("AGENTS.md", ".github/prompts/sdlc-start.prompt.md", ".github/workflows/sdlc-governance.yml",
-                    "sdlc/tools/sdlc.py", "sdlc/workflows/intake.md", "requirements/spec.md", ".sdlc/project.json"):
+        for rel in (
+            "AGENTS.md",
+            ".github/prompts/sdlc-start.prompt.md",
+            ".github/prompts/sdlc-security.prompt.md",
+            ".github/workflows/sdlc-governance.yml",
+            ".github/workflows/security-scan.yml",
+            "security/README.md",
+            "security/security-profile.yml",
+            "security/requirements.txt",
+            "security/test-requirements.txt",
+            "security/fixtures/scanner-outputs.json",
+            "security/schemas/README.md",
+            "security/schemas/LICENSE-APACHE-2.0",
+            "security/schemas/sarif-schema-2.1.0.json",
+            "security/schemas/bom-1.6.schema.json",
+            "security/schemas/spdx.schema.json",
+            "security/schemas/jsf-0.82.schema.json",
+            "sdlc/tools/sdlc.py",
+            "sdlc/workflows/intake.md",
+            "requirements/spec.md",
+            ".sdlc/project.json",
+        ):
             self.assertTrue((self.target / rel).is_file(), rel)
         self.assertFalse(list(self.target.rglob("__pycache__")))
         self.assertIn("requirements/spec.md", (self.target / ".sdlc" / "project.json").read_text())
@@ -46,6 +66,7 @@ class InstallTest(unittest.TestCase):
         gitignore = (self.target / ".gitignore").read_text(encoding="utf-8")
         self.assertTrue(gitignore.startswith("node_modules/\n"))
         self.assertIn("__pycache__/", gitignore)
+        self.assertIn("security-output/", gitignore)
 
         self.assertEqual(self.run_install("--force"), 0, self.out)
         self.assertNotEqual(agents.read_text(encoding="utf-8"), "my rules\n")

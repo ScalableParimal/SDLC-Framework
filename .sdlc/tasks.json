@@ -1,0 +1,613 @@
+[
+  {
+    "id": "T-001",
+    "title": "Security profile schema and opt-in validation",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-001",
+      "REQ-010"
+    ],
+    "depends_on": [],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:54+00:00",
+    "updated_at": "2026-12-03T13:39:16+00:00"
+  },
+  {
+    "id": "T-002",
+    "title": "Scanner adapter interface and stack detection",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-002",
+      "REQ-003"
+    ],
+    "depends_on": [
+      "T-001"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:54+00:00",
+    "updated_at": "2026-12-03T13:39:16+00:00"
+  },
+  {
+    "id": "T-003",
+    "title": "SAST profiles and .NET coverage handling",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-002",
+      "REQ-003",
+      "REQ-006"
+    ],
+    "depends_on": [
+      "T-002"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:54+00:00",
+    "updated_at": "2026-12-03T13:39:16+00:00"
+  },
+  {
+    "id": "T-004",
+    "title": "Trivy SCA, IaC, container and CycloneDX integration",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-002",
+      "REQ-004",
+      "REQ-005"
+    ],
+    "depends_on": [
+      "T-002"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:54+00:00",
+    "updated_at": "2026-12-03T13:39:16+00:00"
+  },
+  {
+    "id": "T-005",
+    "title": "Gitleaks secret scanning and redaction",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-002",
+      "REQ-008"
+    ],
+    "depends_on": [
+      "T-002"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:54+00:00",
+    "updated_at": "2026-12-03T13:39:17+00:00"
+  },
+  {
+    "id": "T-006",
+    "title": "Normalized findings, SARIF, Markdown and ASVS coverage",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-003",
+      "T-004",
+      "T-005"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:17+00:00"
+  },
+  {
+    "id": "T-007",
+    "title": "Safe OWASP ZAP DAST modes",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-003"
+    ],
+    "depends_on": [
+      "T-001",
+      "T-002",
+      "T-006"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:17+00:00"
+  },
+  {
+    "id": "T-008",
+    "title": "Optional enforcement and human risk-decision CLI",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-001",
+      "T-006"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:17+00:00"
+  },
+  {
+    "id": "T-009",
+    "title": "Optional CI workflow and private artifact handling",
+    "type": "feature",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-001",
+      "REQ-004",
+      "REQ-008",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-006",
+      "T-008"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:17+00:00"
+  },
+  {
+    "id": "T-010",
+    "title": "Copilot security workflow and project documentation",
+    "type": "doc",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-001",
+      "REQ-006",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-009"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:18+00:00"
+  },
+  {
+    "id": "T-011",
+    "title": "Profile, advisory policy and risk-decision tests",
+    "type": "test",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-001",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-001",
+      "T-008"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:55+00:00",
+    "updated_at": "2026-12-03T13:39:18+00:00"
+  },
+  {
+    "id": "T-012",
+    "title": "Scanner fixtures, format schemas and redaction tests",
+    "type": "test",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-002",
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-008",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-003",
+      "T-004",
+      "T-005",
+      "T-006"
+    ],
+    "estimate": "2d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:56+00:00",
+    "updated_at": "2026-12-03T13:39:18+00:00"
+  },
+  {
+    "id": "T-013",
+    "title": "DAST boundary and CI behavior tests",
+    "type": "test",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-003",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-007",
+      "T-009"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:56+00:00",
+    "updated_at": "2026-12-03T13:39:18+00:00"
+  },
+  {
+    "id": "T-014",
+    "title": "End-to-end fixture run and release evidence",
+    "type": "test",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-001",
+      "REQ-009",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-010",
+      "T-011",
+      "T-012",
+      "T-013"
+    ],
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
+    ],
+    "created_at": "2026-12-03T13:31:56+00:00",
+    "updated_at": "2026-12-03T13:39:18+00:00"
+  },
+  {
+    "id": "T-015",
+    "title": "Security profile schema and opt-in validation",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-001",
+      "REQ-010"
+    ],
+    "depends_on": [],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 21 passed; python sdlc/tools/sdlc.py validate: OK",
+      "User review accepted; python -m unittest discover -s sdlc/tools -v: 21 passed; python sdlc/tools/sdlc.py validate: OK"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:18+00:00",
+    "updated_at": "2026-12-03T14:42:18+00:00"
+  },
+  {
+    "id": "T-016",
+    "title": "Scanner adapter interface and stack detection",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-002",
+      "REQ-003"
+    ],
+    "depends_on": [
+      "T-015"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 31 passed; python sdlc/tools/sdlc.py validate: OK",
+      "User review accepted; python -m unittest discover -s sdlc/tools -v: 31 passed; python sdlc/tools/sdlc.py validate: OK"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:19+00:00",
+    "updated_at": "2026-12-03T15:03:09+00:00"
+  },
+  {
+    "id": "T-017",
+    "title": "SAST profiles and .NET coverage handling",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-002",
+      "REQ-003",
+      "REQ-006"
+    ],
+    "depends_on": [
+      "T-016"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 37 passed; python sdlc/tools/sdlc.py validate: OK; pinned Semgrep rules fetch smoke check verified a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2; git diff --check: clean; Ruff unavailable."
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:19+00:00",
+    "updated_at": "2026-12-03T15:47:34+00:00"
+  },
+  {
+    "id": "T-018",
+    "title": "Trivy SCA, IaC, container and CycloneDX integration",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-002",
+      "REQ-005",
+      "REQ-006"
+    ],
+    "depends_on": [
+      "T-016"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 42 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; sparse checkout verified pinned Semgrep commit and selected directories; Trivy CLI not installed or executed; Ruff unavailable."
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:19+00:00",
+    "updated_at": "2026-12-03T15:53:05+00:00"
+  },
+  {
+    "id": "T-019",
+    "title": "Gitleaks secret scanning and redaction",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-002",
+      "REQ-008"
+    ],
+    "depends_on": [
+      "T-016"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 45 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; Gitleaks redaction/report behavior verified against official CLI/source docs; Gitleaks CLI not installed or executed; Ruff unavailable."
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:19+00:00",
+    "updated_at": "2026-12-03T15:57:14+00:00"
+  },
+  {
+    "id": "T-020",
+    "title": "Normalized findings, SARIF, Markdown and ASVS coverage",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-017",
+      "T-018",
+      "T-019"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 64 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_findings.py sdlc/tools/security_reporting.py: OK; git diff --check: clean; Python source whitespace/ASCII/line-length check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:19+00:00",
+    "updated_at": "2026-12-03T16:12:44+00:00"
+  },
+  {
+    "id": "T-021",
+    "title": "Safe OWASP ZAP DAST modes",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-004"
+    ],
+    "depends_on": [
+      "T-015",
+      "T-016",
+      "T-020"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 69 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_adapters.py sdlc/tools/security_dast.py sdlc/tools/test_security_dast.py: OK; git diff --check: clean; DAST Python formatting check: clean; no Docker/ZAP scan executed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T16:24:31+00:00"
+  },
+  {
+    "id": "T-022",
+    "title": "Optional enforcement and human risk-decision CLI",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-015",
+      "T-020"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 80 tests passed",
+      "python sdlc/tools/sdlc.py validate: OK - state is consistent",
+      "python -m py_compile sdlc/tools/security_policy.py sdlc/tools/sdlc.py sdlc/tools/test_security_policy.py sdlc/tools/test_sdlc.py: passed",
+      "git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T16:36:50+00:00"
+  },
+  {
+    "id": "T-023",
+    "title": "Optional CI workflow and private artifact handling",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-001",
+      "REQ-004",
+      "REQ-005",
+      "REQ-008",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-020",
+      "T-022"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 87 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_ci.py sdlc/tools/security_findings.py sdlc/tools/security_dast.py sdlc/tools/test_security_ci.py sdlc/tools/test_security_findings.py: OK; git diff --check: clean; no real scanners or targets executed",
+      "Initial package-form unittest invocation failed to resolve local imports; corrected with python -m unittest discover -s sdlc/tools -v: 87 tests passed; python sdlc/tools/sdlc.py validate: OK; py_compile changed security modules: OK; git diff --check: clean; fake runner only, no real scanners or targets executed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T16:57:47+00:00"
+  },
+  {
+    "id": "T-024",
+    "title": "Copilot security workflow and project documentation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-001",
+      "REQ-006",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-023"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 87 tests passed; python -m unittest discover -s sdlc/tools -p test_install.py -v: 3 passed; python sdlc/tools/sdlc.py validate: OK; Markdown links and whitespace check: OK; git diff --check: clean; no scanners or targets executed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T17:02:35+00:00"
+  },
+  {
+    "id": "T-025",
+    "title": "Profile, advisory policy and risk-decision tests",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-001",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-015",
+      "T-022"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 89 tests passed; targeted test_security_policy.py: 8 passed, test_security_profile.py: 8 passed, test_sdlc.py: 15 passed; python sdlc/tools/sdlc.py validate: OK; py_compile changed modules: OK; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T17:04:50+00:00"
+  },
+  {
+    "id": "T-026",
+    "title": "Scanner fixtures, format schemas and redaction tests",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-002",
+      "REQ-005",
+      "REQ-006",
+      "REQ-008",
+      "REQ-009"
+    ],
+    "depends_on": [
+      "T-017",
+      "T-018",
+      "T-019",
+      "T-020"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -v: 92 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_schemas.py sdlc\\tools\\test_install.py: exit 0; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:20+00:00",
+    "updated_at": "2026-12-03T17:19:05+00:00"
+  },
+  {
+    "id": "T-027",
+    "title": "DAST boundary and CI behavior tests",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-004",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-021",
+      "T-023"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_security_dast.py -v: 6 tests passed; python -m unittest discover -s sdlc\\tools -p test_security_ci.py -v: 7 tests passed; python -m unittest discover -s sdlc\\tools -v: 94 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_dast.py sdlc\\tools\\test_security_ci.py: exit 0; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:21+00:00",
+    "updated_at": "2026-12-03T17:22:08+00:00"
+  },
+  {
+    "id": "T-028",
+    "title": "End-to-end fixture run and release evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-001",
+      "REQ-009",
+      "REQ-010"
+    ],
+    "depends_on": [
+      "T-024",
+      "T-025",
+      "T-026",
+      "T-027"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_security_ci.py -v: 8 tests passed; python -m unittest discover -s sdlc\\tools -v: 95 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_ci.py: exit 0; git diff --check: clean. The end-to-end fixture test uses a fake command runner; no scanner binary or external target was invoked.",
+      "Fixture end-to-end used FakeCommandRunner; no scanner binary or external DAST target was invoked. python -m unittest discover -s sdlc\\tools -v: 95 passed, 0 failed, 0 skipped. python sdlc\\tools\\sdlc.py validate: OK. Test report: docs/test/test-report-unreleased.md. Traceability: 9/9 active must requirements covered. git diff --check: clean."
+    ],
+    "notes": [],
+    "created_at": "2026-12-03T13:39:21+00:00",
+    "updated_at": "2026-12-03T17:32:42+00:00"
+  }
+]

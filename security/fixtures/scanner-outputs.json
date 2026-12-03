@@ -1,0 +1,161 @@
+{
+  "semgrep": {
+    "results": [
+      {
+        "check_id": "python.lang.security.audit.eval-detected",
+        "path": "src/app.py",
+        "start": {
+          "line": 8,
+          "col": 1
+        },
+        "extra": {
+          "severity": "ERROR",
+          "message": "token = 'SENSITIVE-CANARY'",
+          "lines": "token = 'SENSITIVE-CANARY'",
+          "fingerprint": "SENSITIVE-CANARY",
+          "metadata": {
+            "shortDescription": "Unsafe evaluation",
+            "cwe": [
+              "CWE-95: Eval Injection"
+            ],
+            "remediation": "Avoid evaluating untrusted input."
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  "trivy": {
+    "Results": [
+      {
+        "Target": "requirements.txt",
+        "Vulnerabilities": [
+          {
+            "VulnerabilityID": "CVE-2025-0001",
+            "PkgName": "fixture-package",
+            "InstalledVersion": "1.0.0",
+            "FixedVersion": "1.1.0",
+            "Title": "Fixture vulnerability",
+            "Description": "SENSITIVE-CANARY",
+            "Severity": "HIGH",
+            "CweIDs": [
+              "CWE-79"
+            ],
+            "CVSS": {
+              "nvd": {
+                "V3Score": 8.8
+              }
+            }
+          }
+        ],
+        "Misconfigurations": [
+          {
+            "ID": "AVD-TEST-0001",
+            "Title": "Fixture misconfiguration",
+            "Severity": "MEDIUM",
+            "Message": "SENSITIVE-CANARY",
+            "Resolution": "Enable the required protection.",
+            "Code": {
+              "Lines": [
+                {
+                  "Content": "SENSITIVE-CANARY"
+                }
+              ]
+            },
+            "CauseMetadata": {
+              "Resource": "fixture-storage"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "gitleaks": {
+    "version": "2.1.0",
+    "runs": [
+      {
+        "tool": {
+          "driver": {
+            "name": "gitleaks",
+            "rules": [
+              {
+                "id": "generic-api-key",
+                "shortDescription": {
+                  "text": "Generic API key"
+                }
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "ruleId": "generic-api-key",
+            "level": "error",
+            "message": {
+              "text": "SENSITIVE-CANARY"
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "src/config.py"
+                  },
+                  "region": {
+                    "startLine": 4
+                  },
+                  "contextRegion": {
+                    "snippet": {
+                      "text": "SENSITIVE-CANARY"
+                    }
+                  }
+                }
+              }
+            ],
+            "partialFingerprints": {
+              "gitleaks/v1": "SENSITIVE-CANARY"
+            },
+            "properties": {
+              "secret": "SENSITIVE-CANARY"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zap": {
+    "site": [
+      {
+        "@name": "https://staging.example.test/app?token=SENSITIVE-CANARY",
+        "alerts": [
+          {
+            "pluginid": "10021",
+            "riskcode": "3",
+            "alert": "SENSITIVE-CANARY",
+            "instances": [
+              {
+                "uri": "https://staging.example.test/?token=SENSITIVE-CANARY",
+                "evidence": "SENSITIVE-CANARY",
+                "requestHeader": "SENSITIVE-CANARY"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cyclonedx": {
+    "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "serialNumber": "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
+    "version": 1,
+    "components": [
+      {
+        "type": "library",
+        "name": "fixture-package",
+        "version": "1.0.0",
+        "purl": "pkg:pypi/fixture-package@1.0.0"
+      }
+    ]
+  }
+}

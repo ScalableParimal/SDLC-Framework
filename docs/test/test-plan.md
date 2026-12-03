@@ -1,0 +1,58 @@
+# Test plan - Agentic SDLC Framework security capability
+
+## Scope and objectives
+
+Verify the opt-in security workflow, scanner adapters and normalization, report and SBOM
+generation, redaction, DAST boundaries, advisory policy, and honest coverage reporting. This
+plan covers the security capability introduced by the approved security-testing requirements.
+It does not certify the application or verify live scanner behavior against an external target.
+
+## Test levels
+
+| Level | Tools | Owner | Runs in |
+|---|---|---|---|
+| Unit | Python `unittest`; pinned `jsonschema` for format validation | Implementer | Local and governance CI |
+| Integration | `unittest` with fake adapters/command runner; vendored SARIF and CycloneDX schemas | Implementer | Local and governance CI |
+| End-to-end / acceptance | Synthetic scanner fixtures through the CI runner, normalizers, policy, reports, and SBOM generation | Implementer | Local and governance CI |
+| Non-functional (performance, security, accessibility) | Redaction, opt-in, advisory-policy, and DAST-boundary tests; no performance or accessibility benchmark | Implementer | Local and governance CI |
+
+## Environments and test data
+
+- Local verification environments: Windows, Python 3.14.7 and Python 3.12.10.
+- Governance CI is configured for Python 3.12.
+- Test dependencies: `python -m pip install -r security/requirements.txt -r security/test-requirements.txt`.
+- Run the suite with `python -m unittest discover -s sdlc/tools -v`.
+- Synthetic inputs are in `security/fixtures/scanner-outputs.json` and contain the
+  `SENSITIVE-CANARY` marker to check redaction.
+- Tests use temporary directories and fake command runners. No scanner binaries, production
+  data, or external DAST targets are used by the automated suite.
+
+## Entry / exit criteria
+
+Entry criteria:
+
+- G3 is approved and the implementation tasks for this capability are complete.
+- Test dependencies are available in the local or CI environment.
+
+Exit criteria (confirmed by the product owner on 2026-12-03):
+
+- All active must-requirement acceptance tests pass.
+- 100% of active must requirements are covered in the traceability matrix.
+- No open Critical or High defects are recorded in the SDLC tracker.
+- No separate numeric line/branch code-coverage gate applies to this initial release; no
+  coverage instrumentation or threshold is configured.
+- The test report lists all failures and skips and states the limits of fixture-based testing.
+
+## Requirement - test mapping
+
+| REQ | Test cases | Level | Automated? |
+|---|---|---|---|
+| REQ-001 | `test_req_001_loads_configured_stacks_and_scanners`; `test_req_001_runner_requires_opt_in_and_profile_enablement`; `test_req_001_req_009_req_010_fixture_run_is_advisory_and_redacted` | Unit, integration, end-to-end | Yes |
+| REQ-002 | `test_req_002_*` in `test_security_adapters.py`, `test_security_trivy.py`, and `test_security_schemas.py` | Unit, integration | Yes |
+| REQ-003 | `test_req_003_*` in `test_security_adapters.py` and `test_security_sast.py` | Unit | Yes |
+| REQ-004 | `test_req_004_*` in `test_security_profile.py`, `test_security_dast.py`, and `test_security_ci.py` | Unit, integration | Yes |
+| REQ-005 | `test_req_005_*` in `test_security_findings.py`, `test_security_reporting.py`, `test_security_schemas.py`, and `test_security_ci.py` | Unit, integration | Yes |
+| REQ-006 | `test_req_006_*` in `test_security_sast.py`, `test_security_trivy.py`, `test_security_gitleaks.py`, `test_security_findings.py`, and `test_security_reporting.py` | Unit, integration | Yes |
+| REQ-008 | `test_req_008_*` in `test_security_findings.py`, `test_security_gitleaks.py`, and `test_security_reporting.py`; fixture redaction in `test_security_ci.py` | Unit, integration, end-to-end | Yes |
+| REQ-009 | Incomplete and coverage-gap tests in `test_security_findings.py` and `test_security_reporting.py`; end-to-end disclaimer and redaction test in `test_security_ci.py` | Unit, integration, end-to-end | Yes |
+| REQ-010 | `test_req_010_*` in `test_security_profile.py`, `test_security_adapters.py`, `test_security_policy.py`, `test_security_ci.py`, and `test_sdlc.py` | Unit, integration | Yes |

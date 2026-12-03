@@ -1,0 +1,114 @@
+# Software Requirements Specification — Agentic SDLC Framework
+
+Version: 0.1 · Status: Draft (G1 re-baseline pending) · Source: `requirements/security-testing.md`
+
+## 1. Purpose and business goals
+
+Add a reusable, interactive security-testing capability to help development teams find,
+triage, and report software security risks throughout the SDLC. The capability must provide
+useful automation without implying that automated scans prove software is secure.
+
+## 2. Scope
+
+### In scope
+
+- CI and local workflows for SAST, SCA, secret scanning, and applicable infrastructure and
+  container scanning.
+- Security testing is opt-in per product, advisory and non-blocking by default; projects may
+  configure stronger enforcement with an auditable human risk-decision path.
+- Opt-in DAST for explicitly authorized non-production targets.
+- Initial project stack profiles for Python, JavaScript/TypeScript (including React and
+  jQuery projects), and .NET.
+- SARIF, Markdown security reports, CycloneDX SBOMs, and OWASP ASVS v5 Level 2 control
+  coverage reporting.
+- Optional enforcement policy: projects may choose to gate on new confirmed High/Critical
+  findings. Findings do not block normal SDLC progression by default. If enforcement would
+  stop a configured check, provide an explicit, recorded human risk decision to continue.
+- Pre-existing High/Critical findings require reviewed exceptions with an owner and expiry
+  when the project chooses an enforcement policy.
+- Map findings to CWE and CVSS where available, and map applicable testing to OWASP ASVS and
+  WSTG guidance. Describe process alignment to NIST SSDF without claiming certification.
+
+### Out of scope
+
+- Unapproved scans of third-party or production systems.
+- A claim of security certification or proof that an application has no vulnerabilities.
+- GitHub Issues sync improvements, which are deferred until after this security capability.
+
+## 3. Stakeholders and users / personas
+
+| Persona | Description | Key needs |
+|---|---|---|
+| Developer | Builds and changes the project | Actionable findings, remediation guidance, useful local checks |
+| Security reviewer | Reviews risk and exceptions | Traceable findings, ASVS coverage, evidence, and limitations |
+| Project owner | Approves delivery decisions | Clear CI policy, security report, and release risk summary |
+
+## 4. Functional requirements
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-001 | Provide an interactive security workflow | must | `requirements/security-testing.md#Context` | Given an initialized project, when the security workflow runs, then it guides the user through applicable checks, results, triage, and report generation without claiming unverified results. |
+| REQ-002 | Run applicable SAST, SCA, secret, IaC, and container checks | must | `requirements/security-testing.md#Confirmed scope` | Given a Python, JavaScript/TypeScript, or .NET project, when the configured checks run, then applicable checks execute and the report identifies checks that were not run or are not applicable. |
+| REQ-003 | Support initial project stacks | must | `requirements/security-testing.md#Confirmed scope` | Given a Python, JavaScript/TypeScript (including React or jQuery), or .NET project, when the security profile detects its stack, then it selects the corresponding supported scanner profile and reports any coverage gap. |
+| REQ-004 | Limit DAST to authorized non-production targets | must | `requirements/security-testing.md#Confirmed scope` | Given DAST is enabled, when the target is not explicitly configured and authorized as non-production, then no network scan runs; when authorization is present, then only that target is scanned. |
+| REQ-005 | Produce security reports and SBOM | must | `requirements/security-testing.md#Confirmed scope` | Given applicable scans complete, when report generation succeeds, then SARIF and a human-readable Markdown report are produced, and a CycloneDX SBOM is produced when dependency inventory is available. |
+| REQ-006 | Report standards coverage and provenance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given findings and an ASVS profile, when the report is generated, then it records commit, scan time, scope, tool/ruleset versions, counts, severity, available CWE/CVSS references, remediation guidance, and evidence-based ASVS/WSTG coverage statuses without a certification claim. |
+| REQ-010 | Make security testing opt-in and advisory by default | must | `docs/requirements/changes/CR-001-optional-security-testing.md` | Given a project with security testing not enabled, when its normal SDLC workflow runs, then security scans are not run. Given an enabled scan with findings or scanner failure, when the normal SDLC progresses, then findings do not block progression by default and failures are marked incomplete, never passed. Given a project that explicitly enables enforcement and a check would block, when a human records a risk decision with owner, rationale, mitigation, and expiry, then the workflow records the decision and allows the human-authorized continuation. |
+| REQ-008 | Protect sensitive security data | must | `requirements/security-testing.md#Initial acceptance expectations` | Given a secret finding or sensitive scan evidence, when logs, SARIF, SBOM, or Markdown reports are generated, then secret values are redacted and the report does not disclose credentials. |
+| REQ-009 | Describe coverage boundaries and avoid false assurance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given any scan result, when users read the report or workflow summary, then skipped checks, limitations, and the need for human review are explicit; no clean result is presented as proof of security. |
+
+## 5. Non-functional requirements
+
+| ID | Category | Measurable target | Priority | Verification |
+|---|---|---|---|---|
+| NFR-001 | Reproducibility | Every report records commit, timestamp, scanner and ruleset versions, and profile | must | Inspect generated report from a test scan |
+| NFR-002 | Safe operation | DAST cannot run without an explicitly configured, authorized non-production target | must | Automated negative tests and workflow review |
+| NFR-003 | Privacy | Secret values are never emitted in reports or logs | must | Seeded-secret tests against captured outputs |
+| NFR-004 | Interoperability | SARIF parses as SARIF 2.1.0; SBOM validates as CycloneDX | must | Run schema validators in tests/CI |
+| NFR-005 | Honest reporting | Unavailable, skipped, and non-applicable checks are distinguishable from passed checks | must | Report fixture tests |
+
+## 6. Constraints
+
+- Use the framework's existing Python tracker, Copilot workflows, and GitHub Actions patterns.
+- Do not deploy or perform production scans as part of this feature.
+- Security scans are opt-in per product; findings are advisory and do not block ordinary SDLC progression unless the project explicitly enables enforcement.
+- Scanner choices, licensing, and hosted-service dependencies remain to be decided in design.
+- ASVS Level 2 is a reporting and test-planning target, not a certification.
+
+## 7. External interfaces and integrations
+
+- GitHub Actions and SARIF-compatible code scanning/report upload.
+- Scanner tools and advisory sources, to be selected at design.
+- CycloneDX SBOM format and OWASP ASVS/WSTG references.
+
+## 8. Data requirements (entities, retention, privacy)
+
+Security findings need stable identifiers, severity, available CWE/CVSS data, tool provenance,
+evidence references, remediation, disposition, exception owner, and exception expiry. Reports,
+SARIF, and SBOMs must not include raw secrets. Artifact retention and access controls are open
+questions.
+
+## 9. Assumptions and dependencies
+
+- The first implementation covers Python, JavaScript/TypeScript (including React and jQuery),
+  and .NET, as selected by the user.
+- The user changed the finding policy through [CR-001](changes/CR-001-optional-security-testing.md):
+  opt-in, advisory by default, with a human decision path for explicitly configured enforcement.
+  Exception representation and exact audit mechanism remain design decisions.
+- [CR-002](changes/CR-002-requirement-id-alignment.md) corrects the requirement ID mapping
+  between this SRS and the tracker register; it does not change the approved feature scope.
+- DAST is limited to explicitly authorized non-production targets.
+- The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
+
+See [open-questions.md](open-questions.md).
+
+## 10. Glossary
+
+- **SAST:** Static Application Security Testing.
+- **SCA:** Software Composition Analysis.
+- **DAST:** Dynamic Application Security Testing.
+- **SARIF:** Static Analysis Results Interchange Format.
+- **SBOM:** Software Bill of Materials.
+- **ASVS:** OWASP Application Security Verification Standard.
+- **WSTG:** OWASP Web Security Testing Guide.
+- **SSDF:** NIST Secure Software Development Framework.

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .sdlc/*.tmp
+security-output/
 .env
 .env.*
 .venv/

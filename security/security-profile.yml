@@ -1,0 +1,15 @@
+# DAST settings are configuration only; a separate authorization is still required.
+security:
+  enabled: false
+  mode: advisory
+  stacks: auto
+  scanners:
+    sast: semgrep-ce
+    sca_iac_container: trivy
+    secrets: gitleaks
+    dast: zap
+  dast:
+    enabled: false
+    mode: passive
+    environment: non-production
+    target: null

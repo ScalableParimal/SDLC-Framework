@@ -1,0 +1,122 @@
+[
+  {
+    "id": "REQ-001",
+    "title": "Provide guided security testing workflow",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given an initialized project When the security workflow runs Then it guides a user through applicable security checks, triage, and report generation while separating proposed from verified results."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00"
+  },
+  {
+    "id": "REQ-002",
+    "title": "Run applicable security scanners",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a supported project When security checks run Then applicable SAST, SCA, secret, IaC, and container checks execute and skipped or inapplicable checks are reported."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00"
+  },
+  {
+    "id": "REQ-003",
+    "title": "Support initial project stacks",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a Python, JavaScript/TypeScript including React or jQuery, or .NET project When the workflow detects its stack Then it selects the corresponding supported profile."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00"
+  },
+  {
+    "id": "REQ-004",
+    "title": "Limit DAST to authorized non-production targets",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given DAST is enabled When a target is not explicitly configured and authorized as non-production Then no network scan runs; when authorization and target are present Then only that target is scanned."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-005",
+    "title": "Produce security reports and SBOM",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given applicable scans complete When report generation succeeds Then SARIF and Markdown reports are produced and a CycloneDX SBOM is produced when dependency inventory is available."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-006",
+    "title": "Report standards coverage and provenance",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scan report When it is generated Then it includes scan scope, commit, timestamp, tool and ruleset versions, result counts, available CWE/CVSS references, remediation, and ASVS v5 Level 2 coverage status."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-007",
+    "title": "Enforce security CI policy",
+    "type": "functional",
+    "priority": "must",
+    "status": "removed",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scanner fails or a new confirmed High/Critical finding is detected When CI runs Then the security job fails; pre-existing findings require an unexpired reviewed exception."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-008",
+    "title": "Protect security data",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scanner detects a secret When logs and report artifacts are generated Then the secret value is redacted and absent from outputs."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-009",
+    "title": "Report scan limitations honestly",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given any check is skipped, unavailable, or not automatable When the report is generated Then it is marked not run/not tested/not applicable rather than passed, and the report states scans do not certify security."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-010",
+    "title": "Make security testing opt-in and advisory by default",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-001-optional-security-testing.md",
+    "acceptance": [
+      "Given security testing is disabled, normal SDLC runs do not invoke security scans; when enabled, findings are advisory and do not block normal progression; scanner failures are marked incomplete, never passed; if a project explicitly enables enforcement and a check would block, a human can record an auditable risk decision with owner, rationale, mitigation, and expiry to continue."
+    ],
+    "created_at": "2026-12-03T13:16:59+00:00"
+  }
+]

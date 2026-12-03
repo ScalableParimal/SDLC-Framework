@@ -1,0 +1,53 @@
+{
+  "name": "Agentic SDLC Framework",
+  "created_at": "2026-12-03T12:54:55+00:00",
+  "phase": "review",
+  "requirement_sources": [
+    "requirements/security-testing.md"
+  ],
+  "gates": {
+    "G1": {
+      "status": "approved",
+      "summary": "Align REQ-003 through REQ-006 in the SRS with the tracker register; no scope change.",
+      "artifacts": [
+        "docs/requirements/srs.md",
+        "docs/requirements/changes/CR-002-requirement-id-alignment.md"
+      ],
+      "requested_at": "2026-12-03T13:41:58+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-03T14:27:53+00:00",
+      "note": ""
+    },
+    "G2": {
+      "status": "approved",
+      "summary": "Re-review corrected requirement ID references across the approved security design; no architecture behavior change.",
+      "artifacts": [
+        "docs/design/architecture.md",
+        "docs/adr/ADR-001-portable-security-scanner-adapters.md",
+        "docs/adr/ADR-002-opt-in-advisory-security-policy.md",
+        "docs/adr/ADR-003-private-security-artifacts.md",
+        "docs/requirements/changes/CR-002-requirement-id-alignment.md"
+      ],
+      "requested_at": "2026-12-03T14:29:03+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-03T14:30:26+00:00",
+      "note": ""
+    },
+    "G3": {
+      "status": "approved",
+      "summary": "14 active tasks across 5 one-week iterations; 21 estimated person-days; 12-day critical path.",
+      "artifacts": [
+        "docs/plan/delivery-plan.md",
+        "docs/pm/traceability.md"
+      ],
+      "requested_at": "2026-12-03T14:32:41+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-03T14:33:49+00:00",
+      "note": ""
+    },
+    "G4": {
+      "status": "not-requested"
+    }
+  },
+  "deployments": []
+}

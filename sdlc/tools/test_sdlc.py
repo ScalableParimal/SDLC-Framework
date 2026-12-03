@@ -1,3 +1,4 @@
+import datetime as dt
 import io
 import json
 import sys
@@ -9,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sdlc  # noqa: E402
+from security_policy import confirmation_phrase  # noqa: E402
 
 
 class TrackerCase(unittest.TestCase):
@@ -126,6 +128,262 @@ class SdlcCliTest(TrackerCase):
         path.write_text(json.dumps(project))
         self.assertEqual(self.run_cli("validate"), 1)
         self.assertIn("G2 is approved but history.jsonl has no matching human decision", self.out)
+
+    def write_security_profile(self, mode="enforcement"):
+        profile = self.root / "security-profile.yml"
+        profile.write_text(
+            "\n".join(
+                [
+                    "security:",
+                    "  enabled: true",
+                    f"  mode: {mode}",
+                    "  stacks: auto",
+                    "  scanners:",
+                    "    sast: semgrep-ce",
+                    "    sca_iac_container: trivy",
+                    "    secrets: gitleaks",
+                    "    dast: zap",
+                    "  dast:",
+                    "    enabled: false",
+                    "    mode: passive",
+                    "    environment: non-production",
+                    "    target: null",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        return profile
+
+    def write_security_report(self, status="findings", run_id="run-001"):
+        report = self.root / "security.sarif"
+        results = []
+        if status == "findings":
+            results.append(
+                {
+                    "partialFingerprints": {"agenticSdlc/v1": "semgrep:" + "a" * 64},
+                    "properties": {"severity": "critical"},
+                }
+            )
+        report.write_text(
+            json.dumps(
+                {
+                    "version": "2.1.0",
+                    "runs": [
+                        {
+                            "properties": {"scanStatus": status, "runId": run_id},
+                            "results": results,
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return report
+
+    def test_req_010_enforcement_needs_typed_finding_decision(self):
+        profile = self.write_security_profile()
+        report = self.write_security_report()
+        finding_id = "semgrep:" + "a" * 64
+        args = (
+            "security",
+            "decision",
+            "record",
+            "--profile",
+            str(profile),
+            "--report",
+            str(report),
+            "--finding",
+            finding_id,
+            "--owner",
+            "service team",
+            "--rationale",
+            "Temporary exception while upgrading the dependency.",
+            "--mitigation",
+            "Restrict the affected endpoint.",
+            "--expires",
+            (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=30)).isoformat(),
+            "--by",
+            "Pat",
+        )
+
+        self.assertEqual(
+            self.run_cli("security", "policy", "check", "--profile", str(profile), "--report", str(report)),
+            1,
+        )
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli(*args), 2)
+        self.assertFalse((self.root / ".sdlc" / "security-decisions.json").exists())
+
+        phrase = confirmation_phrase("risk", finding_id)
+        self.assertEqual(
+            self.human(*args, typed="wrong confirmation"),
+            2,
+        )
+        self.assertEqual(
+            self.human(*args, typed=phrase),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("security", "policy", "check", "--profile", str(profile), "--report", str(report)),
+            0,
+            self.out,
+        )
+        self.assertIn("accepted", self.out.lower())
+
+    def test_req_010_risk_decision_expiry_is_bounded(self):
+        profile = self.write_security_profile()
+        report = self.write_security_report()
+        finding_id = "semgrep:" + "a" * 64
+        expiry = (
+            dt.datetime.now(dt.timezone.utc).date()
+            + dt.timedelta(days=31)
+        ).isoformat()
+        self.assertEqual(
+            self.run_cli(
+                "security",
+                "decision",
+                "record",
+                "--profile",
+                str(profile),
+                "--report",
+                str(report),
+                "--finding",
+                finding_id,
+                "--owner",
+                "service team",
+                "--rationale",
+                "Temporary exception.",
+                "--mitigation",
+                "Restrict access.",
+                "--expires",
+                expiry,
+                "--by",
+                "Pat",
+            ),
+            2,
+        )
+        self.assertIn("30 days", self.err)
+        self.assertFalse((self.root / ".sdlc" / "security-decisions.json").exists())
+
+    def test_req_010_risk_decision_requires_enforcement_profile(self):
+        profile = self.write_security_profile(mode="advisory")
+        report = self.write_security_report()
+        self.assertEqual(
+            self.run_cli(
+                "security",
+                "decision",
+                "record",
+                "--profile",
+                str(profile),
+                "--report",
+                str(report),
+                "--finding",
+                "semgrep:" + "a" * 64,
+                "--owner",
+                "service team",
+                "--rationale",
+                "Temporary exception.",
+                "--mitigation",
+                "Restrict access.",
+                "--expires",
+                (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)).isoformat(),
+                "--by",
+                "Pat",
+            ),
+            2,
+        )
+        self.assertIn("enabled profile", self.err)
+        self.assertFalse((self.root / ".sdlc" / "security-decisions.json").exists())
+
+    def test_req_010_incomplete_ack_is_bound_to_exact_report(self):
+        profile = self.write_security_profile()
+        report = self.write_security_report(status="incomplete")
+        command = (
+            "security",
+            "decision",
+            "acknowledge-incomplete",
+            "--profile",
+            str(profile),
+            "--report",
+            str(report),
+            "--owner",
+            "service team",
+            "--rationale",
+            "Continue unrelated work while the scanner is restored.",
+            "--by",
+            "Pat",
+        )
+        self.assertEqual(
+            self.run_cli("security", "policy", "check", "--profile", str(profile), "--report", str(report)),
+            1,
+        )
+        self.assertEqual(
+            self.human(
+                *command,
+                typed=confirmation_phrase("incomplete", "run-001"),
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("security", "policy", "check", "--profile", str(profile), "--report", str(report)),
+            0,
+            self.out,
+        )
+        self.assertIn("incomplete", self.out.lower())
+
+        data = json.loads(report.read_text(encoding="utf-8"))
+        data["runs"][0]["properties"]["incompleteReasons"] = ["scanner timed out"]
+        report.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(
+            self.run_cli("security", "policy", "check", "--profile", str(profile), "--report", str(report)),
+            1,
+            self.out,
+        )
+        self.assertIn("acknowledgement", self.out.lower())
+
+    def test_req_010_validate_detects_edited_security_decision(self):
+        profile = self.write_security_profile()
+        report = self.write_security_report()
+        finding_id = "semgrep:" + "a" * 64
+        expiry = (
+            dt.datetime.now(dt.timezone.utc).date()
+            + dt.timedelta(days=30)
+        ).isoformat()
+        command = (
+            "security",
+            "decision",
+            "record",
+            "--profile",
+            str(profile),
+            "--report",
+            str(report),
+            "--finding",
+            finding_id,
+            "--owner",
+            "service team",
+            "--rationale",
+            "Temporary exception.",
+            "--mitigation",
+            "Restrict access.",
+            "--expires",
+            expiry,
+            "--by",
+            "Pat",
+        )
+        self.assertEqual(
+            self.human(*command, typed=confirmation_phrase("risk", finding_id)),
+            0,
+            self.err,
+        )
+        state_path = self.root / ".sdlc" / "security-decisions.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["decisions"][0]["rationale"] = "Edited without a human decision."
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("security decision", self.out.lower())
 
 
 class FakeGh:

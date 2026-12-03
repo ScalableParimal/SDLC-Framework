@@ -1,0 +1,91 @@
+# Delivery plan — Agentic SDLC Framework security capability
+
+Status: Approved (G3, 2026-12-03) · Schedule: approval-based; no fixed ship date
+
+## Milestones
+
+| Milestone | Scope (REQ IDs) | Target date | Exit criteria |
+|---|---|---|---|
+| M0 — Framework foundation | Existing framework | Complete before this change | Python tracker, tests, governance workflow and Copilot workflows already exist; verify them again before implementation |
+| M1 — Opt-in scan skeleton | REQ-001, REQ-002, REQ-003, REQ-010 | After G3, Iteration 1 | Disabled-by-default profile validated; CLI can run a local fixture profile; no scanner runs when disabled |
+| M2 — Scanner adapters and report | REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-008, REQ-009 | After M1, Iteration 2 | Scanner results normalized; SARIF/Markdown and CycloneDX artifacts validated; secrets redacted; unsupported coverage visible |
+| M3 — Human decisions and CI integration | REQ-001, REQ-004, REQ-008, REQ-010 | After M2, Iterations 3–5 | Advisory mode is non-blocking; optional enforcement has auditable human override; DAST is opt-in and authorized; private artifacts work |
+| M4 — Release readiness | All active REQs and NFRs | After M3 | Focused tests and schema checks pass; security report and traceability are reviewed; no unsupported assurance claims; G4 requested |
+
+## Iterations
+
+Estimates are provisional, in person-days, and will be re-estimated as work is learned.
+One iteration is one week; dates are intentionally not invented.
+
+| Iteration | Provisional effort | Tasks | Exit criteria |
+|---|---:|---|---|
+| 1 — Profile and scan skeleton | 4 days | T-015, T-016, T-017 | Opt-in config and runner work; supported stack detection; initial SAST adapter and explicit .NET coverage status |
+| 2 — Scan and report | 5 days | T-018, T-019, T-020 | SCA/IaC/container, secret scanning, normalized reports, SBOM, redaction, and ASVS evidence statuses |
+| 3 — Safe DAST and decisions | 5 days | T-021, T-022, T-025 | DAST authorization boundary, optional enforcement, expiring human risk records, and policy tests |
+| 4 — CI, docs, and report validation | 5 days | T-023, T-024, T-026 | Optional private CI artifacts, user docs, scanner/report integration fixtures, schema validation, and redaction tests |
+| 5 — Safety and end-to-end validation | 2 days | T-027, T-028 | DAST boundary and CI behavior tests, end-to-end fixture run, and release review evidence |
+
+## Team and roles
+
+- Product owner and final approver: user.
+- Implementation, test drafting, documentation and evidence collection: AI assistant, after G3
+  approval and one task at a time.
+- Security reviewer: product owner or a qualified reviewer for ASVS Level 2 controls and
+  accepted risks. Automated scans do not replace this role.
+- Cadence: one-week iterations; no committed deadline.
+
+## Definition of done
+
+- The code and tests are reviewed; requirements have test evidence.
+- The relevant tests, build, lint, and schema validators are run and their commands/results
+  recorded.
+- Documentation and scanner coverage limitations are updated.
+- When security is enabled, findings and incomplete checks are reported and reviewed.
+  Findings do not block completion in advisory mode; enforcement and human risk decisions
+  follow the approved policy.
+- Accepted risks have an owner, rationale, mitigation, approver, and expiry.
+- A task has concrete verification evidence. No claim of ASVS certification or "secure because
+  the scan is clean" is made.
+
+## Backlog
+
+| Task | Type | Requirement links | Estimate | Dependencies |
+|---|---|---|---:|---|
+| T-015 Security profile schema and opt-in validation | feature | REQ-001, REQ-010 | 1d | — |
+| T-016 Scanner adapter interface and stack detection | feature | REQ-002, REQ-003 | 1d | T-015 |
+| T-017 SAST profiles and .NET coverage handling | feature | REQ-002, REQ-003, REQ-006 | 2d | T-016 |
+| T-018 Trivy SCA, IaC, container and CycloneDX integration | feature | REQ-002, REQ-005, REQ-006 | 2d | T-016 |
+| T-019 Gitleaks secret scanning and redaction | feature | REQ-002, REQ-008 | 1d | T-016 |
+| T-020 Normalized findings, SARIF, Markdown and ASVS coverage | feature | REQ-004, REQ-005, REQ-006, REQ-009 | 2d | T-017, T-018, T-019 |
+| T-021 Safe OWASP ZAP DAST modes | feature | REQ-004 | 2d | T-015, T-016, T-020 |
+| T-022 Optional enforcement and human risk-decision CLI | feature | REQ-010 | 2d | T-015, T-020 |
+| T-023 Optional CI workflow and private artifact handling | feature | REQ-001, REQ-004, REQ-005, REQ-008, REQ-010 | 2d | T-020, T-022 |
+| T-024 Copilot security workflow and project documentation | doc | REQ-001, REQ-006, REQ-009 | 1d | T-023 |
+| T-025 Profile, advisory policy and risk-decision tests | test | REQ-001, REQ-010 | 1d | T-015, T-022 |
+| T-026 Scanner fixtures, format schemas and redaction tests | test | REQ-002, REQ-005, REQ-006, REQ-008, REQ-009 | 2d | T-017, T-018, T-019, T-020 |
+| T-027 DAST boundary and CI behavior tests | test | REQ-004, REQ-010 | 1d | T-021, T-023 |
+| T-028 End-to-end fixture run and release evidence | test | REQ-001, REQ-009, REQ-010 | 1d | T-024, T-025, T-026, T-027 |
+
+## Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-001 | Semgrep CE's modern .NET coverage is inadequate | High | High | Product owner + implementer | Keep SAST pluggable; select and validate a .NET-capable provider or clearly report the limitation; do not imply ASVS coverage |
+| R-002 | ASVS Level 2 controls cannot all be automatically tested | High | High | Security reviewer | Provide evidence-based manual coverage statuses; mark unsupported controls not tested; require human review |
+| R-003 | Scanner noise or unstable advisory databases overwhelm teams | Medium | High | Implementer | Pin tool versions, record advisory DB versions, retain raw severity/context, test fixtures and provide human triage |
+| R-004 | Findings or scanner output leak secrets or sensitive source details | Medium | High | Implementer | Redact before output, keep artifacts private, test with seeded secrets, avoid committing generated reports |
+| R-005 | An opt-in security step accidentally becomes mandatory or active DAST hits an unsafe target | Low | Critical | Product owner | Default profile disabled/advisory; separate workflow; require target allowlisting and typed approval for active DAST; add negative safety tests |
+
+## Dependencies and assumptions
+
+- G1, G2, and G3 were approved after CR-002. Implementation proceeds one task at a time with
+  verification evidence recorded in the tracker.
+- Framework repo already has a Python test harness, governance CI and project scaffold. Reuse
+  them; do not duplicate them. This is a framework/tooling project, not a deployed product
+  service, so the walking skeleton is a local fixture scan rather than a cloud deployment.
+- The security workflow is optional and disabled by default; existing CI remains independent.
+- Selected portable tools and formats are in the proposed design ADRs; versions and terms are
+  validated and pinned during implementation.
+- DAST is restricted to explicitly authorized non-production targets. No external target is
+  scanned as part of this plan.
+- GitHub Issues sync improvements remain deferred until after this security capability.

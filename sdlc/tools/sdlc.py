@@ -772,6 +772,8 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
 
 def audit_issues(s: Store) -> list[str]:
     """Decisions in state must match a human decision in history.jsonl (catches hand-edited state)."""
+    from security_policy import SecurityPolicyError, audit_decisions, read_decision_state
+
     events = s.history()
     errors = []
     for gid in GATE_ORDER:
@@ -791,6 +793,12 @@ def audit_issues(s: Store) -> list[str]:
     for d in s.project["deployments"]:
         if d["status"] != "requested" and d["id"] not in approved_deploys:
             errors.append(f"{d['id']} is {d['status']} but history.jsonl has no human deploy approval.")
+    try:
+        decision_state = read_decision_state(s.dir / "security-decisions.json")
+    except SecurityPolicyError as exc:
+        errors.append(f"security decision state is invalid: {exc}")
+    else:
+        errors.extend(audit_decisions(decision_state, events))
     return errors
 
 
@@ -804,6 +812,149 @@ def cmd_validate(args) -> int:
     if not errors and not warnings:
         print("OK - state is consistent.")
     return 1 if errors else 0
+
+
+# -------------------------------------------------------------- security policy
+
+def _project_path(s: Store, path: str) -> Path:
+    value = Path(path)
+    return value if value.is_absolute() else s.root / value
+
+
+def _security_report_context(s: Store, report_path: str):
+    from security_policy import (
+        SecurityPolicyError,
+        audit_decisions,
+        read_decision_state,
+        read_sarif_file,
+    )
+
+    try:
+        report, report_sha256 = read_sarif_file(_project_path(s, report_path))
+        decisions = read_decision_state(s.dir / "security-decisions.json")
+    except SecurityPolicyError as exc:
+        raise SdlcError(str(exc)) from exc
+    audit_errors = audit_decisions(decisions, s.history())
+    if audit_errors:
+        raise SdlcError("; ".join(audit_errors))
+    return report, report_sha256, decisions
+
+
+def _load_profile(path: Path):
+    from security_profile import ProfileError, load_profile
+
+    try:
+        return load_profile(path)
+    except (OSError, ProfileError) as exc:
+        raise SdlcError(str(exc)) from exc
+
+
+def _require_enforcement_profile(s: Store, profile_path: str) -> None:
+    profile = _load_profile(_project_path(s, profile_path))
+    if not profile.enabled or profile.mode != "enforcement":
+        raise SdlcError(
+            "Human security decisions require an enabled profile with "
+            "security.mode set to enforcement."
+        )
+
+
+def _save_security_decision(s: Store, decisions: dict, decision: dict) -> None:
+    decisions["decisions"].append(decision)
+    s._save("security-decisions.json", decisions)
+    event = (
+        "security-risk-decision"
+        if decision["kind"] == "risk-acceptance"
+        else "security-incomplete-ack"
+    )
+    s.log(event, decision=decision)
+
+
+def cmd_security_decision_record(args) -> int:
+    from security_policy import (
+        SecurityPolicyError,
+        confirmation_phrase,
+        new_risk_decision,
+    )
+
+    s = open_store(args)
+    _require_enforcement_profile(s, args.profile)
+    report, _, decisions = _security_report_context(s, args.report)
+    try:
+        decision = new_risk_decision(
+            report=report,
+            decision_id=next_id(decisions["decisions"], "SD"),
+            finding_id=args.finding,
+            owner=args.owner,
+            rationale=args.rationale,
+            mitigation=args.mitigation,
+            approver=args.by,
+            expires_on=args.expires,
+            recorded_at=now(),
+        )
+    except SecurityPolicyError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(
+        f"Risk acceptance: {decision['severity'].title()} finding "
+        f"{decision['finding_id']}; owner {decision['owner']}; "
+        f"expires {decision['expires_on']}; approver {decision['approver']}."
+    )
+    confirm_human(confirmation_phrase("risk", decision["finding_id"]))
+    _save_security_decision(s, decisions, decision)
+    print(f"Recorded {decision['id']} in .sdlc/security-decisions.json and history.jsonl.")
+    return 0
+
+
+def cmd_security_decision_acknowledge_incomplete(args) -> int:
+    from security_policy import (
+        SecurityPolicyError,
+        confirmation_phrase,
+        new_incomplete_ack,
+    )
+
+    s = open_store(args)
+    _require_enforcement_profile(s, args.profile)
+    report, report_sha256, decisions = _security_report_context(s, args.report)
+    try:
+        decision = new_incomplete_ack(
+            report=report,
+            decision_id=next_id(decisions["decisions"], "SD"),
+            report_sha256=report_sha256,
+            owner=args.owner,
+            rationale=args.rationale,
+            approver=args.by,
+            recorded_at=now(),
+        )
+    except SecurityPolicyError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(
+        f"Acknowledging incomplete run {decision['run_id']!r} for this exact report only. "
+        "The scan status remains incomplete."
+    )
+    confirm_human(confirmation_phrase("incomplete", decision["run_id"]))
+    _save_security_decision(s, decisions, decision)
+    print(f"Recorded {decision['id']} in .sdlc/security-decisions.json and history.jsonl.")
+    return 0
+
+
+def cmd_security_policy_check(args) -> int:
+    from security_policy import SecurityPolicyError, evaluate_policy
+
+    s = open_store(args)
+    profile = _load_profile(_project_path(s, args.profile))
+    report, report_sha256, decisions = _security_report_context(s, args.report)
+    try:
+        result = evaluate_policy(
+            enabled=profile.enabled,
+            mode=profile.mode,
+            report=report,
+            decisions=decisions,
+            report_sha256=report_sha256,
+        )
+    except SecurityPolicyError as exc:
+        raise SdlcError(str(exc)) from exc
+    for message in result.messages:
+        print(message)
+    return result.exit_code
 
 
 # ------------------------------------------------------------------------ cli
@@ -917,6 +1068,38 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("validate", help="Check state consistency; exit 1 on errors")
     p.set_defaults(func=cmd_validate)
+
+    security = sub.add_parser("security", help="Security policy and human risk decisions")
+    security_sub = security.add_subparsers(dest="security_command", required=True)
+    decision = security_sub.add_parser("decision", help="Record a human security decision")
+    decision_sub = decision.add_subparsers(dest="decision_command", required=True)
+    p = decision_sub.add_parser("record", help="Accept a specific High/Critical finding")
+    p.add_argument("--profile", required=True, help="Enforcement profile YAML path")
+    p.add_argument("--report", required=True, help="SARIF report containing the finding")
+    p.add_argument("--finding", required=True, help="Normalized finding fingerprint")
+    p.add_argument("--owner", required=True)
+    p.add_argument("--rationale", required=True)
+    p.add_argument("--mitigation", required=True)
+    p.add_argument("--expires", required=True, help="Expiry date (YYYY-MM-DD)")
+    p.add_argument("--by", required=True, help="Human approver")
+    p.set_defaults(func=cmd_security_decision_record)
+    p = decision_sub.add_parser(
+        "acknowledge-incomplete",
+        help="Acknowledge an incomplete scan for one exact report",
+    )
+    p.add_argument("--profile", required=True, help="Enforcement profile YAML path")
+    p.add_argument("--report", required=True, help="Incomplete SARIF report")
+    p.add_argument("--owner", required=True)
+    p.add_argument("--rationale", required=True)
+    p.add_argument("--by", required=True, help="Human approver")
+    p.set_defaults(func=cmd_security_decision_acknowledge_incomplete)
+
+    policy = security_sub.add_parser("policy", help="Evaluate configured security policy")
+    policy_sub = policy.add_subparsers(dest="policy_command", required=True)
+    p = policy_sub.add_parser("check", help="Check a SARIF report against the profile")
+    p.add_argument("--profile", required=True, help="Security profile YAML path")
+    p.add_argument("--report", required=True, help="SARIF report path")
+    p.set_defaults(func=cmd_security_policy_check)
     return parser
 
 

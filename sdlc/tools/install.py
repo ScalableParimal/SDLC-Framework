@@ -25,10 +25,19 @@ MANIFEST = [
     ".github/agents/sdlc.agent.md",
     ".github/prompts",
     ".github/workflows/sdlc-governance.yml",
+    ".github/workflows/security-scan.yml",
+    "security",
     "sdlc",
     "requirements/README.md",
 ]
-GITIGNORE_LINES = ["__pycache__/", "*.pyc", ".sdlc/*.tmp", ".env", ".env.*"]
+GITIGNORE_LINES = [
+    "__pycache__/",
+    "*.pyc",
+    ".sdlc/*.tmp",
+    ".env",
+    ".env.*",
+    "security-output/",
+]
 SKIP_PARTS = {"__pycache__"}
 
 

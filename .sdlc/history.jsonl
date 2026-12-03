@@ -1,0 +1,118 @@
+{"at": "2026-12-03T12:54:55+00:00", "event": "init", "name": "Agentic SDLC Framework", "sources": ["requirements/security-testing.md"]}
+{"at": "2026-12-03T12:59:03+00:00", "event": "req-add", "id": "REQ-001", "title": "Provide guided security testing workflow"}
+{"at": "2026-12-03T12:59:03+00:00", "event": "req-add", "id": "REQ-002", "title": "Run applicable security scanners"}
+{"at": "2026-12-03T12:59:03+00:00", "event": "req-add", "id": "REQ-003", "title": "Support initial project stacks"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-004", "title": "Limit DAST to authorized non-production targets"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-005", "title": "Produce security reports and SBOM"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-006", "title": "Report standards coverage and provenance"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-007", "title": "Enforce security CI policy"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-008", "title": "Protect security data"}
+{"at": "2026-12-03T12:59:04+00:00", "event": "req-add", "id": "REQ-009", "title": "Report scan limitations honestly"}
+{"at": "2026-12-03T12:59:05+00:00", "event": "phase", "old": "intake", "new": "requirements"}
+{"at": "2026-12-03T13:00:38+00:00", "event": "gate-request", "gate": "G1", "artifacts": ["docs/requirements/srs.md", "docs/requirements/open-questions.md"], "summary": "9 must-have security requirements; ASVS v5 Level 2; 3 stack families; SARIF, Markdown, CycloneDX; authorized non-production DAST"}
+{"at": "2026-12-03T13:05:21+00:00", "event": "gate-approve", "gate": "G1", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T13:16:59+00:00", "event": "req-update", "id": "REQ-007", "fields": ["status"]}
+{"at": "2026-12-03T13:16:59+00:00", "event": "req-add", "id": "REQ-010", "title": "Make security testing opt-in and advisory by default"}
+{"at": "2026-12-03T13:17:16+00:00", "event": "gate-request", "gate": "G1", "artifacts": ["docs/requirements/srs.md", "docs/requirements/open-questions.md", "docs/requirements/changes/CR-001-optional-security-testing.md"], "summary": "CR-001 changes security scans to opt-in/advisory by default; REQ-007 retired, REQ-010 added"}
+{"at": "2026-12-03T13:18:09+00:00", "event": "gate-approve", "gate": "G1", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T13:24:39+00:00", "event": "phase", "old": "requirements", "new": "design"}
+{"at": "2026-12-03T13:25:15+00:00", "event": "gate-request", "gate": "G2", "artifacts": ["docs/design/architecture.md", "docs/adr/ADR-001-portable-security-scanner-adapters.md", "docs/adr/ADR-002-opt-in-advisory-security-policy.md", "docs/adr/ADR-003-private-security-artifacts.md", "docs/requirements/open-questions.md"], "summary": "Opt-in advisory security architecture: portable scanner adapters, expiring human risk decisions, authorized non-production DAST, private reports"}
+{"at": "2026-12-03T13:26:29+00:00", "event": "gate-approve", "gate": "G2", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T13:31:53+00:00", "event": "phase", "old": "design", "new": "planning"}
+{"at": "2026-12-03T13:31:54+00:00", "event": "task-add", "id": "T-001", "title": "Security profile schema and opt-in validation"}
+{"at": "2026-12-03T13:31:54+00:00", "event": "task-add", "id": "T-002", "title": "Scanner adapter interface and stack detection"}
+{"at": "2026-12-03T13:31:54+00:00", "event": "task-add", "id": "T-003", "title": "SAST profiles and .NET coverage handling"}
+{"at": "2026-12-03T13:31:54+00:00", "event": "task-add", "id": "T-004", "title": "Trivy SCA, IaC, container and CycloneDX integration"}
+{"at": "2026-12-03T13:31:54+00:00", "event": "task-add", "id": "T-005", "title": "Gitleaks secret scanning and redaction"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-006", "title": "Normalized findings, SARIF, Markdown and ASVS coverage"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-007", "title": "Safe OWASP ZAP DAST modes"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-008", "title": "Optional enforcement and human risk-decision CLI"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-009", "title": "Optional CI workflow and private artifact handling"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-010", "title": "Copilot security workflow and project documentation"}
+{"at": "2026-12-03T13:31:55+00:00", "event": "task-add", "id": "T-011", "title": "Profile, advisory policy and risk-decision tests"}
+{"at": "2026-12-03T13:31:56+00:00", "event": "task-add", "id": "T-012", "title": "Scanner fixtures, format schemas and redaction tests"}
+{"at": "2026-12-03T13:31:56+00:00", "event": "task-add", "id": "T-013", "title": "DAST boundary and CI behavior tests"}
+{"at": "2026-12-03T13:31:56+00:00", "event": "task-add", "id": "T-014", "title": "End-to-end fixture run and release evidence"}
+{"at": "2026-12-03T13:39:16+00:00", "event": "task-update", "id": "T-001", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:16+00:00", "event": "task-update", "id": "T-002", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:16+00:00", "event": "task-update", "id": "T-003", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:16+00:00", "event": "task-update", "id": "T-004", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:17+00:00", "event": "task-update", "id": "T-005", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:17+00:00", "event": "task-update", "id": "T-006", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:17+00:00", "event": "task-update", "id": "T-007", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:17+00:00", "event": "task-update", "id": "T-008", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:17+00:00", "event": "task-update", "id": "T-009", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-update", "id": "T-010", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-update", "id": "T-011", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-update", "id": "T-012", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-update", "id": "T-013", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-update", "id": "T-014", "status": "cancelled", "evidence": []}
+{"at": "2026-12-03T13:39:18+00:00", "event": "task-add", "id": "T-015", "title": "Security profile schema and opt-in validation"}
+{"at": "2026-12-03T13:39:19+00:00", "event": "task-add", "id": "T-016", "title": "Scanner adapter interface and stack detection"}
+{"at": "2026-12-03T13:39:19+00:00", "event": "task-add", "id": "T-017", "title": "SAST profiles and .NET coverage handling"}
+{"at": "2026-12-03T13:39:19+00:00", "event": "task-add", "id": "T-018", "title": "Trivy SCA, IaC, container and CycloneDX integration"}
+{"at": "2026-12-03T13:39:19+00:00", "event": "task-add", "id": "T-019", "title": "Gitleaks secret scanning and redaction"}
+{"at": "2026-12-03T13:39:19+00:00", "event": "task-add", "id": "T-020", "title": "Normalized findings, SARIF, Markdown and ASVS coverage"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-021", "title": "Safe OWASP ZAP DAST modes"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-022", "title": "Optional enforcement and human risk-decision CLI"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-023", "title": "Optional CI workflow and private artifact handling"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-024", "title": "Copilot security workflow and project documentation"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-025", "title": "Profile, advisory policy and risk-decision tests"}
+{"at": "2026-12-03T13:39:20+00:00", "event": "task-add", "id": "T-026", "title": "Scanner fixtures, format schemas and redaction tests"}
+{"at": "2026-12-03T13:39:21+00:00", "event": "task-add", "id": "T-027", "title": "DAST boundary and CI behavior tests"}
+{"at": "2026-12-03T13:39:21+00:00", "event": "task-add", "id": "T-028", "title": "End-to-end fixture run and release evidence"}
+{"at": "2026-12-03T13:41:58+00:00", "event": "gate-request", "gate": "G1", "artifacts": ["docs/requirements/srs.md", "docs/requirements/changes/CR-002-requirement-id-alignment.md"], "summary": "Align REQ-003 through REQ-006 in the SRS with the tracker register; no scope change."}
+{"at": "2026-12-03T14:27:53+00:00", "event": "gate-approve", "gate": "G1", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T14:29:03+00:00", "event": "gate-request", "gate": "G2", "artifacts": ["docs/design/architecture.md", "docs/adr/ADR-001-portable-security-scanner-adapters.md", "docs/adr/ADR-002-opt-in-advisory-security-policy.md", "docs/adr/ADR-003-private-security-artifacts.md", "docs/requirements/changes/CR-002-requirement-id-alignment.md"], "summary": "Re-review corrected requirement ID references across the approved security design; no architecture behavior change."}
+{"at": "2026-12-03T14:29:52+00:00", "event": "phase", "old": "planning", "new": "design"}
+{"at": "2026-12-03T14:30:26+00:00", "event": "gate-approve", "gate": "G2", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T14:31:43+00:00", "event": "phase", "old": "design", "new": "planning"}
+{"at": "2026-12-03T14:32:41+00:00", "event": "gate-request", "gate": "G3", "artifacts": ["docs/plan/delivery-plan.md", "docs/pm/traceability.md"], "summary": "14 active tasks across 5 one-week iterations; 21 estimated person-days; 12-day critical path."}
+{"at": "2026-12-03T14:33:49+00:00", "event": "gate-approve", "gate": "G3", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-03T14:35:21+00:00", "event": "phase", "old": "planning", "new": "implementation"}
+{"at": "2026-12-03T14:35:21+00:00", "event": "task-update", "id": "T-015", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T14:41:17+00:00", "event": "task-update", "id": "T-015", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 21 passed; python sdlc/tools/sdlc.py validate: OK"]}
+{"at": "2026-12-03T14:42:18+00:00", "event": "task-update", "id": "T-015", "status": "done", "evidence": ["User review accepted; python -m unittest discover -s sdlc/tools -v: 21 passed; python sdlc/tools/sdlc.py validate: OK"]}
+{"at": "2026-12-03T14:59:23+00:00", "event": "task-update", "id": "T-016", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T15:02:37+00:00", "event": "task-update", "id": "T-016", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 31 passed; python sdlc/tools/sdlc.py validate: OK"]}
+{"at": "2026-12-03T15:03:09+00:00", "event": "task-update", "id": "T-016", "status": "done", "evidence": ["User review accepted; python -m unittest discover -s sdlc/tools -v: 31 passed; python sdlc/tools/sdlc.py validate: OK"]}
+{"at": "2026-12-03T15:03:09+00:00", "event": "task-update", "id": "T-017", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T15:46:38+00:00", "event": "task-update", "id": "T-017", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 37 passed; python sdlc/tools/sdlc.py validate: OK; pinned Semgrep rules fetch smoke check verified a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2; git diff --check: clean; Ruff unavailable."]}
+{"at": "2026-12-03T15:47:34+00:00", "event": "task-update", "id": "T-017", "status": "done", "evidence": []}
+{"at": "2026-12-03T15:48:05+00:00", "event": "task-update", "id": "T-018", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T15:52:38+00:00", "event": "task-update", "id": "T-018", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 42 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; sparse checkout verified pinned Semgrep commit and selected directories; Trivy CLI not installed or executed; Ruff unavailable."]}
+{"at": "2026-12-03T15:53:05+00:00", "event": "task-update", "id": "T-018", "status": "done", "evidence": []}
+{"at": "2026-12-03T15:55:38+00:00", "event": "task-update", "id": "T-019", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T15:56:21+00:00", "event": "task-update", "id": "T-019", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 45 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; Gitleaks redaction/report behavior verified against official CLI/source docs; Gitleaks CLI not installed or executed; Ruff unavailable."]}
+{"at": "2026-12-03T15:57:14+00:00", "event": "task-update", "id": "T-019", "status": "done", "evidence": []}
+{"at": "2026-12-03T15:57:46+00:00", "event": "task-update", "id": "T-020", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T16:11:36+00:00", "event": "task-update", "id": "T-020", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 64 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_findings.py sdlc/tools/security_reporting.py: OK; git diff --check: clean; Python source whitespace/ASCII/line-length check: clean"]}
+{"at": "2026-12-03T16:12:44+00:00", "event": "task-update", "id": "T-020", "status": "done", "evidence": []}
+{"at": "2026-12-03T16:14:26+00:00", "event": "task-update", "id": "T-021", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T16:23:48+00:00", "event": "task-update", "id": "T-021", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 69 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_adapters.py sdlc/tools/security_dast.py sdlc/tools/test_security_dast.py: OK; git diff --check: clean; DAST Python formatting check: clean; no Docker/ZAP scan executed"]}
+{"at": "2026-12-03T16:24:31+00:00", "event": "task-update", "id": "T-021", "status": "done", "evidence": []}
+{"at": "2026-12-03T16:25:35+00:00", "event": "task-update", "id": "T-022", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T16:36:02+00:00", "event": "task-update", "id": "T-022", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 80 tests passed", "python sdlc/tools/sdlc.py validate: OK - state is consistent", "python -m py_compile sdlc/tools/security_policy.py sdlc/tools/sdlc.py sdlc/tools/test_security_policy.py sdlc/tools/test_sdlc.py: passed", "git diff --check: clean"]}
+{"at": "2026-12-03T16:36:50+00:00", "event": "task-update", "id": "T-022", "status": "done", "evidence": []}
+{"at": "2026-12-03T16:38:12+00:00", "event": "task-update", "id": "T-023", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T16:53:42+00:00", "event": "task-update", "id": "T-023", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 87 tests passed; python sdlc/tools/sdlc.py validate: OK; python -m py_compile sdlc/tools/security_ci.py sdlc/tools/security_findings.py sdlc/tools/security_dast.py sdlc/tools/test_security_ci.py sdlc/tools/test_security_findings.py: OK; git diff --check: clean; no real scanners or targets executed"]}
+{"at": "2026-12-03T16:55:16+00:00", "event": "task-update", "id": "T-023", "status": "review", "evidence": ["Initial package-form unittest invocation failed to resolve local imports; corrected with python -m unittest discover -s sdlc/tools -v: 87 tests passed; python sdlc/tools/sdlc.py validate: OK; py_compile changed security modules: OK; git diff --check: clean; fake runner only, no real scanners or targets executed"]}
+{"at": "2026-12-03T16:57:47+00:00", "event": "task-update", "id": "T-023", "status": "done", "evidence": []}
+{"at": "2026-12-03T16:57:47+00:00", "event": "task-update", "id": "T-024", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T17:01:34+00:00", "event": "task-update", "id": "T-024", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 87 tests passed; python -m unittest discover -s sdlc/tools -p test_install.py -v: 3 passed; python sdlc/tools/sdlc.py validate: OK; Markdown links and whitespace check: OK; git diff --check: clean; no scanners or targets executed"]}
+{"at": "2026-12-03T17:02:35+00:00", "event": "task-update", "id": "T-024", "status": "done", "evidence": []}
+{"at": "2026-12-03T17:02:35+00:00", "event": "task-update", "id": "T-025", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T17:04:01+00:00", "event": "task-update", "id": "T-025", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -v: 89 tests passed; targeted test_security_policy.py: 8 passed, test_security_profile.py: 8 passed, test_sdlc.py: 15 passed; python sdlc/tools/sdlc.py validate: OK; py_compile changed modules: OK; git diff --check: clean"]}
+{"at": "2026-12-03T17:04:50+00:00", "event": "task-update", "id": "T-025", "status": "done", "evidence": []}
+{"at": "2026-12-03T17:04:50+00:00", "event": "task-update", "id": "T-026", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T17:18:13+00:00", "event": "task-update", "id": "T-026", "status": "review", "evidence": ["python -m unittest discover -s sdlc\\tools -v: 92 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_schemas.py sdlc\\tools\\test_install.py: exit 0; git diff --check: clean"]}
+{"at": "2026-12-03T17:19:05+00:00", "event": "task-update", "id": "T-026", "status": "done", "evidence": []}
+{"at": "2026-12-03T17:21:09+00:00", "event": "task-update", "id": "T-027", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T17:21:50+00:00", "event": "task-update", "id": "T-027", "status": "review", "evidence": ["python -m unittest discover -s sdlc\\tools -p test_security_dast.py -v: 6 tests passed; python -m unittest discover -s sdlc\\tools -p test_security_ci.py -v: 7 tests passed; python -m unittest discover -s sdlc\\tools -v: 94 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_dast.py sdlc\\tools\\test_security_ci.py: exit 0; git diff --check: clean"]}
+{"at": "2026-12-03T17:22:08+00:00", "event": "task-update", "id": "T-027", "status": "done", "evidence": []}
+{"at": "2026-12-03T17:24:40+00:00", "event": "task-update", "id": "T-028", "status": "in-progress", "evidence": []}
+{"at": "2026-12-03T17:25:55+00:00", "event": "task-update", "id": "T-028", "status": "review", "evidence": ["python -m unittest discover -s sdlc\\tools -p test_security_ci.py -v: 8 tests passed; python -m unittest discover -s sdlc\\tools -v: 95 tests passed; python sdlc\\tools\\sdlc.py validate: OK; python -m py_compile sdlc\\tools\\test_security_ci.py: exit 0; git diff --check: clean. The end-to-end fixture test uses a fake command runner; no scanner binary or external target was invoked."]}
+{"at": "2026-12-03T17:26:44+00:00", "event": "task-update", "id": "T-028", "status": "done", "evidence": []}
+{"at": "2026-12-03T17:30:59+00:00", "event": "phase", "old": "implementation", "new": "testing"}
+{"at": "2026-12-03T17:32:42+00:00", "event": "task-update", "id": "T-028", "status": "done", "evidence": ["Fixture end-to-end used FakeCommandRunner; no scanner binary or external DAST target was invoked. python -m unittest discover -s sdlc\\tools -v: 95 passed, 0 failed, 0 skipped. python sdlc\\tools\\sdlc.py validate: OK. Test report: docs/test/test-report-unreleased.md. Traceability: 9/9 active must requirements covered. git diff --check: clean."]}
+{"at": "2026-12-03T17:34:17+00:00", "event": "phase", "old": "testing", "new": "review"}
