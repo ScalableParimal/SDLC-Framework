@@ -16,7 +16,10 @@ Environment: Windows, Python 3.14.7 and Python 3.12.10
 
 Additional local verification: `python sdlc/tools/sdlc.py validate` and
 `py -3.12 sdlc/tools/sdlc.py validate` returned `OK`; `git diff --check` was clean.
-The GitHub-hosted governance workflow has not been run against this candidate.
+The [GitHub-hosted governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47167590203)
+completed successfully on candidate commit
+`54683373d526dd81fe825c623ac9b965b2bb330b`. The Ubuntu job used Python 3.12.16; its 95-test
+tracker self-test, state validation, and traceability summary steps all succeeded.
 
 The fixture-backed end-to-end case uses a fake command runner. No scanner binaries or external
 DAST targets were invoked. Synthetic scanner data includes a canary value to verify that raw
