@@ -1,0 +1,36 @@
+# Workflow: design (G2)
+
+Precondition: `python sdlc/tools/sdlc.py gate check G1` exits 0.
+
+1. **Constraints first.** Confirm with the user, offering recommended defaults:
+   - the language or framework
+   - hosting or deployment target (local, container, cloud provider)
+   - the data store
+   - authentication
+   - CI system
+   - team skills
+
+   Ask only about what the SRS does not already fix.
+2. **Options.** For each significant decision, present 2–3 options. Give the trade-offs
+   (cost, complexity, fit to non-functional requirements) and a recommendation. Let the user choose.
+3. **ADRs.** Record each decision in `docs/adr/ADR-NNN-<slug>.md` using
+   [`templates/adr.md`](../templates/adr.md).
+4. **Architecture.** Write `docs/design/architecture.md` from
+   [`templates/architecture.md`](../templates/architecture.md). Include:
+   - context and container diagrams (Mermaid)
+   - components mapped to REQ IDs
+   - the data model
+   - the API or interface outline
+   - the security and threat notes
+   - how each non-functional requirement is met
+   - the test strategy outline
+5. **Self-check.** Make sure every *must* requirement maps to at least one component. List any
+   requirement the design cannot meet as a risk.
+6. **Gate.** Summarize the design and ask before requesting the gate:
+
+   ```
+   python sdlc/tools/sdlc.py gate request G2 --artifact docs/design/architecture.md --summary "<style>, <stack>, <n> ADRs"
+   ```
+
+   The human approves with `gate approve G2 --by "<name>"`. Then run `phase planning` and continue
+   with [plan.md](plan.md).

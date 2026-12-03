@@ -1,0 +1,28 @@
+# Workflow: implement (develop)
+
+Precondition: `gate check G3` exits 0.
+
+1. Pick the task. Use the one the user names, or else the first `todo` task whose dependencies
+   are done (`task list`). State which task you picked, its requirement IDs, and its acceptance criteria.
+2. Mark it started with `python sdlc/tools/sdlc.py task update T-00x --status in-progress`.
+3. Propose a short plan: the files to touch, the tests to add, and the risks. Wait for an OK if the
+   change is large (more than about 5 files, a new dependency, or a schema change). For small
+   changes, proceed.
+4. Write the tests first or alongside the code. Name the tests or tag them with the REQ ID, for
+   example `test_req_001_sign_in_success`.
+5. Implement following the architecture and ADRs. If you must deviate, stop and propose a new ADR.
+6. **Verify.** Run the build, the linter, and the relevant tests. Fix any failures. Quote the
+   commands and results.
+7. Record the evidence:
+
+   ```
+   python sdlc/tools/sdlc.py task update T-00x --status review --evidence "pytest -q: 24 passed; ruff: clean"
+   ```
+
+8. Show the diff summary and ask the user to review. When the user accepts, run
+   `task update T-00x --status done`. Suggest a commit message that references the task and
+   REQ IDs. Commit only if asked.
+9. Recommend the next task.
+
+If the user wants a different approach mid-task, update the plan and continue. Do not discard
+work without asking.

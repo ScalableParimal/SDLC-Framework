@@ -1,0 +1,22 @@
+# Workflow: fix (defect)
+
+1. **Report.** Collect the following:
+   - the symptoms
+   - steps to reproduce
+   - expected vs actual behavior
+   - the environment and version
+   - logs or screenshots
+   - the severity (critical, high, medium, low)
+
+   Write `docs/test/bugs/BUG-NNN-<slug>.md` from [`templates/bug-report.md`](../templates/bug-report.md).
+   Then run `python sdlc/tools/sdlc.py task add --type bug --title "BUG-NNN <summary>" --req <REQ if known>`.
+2. **Reproduce.** Write a failing automated test that reproduces the bug. Run it, and quote the
+   failure as evidence. If it cannot be reproduced, say so and ask for more information. Do not guess-fix.
+3. **Root cause.** Explain the cause and where it lives. Propose the fix and its blast radius.
+   Wait for an OK if the fix spans more than one component, or for any critical or high bug in production.
+4. **Fix.** Make the change. Run the new test, the related suite, and the linter, and quote the results.
+5. **Close out.**
+   - Record the evidence with `task update T-x --status review --evidence "..."`, then mark it done once the user accepts.
+   - Update the bug report with the root cause, the fix, and the regression test name.
+   - If the fix must ship to an already-deployed version, follow [review.md](review.md) and
+     [deploy.md](deploy.md) for a patch release.

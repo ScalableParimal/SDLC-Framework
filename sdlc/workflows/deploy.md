@@ -1,0 +1,40 @@
+# Workflow: deploy
+
+Precondition: `gate check G4` exits 0. Deployment is always human-approved, once per environment.
+
+1. **Confirm the target.** Ask for the environment (dev, staging, or production), the version, the
+   deployment method (from the ADRs), the required credentials (never ask the user to paste
+   secrets into chat), the maintenance window, and the rollback expectations.
+2. **Plan.** Write `docs/release/deployment-plan-<version>.md` from
+   [`templates/deployment-plan.md`](../templates/deployment-plan.md). Include:
+   - prerequisites
+   - exact commands or pipeline steps
+   - the smoke tests
+   - monitoring checks
+   - the rollback steps
+   - the communication plan
+
+   Also write `docs/release/release-notes-<version>.md` from
+   [`templates/release-notes.md`](../templates/release-notes.md).
+3. **Request approval:**
+
+   ```
+   python sdlc/tools/sdlc.py deploy request --env <env> --version <version> --plan docs/release/deployment-plan-<version>.md
+   ```
+
+   Ask the user to review the plan and run
+   `python sdlc/tools/sdlc.py deploy approve D-00x --by "<name>"` themselves.
+4. **Execute** only after `python sdlc/tools/sdlc.py deploy check D-00x` exits 0. Run the steps
+   exactly as planned and stop at the first failure. When a step fails, report it, propose a
+   rollback or fix, and wait for the user's decision.
+5. **Verify** by running the smoke tests and health checks, then record the outcome:
+
+   ```
+   python sdlc/tools/sdlc.py deploy record D-00x --result succeeded --evidence "smoke tests 6/6 passed; /health 200"
+   ```
+
+6. For production, after success, run `phase operations` and suggest a stakeholder update
+   through [docs.md](docs.md).
+
+Promote one environment at a time: dev → staging → production. Each environment gets its own
+deployment request and approval.

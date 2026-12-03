@@ -1,0 +1,39 @@
+# Workflow: review (code, design, release readiness → G4)
+
+Ask which kind of review the user wants. The default is **release readiness**.
+
+## Code review (any time)
+
+- Scope: the diff the user names, or `git diff` against the main branch.
+- Check:
+  - correctness against the acceptance criteria
+  - security (input validation, authentication, secrets, injection, dependency CVEs)
+  - error handling
+  - tests (present, meaningful, passing)
+  - performance hot spots
+  - consistency with the ADRs
+- Report only substantive findings, each with a severity (critical, high, medium, low),
+  a location, and a suggested fix. Do not report style nitpicks unless asked.
+- Write `docs/review/code-review-<date>.md` from [`templates/review-report.md`](../templates/review-report.md).
+
+## Release readiness (G4)
+
+Preconditions: every task is done or cancelled (`task list`), and a current test report exists.
+
+1. Run `validate` and `trace --out docs/pm/traceability.md`.
+2. Check:
+   - every *must* requirement is covered and verified
+   - the test exit criteria are met
+   - there are no open critical or high review findings
+   - the docs are updated
+   - the version and changelog are ready
+3. Write `docs/review/review-<version>.md` with a clear recommendation of **Go** or **No-go**,
+   giving the reasons and any accepted risks.
+4. If the recommendation is Go and the user agrees:
+
+   ```
+   python sdlc/tools/sdlc.py gate request G4 --artifact docs/review/review-<version>.md --artifact docs/test/test-report-<version>.md --summary "v<version> release readiness: Go"
+   ```
+
+   The human approves with `gate approve G4 --by "<name>"`. Then run `phase release` and
+   continue with [deploy.md](deploy.md).
