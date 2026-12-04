@@ -42,10 +42,10 @@ No separate BUG IDs are included in this candidate.
 
 ## Known issues
 
-- Hosted governance CI and a live stakeholder intake/proposal walkthrough are not yet verified.
-  Complete both before tagging or publishing this candidate.
-- Automated and local checks do not replace stakeholder review or authorize release publication.
-- The current local candidate is uncommitted; these notes do not indicate that a release exists.
+- Automated checks and standards alignment do not replace project-specific stakeholder review,
+  privacy/legal review, or a claim of certification.
+- Project-specific technology, hosting, estimates, and policy decisions remain subject to the
+  approved requirements, architecture, and plan for each adopting project.
 
 ## Upgrade / migration notes
 
