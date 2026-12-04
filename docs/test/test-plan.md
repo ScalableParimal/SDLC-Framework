@@ -1,11 +1,12 @@
-# Test plan - Agentic SDLC Framework security capability
+# Test plan - Agentic SDLC Framework
 
 ## Scope and objectives
 
 Verify the opt-in security workflow, scanner adapters and normalization, report and SBOM
 generation, redaction, DAST boundaries, advisory policy, and honest coverage reporting. This
-plan covers the security capability introduced by the approved security-testing requirements.
-It does not certify the application or verify live scanner behavior against an external target.
+plan also verifies framework documentation currency: every Copilot prompt has a README command
+row, and user-facing changes are covered by the documentation workflow. It does not certify the
+application or verify live scanner behavior against an external target.
 
 ## Test levels
 
@@ -24,6 +25,8 @@ It does not certify the application or verify live scanner behavior against an e
 - Run the suite with `python -m unittest discover -s sdlc/tools -v`.
 - Synthetic inputs are in `security/fixtures/scanner-outputs.json` and contain the
   `SENSITIVE-CANARY` marker to check redaction.
+- README drift tests inspect the repository prompt files and use a temporary README to verify
+  that a missing command is reported by name.
 - Tests use temporary directories and fake command runners. No scanner binaries, production
   data, or external DAST targets are used by the automated suite.
 
@@ -39,6 +42,8 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 - All active must-requirement acceptance tests pass.
 - 100% of active must requirements are covered in the traceability matrix.
 - No open Critical or High defects are recorded in the SDLC tracker.
+- README and changelog coverage for user-facing changes is checked as part of implementation
+  and release review; the prompt-to-README command mapping is tested automatically.
 - No separate numeric line/branch code-coverage gate applies to this initial release; no
   coverage instrumentation or threshold is configured.
 - The test report lists all failures and skips and states the limits of fixture-based testing.
@@ -56,3 +61,6 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-008 | `test_req_008_*` in `test_security_findings.py`, `test_security_gitleaks.py`, and `test_security_reporting.py`; fixture redaction in `test_security_ci.py` | Unit, integration, end-to-end | Yes |
 | REQ-009 | Incomplete and coverage-gap tests in `test_security_findings.py` and `test_security_reporting.py`; end-to-end disclaimer and redaction test in `test_security_ci.py` | Unit, integration, end-to-end | Yes |
 | REQ-010 | `test_req_010_*` in `test_security_profile.py`, `test_security_adapters.py`, `test_security_policy.py`, `test_security_ci.py`, and `test_sdlc.py` | Unit, integration | Yes |
+| REQ-011 | Review README command table, security-scanning section, and changelog link against the requirement | Documentation review | Manual |
+| REQ-012 | `test_req_012_every_prompt_has_readme_row`; `test_req_012_missing_row_is_reported_by_name` in `test_docs.py` | Unit | Yes |
+| REQ-013 | Review implement, planning definition-of-done, and release-review workflow instructions against the requirement | Workflow review | Manual |

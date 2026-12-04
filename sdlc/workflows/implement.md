@@ -13,17 +13,22 @@ Precondition: `gate check G3` exits 0.
 5. Implement following the architecture and ADRs. If you must deviate, stop and propose a new ADR.
 6. **Verify.** Run the build, the linter, and the relevant tests. Fix any failures. Quote the
    commands and results.
-7. Record the evidence:
+7. **Update user-facing docs.** If the task adds or changes something users see (a feature,
+   command, CLI option, configuration, API, or behaviour), update the project's `README.md`
+   (and the user guide, if one exists) and add an entry under the unreleased version in
+   `CHANGELOG.md` (create it if missing). If no update is needed, say why. A task that adds
+   or changes a user-facing feature is not ready for review until this is done.
+8. Record the evidence, including the docs outcome:
 
    ```
-   python sdlc/tools/sdlc.py task update T-00x --status review --evidence "pytest -q: 24 passed; ruff: clean"
+   python sdlc/tools/sdlc.py task update T-00x --status review --evidence "pytest -q: 24 passed; ruff: clean; docs: README + CHANGELOG updated"
    ```
 
-8. Show the diff summary and ask the user to review. When the user accepts, run
+9. Show the diff summary and ask the user to review. When the user accepts, run
    `task update T-00x --status done`. Suggest a commit message that references the task and
    REQ IDs, plus `Closes #<issue>` if the task has a GitHub issue (`task list` shows it). Commit only if asked.
    If the backlog is mirrored to GitHub Issues, offer to run `issues sync`.
-9. Recommend the next task.
+10. Recommend the next task.
 
 If the user wants a different approach mid-task, update the plan and continue. Do not discard
 work without asking.

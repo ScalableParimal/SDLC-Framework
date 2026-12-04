@@ -11,6 +11,7 @@ Status: Approved (G3, 2026-12-03) · Schedule: approval-based; no fixed ship dat
 | M2 — Scanner adapters and report | REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-008, REQ-009 | After M1, Iteration 2 | Scanner results normalized; SARIF/Markdown and CycloneDX artifacts validated; secrets redacted; unsupported coverage visible |
 | M3 — Human decisions and CI integration | REQ-001, REQ-004, REQ-008, REQ-010 | After M2, Iterations 3–5 | Advisory mode is non-blocking; optional enforcement has auditable human override; DAST is opt-in and authorized; private artifacts work |
 | M4 — Release readiness | All active REQs and NFRs | After M3 | Focused tests and schema checks pass; security report and traceability are reviewed; no unsupported assurance claims; G4 requested |
+| M5 — Framework guide currency ([CR-003](../requirements/changes/CR-003-framework-docs-currency.md)) | REQ-011, REQ-012, REQ-013 | After G1 and G3 re-approval, Iteration 6 | README lists every command and security scanning; drift check runs in CI; implement and review workflows require docs updates; test and review re-run for R1.0 |
 
 ## Iterations
 
@@ -24,6 +25,7 @@ One iteration is one week; dates are intentionally not invented.
 | 3 — Safe DAST and decisions | 5 days | T-021, T-022, T-025 | DAST authorization boundary, optional enforcement, expiring human risk records, and policy tests |
 | 4 — CI, docs, and report validation | 5 days | T-023, T-024, T-026 | Optional private CI artifacts, user docs, scanner/report integration fixtures, schema validation, and redaction tests |
 | 5 — Safety and end-to-end validation | 2 days | T-027, T-028 | DAST boundary and CI behavior tests, end-to-end fixture run, and release review evidence |
+| 6 — Framework guide currency | 0.5 day | T-029, T-030, T-031 | README complete; drift test passes locally and in CI; workflow rule added |
 
 ## Team and roles
 
@@ -40,6 +42,8 @@ One iteration is one week; dates are intentionally not invented.
 - The relevant tests, build, lint, and schema validators are run and their commands/results
   recorded.
 - Documentation and scanner coverage limitations are updated.
+- A task that adds or changes a user-facing framework feature updates `README.md` and
+  `CHANGELOG.md`, or records why no update is needed (REQ-013).
 - When security is enabled, findings and incomplete checks are reported and reviewed.
   Findings do not block completion in advisory mode; enforcement and human risk decisions
   follow the approved policy.
@@ -65,6 +69,9 @@ One iteration is one week; dates are intentionally not invented.
 | T-026 Scanner fixtures, format schemas and redaction tests | test | REQ-002, REQ-005, REQ-006, REQ-008, REQ-009 | 2d | T-017, T-018, T-019, T-020 |
 | T-027 DAST boundary and CI behavior tests | test | REQ-004, REQ-010 | 1d | T-021, T-023 |
 | T-028 End-to-end fixture run and release evidence | test | REQ-001, REQ-009, REQ-010 | 1d | T-024, T-025, T-026, T-027 |
+| T-029 Update README with /sdlc-security, security scanning section and changelog link | doc | REQ-011 | 1h | — |
+| T-030 Add README/prompt drift check to the framework test suite | test | REQ-012 | 1h | T-029 |
+| T-031 Add README and changelog update rule to implement and review workflows | change | REQ-013 | 1h | — |
 
 ## Risk register
 

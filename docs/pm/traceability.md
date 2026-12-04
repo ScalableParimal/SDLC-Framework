@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-03T17:59:54+00:00 by `sdlc trace`.
+Generated 2026-12-04T05:31:54+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -13,3 +13,6 @@ Generated 2026-12-03T17:59:54+00:00 by `sdlc trace`.
 | REQ-008 Protect security data | must | baselined | T-005 (cancelled), T-009 (cancelled), T-019 (done), T-023 (done) | T-012 (cancelled), T-026 (done) | yes |
 | REQ-009 Report scan limitations honestly | must | baselined | T-006 (cancelled), T-010 (cancelled), T-020 (done), T-024 (done) | T-012 (cancelled), T-014 (cancelled), T-026 (done), T-028 (done) | yes |
 | REQ-010 Make security testing opt-in and advisory by default | must | baselined | T-001 (cancelled), T-008 (cancelled), T-009 (cancelled), T-015 (done), T-022 (done), T-023 (done) | T-011 (cancelled), T-013 (cancelled), T-014 (cancelled), T-025 (done), T-027 (done), T-028 (done) | yes |
+| REQ-011 Keep the framework user guide complete | must | baselined | T-029 (done) | - | yes |
+| REQ-012 Detect user-guide drift automatically | must | baselined | - | T-030 (done) | yes |
+| REQ-013 Include docs in the definition of done | must | baselined | T-031 (done) | - | yes |

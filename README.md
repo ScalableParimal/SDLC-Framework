@@ -45,6 +45,7 @@ Run `python sdlc/tools/sdlc.py status` at any time to see where you are and what
 
 ## Workflows (Copilot slash commands)
 
+<!-- sdlc-framework:command-table (sdlc/tools/test_docs.py checks every .github/prompts file has a row) -->
 | Command | Use it to |
 |---|---|
 | `/sdlc-start` | Resume, see status, or choose what to do |
@@ -59,8 +60,26 @@ Run `python sdlc/tools/sdlc.py status` at any time to see where you are and what
 | `/sdlc-fix` | Report, reproduce, fix and regression-test a defect |
 | `/sdlc-status` | Write status reports, update the backlog, review risks |
 | `/sdlc-docs` | Create a BRD, business case, user guide or stakeholder update |
+| `/sdlc-security` | Review the security profile and, only if you opt in, run security scans |
 
 Phases, gates and artifacts are described in [sdlc/core/lifecycle.md](sdlc/core/lifecycle.md).
+What changed in each version is recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## Optional security scanning
+
+Security scanning is **off by default** and **advisory** when enabled. It covers static
+analysis (Semgrep), dependency and container scanning with an SBOM (Trivy), secret detection
+(Gitleaks), and passive DAST (ZAP baseline) against an explicitly authorized non-production
+target only. Results are normalized SARIF and Markdown reports with CycloneDX SBOMs.
+
+1. Enable it in [security/security-profile.yml](security/security-profile.yml) (`security.enabled: true`).
+2. Validate the profile: `python sdlc/tools/security_ci.py --root . --profile security/security-profile.yml --preflight`
+3. Run `/sdlc-security`, or scan explicitly with `--opt-in` locally or through the manually
+   dispatched [Optional security scan](.github/workflows/security-scan.yml) workflow.
+
+Enforcement mode, risk acceptance and DAST rules are in [security/README.md](security/README.md)
+and [ADR-002](docs/adr/ADR-002-opt-in-advisory-security-policy.md). A clean scan is limited
+evidence, not a security certification.
 
 ## Tracker CLI
 
@@ -87,6 +106,9 @@ Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every deci
   - a gate or deployment was approved by editing `.sdlc/*.json` instead of a recorded human decision
   - a task is marked done without evidence
   - a must-have requirement has no task
+- **Security workflow.** [.github/workflows/security-scan.yml](.github/workflows/security-scan.yml)
+  runs only on manual dispatch, and only when the profile is enabled. See
+  [Optional security scanning](#optional-security-scanning).
 - **Project CI templates.** [sdlc/templates/ci/](sdlc/templates/ci/README.md) has Python, Node, .NET and
   Java/Maven pipelines. The planning workflow uses one of them for the first "Scaffold + CI" task.
 - **GitHub Issues.** `issues sync` creates one issue per open task, labelled `sdlc` and `sdlc:<type>`.
@@ -99,11 +121,12 @@ Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every deci
 
 ```
 AGENTS.md                 portable operating rules for any AI assistant
-.github/                  Copilot adapters (copilot-instructions.md, prompts/, agents/) + governance workflow
+.github/                  Copilot adapters (copilot-instructions.md, prompts/, agents/) + governance and security workflows
+security/                 opt-in security profile, schemas and scanner documentation
 sdlc/core/                lifecycle, gates, evidence policy
 sdlc/workflows/           one interactive workflow per SDLC activity
 sdlc/templates/           SRS, ADR, architecture, plan, test, review, deployment, CR, bug, BRD, CI pipelines, ...
-sdlc/tools/               tracker CLI (sdlc.py), installer (install.py) + tests
+sdlc/tools/               tracker CLI (sdlc.py), installer (install.py), security tools + tests
 requirements/             your input documents
 docs/, .sdlc/             created by `init`: generated artifacts and tracker state
 ```
@@ -127,5 +150,11 @@ Python tracker.
 ## Developing the framework
 
 ```
+python -m pip install -r security/requirements.txt -r security/test-requirements.txt
 python -m unittest discover -s sdlc/tools -v
 ```
+
+When a change adds or changes a user-facing feature (a command, workflow, CLI option or
+behaviour), update this README and [CHANGELOG.md](CHANGELOG.md) in the same change.
+`sdlc/tools/test_docs.py` fails if a file in `.github/prompts/` has no row in the command table
+above.

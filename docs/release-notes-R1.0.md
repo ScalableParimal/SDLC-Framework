@@ -1,6 +1,7 @@
 # Release notes - R1.0 candidate (2026-12-03)
 
-Status: G4 release readiness approved; R1.0 has not been released.
+Status: R1.0 has not been released. The prior G4 approval predates CR-003; refreshed local tests
+pass, but hosted governance CI must be rerun before a new Go recommendation.
 
 ## Highlights
 
@@ -30,7 +31,8 @@ No release-specific bug fixes were recorded.
 ## Known issues
 
 - The [hosted governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47167590203)
-  passed on candidate commit `5468337`. See the [test report](test/test-report-R1.0.md) for scope.
+  passed on candidate commit `5468337` before CR-003 and does not cover the current candidate.
+  See the [test report](test/test-report-R1.0.md) for current local evidence.
 - Local test coverage uses synthetic scanner fixtures and fake command runners. No live scanner
   binaries or external DAST target were exercised; automated results are not a security
   certification.

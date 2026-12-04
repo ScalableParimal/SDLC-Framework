@@ -43,6 +43,8 @@ Precondition: `gate check G2` exits 0.
 - The code is merged and peer-reviewed.
 - Tests are written and pass locally and in CI.
 - Acceptance criteria are verified.
-- The docs are updated.
+- The docs are updated. If the task adds or changes a user-facing feature, `README.md` (and the
+  user guide, if one exists) and `CHANGELOG.md` describe it, or the evidence says why no update
+  is needed.
 - There are no new lint or security warnings.
 - The task has evidence recorded.

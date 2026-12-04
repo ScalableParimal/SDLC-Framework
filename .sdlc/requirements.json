@@ -118,5 +118,45 @@
       "Given security testing is disabled, normal SDLC runs do not invoke security scans; when enabled, findings are advisory and do not block normal progression; scanner failures are marked incomplete, never passed; if a project explicitly enables enforcement and a check would block, a human can record an auditable risk decision with owner, rationale, mitigation, and expiry to continue."
     ],
     "created_at": "2026-12-03T13:16:59+00:00"
+  },
+  {
+    "id": "REQ-011",
+    "title": "Keep the framework user guide complete",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "README command table lists every /sdlc-* command including /sdlc-security",
+      "README has an optional security scanning section linking security/README.md",
+      "README links to CHANGELOG.md"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00"
+  },
+  {
+    "id": "REQ-012",
+    "title": "Detect user-guide drift automatically",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "Test suite fails and names the command when a .github/prompts/<name>.prompt.md has no /<name> row in the README command table",
+      "The check runs in the SDLC governance CI workflow and passes when every prompt has a row"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00"
+  },
+  {
+    "id": "REQ-013",
+    "title": "Include docs in the definition of done",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "Implement workflow requires README and CHANGELOG updates (or a recorded reason) for tasks that add or change user-facing features before review or done",
+      "Review workflow checks README and CHANGELOG currency before recommending release"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00"
   }
 ]

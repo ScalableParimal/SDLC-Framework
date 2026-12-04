@@ -25,7 +25,10 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
    - every *must* requirement is covered and verified
    - the test exit criteria are met
    - there are no open critical or high review findings
-   - the docs are updated
+   - the docs are updated: for each user-facing change in this release, check `README.md`
+     (and the user guide, if one exists) and `CHANGELOG.md` directly. If task evidence says
+     no update was needed, verify the reason against the change and the existing docs.
+     Any unexplained gap means **No-go** until it is fixed.
    - the version and changelog are ready
 3. Write `docs/review/review-<version>.md` with a clear recommendation of **Go** or **No-go**,
    giving the reasons and any accepted risks.

@@ -119,3 +119,20 @@
 {"at": "2026-12-03T17:59:54+00:00", "event": "gate-request", "gate": "G4", "artifacts": ["docs/review/review-R1.0.md", "docs/test/test-report-R1.0.md"], "summary": "R1.0 release readiness: Go"}
 {"at": "2026-12-03T18:02:07+00:00", "event": "gate-approve", "gate": "G4", "by": "ScalableParimal", "note": ""}
 {"at": "2026-12-03T18:02:25+00:00", "event": "phase", "old": "review", "new": "release"}
+{"at": "2026-12-03T18:18:39+00:00", "event": "req-add", "id": "REQ-011", "title": "Keep the framework user guide complete"}
+{"at": "2026-12-03T18:18:39+00:00", "event": "req-add", "id": "REQ-012", "title": "Detect user-guide drift automatically"}
+{"at": "2026-12-03T18:18:39+00:00", "event": "req-add", "id": "REQ-013", "title": "Include docs in the definition of done"}
+{"at": "2026-12-03T18:19:34+00:00", "event": "task-add", "id": "T-029", "title": "Update README with /sdlc-security, security scanning section and changelog link"}
+{"at": "2026-12-03T18:19:35+00:00", "event": "task-add", "id": "T-030", "title": "Add README/prompt drift check to the framework test suite"}
+{"at": "2026-12-03T18:19:35+00:00", "event": "task-add", "id": "T-031", "title": "Add README and changelog update rule to implement and review workflows"}
+{"at": "2026-12-03T18:20:17+00:00", "event": "gate-request", "gate": "G1", "artifacts": ["docs/requirements/changes/CR-003-framework-docs-currency.md", "docs/requirements/srs.md"], "summary": "CR-003: add REQ-011..REQ-013 to keep the framework user guide current"}
+{"at": "2026-12-04T05:27:04+00:00", "event": "gate-approve", "gate": "G1", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T05:28:06+00:00", "event": "task-update", "id": "T-029", "status": "in-progress", "evidence": []}
+{"at": "2026-12-04T05:28:06+00:00", "event": "task-update", "id": "T-029", "status": "review", "evidence": ["README and CHANGELOG updated; python -m unittest discover -s sdlc/tools: 97 tests passed"]}
+{"at": "2026-12-04T05:29:04+00:00", "event": "task-update", "id": "T-029", "status": "done", "evidence": []}
+{"at": "2026-12-04T05:29:04+00:00", "event": "task-update", "id": "T-030", "status": "in-progress", "evidence": []}
+{"at": "2026-12-04T05:29:18+00:00", "event": "task-update", "id": "T-030", "status": "review", "evidence": ["python -m unittest discover -s sdlc/tools -p test_docs.py -v: 2 passed; temporary README without /sdlc-security row: check failed and named /sdlc-security. Docs: README and CHANGELOG describe the check."]}
+{"at": "2026-12-04T05:29:35+00:00", "event": "task-update", "id": "T-030", "status": "done", "evidence": []}
+{"at": "2026-12-04T05:29:35+00:00", "event": "task-update", "id": "T-031", "status": "in-progress", "evidence": []}
+{"at": "2026-12-04T05:29:57+00:00", "event": "task-update", "id": "T-031", "status": "review", "evidence": ["Reviewed implement, plan and review workflow diffs against REQ-013: docs or rationale before task review, direct docs check before release Go. README and CHANGELOG document rule. git diff --check: clean; python -m unittest discover -s sdlc/tools: 97 passed."]}
+{"at": "2026-12-04T05:30:09+00:00", "event": "task-update", "id": "T-031", "status": "done", "evidence": []}
