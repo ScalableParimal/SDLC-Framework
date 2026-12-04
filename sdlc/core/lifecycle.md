@@ -35,30 +35,35 @@ Cross-cutting workflows can run in any phase:
 | Gates are approved in order G1 → G4 | `gate request` refuses out of order |
 | Entering design/planning/implementation/release needs G1/G2/G3/G4 | `phase` refuses |
 | G1 needs registered requirements, G3 needs planned tasks | `gate request` refuses |
+| Planning entries and work status transitions require G1 | `task add`, `milestone add`, and `task update` refuse |
 | G4 needs every task to be done or cancelled | `gate request` refuses |
 | Code tasks (feature/change/bug) start only after G3 | `task update --status in-progress` refuses |
 | A task is done only with evidence | `task update --status done` refuses |
 | Deployments need G4 and a per-deployment human approval | `deploy request` / `deploy approve` |
-| Approvals need an interactive human with typed confirmation | `gate approve`, `deploy approve` |
-| Requirement edits after the baseline become `change-pending` until G1 is re-approved | `req add` / `req update` |
-| Every approved or rejected gate and every approved deployment matches a human decision in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
+| Approvals need a named human with typed confirmation | `gate approve`, `cr approve`, `deploy approve` |
+| New gate approvals verify reviewed evidence; G1 records a versioned snapshot | `gate request`, `gate approve`, `baseline list/show/diff`, `validate` |
+| Post-baseline requirement edits need an approved CR and record field-level revisions | `req add --cr`, `req update --cr`, `req history` |
+| Work linked to pending requirement changes pauses until G1 baselines them | `task update` refuses |
+| Gate and CR decisions and deployment approvals must match human decisions in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
 
 ## Re-baselining after a change
 
-1. `/sdlc-change` writes `docs/requirements/changes/CR-xxx.md` and updates the register. Edited
-   requirements become `change-pending`.
-2. The AI updates the affected documents and re-requests the affected gates. G1 is always
-   re-requested. G2 and G3 are re-requested only if the design or plan changed. The human
-   then approves them again.
+1. `/sdlc-change` registers the request and identifies the impacts. A stakeholder approves the
+   proposed change in the tracker before requirements or impacted documents are edited.
+2. The AI applies the authorized requirement changes and updates the affected documentation.
+   G1 is always re-requested. Approved changes that are only partly applied cannot be baselined.
+3. G1 approval saves the reviewed SRS, CR evidence, and exact register copies in a new
+   snapshot. Live requirements advance to `baselined` (retired requirements remain `removed`),
+   and the included CRs close. Re-request G2 and G3 when design or plan changes require them.
 
 ## Project layout
 
 ```
 requirements/          # your original requirement document(s) (input, never edited by AI)
-docs/requirements/     # SRS, open questions, change requests
+docs/requirements/     # SRS, analysis, questions, change requests, and approved baselines
 docs/design/  docs/adr/
 docs/plan/   docs/test/   docs/review/   docs/release/
-docs/business/         # BRD, business case, user guide, stakeholder updates
+docs/business/         # project proposal, BRD, business case, user guide, stakeholder updates
 docs/pm/               # status reports, risk register, traceability matrix
 .sdlc/                 # tracker state (json) + history.jsonl audit log — commit it
 ```

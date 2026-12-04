@@ -2,9 +2,10 @@
 
 Use this workflow for new features, or for changes to requirements that are already baselined.
 
-1. **Capture.** Ask what is changing, why, who requested it, and how urgent it is. Create
-   `docs/requirements/changes/CR-NNN-<slug>.md` from
-   [`templates/change-request.md`](../templates/change-request.md).
+1. **Capture.** Ask what is changing, why, who requested it, and how urgent it is. Register it
+   with `cr add --title "<title>" --requester "<name>" --reason "<why>" --req REQ-xxx` (repeat
+   `--req` for each requirement, including a planned ID for an addition). Create the Markdown
+   document at the path printed by the tracker from [`templates/change-request.md`](../templates/change-request.md).
 2. **Impact analysis.** Identify everything the change touches:
    - affected REQ IDs
    - design components and ADRs
@@ -13,14 +14,23 @@ Use this workflow for new features, or for changes to requirements that are alre
    - deployed environments
    - effort, schedule, and risk impact
 
-   Present the analysis with options, for example: do it now, defer it, or do a reduced scope.
-3. **Decision.** The user decides. Record the decision in the CR.
-   - If the change is rejected or deferred, stop here.
+   Start with `cr impact CR-xxx`. Treat reference matches as candidates, check for indirect
+   impacts, and present options, effort, and risks in the CR.
+3. **Decision.** Pause before edits. In their terminal, the stakeholder runs
+   `python sdlc/tools/sdlc.py cr approve CR-xxx --by "<name>"` or
+   `python sdlc/tools/sdlc.py cr reject CR-xxx --by "<name>" --note "<why>"`.
+   If rejected or deferred, stop. Do not edit the approved CR document; its hash is checked
+   when applying changes. Read the decision and approver from the tracker.
 4. **Update the baseline:**
-   - Use `req add` or `req update` (these become `change-pending`), and update `srs.md`.
+   - Use `req add --id REQ-xxx --cr CR-xxx` or `req update REQ-xxx --cr CR-xxx` with the
+     actual changes, then update the SRS. Use `--status removed` for retirement and
+     `--replace-acceptance` to replace acceptance criteria. `req history REQ-xxx` shows changes.
    - Update `architecture.md` and add an ADR if the design changes.
-   - Add or adjust tasks (`task add --type change --req REQ-x`).
-5. **Re-approve.** Request G1 again with the CR as an artifact. If the design or plan changed,
-   request G2 and G3 again after G1 is approved. The human approves each gate.
+   - Identify affected delivery, test, and proposal artifacts without starting implementation
+     planning. If planning is needed, do it only after the updated G1 is approved.
+5. **Re-approve.** Request G1 again with the revised SRS and related evidence. The tracker
+   includes the registers and fully applied CR documents. Partially applied CRs prevent
+   re-baselining. Linked tasks pause until the CR is baselined. After G1, re-request any affected
+   G2/G3 gates in order and create or adjust the new plan. The human approves each gate.
 6. Continue with [implement.md](implement.md) for the new tasks. Re-run [test.md](test.md) and
    [review.md](review.md) before the next release.

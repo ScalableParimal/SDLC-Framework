@@ -1,11 +1,15 @@
 # Open questions & assumptions ? <project>
 
-| ID | Question | Why it matters | Recommended default | Status | Answer / decision | Date |
-|---|---|---|---|---|---|---|
-| Q-001 | | | | Open / Answered / Assumed | | |
+Link each question from the [requirements analysis](requirements-analysis.md) where applicable.
+Record a proposed default (or recommend deferring the decision if none is safe). An open
+question is not an accepted assumption.
+
+| ID | Question | Why it matters | Blocking? | Recommended default | Status | Answer / decision | Date |
+|---|---|---|---|---|---|---|---|
+| Q-001 | | | Yes / No | | Open / Answered / Assumed | | |
 
 ## Assumptions
 
-| ID | Assumption | Source (Q-xxx / user) | Risk if wrong |
-|---|---|---|---|
-| A-001 | | | |
+| ID | Accepted assumption | Source (Q-xxx / user) | Risk if wrong | Accepted by / date |
+|---|---|---|---|---|
+| A-001 | | | | |

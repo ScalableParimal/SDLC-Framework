@@ -4,6 +4,29 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+### Added
+
+- Add an ISO/IEC/IEEE 29148-aligned checklist for reviewing incomplete notes and expand the SRS
+  template with document control, verification methods, and traceability (CR-005, REQ-019).
+- Intake now records cited findings and linked clarification questions before drafting the SRS,
+  and includes the analysis and question log in the G1 review (CR-005, REQ-019).
+- `req add` and `req update` accept optional rationale and verification method; `validate` warns
+  about vague wording in active requirements without failing on those warnings (CR-005, REQ-020).
+- `/sdlc-docs` supports project proposals after G1; `validate` warns about proposal references
+  that are unknown, removed, or missing active must-have requirements (CR-005, REQ-021).
+- Gate requests record SHA-256 hashes of reviewed UTF-8 artifacts and reject approval of changed
+  or missing evidence. Previously approved gates without hashes remain valid (CR-005, REQ-023).
+- G1 preserves byte-for-byte copies of reviewed files and the requirements register, with
+  approver details in the manifest. The CLI lists, shows, and compares baselines, and validates
+  snapshot integrity (CR-005/006, REQ-023, REQ-028).
+- Planning entries and work status transitions require G1 approval (CR-005, REQ-022).
+- Add a change-request register with impact previews and audited, human-only decisions
+  (CR-005/006, REQ-024, REQ-028).
+- Require an approved CR for post-G1 requirement edits and record old/new values in the
+  requirement history and audit log (CR-005, REQ-024, REQ-025).
+- Pause work linked to approved changes until G1 baselines them; archive the approved CR
+  documents and both registers alongside the reviewed SRS (CR-005/006, REQ-022–REQ-024).
+
 ## 1.1.0 - Candidate (not released)
 
 ### Added

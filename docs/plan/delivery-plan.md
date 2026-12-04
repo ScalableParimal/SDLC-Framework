@@ -1,123 +1,112 @@
-# Delivery plan — Agentic SDLC Framework security capability
+# Delivery plan — Requirement lifecycle governance
 
-Status: Approved (G3, CR-004, 2026-12-04) · Schedule: approval-based; no fixed ship date
+Status: Draft — awaiting fresh G3 approval for CR-005/006
+Scope: REQ-019–REQ-026 and REQ-028; REQ-020 and REQ-021 are should-priority
+Source: [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md), [CR-006](../requirements/changes/CR-006-exact-approval-hash.md)
+Schedule: Approval-based; no fixed calendar date
+
+## Plan summary
+
+- 14 tasks, T-047–T-060, registered in the tracker.
+- Four milestones, M10–M13, planned as four one-week iterations.
+- Provisional total effort: 18.5 person-days. This is an estimate, not a commitment; calendar
+  dates and cost remain unknown.
+- Critical path: T-047 → T-055 → T-056 → T-057 → T-058 → T-060 (approximately 8.5
+  person-days, excluding review and approval wait time).
+- Implementation must not start until this CR-005/006 plan receives fresh G3 approval. The
+  existing G3 approval belongs to the completed CR-004 plan and is not authorization for this
+  work.
+
+The prior CR-004 plan delivered milestones M6–M9 and remains available in repository history.
+This plan supersedes it as the active delivery plan; it does not change the completed scope.
 
 ## Milestones
 
-| Milestone | Scope (REQ IDs) | Target date | Exit criteria |
+| Milestone | Scope | Target | Exit criteria |
 |---|---|---|---|
-| M0 — Framework foundation | Existing framework | Complete before this change | Python tracker, tests, governance workflow and Copilot workflows already exist; verify them again before implementation |
-| M1 — Opt-in scan skeleton | REQ-001, REQ-002, REQ-003, REQ-010 | After G3, Iteration 1 | Disabled-by-default profile validated; CLI can run a local fixture profile; no scanner runs when disabled |
-| M2 — Scanner adapters and report | REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-008, REQ-009 | After M1, Iteration 2 | Scanner results normalized; SARIF/Markdown and CycloneDX artifacts validated; secrets redacted; unsupported coverage visible |
-| M3 — Human decisions and CI integration | REQ-001, REQ-004, REQ-008, REQ-010 | After M2, Iterations 3–5 | Advisory mode is non-blocking; optional enforcement has auditable human override; DAST is opt-in and authorized; private artifacts work |
-| M4 — Release readiness | All active REQs and NFRs | After M3 | Focused tests and schema checks pass; security report and traceability are reviewed; no unsupported assurance claims; G4 requested |
-| M5 — Framework guide currency ([CR-003](../requirements/changes/CR-003-framework-docs-currency.md)) | REQ-011, REQ-012, REQ-013 | After G1 and G3 re-approval, Iteration 6 | README lists every command and security scanning; drift check runs in CI; implement and review workflows require docs updates; test and review re-run for R1.0 |
-| M6 — Tracker milestone model ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-014 | After G3, Iteration 7 | Milestones can be added/listed; tasks can be assigned; unknown milestone IDs fail validation; status counts are available |
-| M7 — GitHub issue hierarchy and classification ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-015, REQ-016 | After M6, Iterations 7–8 | Epic/Feature/Task issues are idempotently reconciled; sub-issues and status roll-up work; type/priority labels and GitHub milestones are synced |
-| M8 — GitHub Project v2 integration ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-017, REQ-018 | After M7 foundation, Iterations 8–9 | Configured Project receives all issues and fields; missing scope and incompatible fields fail explicitly; simulated-gh tests prove dry-run purity and migration safety |
-| M9 — Documentation and release readiness ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-018 and all CR-004 requirements | After M8, Iterations 9–10 | README, changelog and workflows explain the PM view; full tests, traceability and review evidence are refreshed; G4 requested |
+| M10 — Requirement intake and proposal | REQ-019, REQ-020, REQ-021, REQ-026 | After fresh G3, iteration 1 | Existing harness/migration behavior is characterized; SRS completeness and clarification guidance, optional quality metadata, and proposal generation/consistency checks are covered by focused tests. |
+| M11 — Approval-bound baselines and G1 guards | REQ-022, REQ-023, REQ-028 | After M10, iteration 2 | Gate artifacts are hashed and checked; approved G1 snapshots/manifests are verifiable; planning and work guards have negative tests. |
+| M12 — Controlled changes and revision history | REQ-022, REQ-024, REQ-025, REQ-028 | After M11, iteration 3 | CR impact and human decisions are auditable; edits require approved CRs; requirement revisions retain old/new values; changed requirements block linked work until re-baselined. |
+| M13 — Migration, documentation, and release evidence | REQ-019–REQ-026, REQ-028 | After M12, iteration 4 | Legacy v1.1.0 compatibility, governance behavior, documentation, full validation, traceability, and G4 evidence are reviewed. |
 
-## Iterations
+## Iterations and effort
 
-Estimates are provisional, in person-days, and will be re-estimated as work is learned.
-One iteration is one week; dates are intentionally not invented.
+Effort is provisional person-days for implementation and verification. Each iteration is one
+week; no calendar dates are committed. The four-iteration sequencing is a planning view, not a
+claim that every task is strictly sequential.
 
-| Iteration | Provisional effort | Tasks | Exit criteria |
-|---|---:|---|---|
-| 1 — Profile and scan skeleton | 4 days | T-015, T-016, T-017 | Opt-in config and runner work; supported stack detection; initial SAST adapter and explicit .NET coverage status |
-| 2 — Scan and report | 5 days | T-018, T-019, T-020 | SCA/IaC/container, secret scanning, normalized reports, SBOM, redaction, and ASVS evidence statuses |
-| 3 — Safe DAST and decisions | 5 days | T-021, T-022, T-025 | DAST authorization boundary, optional enforcement, expiring human risk records, and policy tests |
-| 4 — CI, docs, and report validation | 5 days | T-023, T-024, T-026 | Optional private CI artifacts, user docs, scanner/report integration fixtures, schema validation, and redaction tests |
-| 5 — Safety and end-to-end validation | 2 days | T-027, T-028 | DAST boundary and CI behavior tests, end-to-end fixture run, and release review evidence |
-| 6 — Framework guide currency | 0.5 day | T-029, T-030, T-031 | README complete; drift test passes locally and in CI; workflow rule added |
-| 7 — Tracker milestone model and issue identity | 4 days | T-032, T-033 | Tracker milestone CRUD/assignment/validation and stable Epic, Feature and task issue identities |
-| 8 — Hierarchy, labels and Project configuration | 5 days | T-034, T-035, T-036 | Sub-issues and roll-up; standard labels and GitHub milestones; optional saved Project target and scope checks |
-| 9 — Project sync, tests and user docs | 5 days | T-037, T-038, T-039 | Project items and fields reconcile; simulated-gh tests cover migration and dry run; user-facing docs updated |
-| 10 — CR-004 full verification | 2 days | T-040 | Full suite passes; CR-004 test report, traceability and review evidence refreshed; G4 requested |
+| Iteration | Milestone | Estimate | Tasks | Exit |
+|---|---|---:|---|---|
+| 1 | M10 — Requirement intake and proposal | 5 days | T-047–T-051 | Intake, quality-check, and proposal behavior is implemented with acceptance coverage. |
+| 2 | M11 — Approval-bound baselines and G1 guards | 4.5 days | T-052–T-054 | Hash, snapshot, and G1 enforcement behavior is implemented and tested. |
+| 3 | M12 — Controlled changes and revision history | 5 days | T-055–T-057 | CR decisions, history, and re-baseline guards work together. |
+| 4 | M13 — Migration, documentation, and release evidence | 4 days | T-058–T-060 | Compatibility and end-to-end checks pass; docs and G4 evidence are ready. |
 
 ## Team and roles
 
-- Product owner and final approver: user.
-- Implementation, test drafting, documentation and evidence collection: AI assistant, after G3
+- Product owner and final approver: ScalableParimal.
+- Implementation, test, documentation, and evidence support: AI assistant, only after fresh G3
   approval and one task at a time.
-- Security reviewer: product owner or a qualified reviewer for ASVS Level 2 controls and
-  accepted risks. Automated scans do not replace this role.
-- Cadence: one-week iterations; no committed deadline.
+- Human stakeholders review requirement/CR impacts and make all approval decisions.
+- Team capacity beyond these roles has not been supplied; no parallel staffing assumption is
+  included.
 
 ## Definition of done
 
-- The code and tests are reviewed; requirements have test evidence.
-- The relevant tests, build, lint, and schema validators are run and their commands/results
-  recorded.
-- Documentation and scanner coverage limitations are updated.
-- A task that adds or changes a user-facing framework feature updates `README.md` and
-  `CHANGELOG.md`, or records why no update is needed (REQ-013).
-- When security is enabled, findings and incomplete checks are reported and reviewed.
-  Findings do not block completion in advisory mode; enforcement and human risk decisions
-  follow the approved policy.
-- GitHub Issues and Projects are a project-management view, not an alternate source of truth.
-  The tracker keeps enforcing completion evidence; dry-run output is reviewed before any real
-  GitHub write.
-- Accepted risks have an owner, rationale, mitigation, approver, and expiry.
-- A task has concrete verification evidence. No claim of ASVS certification or "secure because
-  the scan is clean" is made.
+- Acceptance criteria are verified by focused tests and/or documented inspection, analysis, or
+  demonstration evidence.
+- Existing projects created with v1.1.0 remain readable and produce no new validation errors.
+- Tests, validation, and CI checks are run; results and any skipped checks are recorded.
+- User-facing workflow changes update README and CHANGELOG, or record why an update is not
+  applicable.
+- Requirement edits, gate decisions, and CR decisions use tracker commands; `.sdlc/*.json` is
+  never edited by hand.
+- Human approvals remain interactive. No assistant approves G1, G2, G3, G4, or a CR.
+- No implementation task is started until fresh G3 is approved, and no release/deployment is
+  authorized by this plan.
+- Each completed task has concrete verification evidence. No unverified outcome is described
+  as passing or complete.
 
 ## Backlog
 
-| Task | Type | Requirement links | Estimate | Dependencies |
-|---|---|---|---:|---|
-| T-015 Security profile schema and opt-in validation | feature | REQ-001, REQ-010 | 1d | — |
-| T-016 Scanner adapter interface and stack detection | feature | REQ-002, REQ-003 | 1d | T-015 |
-| T-017 SAST profiles and .NET coverage handling | feature | REQ-002, REQ-003, REQ-006 | 2d | T-016 |
-| T-018 Trivy SCA, IaC, container and CycloneDX integration | feature | REQ-002, REQ-005, REQ-006 | 2d | T-016 |
-| T-019 Gitleaks secret scanning and redaction | feature | REQ-002, REQ-008 | 1d | T-016 |
-| T-020 Normalized findings, SARIF, Markdown and ASVS coverage | feature | REQ-004, REQ-005, REQ-006, REQ-009 | 2d | T-017, T-018, T-019 |
-| T-021 Safe OWASP ZAP DAST modes | feature | REQ-004 | 2d | T-015, T-016, T-020 |
-| T-022 Optional enforcement and human risk-decision CLI | feature | REQ-010 | 2d | T-015, T-020 |
-| T-023 Optional CI workflow and private artifact handling | feature | REQ-001, REQ-004, REQ-005, REQ-008, REQ-010 | 2d | T-020, T-022 |
-| T-024 Copilot security workflow and project documentation | doc | REQ-001, REQ-006, REQ-009 | 1d | T-023 |
-| T-025 Profile, advisory policy and risk-decision tests | test | REQ-001, REQ-010 | 1d | T-015, T-022 |
-| T-026 Scanner fixtures, format schemas and redaction tests | test | REQ-002, REQ-005, REQ-006, REQ-008, REQ-009 | 2d | T-017, T-018, T-019, T-020 |
-| T-027 DAST boundary and CI behavior tests | test | REQ-004, REQ-010 | 1d | T-021, T-023 |
-| T-028 End-to-end fixture run and release evidence | test | REQ-001, REQ-009, REQ-010 | 1d | T-024, T-025, T-026, T-027 |
-| T-029 Update README with /sdlc-security, security scanning section and changelog link | doc | REQ-011 | 1h | — |
-| T-030 Add README/prompt drift check to the framework test suite | test | REQ-012 | 1h | T-029 |
-| T-031 Add README and changelog update rule to implement and review workflows | change | REQ-013 | 1h | — |
-| T-032 Add tracker milestone records, task assignment, validation and status counts | change | REQ-014 | 2d | — |
-| T-033 Reconcile Epic, Feature and task issues using stable markers | change | REQ-015 | 2d | T-032 |
-| T-034 Link GitHub sub-issues and roll up parent status | change | REQ-015 | 2d | T-033 |
-| T-035 Apply type and priority labels and mirror GitHub milestones | change | REQ-016, REQ-018 | 2d | T-033 |
-| T-036 Configure Project v2 target and validate authorization scope | change | REQ-017 | 1d | T-033 |
-| T-037 Sync issue items and fields to GitHub Project v2 | change | REQ-017 | 2d | T-035, T-036 |
-| T-038 Test migration, hierarchy, Project sync, failures and dry-run purity | test | REQ-015, REQ-016, REQ-017, REQ-018 | 2d | T-034, T-035, T-037 |
-| T-039 Document GitHub PM view in README, changelog and workflows | doc | REQ-018 | 1d | T-037 |
-| T-040 Run full verification and refresh CR-004 test and review evidence | test | REQ-018 | 2d | T-038, T-039 |
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-047 — Verify existing test, CI, and v1.1.0 migration baseline | test | REQ-026 | 0.5d | — | M10 |
+| T-048 — Add IEEE 29148 completeness checklist and SRS template | doc | REQ-019 | 1d | T-047 | M10 |
+| T-049 — Integrate clarification analysis and SRS generation into intake | change | REQ-019 | 1d | T-048 | M10 |
+| T-050 — Add optional rationale, verification, and requirement-quality warnings | change | REQ-020 | 1.5d | T-047 | M10 |
+| T-051 — Add proposal template, workflow, and SRS consistency validation | change | REQ-021 | 1d | T-048 | M10 |
+| T-052 — Hash gate-request artifacts and verify hashes before approval | change | REQ-023 | 1.5d | T-047 | M11 |
+| T-053 — Snapshot approved G1 baselines with manifest, diff, and integrity checks | change | REQ-023, REQ-028 | 2d | T-052 | M11 |
+| T-054 — Require approved G1 before planning mutations and code-task progress | change | REQ-022 | 1d | T-047 | M11 |
+| T-055 — Add change-request registry, impact analysis, and human decisions | change | REQ-024, REQ-028 | 2d | T-047 | M12 |
+| T-056 — Require approved CRs for requirement edits and record field revisions | change | REQ-024, REQ-025 | 2d | T-055 | M12 |
+| T-057 — Baseline approved CRs and block work on change-pending requirements | change | REQ-022, REQ-024 | 1d | T-053, T-056 | M12 |
+| T-058 — Add migration, approval-integrity, and end-to-end governance tests | test | REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028 | 2d | T-049, T-050, T-051, T-053–T-057 | M13 |
+| T-059 — Update README, workflows, changelog, and proposal documentation | doc | REQ-019, REQ-021, REQ-026 | 1d | T-049, T-051, T-057 | M13 |
+| T-060 — Run final validation, regenerate traceability, and prepare G4 evidence | test | REQ-019–REQ-026, REQ-028 | 1d | T-058, T-059 | M13 |
 
 ## Risk register
 
 | ID | Risk | Likelihood | Impact | Owner | Mitigation |
 |---|---|---|---|---|---|
-| R-001 | Semgrep CE's modern .NET coverage is inadequate | High | High | Product owner + implementer | Keep SAST pluggable; select and validate a .NET-capable provider or clearly report the limitation; do not imply ASVS coverage |
-| R-002 | ASVS Level 2 controls cannot all be automatically tested | High | High | Security reviewer | Provide evidence-based manual coverage statuses; mark unsupported controls not tested; require human review |
-| R-003 | Scanner noise or unstable advisory databases overwhelm teams | Medium | High | Implementer | Pin tool versions, record advisory DB versions, retain raw severity/context, test fixtures and provide human triage |
-| R-004 | Findings or scanner output leak secrets or sensitive source details | Medium | High | Implementer | Redact before output, keep artifacts private, test with seeded secrets, avoid committing generated reports |
-| R-005 | An opt-in security step accidentally becomes mandatory or active DAST hits an unsafe target | Low | Critical | Product owner | Default profile disabled/advisory; separate workflow; require target allowlisting and typed approval for active DAST; add negative safety tests |
-| R-006 | GitHub Projects API fields or option IDs differ from the expected schema | Medium | High | Implementer | Discover fields/options at runtime; fail explicitly on incompatible fields; cover existing and missing-field cases with simulated-gh tests |
-| R-007 | Repeated sync or legacy flat issues create duplicates or incorrect parent links | Medium | High | Implementer | Use stable markers and stored issue numbers; reconcile before create; enforce one-parent mapping; test migration and idempotent second runs |
-| R-008 | Missing `project` scope or an incorrect board target causes partial or unintended writes | Medium | High | Product owner + implementer | Read-only discovery/dry run; explicit project target or saved default; scope preflight; show planned writes and require user confirmation before live sync |
+| R-001 | Legacy v1.1.0 state has no content hashes or baseline records | Medium | High | Implementer | Treat prior approvals as legacy/unbound; test representative legacy fixtures and require no new validation errors. |
+| R-002 | A tracker path permits planning or work to bypass G1/CR re-approval | Medium | Critical | Implementer + product owner | Enforce at tracker entry points; add negative tests for task, milestone, and linked-task transitions. |
+| R-003 | An artifact changes between gate request and approval, or a snapshot is later altered | Medium | High | Implementer | Normalize line endings for hashing, verify at approval, store manifest/hashes, and test drift and tampering. |
+| R-004 | Text-based impact analysis misses an indirectly affected document | Medium | Medium | Product owner | Label matches as candidates, include affected artifacts in review, and require human impact review before CR approval. |
+| R-005 | Preliminary effort, schedule, or cost is mistaken for a commitment | Medium | Medium | Product owner | Keep dates and costs `[Input needed]` where unknown; label effort provisional and re-estimate as implementation evidence becomes available. |
 
 ## Dependencies and assumptions
 
-- G1, G2, and G3 were approved after CR-002. Implementation proceeds one task at a time with
-  verification evidence recorded in the tracker.
-- Framework repo already has a Python test harness, governance CI and project scaffold. Reuse
-  them; do not duplicate them. This is a framework/tooling project, not a deployed product
-  service, so the walking skeleton is a local fixture scan rather than a cloud deployment.
-- The security workflow is optional and disabled by default; existing CI remains independent.
-- Selected portable tools and formats are in the proposed design ADRs; versions and terms are
-  validated and pinned during implementation.
-- DAST is restricted to explicitly authorized non-production targets. No external target is
-  scanned as part of this plan.
-- CR-004 tests use a simulated `gh`; any live GitHub write is a separate operation requiring a
-  dry-run review and explicit user approval. The optional `project` scope is granted by the user
-  only when Project v2 synchronization is ready to test.
+- G1 and G2 are approved for CR-005/006. This plan needs a fresh G3 request and human approval;
+  the old CR-004 G3 approval is not reused.
+- The repository already has a Python test harness, governance CI, and project scaffold. T-047
+  verifies and reuses them; no duplicate scaffold or CI pipeline is planned.
+- This is a framework/tooling change, not a deployable product service. A cloud walking skeleton
+  and deployment milestone are not applicable.
+- Existing Python standard-library, JSON, Markdown, Git, and GitHub Actions architecture is
+  retained; no new runtime dependency is planned.
+- No fixed target date, additional team capacity, rates, or budget were provided. Cost remains
+  `[Input needed]`; approval and review wait time is excluded from effort estimates.
+- IEEE 29148 and lifecycle practices are alignment references, not a claim of certification.
+- GitHub issue/project synchronization remains unchanged and is not in this change scope.

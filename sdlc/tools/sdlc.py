@@ -10,14 +10,21 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 STATE_DIR = ".sdlc"
+BASELINE_DIR = "docs/requirements/baselines"
+REQUIREMENTS_ARTIFACT = f"{STATE_DIR}/requirements.json"
+CR_FILENAME = "change_requests.json"
+CR_ARTIFACT = f"{STATE_DIR}/{CR_FILENAME}"
+CR_DOCS_DIR = "docs/requirements/changes"
 
 PHASES = [
     "intake",
@@ -66,6 +73,8 @@ DOC_DIRS = [
 
 REQ_PRIORITIES = ["must", "should", "could", "wont"]
 REQ_TYPES = ["functional", "non-functional", "constraint"]
+REQ_VERIFICATION_METHODS = ("test", "inspection", "analysis", "demonstration")
+VAGUE_REQ_TERMS = re.compile(r"\b(?:fast|user-friendly|etc|tbd|as appropriate|and/or)\b", re.IGNORECASE)
 REQ_STATUSES = ["draft", "baselined", "change-pending", "removed"]
 TASK_TYPES = ["feature", "change", "bug", "test", "doc", "chore", "deploy"]
 TASK_STATUSES = ["todo", "in-progress", "review", "done", "blocked", "cancelled"]
@@ -143,6 +152,10 @@ class Store:
         self.project = self._load("project.json")
         self.requirements = self._load("requirements.json")
         self.tasks = self._load("tasks.json")
+        try:
+            self.change_requests = self._load(CR_FILENAME)
+        except FileNotFoundError:
+            self.change_requests = []
         milestones_path = self.dir / "milestones.json"
         self.milestones = (
             json.loads(milestones_path.read_text(encoding="utf-8"))
@@ -777,6 +790,7 @@ def cmd_init(args) -> int:
     store.tasks = []
     store.milestones = []
     store.save_all()
+    store._save(CR_FILENAME, [])
     store.log("init", name=args.name, sources=sources)
     print(f"Initialized SDLC project '{args.name}' in {root}")
     if sources:
@@ -841,6 +855,8 @@ def cmd_phase(args) -> int:
     s = open_store(args)
     phase = args.phase
     gate_id = PHASE_GATE.get(phase)
+    if gate_id:
+        require_requirements_approval(s, f"enter '{phase}'")
     if gate_id and not s.approved(gate_id):
         raise SdlcError(f"Cannot enter '{phase}': gate {gate_id} ({GATES[gate_id][0]}) is not approved.")
     old = s.project["phase"]
@@ -852,6 +868,72 @@ def cmd_phase(args) -> int:
 
 
 # ---------------------------------------------------------------------- gates
+
+def artifact_bytes(s: Store, artifact: str) -> bytes:
+    if s.rel(artifact) != artifact:
+        raise SdlcError(f"Artifact no longer resolves to its reviewed path: {artifact}")
+    path = s.root / artifact
+    if not path.is_file():
+        raise SdlcError(f"Artifact must be a regular file: {artifact}")
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        raise SdlcError(f"Cannot read artifact {artifact}: {exc}") from exc
+
+
+def artifact_digest(content: bytes, artifact: str) -> str:
+    try:
+        normalized = content.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    except UnicodeError as exc:
+        raise SdlcError(f"Artifact must be UTF-8: {artifact}") from exc
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def verify_gate_artifacts(s: Store, gate_id: str, gate: dict) -> dict[str, bytes]:
+    artifacts = gate.get("artifacts", [])
+    hashes = gate.get("artifact_hashes")
+    if not artifacts or not isinstance(hashes, dict) or set(hashes) != set(artifacts):
+        raise SdlcError(f"{gate_id} has no complete artifact hashes. Request {gate_id} again.")
+    contents = {}
+    for artifact in artifacts:
+        try:
+            content = artifact_bytes(s, artifact)
+            digest = artifact_digest(content, artifact)
+        except SdlcError as exc:
+            raise SdlcError(f"{gate_id}: {exc} Request {gate_id} again.") from exc
+        if digest != hashes[artifact]:
+            raise SdlcError(f"{gate_id} artifact changed: {artifact}. Request {gate_id} again.")
+        contents[artifact] = content
+    return contents
+
+
+def changes_for_baseline(s: Store) -> list[dict]:
+    applied: dict[str, set[str]] = {}
+    for requirement in s.requirements:
+        for revision in requirement.get("history", []):
+            if cr_id := revision.get("cr"):
+                applied.setdefault(cr_id, set()).add(requirement["id"])
+    events = s.history()
+    if issues := missing_change_records(s, events):
+        raise SdlcError(issues[0])
+    changes = []
+    for cr in s.change_requests:
+        ids = applied.get(cr["id"])
+        if cr["status"] != "approved" or not ids:
+            continue
+        if issues := cr_audit_issues(cr, events):
+            raise SdlcError(issues[0])
+        missing = sorted(set(cr["requirements"]) - ids)
+        if missing:
+            raise SdlcError(f"{cr['id']} is partially applied; finish changes for {', '.join(missing)} before requesting G1.")
+        changes.append(cr)
+    return changes
+
+
+def verify_cr_document(cr: dict, data: bytes) -> None:
+    if artifact_digest(data, cr["document"]) != cr.get("document_hash"):
+        raise SdlcError(f"{cr['id']} document changed after approval. Submit a new change request.")
+
 
 def cmd_gate_request(args) -> int:
     s = open_store(args)
@@ -868,13 +950,24 @@ def cmd_gate_request(args) -> int:
         open_tasks = [t["id"] for t in s.tasks if t["status"] not in ("done", "cancelled")]
         if open_tasks:
             raise SdlcError("All tasks must be done or cancelled before G4. Open: " + ", ".join(open_tasks))
-    artifacts = [s.rel(a) for a in args.artifact]
+    changes = changes_for_baseline(s) if gate_id == "G1" else []
+    sources = [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)] if gate_id == "G1" else args.artifact
+    artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
+    contents = {artifact: artifact_bytes(s, artifact) for artifact in artifacts}
+    for cr in changes:
+        verify_cr_document(cr, contents[cr["document"]])
+    if gate_id == "G1" and CR_ARTIFACT not in contents:
+        if not (s.root / CR_ARTIFACT).exists():
+            s._save(CR_FILENAME, [])
+        contents[CR_ARTIFACT] = artifact_bytes(s, CR_ARTIFACT)
+        artifacts.append(CR_ARTIFACT)
+    hashes = {artifact: artifact_digest(data, artifact) for artifact, data in contents.items()}
     gate.clear()
     gate.update(
-        status="pending", summary=args.summary, artifacts=artifacts, requested_at=now()
+        status="pending", summary=args.summary, artifacts=artifacts, artifact_hashes=hashes, requested_at=now()
     )
-    s.save_all()
-    s.log("gate-request", gate=gate_id, artifacts=artifacts, summary=args.summary)
+    s._save("project.json", s.project)
+    s.log("gate-request", gate=gate_id, artifacts=artifacts, artifact_hashes=hashes, summary=args.summary)
     print(f"{gate_id} requested. A human must review {', '.join(artifacts)} and run:")
     print(f"  python sdlc/tools/sdlc.py gate approve {gate_id} --by <name>   (or gate reject)")
     return 0
@@ -883,25 +976,60 @@ def cmd_gate_request(args) -> int:
 def _decide(args, decision: str) -> int:
     s = open_store(args)
     gate_id = args.gate.upper()
+    by = args.by.strip()
+    if not by:
+        raise SdlcError(f"{gate_id} requires a non-blank approver name (--by).")
     gate = s.gate(gate_id)
     if gate["status"] != "pending":
         raise SdlcError(f"{gate_id} is '{gate['status']}', not pending. Request it first.")
+    if decision == "approve":
+        verify_gate_artifacts(s, gate_id, gate)
     print(f"{gate_id} {GATES[gate_id][0]}: {gate.get('summary', '')}")
     print("Artifacts: " + ", ".join(gate.get("artifacts", [])))
     confirm_human(f"{decision.upper()} {gate_id}")
+    s.load_all()
+    current_gate = s.gate(gate_id)
+    if current_gate != gate:
+        raise SdlcError(f"{gate_id} request changed during confirmation. Review the current request again.")
+    gate = current_gate
+    decided_at = now()
+    baseline = {}
+    changes = []
+    if decision == "approve":
+        contents = verify_gate_artifacts(s, gate_id, gate)
+        if gate_id == "G1":
+            if REQUIREMENTS_ARTIFACT not in contents or CR_ARTIFACT not in contents:
+                raise SdlcError("G1 request does not include the requirements and CR registers. Request G1 again.")
+            if json.loads(contents[REQUIREMENTS_ARTIFACT]) != s.requirements:
+                raise SdlcError("G1 requirements changed while being read. Request G1 again.")
+            if json.loads(contents[CR_ARTIFACT]) != s.change_requests:
+                raise SdlcError("G1 change requests changed while being read. Request G1 again.")
+            changes = changes_for_baseline(s)
+            for cr in changes:
+                if cr["document"] not in contents:
+                    raise SdlcError(f"G1 request does not include {cr['id']}. Request G1 again.")
+                verify_cr_document(cr, contents[cr["document"]])
+            baseline = snapshot_baseline(s, gate, contents, by, decided_at, changes)
     gate.update(
         status="approved" if decision == "approve" else "rejected",
-        decided_by=args.by,
-        decided_at=now(),
+        decided_by=by,
+        decided_at=decided_at,
         note=args.note or "",
+        **baseline,
     )
     if decision == "approve" and gate_id == "G1":
         for r in s.requirements:
             if r["status"] in ("draft", "change-pending"):
                 r["status"] = "baselined"
-    s.save_all()
-    s.log(f"gate-{decision}", gate=gate_id, by=args.by, note=args.note or "")
-    print(f"{gate_id} {gate['status']} by {args.by}.")
+        s._save("requirements.json", s.requirements)
+        if changes:
+            for cr in changes:
+                cr.update(status="baselined", baseline=baseline["baseline"])
+            s._save(CR_FILENAME, s.change_requests)
+    s._save("project.json", s.project)
+    s.log(f"gate-{decision}", gate=gate_id, by=by, note=args.note or "", at=decided_at,
+          artifact_hashes=gate.get("artifact_hashes"), **baseline)
+    print(f"{gate_id} {gate['status']} by {by}.")
     return 0
 
 
@@ -921,54 +1049,301 @@ def cmd_gate_check(args) -> int:
     return 0 if status == "approved" else 1
 
 
+# -------------------------------------------------------------- approved baselines
+
+def baseline_events(s: Store) -> dict[str, dict]:
+    return {e["baseline"]: e for e in s.history()
+            if e["event"] == "gate-approve" and e.get("gate") == "G1" and e.get("baseline")}
+
+
+def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str, at: str, changes: list[dict]) -> dict:
+    directory = s.root / BASELINE_DIR
+    if directory.resolve() != directory:
+        raise SdlcError(f"Baseline directory must not redirect to another path: {BASELINE_DIR}")
+    baseline_id = next_id([{"id": key} for key in baseline_events(s)], "BL")
+    target = directory / baseline_id
+    manifest = {
+        "version": 1,
+        "id": baseline_id,
+        "approved_by": by,
+        "approved_at": at,
+        "change_requests": [{key: cr[key] for key in ("id", "decided_by", "decided_at")} for cr in changes],
+        "artifacts": {
+            path: {"sha256": gate["artifact_hashes"][path], "bytes_sha256": hashlib.sha256(data).hexdigest()}
+            for path, data in contents.items()
+        },
+    }
+    manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".staging-", dir=directory) as staging:
+            snapshot = Path(staging) / baseline_id
+            snapshot.mkdir()
+            # Keep reviewed bytes stable across Git checkout settings.
+            (snapshot / ".gitattributes").write_bytes(b"* -text -filter -ident !working-tree-encoding !eol\n")
+            for source, data in contents.items():
+                path = snapshot / "files" / source
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            (snapshot / "manifest.json").write_bytes(manifest_bytes)
+            if target.exists() or target.is_symlink():
+                raise SdlcError(f"Baseline {baseline_id} already exists; it was not overwritten.")
+            snapshot.rename(target)
+    except OSError as exc:
+        raise SdlcError(f"Cannot create baseline {baseline_id}: {exc}") from exc
+    return {"baseline": baseline_id, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+            "baselined_changes": [cr["id"] for cr in changes]}
+
+
+def read_baseline(s: Store, baseline_id: str, event: dict) -> tuple[dict, list[dict]]:
+    prefix = f"{BASELINE_DIR}/{baseline_id}"
+    raw_manifest = artifact_bytes(s, f"{prefix}/manifest.json")
+    if hashlib.sha256(raw_manifest).hexdigest() != event.get("manifest_sha256"):
+        raise SdlcError(f"{baseline_id} manifest does not match the approval in history.jsonl.")
+    manifest = json.loads(raw_manifest)
+    register = None
+    for source, hashes in manifest["artifacts"].items():
+        content = artifact_bytes(s, f"{prefix}/files/{source}")
+        if hashlib.sha256(content).hexdigest() != hashes["bytes_sha256"]:
+            raise SdlcError(f"{baseline_id} snapshot file changed: {source}")
+        if source == REQUIREMENTS_ARTIFACT:
+            register = json.loads(content)
+    if register is None:
+        raise SdlcError(f"{baseline_id} has no requirements register.")
+    return manifest, register
+
+
+def cmd_baseline_list(args) -> int:
+    s = open_store(args)
+    events = baseline_events(s)
+    for baseline_id, event in events.items():
+        manifest, _ = read_baseline(s, baseline_id, event)
+        print(f"{baseline_id} approved by {manifest['approved_by']} {manifest['approved_at']}")
+    if not events:
+        print("No approved baseline snapshots.")
+    return 0
+
+
+def load_baseline(s: Store, baseline_id: str) -> tuple[dict, list[dict]]:
+    baseline_id = baseline_id.upper()
+    event = baseline_events(s).get(baseline_id)
+    if event is None:
+        raise SdlcError(f"Unknown baseline {baseline_id}.")
+    return read_baseline(s, baseline_id, event)
+
+
+def cmd_baseline_show(args) -> int:
+    manifest, _ = load_baseline(open_store(args), args.id)
+    print(json.dumps(manifest, indent=2))
+    return 0
+
+
+def baseline_requirements(requirements: list[dict]) -> dict[str, dict]:
+    bookkeeping = {"status", "created_at", "updated_at", "revision", "history"}
+    return {r["id"]: {key: value for key, value in r.items() if key not in bookkeeping}
+            for r in requirements if r["status"] != "removed"}
+
+
+def cmd_baseline_diff(args) -> int:
+    s = open_store(args)
+    _, old = load_baseline(s, args.old)
+    _, new = load_baseline(s, args.new)
+    before, after = baseline_requirements(old), baseline_requirements(new)
+    changes = {rid: {"old": before.get(rid), "new": after.get(rid)}
+               for rid in sorted(before.keys() | after.keys()) if before.get(rid) != after.get(rid)}
+    print(json.dumps(changes, indent=2))
+    return 0
+
+
+# ------------------------------------------------------------- change requests
+
+def cmd_cr_add(args) -> int:
+    s = open_store(args)
+    title, requester, reason = args.title.strip(), args.requester.strip(), args.reason.strip()
+    if not all((title, requester, reason)):
+        raise SdlcError("A change request needs a non-blank title, requester, and reason.")
+    requirements = list(dict.fromkeys(rid.upper() for rid in args.req))
+    for rid in requirements:
+        if not re.fullmatch(r"REQ-[0-9]{3,}", rid):
+            raise SdlcError(f"Invalid requirement ID {rid!r}; use REQ-xxx.")
+    reserved = [{"id": match[0].upper()} for path in (s.root / CR_DOCS_DIR).glob("*.md")
+                if (match := re.match(r"CR-[0-9]+(?=-|\.md$)", path.name, re.IGNORECASE))]
+    cr_id = next_id(s.change_requests + reserved, "CR")
+    cr = {
+        "id": cr_id, "title": title, "requester": requester, "reason": reason,
+        "requirements": requirements, "document": f"{CR_DOCS_DIR}/{cr_id}.md",
+        "status": "proposed", "created_at": now(),
+    }
+    s.change_requests.append(cr)
+    s._save(CR_FILENAME, s.change_requests)
+    s.log("cr-add", **cr)
+    print(f"Added {cr_id} [proposed] {title}. Document: {cr['document']}")
+    return 0
+
+
+def cmd_cr_list(args) -> int:
+    s = open_store(args)
+    for cr in s.change_requests:
+        print(f"{cr['id']} [{cr['status']}] {cr['title']}")
+    if not s.change_requests:
+        print("No tracked change requests.")
+    return 0
+
+
+def cmd_cr_impact(args) -> int:
+    s = open_store(args)
+    cr = s.find(s.change_requests, args.id, "change request")
+    ids = set(cr["requirements"])
+    refs = re.compile(r"\bREQ-[0-9]+\b", re.IGNORECASE)
+    test_refs = re.compile(r"(?<![A-Za-z0-9])req_([0-9]+)(?![A-Za-z0-9])", re.IGNORECASE)
+    docs, tests, adrs, unreadable = [], [], [], []
+    test_paths = (set((s.root / "tests").rglob("*")) | set((s.root / "test").rglob("*"))
+                  | set((s.root / "sdlc" / "tools").glob("test_*.py")))
+    paths = (set((s.root / "docs").rglob("*.md")) | set((s.root / "requirements").rglob("*.md"))
+             | test_paths)
+    for path in sorted(set(paths)):
+        name = path.relative_to(s.root).as_posix()
+        if (name.startswith(f"{BASELINE_DIR}/") or name == "docs/pm/traceability.md"
+                or not path.is_file() or path.suffix not in (".md", ".py", ".js", ".ts", ".cs", ".java")
+                or not path.resolve().is_relative_to(s.root)):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            unreadable.append(name)
+            continue
+        mentions = {ref.upper() for ref in refs.findall(text)}
+        if path in test_paths:
+            mentions.update(f"REQ-{number}" for number in test_refs.findall(text))
+        if mentions & ids:
+            group = adrs if name.startswith("docs/adr/") else tests if path in test_paths else docs
+            group.append(name)
+    known = {r["id"]: r for r in s.requirements}
+    print(json.dumps({
+        "change_request": cr["id"],
+        "requirements": {rid: known.get(rid, {"status": "not-registered"}) for rid in sorted(ids)},
+        "tasks_by_status": {status: [t["id"] for t in s.tasks if t["status"] == status
+                                     and ids.intersection(t["requirements"])] for status in TASK_STATUSES},
+        "candidate_tests": tests,
+        "candidate_adrs": adrs,
+        "candidate_documents": docs,
+        "unreadable_candidates": unreadable,
+        "deployments_to_review": s.project["deployments"],
+    }, indent=2))
+    return 0
+
+
+def cmd_cr_decide(args) -> int:
+    s = open_store(args)
+    cr = s.find(s.change_requests, args.id, "change request")
+    by = args.by.strip()
+    if not by:
+        raise SdlcError(f"{cr['id']} requires a non-blank approver name (--by).")
+    if cr["status"] != "proposed":
+        raise SdlcError(f"{cr['id']} is '{cr['status']}', not proposed.")
+    if args.action == "approve":
+        document_hash = artifact_digest(artifact_bytes(s, cr["document"]), cr["document"])
+    else:
+        document_hash = None
+    print(f"{cr['id']}: {cr['title']} ({', '.join(cr['requirements'])}); review {cr['document']}.")
+    confirm_human(f"{args.action.upper()} {cr['id']}")
+    s.load_all()
+    current = s.find(s.change_requests, cr["id"], "change request")
+    if current != cr:
+        raise SdlcError(f"{cr['id']} changed during confirmation. Review it again.")
+    if document_hash is not None and artifact_digest(
+        artifact_bytes(s, current["document"]), current["document"]
+    ) != document_hash:
+        raise SdlcError(f"{cr['id']} document changed during confirmation. Review it again.")
+    at = now()
+    current.update(status="approved" if args.action == "approve" else "rejected",
+                   decided_by=by, decided_at=at, note=args.note or "", document_hash=document_hash)
+    s._save(CR_FILENAME, s.change_requests)
+    s.log(f"cr-{args.action}", id=cr["id"], by=by, note=current["note"], at=at, document_hash=document_hash)
+    print(f"{cr['id']} {current['status']} by {by}.")
+    return 0
+
+
 # --------------------------------------------------------------- requirements
+
+def authorize_requirement_edit(s: Store, req_id: str, cr_id: str | None) -> str | None:
+    events = s.history()
+    if not cr_id:
+        if s.approved("G1") or any(e["event"] == "gate-approve" and e.get("gate") == "G1" for e in events):
+            raise SdlcError(f"{req_id} requires --cr naming an approved change request after the first G1.")
+        return None
+    cr = s.find(s.change_requests, cr_id, "change request")
+    if cr["status"] != "approved" or cr_audit_issues(cr, events):
+        raise SdlcError(f"{cr['id']} has no valid pending-baseline approval for requirement edits.")
+    if req_id not in cr["requirements"]:
+        raise SdlcError(f"{cr['id']} does not cover {req_id}.")
+    path = cr["document"]
+    verify_cr_document(cr, artifact_bytes(s, path))
+    return cr["id"]
+
+
+def record_requirement_revision(s: Store, req: dict, old: dict, cr_id: str | None, event: str) -> list[str]:
+    fields = {key: {"old": old.get(key), "new": req.get(key)}
+              for key in sorted(old.keys() | req.keys())
+              if key not in {"id", "created_at", "revision", "history"} and old.get(key) != req.get(key)}
+    if not fields:
+        raise SdlcError("Nothing to update.")
+    revision = req.get("revision", 0 if event == "req-add" else 1) + 1
+    entry = {"revision": revision, "cr": cr_id, "at": now(), "changes": fields}
+    req["revision"] = revision
+    req.setdefault("history", []).append(entry)
+    if event == "req-add":
+        s.requirements.append(req)
+    s._save("requirements.json", s.requirements)
+    s.log(event, id=req["id"], **entry)
+    return list(fields)
+
 
 def cmd_req_add(args) -> int:
     s = open_store(args)
     req_id = args.id.upper() if args.id else next_id(s.requirements, "REQ")
     if any(r["id"] == req_id for r in s.requirements):
         raise SdlcError(f"{req_id} already exists")
-    baselined = s.approved("G1")
+    cr_id = authorize_requirement_edit(s, req_id, args.cr)
     req = {
         "id": req_id,
         "title": args.title,
         "type": args.type,
         "priority": args.priority,
-        "status": "change-pending" if baselined else "draft",
+        "status": "change-pending" if cr_id else "draft",
         "source": args.source or "",
         "acceptance": args.acceptance or [],
         "created_at": now(),
     }
-    s.requirements.append(req)
-    s.save_all()
-    s.log("req-add", id=req_id, title=args.title)
+    for field in ("rationale", "verification"):
+        value = getattr(args, field)
+        if value is not None:
+            req[field] = value
+    record_requirement_revision(s, req, {}, cr_id, "req-add")
     print(f"Added {req_id} [{req['status']}] {args.title}")
-    if baselined:
-        print("Baseline is approved: record a change request and re-request G1 (see /sdlc-change).")
+    if cr_id:
+        print(f"Recorded under {cr_id}; re-request G1 (see /sdlc-change).")
     return 0
 
 
 def cmd_req_update(args) -> int:
     s = open_store(args)
     req = s.find(s.requirements, args.id, "requirement")
-    changed = []
-    for field in ("title", "priority", "type", "source"):
+    cr_id = authorize_requirement_edit(s, req["id"], args.cr)
+    old = req.copy()
+    for field in ("title", "priority", "type", "source", "rationale", "verification"):
         value = getattr(args, field)
         if value is not None:
             req[field] = value
-            changed.append(field)
     if args.acceptance:
         req["acceptance"] = list(req.get("acceptance", [])) + args.acceptance
-        changed.append("acceptance")
+    elif args.replace_acceptance:
+        req["acceptance"] = args.replace_acceptance
     if args.status:
         req["status"] = args.status
-        changed.append("status")
-    elif changed and req["status"] == "baselined":
+    elif cr_id and req != old and req["status"] == "baselined":
         req["status"] = "change-pending"
-    if not changed:
-        raise SdlcError("Nothing to update")
-    s.save_all()
-    s.log("req-update", id=req["id"], fields=changed)
+    changed = record_requirement_revision(s, req, old, cr_id, "req-update")
     print(f"Updated {req['id']} ({', '.join(changed)}) -> status {req['status']}")
     return 0
 
@@ -982,10 +1357,24 @@ def cmd_req_list(args) -> int:
     return 0
 
 
+def cmd_req_history(args) -> int:
+    s = open_store(args)
+    req = s.find(s.requirements, args.id, "requirement")
+    print(json.dumps({"id": req["id"], "revision": req.get("revision", 1),
+                      "history": req.get("history", [])}, indent=2))
+    return 0
+
+
 # ---------------------------------------------------------------------- tasks
+
+def require_requirements_approval(s: Store, action: str) -> None:
+    if not s.approved("G1"):
+        raise SdlcError(f"Cannot {action}: G1 (requirements baseline) must be approved.")
+
 
 def cmd_milestone_add(args) -> int:
     s = open_store(args)
+    require_requirements_approval(s, "add a milestone")
     milestone_id = args.id.upper()
     if not re.fullmatch(r"M\d+", milestone_id):
         raise SdlcError("Milestone ID must use the format M<number>, for example M6.")
@@ -1038,6 +1427,7 @@ def cmd_milestone_list(args) -> int:
 
 def cmd_task_add(args) -> int:
     s = open_store(args)
+    require_requirements_approval(s, "add a task")
     reqs = [s.find(s.requirements, r, "requirement")["id"] for r in (args.req or [])]
     if args.type in ("feature", "change") and not reqs:
         raise SdlcError("Feature/change tasks must trace to at least one requirement (--req).")
@@ -1069,6 +1459,8 @@ def cmd_task_add(args) -> int:
 
 def cmd_task_update(args) -> int:
     s = open_store(args)
+    if args.milestone or args.status in ("in-progress", "review", "done"):
+        require_requirements_approval(s, "update task planning or work status")
     task = s.find(s.tasks, args.id, "task")
     if args.milestone:
         task["milestone"] = s.find(s.milestones, args.milestone, "milestone")["id"]
@@ -1080,6 +1472,13 @@ def cmd_task_update(args) -> int:
         if args.status in ("in-progress", "review", "done") and task["type"] in CODE_TASK_TYPES:
             if not s.approved("G3"):
                 raise SdlcError("G3 (delivery plan) must be approved before code work starts.")
+        if args.status in ("in-progress", "review", "done"):
+            pending = {r["id"] for r in s.requirements if r["status"] == "change-pending"}
+            pending.update(rid for cr in s.change_requests if cr["status"] == "approved"
+                           for rid in cr["requirements"])
+            affected = sorted(pending.intersection(task["requirements"]))
+            if affected:
+                raise SdlcError(f"{task['id']} is paused until G1 baselines changes to {', '.join(affected)}.")
         if args.status == "in-progress":
             blocked_by = [
                 d for d in task.get("depends_on", [])
@@ -1787,14 +2186,18 @@ def cmd_deploy_request(args) -> int:
 def cmd_deploy_approve(args) -> int:
     s = open_store(args)
     dep = s.find(s.project["deployments"], args.id, "deployment")
+    by = args.by.strip()
+    if not by:
+        raise SdlcError(f"{dep['id']} requires a non-blank approver name (--by).")
     if dep["status"] != "requested":
         raise SdlcError(f"{dep['id']} is '{dep['status']}', not requested.")
     print(f"{dep['id']}: version {dep['version']} to {dep['env']} using {dep['plan']}")
     confirm_human(f"DEPLOY {dep['id']} TO {dep['env']}")
-    dep.update(status="approved", approved_by=args.by, approved_at=now())
+    at = now()
+    dep.update(status="approved", approved_by=by, approved_at=at)
     s.save_all()
-    s.log("deploy-approve", id=dep["id"], by=args.by)
-    print(f"{dep['id']} approved by {args.by}.")
+    s.log("deploy-approve", id=dep["id"], by=by, at=at)
+    print(f"{dep['id']} approved by {by}.")
     return 0
 
 
@@ -1862,6 +2265,29 @@ def cmd_trace(args) -> int:
     return 0
 
 
+def proposal_warnings(s: Store) -> list[str]:
+    path = s.root / "docs" / "business" / "proposal.md"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    except (OSError, UnicodeError) as exc:
+        return [f"Proposal could not be read: {exc}"]
+    references = {ref.upper() for ref in re.findall(r"\bREQ-\d+\b", text, re.IGNORECASE)}
+    requirements = {r["id"]: r for r in s.requirements}
+    active_must = {rid for rid, r in requirements.items()
+                   if r["priority"] == "must" and r["status"] != "removed"}
+    warnings = []
+    for rid in sorted(references):
+        if rid not in requirements:
+            warnings.append(f"Proposal references unknown requirement {rid}.")
+        elif requirements[rid]["status"] == "removed":
+            warnings.append(f"Proposal references removed requirement {rid}.")
+    for rid in sorted(active_must - references):
+        warnings.append(f"Proposal omits active must-have requirement {rid}.")
+    return warnings
+
+
 def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -1876,6 +2302,8 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")
     for gid in GATE_ORDER:
         g = p["gates"][gid]
+        if g["status"] == "approved" and "artifact_hashes" not in g:
+            warnings.append(f"{gid} approved without artifact hashes (legacy/unbound).")
         if g["status"] in ("pending", "approved"):
             for a in g.get("artifacts", []):
                 if not (s.root / a).exists():
@@ -1911,18 +2339,58 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         if t["status"] == "done" and not t["evidence"]:
             errors.append(f"{t['id']} is done without evidence")
     for r in s.requirements:
+        if r["status"] == "removed":
+            continue
         if r["status"] == "change-pending":
             warnings.append(f"{r['id']} has an unapproved change; re-request G1.")
-        if not r.get("acceptance") and r["status"] != "removed":
+        acceptance = r.get("acceptance") or []
+        if not acceptance:
             warnings.append(f"{r['id']} has no acceptance criteria.")
+        terms = {term.casefold() for text in (r["title"], *acceptance)
+                 for term in VAGUE_REQ_TERMS.findall(text)}
+        for term in sorted(terms):
+            warnings.append(f"{r['id']} uses vague term '{term}' in its title or acceptance criteria.")
     if s.approved("G3"):
         for r in s.requirements:
             if r["priority"] == "must" and r["status"] != "removed" and not any(
                 r["id"] in t["requirements"] for t in s.tasks
             ):
                 errors.append(f"Must-have {r['id']} has no task.")
+    warnings.extend(proposal_warnings(s))
+    for baseline_id, event in baseline_events(s).items():
+        try:
+            read_baseline(s, baseline_id, event)
+        except SdlcError as exc:
+            errors.append(str(exc))
     errors.extend(audit_issues(s))
     return errors, warnings
+
+
+def cr_audit_issues(cr: dict, events: list[dict]) -> list[str]:
+    errors = []
+    cr_id = cr["id"]
+    added = next((e for e in events if e["event"] == "cr-add" and e.get("id") == cr_id), {})
+    if any(added.get(key) != cr[key] for key in ("title", "requester", "reason", "requirements", "document")):
+        errors.append(f"{cr_id} does not match its change registration in history.jsonl.")
+    if cr["status"] == "proposed":
+        return errors
+    if cr["status"] not in ("approved", "rejected", "baselined"):
+        return [*errors, f"{cr_id} has invalid status {cr['status']!r}."]
+    if not str(cr.get("decided_by") or "").strip():
+        errors.append(f"{cr_id} has no approver name.")
+    decision = "cr-reject" if cr["status"] == "rejected" else "cr-approve"
+    if not any(e["event"] == decision and e.get("id") == cr_id and e.get("by") == cr.get("decided_by")
+               and e["at"] == cr.get("decided_at") and e.get("note") == cr.get("note")
+               and e.get("document_hash") == cr.get("document_hash") for e in events):
+        errors.append(f"{cr_id} is {cr['status']} but history.jsonl has no matching human change decision.")
+    return errors
+
+
+def missing_change_records(s: Store, events: list[dict]) -> list[str]:
+    registered = {event["id"] for event in events if event["event"] == "cr-add"}
+    present = {cr["id"] for cr in s.change_requests}
+    return [f"{cr_id} is missing from the change register but exists in history.jsonl."
+            for cr_id in sorted(registered - present)]
 
 
 def audit_issues(s: Store) -> list[str]:
@@ -1932,22 +2400,53 @@ def audit_issues(s: Store) -> list[str]:
     events = s.history()
     errors = []
     for gid in GATE_ORDER:
-        status = s.project["gates"][gid]["status"]
+        gate = s.project["gates"][gid]
+        status = gate["status"]
         if status not in ("approved", "rejected"):
             continue
+        if not str(gate.get("decided_by") or "").strip():
+            errors.append(f"{gid} has no approver name.")
         decision = "gate-approve" if status == "approved" else "gate-reject"
         last_request = max(
             (i for i, e in enumerate(events) if e["event"] == "gate-request" and e.get("gate") == gid),
             default=None,
         )
         if last_request is None or not any(
-            e["event"] == decision and e.get("gate") == gid for e in events[last_request + 1:]
+            e["event"] == decision and e.get("gate") == gid and e.get("by") == gate.get("decided_by") and
+            all(e.get(key) == gate.get(key) for key in
+                ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes"))
+            for e in events[last_request + 1:]
         ):
             errors.append(f"{gid} is {status} but history.jsonl has no matching human decision (state edited by hand?).")
-    approved_deploys = {e.get("id") for e in events if e["event"] == "deploy-approve"}
+        elif events[last_request].get("artifact_hashes") != gate.get("artifact_hashes"):
+            errors.append(f"{gid} artifact hashes do not match its request in history.jsonl.")
+    approved_deploys = {e.get("id"): e for e in events if e["event"] == "deploy-approve"}
     for d in s.project["deployments"]:
-        if d["status"] != "requested" and d["id"] not in approved_deploys:
-            errors.append(f"{d['id']} is {d['status']} but history.jsonl has no human deploy approval.")
+        if d["status"] == "requested":
+            continue
+        if not str(d.get("approved_by") or "").strip():
+            errors.append(f"{d['id']} has no approver name.")
+        approval = approved_deploys.get(d["id"])
+        if approval is None or approval.get("by") != d.get("approved_by"):
+            errors.append(f"{d['id']} is {d['status']} but history.jsonl has no matching human deploy approval.")
+    errors.extend(missing_change_records(s, events))
+    for cr in s.change_requests:
+        errors.extend(cr_audit_issues(cr, events))
+        recorded = next((e.get("baseline") for e in events if e["event"] == "gate-approve"
+                         and e.get("gate") == "G1" and cr["id"] in e.get("baselined_changes", [])), None)
+        if (cr["status"] == "baselined") != (recorded is not None) or cr.get("baseline") != recorded:
+            errors.append(f"{cr['id']} does not match G1 baseline history.")
+    for requirement in s.requirements:
+        req_id = requirement["id"]
+        entries = [
+            {key: event[key] for key in ("revision", "cr", "at", "changes")}
+            for event in events
+            if event["event"] in ("req-add", "req-update") and event.get("id") == req_id and "revision" in event
+        ]
+        if requirement.get("history", []) != entries or (
+            entries and requirement.get("revision") != entries[-1]["revision"]
+        ):
+            errors.append(f"{req_id} revision history does not match history.jsonl.")
     try:
         decision_state = read_decision_state(s.dir / "security-decisions.json")
     except SecurityPolicyError as exc:
@@ -2147,6 +2646,40 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("gate")
     p.set_defaults(func=cmd_gate_check)
 
+    baseline = sub.add_parser("baseline", help="Inspect approved G1 requirement snapshots").add_subparsers(
+        dest="action", required=True
+    )
+    p = baseline.add_parser("list")
+    p.set_defaults(func=cmd_baseline_list)
+    p = baseline.add_parser("show")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_baseline_show)
+    p = baseline.add_parser("diff")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.set_defaults(func=cmd_baseline_diff)
+
+    cr = sub.add_parser("cr", help="Track and review requirement changes").add_subparsers(
+        dest="action", required=True
+    )
+    p = cr.add_parser("add")
+    p.add_argument("--title", required=True)
+    p.add_argument("--requester", required=True)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--req", action="append", required=True, help="Affected or planned requirement ID (repeatable)")
+    p.set_defaults(func=cmd_cr_add)
+    p = cr.add_parser("list")
+    p.set_defaults(func=cmd_cr_list)
+    p = cr.add_parser("impact")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_cr_impact)
+    for action in ("approve", "reject"):
+        p = cr.add_parser(action, help="Human only; interactive confirmation required")
+        p.add_argument("id")
+        p.add_argument("--by", required=True)
+        p.add_argument("--note", required=action == "reject")
+        p.set_defaults(func=cmd_cr_decide)
+
     req = sub.add_parser("req", help="Requirements register").add_subparsers(dest="action", required=True)
     p = req.add_parser("add")
     p.add_argument("--title", required=True)
@@ -2154,6 +2687,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", choices=REQ_TYPES, default="functional")
     p.add_argument("--priority", choices=REQ_PRIORITIES, default="must")
     p.add_argument("--source", help="Where it came from, e.g. requirements/spec.md#login")
+    p.add_argument("--cr", help="Approved change request ID (required after first G1)")
+    p.add_argument("--rationale", help="Why this requirement is needed")
+    p.add_argument("--verification", choices=REQ_VERIFICATION_METHODS, help="How this requirement will be verified")
     p.add_argument("--acceptance", action="append", help="Acceptance criterion (repeatable)")
     p.set_defaults(func=cmd_req_add)
     p = req.add_parser("update")
@@ -2162,12 +2698,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", choices=REQ_TYPES)
     p.add_argument("--priority", choices=REQ_PRIORITIES)
     p.add_argument("--source")
-    p.add_argument("--status", choices=REQ_STATUSES)
-    p.add_argument("--acceptance", action="append")
+    p.add_argument("--rationale", help="Why this requirement is needed")
+    p.add_argument("--verification", choices=REQ_VERIFICATION_METHODS, help="How this requirement will be verified")
+    p.add_argument("--cr", help="Approved change request ID (required after first G1)")
+    p.add_argument("--status", choices=["removed"])
+    acceptance = p.add_mutually_exclusive_group()
+    acceptance.add_argument("--acceptance", action="append", help="Append an acceptance criterion (repeatable)")
+    acceptance.add_argument("--replace-acceptance", action="append", help="Replace acceptance criteria (repeatable)")
     p.set_defaults(func=cmd_req_update)
     p = req.add_parser("list")
     p.add_argument("--status", choices=REQ_STATUSES)
     p.set_defaults(func=cmd_req_list)
+    p = req.add_parser("history")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_req_history)
 
     milestone = sub.add_parser("milestone", help="Delivery milestone tracking").add_subparsers(
         dest="action", required=True

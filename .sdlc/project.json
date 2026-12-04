@@ -8,50 +8,57 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-004: GitHub project management sync (Epic=milestone, Feature=requirement, Task=task; labels, milestones, Project board; one-way). Adds REQ-014..REQ-018.",
+      "summary": "CR-005/006: re-baseline notes-to-SRS, proposal, planning/change governance, and mandatory named approvals with exact hashes; REQ-028 supersedes REQ-027 to preserve tracker history.",
       "artifacts": [
-        "docs/requirements/changes/CR-004-github-project-management-sync.md",
-        "docs/requirements/srs.md"
+        "docs/requirements/srs.md",
+        "docs/requirements/open-questions.md",
+        "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+        "docs/requirements/changes/CR-006-exact-approval-hash.md",
+        "docs/review/gap-analysis-requirements-lifecycle.md"
       ],
-      "requested_at": "2026-12-04T06:05:51+00:00",
+      "requested_at": "2026-12-04T12:41:07+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T06:08:55+00:00",
+      "decided_at": "2026-12-04T12:42:19+00:00",
       "note": ""
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-004 GitHub PM view: milestone Epic > requirement Feature > tracker Task/Bug; type/priority labels, GitHub milestones, Project v2 one-way sync, saved optional board default, simulated-gh tests and read-only dry runs.",
+      "summary": "CR-005/006 requirement lifecycle design: Python CLI, content-bound G1 snapshots, separate CR register, approval-before-edit change control, task guards, revision/quality validation, and migration-safe legacy handling.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-004-github-project-management-sync.md"
+        "docs/adr/ADR-005-requirement-lifecycle-baselines.md"
       ],
-      "requested_at": "2026-12-04T06:14:58+00:00",
+      "requested_at": "2026-12-04T12:50:04+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T06:16:15+00:00",
+      "decided_at": "2026-12-04T12:50:42+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-004 GitHub PM sync: 9 tasks (T-032\u2013T-040) across M6\u2013M9 and four one-week iterations; all five new requirements mapped; tracker validation and traceability pass.",
+      "summary": "CR-005/006: 14 tasks across 4 milestones; 18.5 provisional person-days over four one-week iterations",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
-      "requested_at": "2026-12-04T06:23:48+00:00",
+      "requested_at": "2026-12-04T12:58:21+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T06:25:18+00:00",
+      "decided_at": "2026-12-04T12:59:21+00:00",
       "note": ""
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.1.0 release readiness: Go",
+      "summary": "CR-005/006 candidate: local checks and traceability complete; hosted CI and live stakeholder walkthrough remain outstanding. G4 request is for human release-readiness decision only; no publish or deployment authorization.",
       "artifacts": [
-        "docs/review/review-1.1.0.md",
-        "docs/test/test-report-CR-004.md"
+        "docs/review/review-1.2.0.md",
+        "docs/test/test-report-1.2.0.md"
       ],
-      "requested_at": "2026-12-04T09:53:18+00:00",
+      "artifact_hashes": {
+        "docs/review/review-1.2.0.md": "5ff59a1ae4d87ae7a5c4a224d10e216e7f40b5ccc17ea0f9bf8fb4a87c7f4fd3",
+        "docs/test/test-report-1.2.0.md": "7f089680b3abf144e21ecda9e0d01c115cb41d02cef077f5b7829d122c84df6e"
+      },
+      "requested_at": "2026-12-04T14:50:33+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T09:53:49+00:00",
+      "decided_at": "2026-12-04T14:51:22+00:00",
       "note": ""
     }
   },
@@ -67,6 +74,16 @@
       "approved_at": "2026-12-04T10:02:29+00:00",
       "evidence": "Published 2026-12-04T10:28:32Z: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.1.0; gh release view: isDraft=false, isPrerelease=false and approved notes match; unauthenticated curl: HTTP 200; git ls-remote --tags: annotated v1.1.0 resolves to 6d2828ee40923c7a44c4d658a4137a100fc1a49f; gh run view 47313908344: governance CI success on the same SHA (https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47313908344). GitHub Release only; no runtime deployment.",
       "finished_at": "2026-12-04T10:29:44+00:00"
+    },
+    {
+      "id": "D-002",
+      "env": "github-release",
+      "version": "1.2.0",
+      "plan": "docs/release/deployment-plan-1.2.0.md",
+      "status": "approved",
+      "requested_at": "2026-12-04T14:59:51+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-04T15:00:47+00:00"
     }
   ]
 }

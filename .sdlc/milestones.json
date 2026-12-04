@@ -22,5 +22,29 @@
     "title": "Documentation and release readiness",
     "due_date": null,
     "created_at": "2026-12-04T06:34:27+00:00"
+  },
+  {
+    "id": "M10",
+    "title": "Requirement intake and proposal",
+    "due_date": null,
+    "created_at": "2026-12-04T12:55:48+00:00"
+  },
+  {
+    "id": "M11",
+    "title": "Approval-bound baselines and G1 guards",
+    "due_date": null,
+    "created_at": "2026-12-04T12:55:49+00:00"
+  },
+  {
+    "id": "M12",
+    "title": "Controlled changes and revision history",
+    "due_date": null,
+    "created_at": "2026-12-04T12:55:49+00:00"
+  },
+  {
+    "id": "M13",
+    "title": "Migration, documentation, and release evidence",
+    "due_date": null,
+    "created_at": "2026-12-04T12:55:49+00:00"
   }
 ]

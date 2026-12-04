@@ -10,6 +10,13 @@ failure handling, idempotency, and dry-run purity. GitHub sync uses a simulated 
 tests; it does not verify live GitHub API behavior. The plan does not certify the application or
 verify live scanner behavior against an external target.
 
+For CR-005/006, verify the notes-to-SRS and proposal workflows by inspection and temporary
+installation. Exercise content-bound approvals, change control, and revision history through
+CLI tests in isolated fixtures, then check the enhanced CLI against an untouched v1.1.0 project.
+For this scope, every active must requirement needs evidence and traceability, and no open
+High or Critical defect may remain. Local verification does not imply a hosted CI run or a
+live stakeholder walkthrough.
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -71,3 +78,12 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-016 | `test_req_016_syncs_type_priority_labels_and_github_milestones`; `test_req_016_migrates_legacy_type_label_and_clears_stale_milestone` | Integration (simulated `gh`) | Yes |
 | REQ-017 | Project target/scope tests and `test_req_017_syncs_project_items_and_fields_idempotently`; incompatible-field and missing-scope failure tests | Integration (simulated `gh`) | Yes |
 | REQ-018 | `test_req_018_project_read_failure_is_reported_without_mutation`; migration/dry-run purity and repeat-sync assertions in `test_sync_relinks_existing_issue_instead_of_duplicating` and `test_req_017_syncs_project_items_and_fields_idempotently`; review README and workflow guidance | Integration, documentation review | Yes |
+| REQ-019 | Temporary install and inspection of the completeness checklist, SRS and question templates, and intake G1 artifact paths | Installation and workflow inspection | Partial |
+| REQ-020 | `test_req_020_*` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-021 | `test_req_021_*` in `test_sdlc.py`; proposal template and workflow inspection | CLI integration and inspection | Partial |
+| REQ-022 | `test_req_022_*` in `test_sdlc.py`; inspect planning preconditions | CLI integration and inspection | Partial |
+| REQ-023 | `test_req_023_*` in `test_sdlc.py`; Git CRLF preservation smoke check | CLI integration and Git smoke check | Yes |
+| REQ-024 | `test_req_024_*` and `test_req_022_req_024_*` in `test_sdlc.py`; inspect the CR workflow | CLI integration and inspection | Partial |
+| REQ-025 | `test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions` | CLI integration | Yes |
+| REQ-026 | Tagged v1.1.0 fixture read-only validation; README and workflow inspection; `test_docs.py` and `test_install.py` | Migration, installation, and inspection | Partial |
+| REQ-028 | `test_req_028_*`, `test_req_023_req_028_*`, and `test_req_024_req_028_*` in `test_sdlc.py` | CLI integration | Yes |

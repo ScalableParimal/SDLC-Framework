@@ -1,4 +1,5 @@
 import datetime as dt
+import hashlib
 import io
 import json
 import sys
@@ -43,6 +44,22 @@ class TrackerCase(unittest.TestCase):
         self.assertEqual(self.run_cli("gate", "request", gate, "--artifact", str(doc), "--summary", "s"), 0, self.err)
         self.assertEqual(self.human("gate", "approve", gate, "--by", "Pat", typed=f"APPROVE {gate}"), 0, self.err)
 
+    def approve_planning_fixture(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Deliver the project", "--priority", "should"), 0)
+        self.approve("G1")
+
+    def approve_change(self, *req_ids):
+        flags = [value for req_id in req_ids for value in ("--req", req_id)]
+        self.assertEqual(self.run_cli("cr", "add", "--title", "Revise scope", "--requester", "Pat",
+                                     "--reason", "Update the requirement", *flags), 0, self.err)
+        change = sdlc.Store(self.root).load_all().change_requests[-1]
+        doc = self.root / change["document"]
+        doc.parent.mkdir(exist_ok=True)
+        doc.write_text("Reviewed change: " + ", ".join(req_ids), encoding="utf-8")
+        cr_id = change["id"]
+        self.assertEqual(self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"), 0, self.err)
+        return cr_id
+
 
 class SdlcCliTest(TrackerCase):
     def test_init_detects_requirement_document(self):
@@ -81,6 +98,7 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("Configured GitHub Project must use OWNER/NUMBER format", self.out)
 
     def test_req_014_milestones_track_task_assignments_and_status_counts(self):
+        self.approve_planning_fixture()
         self.assertEqual(
             self.run_cli("milestone", "add", "--id", "m6", "--title", "Tracker foundation", "--due", "2026-12-10"),
             0,
@@ -110,6 +128,7 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("M6", self.out)
 
     def test_req_014_milestone_input_is_validated(self):
+        self.approve_planning_fixture()
         self.assertEqual(
             self.run_cli("milestone", "add", "--id", "bad", "--title", "Invalid ID"),
             2,
@@ -130,6 +149,7 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("Unknown milestone M99", self.err)
 
     def test_req_014_validate_rejects_unknown_task_milestone(self):
+        self.approve_planning_fixture()
         self.run_cli("milestone", "add", "--id", "M6", "--title", "Milestone")
         self.run_cli("task", "add", "--type", "chore", "--title", "Assigned task", "--milestone", "M6")
         path = self.root / ".sdlc" / "tasks.json"
@@ -141,6 +161,7 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("T-001 references unknown milestone M99", self.out)
 
     def test_req_014_existing_project_without_milestones_file_loads(self):
+        self.approve_planning_fixture()
         path = self.root / ".sdlc" / "milestones.json"
         path.unlink()
         self.assertEqual(self.run_cli("status"), 0, self.err)
@@ -159,6 +180,127 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.human("gate", "approve", "G1", "--by", "Pat", typed="yes"), 2)
         self.assertEqual(self.run_cli("gate", "check", "G1"), 1)
 
+    def test_req_023_gate_hashes_normalize_line_endings(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
+        artifact = self.root / "docs" / "srs.md"
+        artifact.write_bytes(b"First\r\nSecond\rThird\n")
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
+        store = sdlc.Store(self.root).load_all()
+        expected = hashlib.sha256(b"First\nSecond\nThird\n").hexdigest()
+        self.assertEqual(store.gate("G1")["artifact_hashes"]["docs/srs.md"], expected)
+        artifact.write_bytes(b"First\nSecond\nThird\n")
+        self.assertEqual(self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_023_gate_refuses_stale_or_missing_artifact_before_prompt(self):
+        self.run_cli("req", "add", "--title", "Login")
+        artifact = self.root / "docs" / "srs.md"
+        artifact.write_text("original", encoding="utf-8")
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
+        artifact.write_text("changed", encoding="utf-8")
+        with mock.patch("sdlc.confirm_human") as prompt:
+            self.assertEqual(self.run_cli("gate", "approve", "G1", "--by", "Pat"), 2)
+            self.assertIn("artifact changed: docs/srs.md", self.err)
+            artifact.unlink()
+            self.assertEqual(self.run_cli("gate", "approve", "G1", "--by", "Pat"), 2)
+            self.assertIn("Request G1 again", self.err)
+            prompt.assert_not_called()
+        self.assertEqual(sdlc.Store(self.root).load_all().gate("G1")["status"], "pending")
+
+    def test_req_023_gate_rechecks_artifacts_after_confirmation(self):
+        self.run_cli("req", "add", "--title", "Login")
+        artifact = self.root / "docs" / "srs.md"
+        artifact.write_text("original", encoding="utf-8")
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
+
+        def edit_during_confirmation(_prompt):
+            artifact.write_text("changed", encoding="utf-8")
+            return "APPROVE G1"
+
+        with mock.patch.object(sys.stdin, "isatty", return_value=True), mock.patch(
+            "builtins.input", side_effect=edit_during_confirmation
+        ):
+            self.assertEqual(self.run_cli("gate", "approve", "G1", "--by", "Pat"), 2)
+        self.assertIn("artifact changed: docs/srs.md", self.err)
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.gate("G1")["status"], "pending")
+        self.assertNotIn("gate-approve", [event["event"] for event in store.history()])
+
+    def test_req_023_req_028_g1_snapshot_preserves_reviewed_bytes_and_approval(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Valid credentials open dashboard")
+        artifact = self.root / "docs" / "srs.md"
+        reviewed = b"Reviewed SRS\r\n"
+        artifact.write_bytes(reviewed)
+        register = (self.root / ".sdlc" / "requirements.json").read_bytes()
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
+        self.assertEqual(self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"), 0, self.err)
+
+        baseline = self.root / "docs" / "requirements" / "baselines" / "BL-001"
+        self.assertEqual(artifact.read_bytes(), reviewed)
+        self.assertEqual((baseline / "files" / "docs" / "srs.md").read_bytes(), reviewed)
+        self.assertEqual((baseline / "files" / ".sdlc" / "requirements.json").read_bytes(), register)
+        self.assertEqual(sdlc.Store(self.root).load_all().requirements[0]["status"], "baselined")
+        self.assertEqual(self.run_cli("baseline", "list"), 0, self.err)
+        self.assertIn("BL-001 approved by Pat", self.out)
+        self.assertEqual(self.run_cli("baseline", "show", "BL-001"), 0, self.err)
+        manifest = json.loads(self.out)
+        gate = sdlc.Store(self.root).load_all().gate("G1")
+        self.assertEqual((manifest["approved_by"], manifest["approved_at"]), ("Pat", gate["decided_at"]))
+
+        copy = baseline / "files" / "docs" / "srs.md"
+        copy.write_bytes(b"Reviewed SRS\n")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("BL-001 snapshot file changed: docs/srs.md", self.out)
+        copy.unlink()
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("BL-001/files/docs/srs.md", self.out)
+
+    def test_req_023_baseline_diff_reports_requirement_changes(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
+        self.run_cli("req", "add", "--title", "Unchanged", "--acceptance", "Export succeeds")
+        self.approve("G1")
+        cr_id = self.approve_change("REQ-001")
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr_id), 0, self.err)
+        self.approve("G1")
+
+        self.assertEqual(self.run_cli("baseline", "diff", "BL-001", "BL-002"), 0, self.err)
+        changes = json.loads(self.out)
+        self.assertEqual(list(changes), ["REQ-001"])
+        self.assertEqual(changes["REQ-001"]["old"]["title"], "Login")
+        self.assertEqual(changes["REQ-001"]["new"]["title"], "Sign in")
+
+    def test_req_023_req_028_validate_detects_altered_baseline_approval_manifest(self):
+        self.run_cli("req", "add", "--title", "Login")
+        self.approve("G1")
+        path = self.root / "docs" / "requirements" / "baselines" / "BL-001" / "manifest.json"
+        manifest = json.loads(path.read_bytes())
+        manifest["approved_by"] = "Different approver"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("BL-001 manifest does not match the approval in history.jsonl", self.out)
+
+    def test_req_028_gate_and_deployment_refuse_blank_approvers(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
+        self.approve("G1")
+        self.assertEqual(self.run_cli("task", "add", "--type", "doc", "--title", "Guide", "--req", "REQ-001"), 0)
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "Verified"), 0)
+        self.approve("G4")
+        plan = self.root / "docs" / "release" / "deploy.md"
+        plan.write_text("plan", encoding="utf-8")
+        self.assertEqual(self.run_cli("deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(plan)), 0)
+        for command in (("deploy", "approve", "D-001"), ("gate", "approve", "G4"), ("gate", "reject", "G4", "--note", "No")):
+            with mock.patch("sdlc.confirm_human") as prompt:
+                self.assertEqual(self.run_cli(*command, "--by", " \t "), 2)
+                self.assertIn("requires a non-blank approver", self.err)
+                prompt.assert_not_called()
+        self.assertEqual(self.human("deploy", "approve", "D-001", "--by", "Pat", typed="DEPLOY D-001 TO test"), 0)
+        store = sdlc.Store(self.root).load_all()
+        decision = store.project["deployments"][0]
+        audit = next(e for e in store.history() if e["event"] == "deploy-approve")
+        self.assertEqual((audit["by"], audit["at"]), (decision["approved_by"], decision["approved_at"]))
+
     def test_phase_and_gates_follow_order(self):
         self.run_cli("req", "add", "--title", "Login")
         self.assertEqual(self.run_cli("phase", "design"), 2)
@@ -170,20 +312,227 @@ class SdlcCliTest(TrackerCase):
         reqs = json.loads((self.root / ".sdlc" / "requirements.json").read_text())
         self.assertEqual(reqs[0]["status"], "baselined")
 
-    def test_requirement_change_after_baseline_is_flagged(self):
+    def test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions(self):
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Old criterion")
+        self.approve("G1")
+        self.assertEqual(self.run_cli("req", "add", "--title", "Export"), 2)
+        self.assertIn("requires --cr", self.err)
+        cr = self.approve_change("REQ-001", "REQ-002")
+        self.assertEqual(self.run_cli("req", "add", "--id", "REQ-003", "--title", "Other", "--cr", cr), 2)
+        self.assertIn("does not cover REQ-003", self.err)
+        self.assertEqual(self.run_cli("req", "add", "--title", "Export", "--cr", cr), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--replace-acceptance", "New criterion",
+                                     "--cr", cr), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--status", "removed", "--cr", cr), 0, self.err)
+        self.assertEqual(self.run_cli("req", "history", "REQ-001"), 0, self.err)
+        history = json.loads(self.out)
+        self.assertEqual(history["revision"], 3)
+        self.assertEqual(history["history"][1]["changes"]["acceptance"],
+                         {"old": ["Old criterion"], "new": ["New criterion"]})
+        self.assertEqual(history["history"][2]["changes"]["status"], {"old": "change-pending", "new": "removed"})
+        self.assertEqual(history["history"][2]["cr"], cr)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_024_pending_g1_and_changed_cr_do_not_authorize_edits(self):
         self.run_cli("req", "add", "--title", "Login")
         self.approve("G1")
-        self.run_cli("req", "add", "--title", "Export")
-        self.run_cli("req", "update", "REQ-001", "--priority", "should")
-        statuses = [r["status"] for r in json.loads((self.root / ".sdlc" / "requirements.json").read_text())]
-        self.assertEqual(statuses, ["change-pending", "change-pending"])
+        cr = self.approve_change("REQ-001")
+        doc = self.root / "docs" / "G1.md"
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(doc), "--summary", "new G1"), 0)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "No CR"), 2)
+        self.assertIn("requires --cr", self.err)
+        (self.root / "docs" / "requirements" / "changes" / f"{cr}.md").write_text("Edited after approval",
+                                                                                  encoding="utf-8")
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Changed scope", "--cr", cr), 2)
+        self.assertIn("document changed after approval", self.err)
+
+    def test_req_022_req_024_apply_changes_before_baselining_and_resume_linked_work(self):
+        for title in ("Login", "Export", "Unrelated"):
+            self.run_cli("req", "add", "--title", title, "--acceptance", "Acceptance evidence is recorded")
+        self.approve("G1")
+        for req_id in ("REQ-001", "REQ-003"):
+            self.assertEqual(self.run_cli("task", "add", "--title", req_id, "--type", "doc", "--req", req_id), 0)
+        cr = self.approve_change("REQ-001", "REQ-002")
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "review"), 2)
+        self.assertIn("paused until G1 baselines changes to REQ-001", self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-002", "--status", "review"), 0)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr), 0)
+
+        doc = self.root / "docs" / "G1.md"
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(doc), "--summary", "new G1"), 2)
+        self.assertIn("partially applied; finish changes for REQ-002", self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-002", "--status", "removed", "--cr", cr), 0)
+        archived_crs = (self.root / ".sdlc" / "change_requests.json").read_bytes()
+        self.approve("G1")
+
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.change_requests[0]["status"], "baselined")
+        self.assertEqual(store.change_requests[0]["baseline"], "BL-002")
+        self.assertEqual(store.requirements[1]["status"], "removed")
+        baseline = self.root / "docs" / "requirements" / "baselines" / "BL-002"
+        self.assertEqual((baseline / "files" / ".sdlc" / "change_requests.json").read_bytes(), archived_crs)
+        self.assertEqual(self.run_cli("baseline", "show", "BL-002"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["change_requests"], [
+            {"id": cr, "decided_by": "Pat", "decided_at": store.change_requests[0]["decided_at"]}
+        ])
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "review"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Other", "--cr", cr), 2)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_024_deleted_change_record_cannot_be_omitted_from_baseline(self):
+        self.run_cli("req", "add", "--title", "Login")
+        self.approve("G1")
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr), 0)
+        path = self.root / ".sdlc" / "change_requests.json"
+        path.unlink()
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn(f"{cr} is missing from the change register", self.out)
+        doc = self.root / "docs" / "G1.md"
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(doc), "--summary", "new G1"), 2)
+        self.assertIn(f"{cr} is missing from the change register", self.err)
+
+    def test_req_020_round_trips_optional_requirement_metadata(self):
+        path = self.root / ".sdlc" / "requirements.json"
+        self.assertEqual(self.run_cli("req", "add", "--title", "Legacy"), 0, self.err)
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Export", "--rationale", "Support audits",
+                         "--verification", "inspection"),
+            0, self.err,
+        )
+        legacy, added = json.loads(path.read_text())
+        self.assertNotIn("verification", legacy)
+        self.assertNotIn("rationale", legacy)
+        self.assertEqual(added["verification"], "inspection")
+        self.assertEqual(added["rationale"], "Support audits")
+        self.assertEqual(self.run_cli("req", "update", "REQ-002", "--verification", "analysis"), 0, self.err)
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-002", "--rationale", "Meet retention policy"), 0, self.err,
+        )
+        with self.assertRaises(SystemExit) as invalid:
+            self.run_cli("req", "update", "REQ-002", "--verification", "unknown")
+        self.assertEqual(invalid.exception.code, 2)
+
+        updated = json.loads(path.read_text())[1]
+        self.assertEqual(updated["verification"], "analysis")
+        self.assertEqual(updated["rationale"], "Meet retention policy")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_020_vague_terms_are_advisory_for_active_requirements(self):
+        self.run_cli("req", "add", "--title", "Fast, user-friendly export",
+                     "--acceptance", "Use CSV and/or JSON as appropriate, etc. Limit: TBD.")
+        self.run_cli("req", "add", "--title", "Breakfast export", "--acceptance", "Export within 2 seconds")
+        self.run_cli("req", "add", "--title", "Fast import", "--acceptance", "Import within 1 second")
+        self.run_cli("req", "update", "REQ-003", "--status", "removed")
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        for term in ("fast", "user-friendly", "etc", "tbd", "as appropriate", "and/or"):
+            self.assertIn(f"WARNING REQ-001 uses vague term '{term}'", self.out)
+        self.assertNotIn("REQ-002", self.out)
+        self.assertNotIn("REQ-003", self.out)
+
+    def test_req_021_proposal_checks_requirement_references_without_blocking(self):
+        for title, priority in (("Retained", "must"), ("Omitted", "must"),
+                                ("Retired", "must"), ("Optional", "should")):
+            self.assertEqual(self.run_cli("req", "add", "--title", title, "--priority", priority), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-003", "--status", "removed"), 0, self.err)
+        path = self.root / "docs" / "business" / "proposal.md"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("Retain REQ-001. References to review: REQ-003, REQ-099.", encoding="utf-8")
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("Proposal references removed requirement REQ-003", self.out)
+        self.assertIn("Proposal references unknown requirement REQ-099", self.out)
+        self.assertIn("Proposal omits active must-have requirement REQ-002", self.out)
+        self.assertNotIn("Proposal omits active must-have requirement REQ-004", self.out)
+
+        path.write_text("Retain REQ-001 and deliver REQ-002.", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("Proposal", self.out)
+
+    def test_req_024_change_request_impact_links_and_preserves_legacy_ids(self):
+        changes = self.root / "docs" / "requirements" / "changes"
+        changes.mkdir()
+        (changes / "CR-006-legacy.md").touch()
+        (self.root / "docs" / "adr" / "ADR-001.md").write_text("See REQ-001", encoding="utf-8")
+        (self.root / "docs" / "design" / "architecture.md").write_text("See REQ-001", encoding="utf-8")
+        (self.root / "tests").mkdir()
+        (self.root / "tests" / "test_login.py").write_text("def test_req_001_login(): pass", encoding="utf-8")
+        self.run_cli("req", "add", "--title", "Login", "--acceptance", "Valid credentials open dashboard")
+        self.approve("G1")
+        self.assertEqual(self.run_cli("task", "add", "--title", "Login", "--req", "REQ-001"), 0, self.err)
+        self.assertEqual(self.run_cli("cr", "add", "--title", "Export", "--requester", "Pat",
+                                     "--reason", "Support audits", "--req", "REQ-001", "--req", "req-009"), 0, self.err)
+        self.assertEqual(self.run_cli("cr", "impact", "CR-007"), 0, self.err)
+        impact = json.loads(self.out)
+        self.assertEqual(impact["requirements"]["REQ-009"], {"status": "not-registered"})
+        self.assertEqual(impact["tasks_by_status"]["todo"], ["T-001"])
+        self.assertEqual(impact["candidate_tests"], ["tests/test_login.py"])
+        self.assertEqual(impact["candidate_adrs"], ["docs/adr/ADR-001.md"])
+        self.assertEqual(impact["candidate_documents"], ["docs/design/architecture.md"])
+
+    def test_req_024_req_028_cr_decisions_require_named_human_and_are_audited(self):
+        for title in ("Export", "Import"):
+            self.assertEqual(self.run_cli("cr", "add", "--title", title, "--requester", "Pat",
+                                         "--reason", "Support audits", "--req", "REQ-001"), 0, self.err)
+        doc = self.root / "docs" / "requirements" / "changes" / "CR-001.md"
+        doc.parent.mkdir()
+        doc.write_text("Add REQ-001.", encoding="utf-8")
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli("cr", "approve", "CR-001", "--by", "Pat"), 2)
+        self.assertIn("interactive terminal", self.err)
+        self.assertEqual(self.run_cli("cr", "approve", "CR-001", "--by", "  "), 2)
+        self.assertIn("non-blank approver", self.err)
+        self.assertEqual(self.human("cr", "approve", "CR-001", "--by", "Pat", typed="APPROVE CR-001"), 0, self.err)
+        self.assertEqual(self.human("cr", "reject", "CR-002", "--by", "Lee", "--note", "Out of scope",
+                                    typed="REJECT CR-002"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        path = self.root / ".sdlc" / "change_requests.json"
+        crs = json.loads(path.read_text())
+        self.assertEqual([cr["status"] for cr in crs], ["approved", "rejected"])
+        self.assertTrue(crs[0]["decided_at"])
+        crs[0]["decided_by"] = ""
+        path.write_text(json.dumps(crs))
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("CR-001 has no approver name", self.out)
+        self.assertIn("no matching human change decision", self.out)
+
+    def test_req_021_absent_proposal_does_not_warn(self):
+        path = self.root / "docs" / "business" / "proposal.md"
+        path.write_text("REQ-099", encoding="utf-8")
+        path.unlink()
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("Proposal", self.out)
+
+    def test_req_022_planning_and_work_require_approved_requirements(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Login"), 0, self.err)
+        for command in (("milestone", "add", "--id", "M6", "--title", "Plan"),
+                        ("task", "add", "--type", "doc", "--title", "Guide")):
+            self.assertEqual(self.run_cli(*command), 2)
+            self.assertIn("G1 (requirements baseline) must be approved", self.err)
+
+        self.approve("G1")
+        self.approve("G2")
+        self.assertEqual(self.run_cli("task", "add", "--type", "doc", "--title", "Guide"), 0, self.err)
+        self.assertEqual(self.run_cli("phase", "planning"), 0, self.err)
+        doc = self.root / "docs" / "G1.md"
+        self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(doc), "--summary", "new G1"), 0)
+        for status in ("in-progress", "review", "done"):
+            self.assertEqual(self.run_cli("task", "update", "T-001", "--status", status), 2)
+            self.assertIn("G1 (requirements baseline) must be approved", self.err)
+        self.assertEqual(self.run_cli("phase", "planning"), 2)
+        self.assertIn("G1 (requirements baseline) must be approved", self.err)
+        self.assertEqual(sdlc.Store(self.root).load_all().tasks[0]["status"], "todo")
 
     def test_code_task_needs_plan_approval_and_evidence(self):
         self.run_cli("req", "add", "--title", "Login")
+        self.approve("G1")
         self.assertEqual(self.run_cli("task", "add", "--title", "No trace"), 2)
+        self.assertIn("must trace to at least one requirement", self.err)
         self.run_cli("task", "add", "--title", "Build login", "--req", "REQ-001")
         self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 2)
-        self.approve("G1")
+        self.assertIn("G3 (delivery plan) must be approved", self.err)
         self.approve("G2")
         self.approve("G3")
         self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0)
@@ -197,8 +546,9 @@ class SdlcCliTest(TrackerCase):
         plan = self.root / "docs" / "release" / "deploy.md"
         plan.write_text("plan", encoding="utf-8")
         self.assertEqual(self.run_cli("deploy", "request", "--env", "prod", "--version", "1.0", "--plan", str(plan)), 2)
+        self.approve("G1")
         self.run_cli("task", "add", "--title", "Build login", "--req", "REQ-001")
-        for gate in ("G1", "G2", "G3"):
+        for gate in ("G2", "G3"):
             self.approve(gate)
         self.assertEqual(self.run_cli("gate", "request", "G4", "--artifact", str(plan), "--summary", "s"), 2)
         self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "tests pass")
@@ -212,8 +562,9 @@ class SdlcCliTest(TrackerCase):
     def test_validate_flags_must_requirement_without_task(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")
         self.run_cli("req", "add", "--title", "Audit", "--acceptance", "events logged")
+        self.approve("G1")
         self.run_cli("task", "add", "--title", "Build login", "--req", "REQ-001")
-        for gate in ("G1", "G2", "G3"):
+        for gate in ("G2", "G3"):
             self.approve(gate)
         self.assertEqual(self.run_cli("validate"), 1)
         self.assertIn("REQ-002", self.out)
@@ -770,6 +1121,7 @@ class IssuesSyncTest(TrackerCase):
             return self.run_cli("issues", "sync", *extra)
 
     def test_req_018_dry_run_counts_close_after_creating_cancelled_issue(self):
+        self.approve_planning_fixture()
         self.run_cli("task", "add", "--type", "chore", "--title", "Cancelled work")
         self.run_cli("task", "update", "T-001", "--status", "cancelled")
         gh = FakeGh()
@@ -777,7 +1129,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(self.sync(gh, "--dry-run"), 0, self.err)
         self.assertIn("[dry-run] create issue for T-001", self.out)
         self.assertIn("[dry-run] close new issue for T-001", self.out)
-        self.assertIn("Dry run: created=1, updated=0, closed=1", self.out)
+        self.assertIn("Dry run: created=2, updated=0, closed=1", self.out)
         self.assertEqual(gh.mutations(), [])
         self.assertEqual(gh.issues, [])
 
@@ -791,6 +1143,7 @@ class IssuesSyncTest(TrackerCase):
 
     def test_sync_creates_updates_and_closes(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")
+        self.approve("G1")
         self.run_cli("task", "add", "--title", "Build login", "--req", "REQ-001")
         self.run_cli("task", "add", "--title", "Old chore", "--type", "chore")
         self.run_cli("task", "update", "T-002", "--status", "cancelled")
@@ -815,7 +1168,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(self.sync(gh), 0)
         self.assertEqual(gh.mutations(), [])
 
-        for gate in ("G1", "G2", "G3"):
+        for gate in ("G2", "G3"):
             self.approve(gate)
         self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "pytest: 3 passed")
         gh.calls.clear()
@@ -827,8 +1180,9 @@ class IssuesSyncTest(TrackerCase):
         self.assertIn("pytest: 3 passed", gh.issues[1]["body"])
 
     def test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues(self):
-        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
         self.run_cli("req", "add", "--title", "Track work", "--acceptance", "milestones are visible")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
         self.run_cli(
             "task", "add", "--title", "Implement milestone tracking", "--req", "REQ-001",
             "--milestone", "M6",
@@ -861,8 +1215,9 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.mutations(), [])
 
     def test_req_015_parent_status_rollup_and_reopen(self):
-        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
         self.run_cli("req", "add", "--title", "Track work")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
         self.run_cli(
             "task", "add", "--type", "chore", "--title", "Deliver tracker",
             "--req", "REQ-001", "--milestone", "M6",
@@ -902,9 +1257,10 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(feature["state"], "OPEN")
 
     def test_req_015_sync_moves_feature_to_earliest_assigned_milestone(self):
+        self.run_cli("req", "add", "--title", "Track work")
+        self.approve("G1")
         self.run_cli("milestone", "add", "--id", "M6", "--title", "First milestone")
         self.run_cli("milestone", "add", "--id", "M7", "--title", "Second milestone")
-        self.run_cli("req", "add", "--title", "Track work")
         self.run_cli(
             "task", "add", "--title", "First task", "--req", "REQ-001", "--milestone", "M6",
         )
@@ -927,9 +1283,10 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.mutations(), [])
 
     def test_req_016_syncs_type_priority_labels_and_github_milestones(self):
-        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation", "--due", "2026-12-10")
         self.run_cli("req", "add", "--title", "Critical work", "--priority", "must")
         self.run_cli("req", "add", "--title", "Important work", "--priority", "should")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation", "--due", "2026-12-10")
         self.run_cli(
             "task", "add", "--type", "change", "--title", "Mixed priority",
             "--req", "REQ-001", "--req", "REQ-002", "--milestone", "M6",
@@ -1014,6 +1371,7 @@ class IssuesSyncTest(TrackerCase):
 
     def test_req_016_migrates_legacy_type_label_and_clears_stale_milestone(self):
         self.run_cli("req", "add", "--title", "Requirement")
+        self.approve("G1")
         self.run_cli("task", "add", "--type", "feature", "--title", "Old task", "--req", "REQ-001")
         legacy = {
             "number": 7,
@@ -1044,6 +1402,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertIsNone(legacy["milestone"])
 
     def test_sync_relinks_existing_issue_instead_of_duplicating(self):
+        self.approve_planning_fixture()
         self.run_cli("task", "add", "--title", "Scaffold", "--type", "chore")
         gh = FakeGh([{"number": 7, "state": "CLOSED", "title": "[T-001] Scaffold",
                       "body": "<!-- sdlc:T-001 -->\nold"}])
@@ -1056,8 +1415,10 @@ class IssuesSyncTest(TrackerCase):
 
         gh.calls.clear()
         self.assertEqual(self.sync(gh), 0, self.err)
-        self.assertEqual(gh.mutations(), [["issue", "edit"], ["issue", "reopen"]])
-        self.assertEqual(len(gh.issues), 1)
+        self.assertEqual(gh.mutations().count(["issue", "create"]), 1)
+        self.assertIn(["issue", "edit"], gh.mutations())
+        self.assertIn(["issue", "reopen"], gh.mutations())
+        self.assertEqual(len(gh.issues), 2)
         tasks = json.loads((self.root / ".sdlc" / "tasks.json").read_text())
         self.assertEqual(tasks[0]["issue"], 7)
 
@@ -1099,8 +1460,9 @@ class IssuesSyncTest(TrackerCase):
 
     def test_req_017_syncs_project_items_and_fields_idempotently(self):
         self.run_cli("project", "set", "octocat/42")
-        self.run_cli("milestone", "add", "--id", "M6", "--title", "Delivery")
         self.run_cli("req", "add", "--title", "Sign in", "--priority", "should")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Delivery")
         self.run_cli(
             "task", "add", "--type", "chore", "--title", "Build sign in", "--req", "REQ-001",
             "--milestone", "M6", "--estimate", "3d",
@@ -1246,6 +1608,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.mutations(), [])
 
     def test_req_017_preserves_builtin_project_milestone(self):
+        self.approve_planning_fixture()
         self.run_cli("milestone", "add", "--id", "M6", "--title", "Delivery")
         gh = FakeGh()
         builtin = {
@@ -1273,6 +1636,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.mutations(), [])
 
     def test_req_017_preserves_numeric_project_estimate(self):
+        self.approve_planning_fixture()
         self.run_cli("task", "add", "--type", "chore", "--title", "Delivery", "--estimate", "3d")
         gh = FakeGh()
         numeric = {
@@ -1291,7 +1655,8 @@ class IssuesSyncTest(TrackerCase):
 
         self.assertEqual(self.sync(gh, *target), 0, self.err)
         self.assertEqual(gh.project["fields"][0], numeric)
-        values = gh.project["items"][0]["field_values"]
+        values = next(item["field_values"] for item in gh.project["items"]
+                      if item["field_values"].get("Tracker Estimate") == {"text": "3d"})
         self.assertEqual(values["Tracker Estimate"], {"text": "3d"})
         self.assertNotIn("Estimate", values)
 
@@ -1306,6 +1671,7 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(self.tracker_snapshot(), before)
 
     def test_req_018_project_read_failure_is_reported_without_mutation(self):
+        self.approve_planning_fixture()
         self.run_cli("project", "set", "octocat/42")
         self.run_cli("task", "add", "--title", "Existing work", "--type", "chore")
         gh = FakeGh()

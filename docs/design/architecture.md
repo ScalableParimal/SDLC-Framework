@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework security capability
 
-Version: 0.2 · Status: Approved (G2, 2026-12-04) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004
+Version: 0.3 · Status: Approved (G2, CR-005/006, 2026-12-04) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005
 
 ## 1. Overview and architectural style
 
@@ -335,3 +335,129 @@ live API compatibility.
 - GitHub Actions artifact access and retention depend on repository/organization settings.
 - A human override is an explicit risk decision, not a security pass; the report must retain
   the finding and its expiry.
+
+## 12. CR-005: Requirement lifecycle governance
+
+This design extends the existing Python standard-library tracker and its Markdown workflows.
+The tracker remains authoritative; the SRS and other documents remain human-readable sources.
+No new agent, external requirements service, database, or runtime dependency is introduced.
+The design covers REQ-019–REQ-026 and REQ-028; REQ-027 is retained as removed and superseded
+under CR-006.
+
+### Context and lifecycle
+
+```mermaid
+flowchart LR
+  notes[Raw requirement notes] --> intake[Existing SDLC intake workflow]
+  intake --> questions[Gap analysis and open questions]
+  questions --> srs[Draft SRS and tracker register]
+  srs -->|human G1 approval| gate[Hash verification and baseline snapshot]
+  gate --> proposal[Preliminary project proposal]
+  gate --> design[Design G2]
+  design --> plan[Delivery plan G3]
+  baseline[Approved baseline] --> cr[CR register and impact analysis]
+  cr -->|human CR approval before edits| changes[Requirement and document updates]
+  changes -->|G1 re-approval| gate
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Requirements elicitation | Read source notes without editing them; check purpose, scope, stakeholders, functions, quality attributes, interfaces, data, constraints, assumptions, and verification; assess necessity, ambiguity, completeness, singularity, feasibility, verifiability, correctness, and conformance; ask focused clarification questions; record cited analysis and unresolved gaps | Existing `/sdlc-intake`; `docs/requirements/requirements-analysis.md`; updated workflow and SRS/open-question templates | REQ-019 |
+| Requirement register | Store acceptance criteria, optional rationale and verification method, and revision history | Existing Python CLI; `.sdlc/requirements.json` | REQ-020, REQ-025 |
+| G1 integrity and baseline service | Hash reviewed artifacts, check hashes at approval, copy exact reviewed artifacts and register into a numbered snapshot, validate snapshot integrity | Existing Python CLI; gate state in `.sdlc/project.json`; snapshots in `docs/requirements/baselines/BL-<n>/` | REQ-023, REQ-028 |
+| Change-request service | Register CRs, compute affected items, record human approval/rejection, and link authorized requirement edits to the CR | Existing Python CLI; `.sdlc/change_requests.json`; Markdown CR documents | REQ-024, REQ-025, REQ-028 |
+| Planning/work guard | Block task/milestone creation before G1, block work until G3, and pause work linked to change-pending requirements | Existing task and milestone commands in `sdlc.py` | REQ-022 |
+| Proposal workflow | Draft a proposal from the approved SRS, with estimates explicitly marked when unknown; refresh after G2/G3 | Existing `/sdlc-docs` workflow; `docs/business/proposal.md` and a proposal template | REQ-021 |
+| Requirement quality and consistency validator | Warn on vague language and detect proposal references to unknown/removed requirements or missing must-have coverage | Existing `sdlc validate` and Python `unittest` | REQ-020, REQ-021, REQ-026 |
+| Documentation governance | Keep README, changelog, prompt command table, and documentation checks current | Existing README and `test_docs.py`; extend existing workflows | REQ-011, REQ-012, REQ-013, REQ-026 |
+| Human approval/audit | Require a non-blank `--by` name and interactive typed confirmation; retain decisions in the append-only audit log | Existing CLI approval pattern; `.sdlc/history.jsonl` | REQ-023, REQ-024, REQ-028 |
+
+### Data model
+
+| Record | Key fields | Storage and compatibility |
+|---|---|---|
+| Requirement | `id`, title, type, priority, status, source, acceptance, optional `rationale`, optional `verification`, revision, field-change history | `.sdlc/requirements.json`; missing optional fields and revision data in existing projects default to legacy revision 1 |
+| Gate request | Status, artifact paths, request summary/time, SHA-256 per artifact, decision and approver | Existing `.sdlc/project.json`; prior approved gates without hashes remain valid and are reported as legacy/unbound |
+| Approved baseline | Baseline ID, approval/approver/time, CR IDs, artifact and requirements-register hashes, exact snapshot copies | `docs/requirements/baselines/BL-<n>/`; manifest does not hash itself |
+| Change request | Stable CR ID, title, requester, reason, affected requirement IDs, document path, status, approver, decision time | `.sdlc/change_requests.json`; initialized as an empty list when absent |
+| Audit event | CR decision; old/new values for each changed requirement field; G1 and deployment decisions | Append-only `.sdlc/history.jsonl`; existing event shapes remain readable |
+| Proposal | Source baseline, status, scope/REQ traceability, proposed solution, deliverables, schedule/effort/cost inputs, risks | `docs/business/proposal.md`; unknown estimates are `[Input needed]`, not invented |
+
+### Integrity and change-control behavior
+
+- Hash UTF-8 artifact text after normalizing CRLF and CR to LF, with SHA-256. Resolve paths
+  under the repository root and reject missing, escaping, or unsafe artifact paths. Store the
+  request-time digest alongside each path. For G1, automatically include the requirements
+  register and CR register in addition to the user-requested documents so the reviewed state is
+  complete.
+- `gate approve G1` checks all current artifact hashes before prompting and again after the
+  human confirmation. If any file changed, it leaves G1 pending, reports the changed artifact,
+  and requires a fresh G1 request. It does not rewrite a reviewed artifact.
+- On successful G1 approval, copy the exact reviewed artifacts and a copy of
+  `.sdlc/requirements.json` and `.sdlc/change_requests.json` into a new `BL-<n>` directory.
+  The manifest records approval identity/time, source paths, SHA-256 digests, and approved CRs.
+  `validate` detects a missing, modified, or hash-mismatched snapshot. Git history provides the
+  repository-level audit trail; snapshots are tamper-evident, not protected by filesystem
+  permissions.
+- The SRS template contains a static document-control approvals section explaining that current
+  approval names/times are held in the baseline manifest and audit history. Do not append
+  approval metadata to the reviewed SRS after G1.
+- Legacy G1 approvals without hashes remain valid and produce a warning, not a migration error.
+  New approvals must have a non-blank name and audit event.
+- After a G1 baseline exists, `cr add` records a proposed CR; `cr impact` lists affected
+  requirements, linked tasks by status, matching tests/ADRs/documents, and deployments.
+  `cr approve` or `cr reject` requires an interactive human and a named approver. A rejected
+  CR cannot authorize requirement changes.
+- `req add` and `req update` require `--cr CR-xxx` after the first baseline. The CR must be
+  approved and cover the affected requirement ID. Accepted changes are marked
+  `change-pending`; approval of the next G1 baselines them and closes the approved CRs.
+- `task add` and `milestone add` require G1. Work statuses `in-progress`, `review`, and `done`
+  require G1; code work also requires G3. A task linked to any change-pending requirement cannot
+  enter or complete work until G1 is approved again.
+- Requirement edits append field-level old/new values, CR ID, revision, and time to the
+  requirement history and `history.jsonl`. Acceptance criteria support explicit replacement as
+  well as append, so approved requirement changes do not leave contradictory criteria.
+- The requirement-analysis record cites source notes and tracks the completeness checklist,
+  questions, accepted answers, and assumptions; raw source notes remain untouched. The SRS
+  template includes per-requirement rationale and verification method plus a traceability section.
+  Requirement `verification` values are limited to `test`, `inspection`, `analysis`, and
+  `demonstration`; these attributes do not replace measurable acceptance criteria.
+
+### Interfaces, validation and verification
+
+```text
+python sdlc/tools/sdlc.py cr add --title "..." --requester "..." --reason "..." --req REQ-028
+python sdlc/tools/sdlc.py cr impact CR-001
+python sdlc/tools/sdlc.py cr approve CR-001 --by "Approver Name"
+python sdlc/tools/sdlc.py req update REQ-028 --cr CR-001 --replace-acceptance "..." \
+  --rationale "..." --verification test
+python sdlc/tools/sdlc.py baseline list
+python sdlc/tools/sdlc.py baseline show BL-001
+python sdlc/tools/sdlc.py baseline diff BL-001 BL-002
+```
+
+`validate` checks snapshot hashes, approval/audit consistency, required CR authorization,
+requirement quality warnings, proposal-to-register consistency, and must-have task coverage
+after G3. Quality-language checks are warnings; they do not replace stakeholder review or
+automatically reject a requirement. Proposal validation checks that referenced REQ IDs exist
+and are active and that every active must-have requirement is covered.
+
+Test the tracker with temporary projects and fixture documents: pre-G1 planning refusal; task
+work on a changed requirement; altered/missing artifacts before G1 approval; CR approval and
+rejection audit; old/new requirement history; baseline list/show/diff and tamper detection;
+proposal consistency; vague-term warnings; and v1.1.0 migration without new errors. Run the
+existing standard-library unit suite and documentation tests, then the governance workflow.
+
+### Design risks
+
+- `--by` is an auditable name, not cryptographic identity. GitHub protected branches and
+  environment reviewers remain the identity control for hosted workflows; no local approver
+  register is introduced.
+- CR impact search is reference-based and can miss indirect impact; the report must identify
+  itself as a candidate impact list for human review.
+- Snapshot integrity detects edits but cannot prevent a repository administrator from rewriting
+  Git history. Keep normal code review and protected-branch controls.
+- Exact file hashes make line-ending normalization and clear re-request errors essential across
+  Windows and Linux.

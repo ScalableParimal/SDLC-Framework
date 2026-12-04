@@ -1,6 +1,7 @@
 # Workflow: planning (G3) — project management baseline
 
-Precondition: `gate check G2` exits 0.
+Preconditions: `gate check G1` and `gate check G2` both exit 0. If either is not approved,
+stop before drafting a plan or creating tasks or milestones.
 
 1. Ask about the delivery context:
    - target date or milestones

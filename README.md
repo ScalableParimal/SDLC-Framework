@@ -32,12 +32,28 @@ the GitHub CLI (`gh`) for Issues sync.
    `.sdlc/` and requirement documents are never touched.
 2. (Without the installer: copy the framework files and put your document in [requirements/](requirements/).)
 3. Open the repo in VS Code. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
-4. Answer the clarifying questions. The AI writes the SRS and registers requirements.
+4. Start with discussion notes or a requirements document. Intake uses the
+   [requirements review checklist](sdlc/templates/requirements-review.md) to record
+   gaps in `docs/requirements/requirements-analysis.md` and logs clarification questions in
+   `docs/requirements/open-questions.md`. Once blocking questions are answered, the AI uses
+   the [SRS template](sdlc/templates/srs.md) and registers the requirements for G1 review.
+   `req add` and `req update` accept optional `--rationale` and `--verification`
+   (`test`, `inspection`, `analysis`, or `demonstration`). `validate` flags vague wording in
+   active requirement titles and acceptance criteria without blocking the workflow.
 5. When asked, review the artifacts and approve the gate **in your own terminal**:
 
    ```
    python sdlc/tools/sdlc.py gate approve G1 --by "Your Name"
    ```
+
+   New requests bind approval to the reviewed UTF-8 files, ignoring line-ending differences.
+   If a file changes or goes missing before approval, submit a fresh request and review it
+   again. Previously approved gates without hashes remain valid and are flagged as legacy.
+   G1 also preserves a copy of the reviewed documents and requirements register in
+   `docs/requirements/baselines/`. Use `baseline list`, `baseline show BL-001`, or
+   `baseline diff BL-001 BL-002` to inspect approved versions without editing them.
+   The tracker requires G1 to be approved before adding tasks or milestones or moving tasks
+   into progress, review, or done.
 
 6. Repeat for design (G2), plan (G3), development and testing, review (G4), and deployment.
 
@@ -59,7 +75,7 @@ Run `python sdlc/tools/sdlc.py status` at any time to see where you are and what
 | `/sdlc-change` | Handle a change request with impact analysis and re-baselining |
 | `/sdlc-fix` | Report, reproduce, fix and regression-test a defect |
 | `/sdlc-status` | Write status reports, update the backlog, review risks |
-| `/sdlc-docs` | Create a BRD, business case, user guide or stakeholder update |
+| `/sdlc-docs` | Create a BRD, business case, project proposal (after G1), user guide or stakeholder update |
 | `/sdlc-security` | Review the security profile and, only if you opt in, run security scans |
 
 Phases, gates and artifacts are described in [sdlc/core/lifecycle.md](sdlc/core/lifecycle.md).
@@ -87,22 +103,34 @@ evidence, not a security certification.
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py status                            # phase, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
+python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
 python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestones and status counts
 python sdlc/tools/sdlc.py task add|update|list ...          # backlog; "done" requires --evidence
 python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, humans decide
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
+python sdlc/tools/sdlc.py cr list
+python sdlc/tools/sdlc.py cr impact CR-001
+python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # also checks approvals against history.jsonl
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 ```
 
+After the first G1 approval, requirement additions, edits, and removals require `--cr CR-xxx`
+for a human-approved change covering that requirement. Use `req update --replace-acceptance`
+to replace criteria rather than appending to them.
+Linked work pauses until G1 baselines the approved CR. A G1 snapshot preserves both registers
+and the reviewed documents for included changes.
+
 Add a milestone with `milestone add --id M6 --title "Tracker foundation" [--due YYYY-MM-DD]`,
 then assign tasks with `task add ... --milestone M6` or
 `task update T-001 --milestone M6`. `milestone list` shows task counts by status. Milestone
 assignments are optional; `validate` reports tasks that reference an unknown milestone.
 
-Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every decision.
+Commit `.sdlc/` and `docs/requirements/baselines/` with your project changes so the audit
+log and reviewed copies remain available together. Older approvals are not retroactively
+converted into snapshots; the next G1 approval creates the first one.
 
 ### GitHub Issues sync
 

@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-04T09:48:19+00:00 by `sdlc trace`.
+Generated 2026-12-04T14:47:05+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -21,3 +21,12 @@ Generated 2026-12-04T09:48:19+00:00 by `sdlc trace`.
 | REQ-016 Apply standard type and priority labels and GitHub milestones | must | baselined | T-035 (done) | T-038 (done) | yes |
 | REQ-017 Sync issues to a GitHub Project board | must | baselined | T-036 (done), T-037 (done), T-041 (done), T-042 (done), T-043 (done), T-044 (done), T-046 (done) | T-038 (done) | yes |
 | REQ-018 Keep project management sync safe, one-way and documented | must | baselined | T-035 (done), T-039 (done), T-045 (done) | T-038 (done), T-040 (done) | yes |
+| REQ-019 Generate an IEEE 29148-aligned SRS from incomplete notes | must | baselined | T-048 (done), T-049 (done), T-059 (done) | T-060 (done) | yes |
+| REQ-020 Check requirement quality | should | baselined | T-050 (done) | T-060 (done) | yes |
+| REQ-021 Generate a Project Proposal consistent with the SRS | should | baselined | T-051 (done), T-059 (done) | T-060 (done) | yes |
+| REQ-022 Block planning and work until requirements are approved | must | baselined | T-054 (done), T-057 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-023 Bind approvals to reviewed content and keep approved baselines | must | baselined | T-052 (done), T-053 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-024 Approve changes before they are applied | must | baselined | T-055 (done), T-056 (done), T-057 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-025 Keep requirement revision history | must | baselined | T-056 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done) | T-047 (done), T-058 (done), T-060 (done) | yes |
+| REQ-028 Record the named approver without changing approved artifacts | must | baselined | T-053 (done), T-055 (done) | T-058 (done), T-060 (done) | yes |

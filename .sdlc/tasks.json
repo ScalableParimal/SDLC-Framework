@@ -1008,5 +1008,313 @@
     "created_at": "2026-12-04T09:08:31+00:00",
     "updated_at": "2026-12-04T09:25:13+00:00",
     "issue": 67
+  },
+  {
+    "id": "T-047",
+    "title": "Verify existing test, CI, and v1.1.0 migration baseline",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-026"
+    ],
+    "depends_on": [],
+    "milestone": "M10",
+    "estimate": "0.5d",
+    "evidence": [
+      "2026-12-04 REQ-026 baseline: python -m unittest discover -s sdlc/tools -v and py -3.12 -m unittest discover -s sdlc/tools: 118 passed each (Windows Python 3.14.7 and CI-version 3.12.10); py -3.12 sdlc/tools/sdlc.py validate: OK. git archive --format=zip v1.1.0 (6d2828e): tagged and current tracker --root <extracted release> status and validate exited 0; five .sdlc files unchanged by SHA-256. GitHub-hosted CI was not run; no source, CI, or user-facing docs change for this verification task."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:49+00:00",
+    "updated_at": "2026-12-04T13:02:00+00:00"
+  },
+  {
+    "id": "T-048",
+    "title": "Add IEEE 29148 completeness checklist and SRS template",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-019"
+    ],
+    "depends_on": [
+      "T-047"
+    ],
+    "milestone": "M10",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-019 template slice: py -3.12 unittest discovery for test_docs.py (2 passed) and test_install.py (3 passed); temporary install.py smoke check copied both templates byte-for-byte, checked all 10 completeness topics and required SRS sections and verification columns. git diff --check and sdlc.py validate passed. README and CHANGELOG updated; intake integration is T-049."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:49+00:00",
+    "updated_at": "2026-12-04T13:08:36+00:00"
+  },
+  {
+    "id": "T-049",
+    "title": "Integrate clarification analysis and SRS generation into intake",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-019"
+    ],
+    "depends_on": [
+      "T-048"
+    ],
+    "milestone": "M10",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-019 intake integration: py -3.12 unittest discovery for test_docs.py (2 passed) and test_install.py (3 passed); workflow inspection verified the completeness template link, question log fields, and all three G1 artifact paths. git diff --check and sdlc.py validate passed. README and CHANGELOG updated. No live agent-driven intake or human G1 decision was exercised."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:50+00:00",
+    "updated_at": "2026-12-04T13:10:38+00:00"
+  },
+  {
+    "id": "T-050",
+    "title": "Add optional rationale, verification, and requirement-quality warnings",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-020"
+    ],
+    "depends_on": [
+      "T-047"
+    ],
+    "milestone": "M10",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-04 REQ-020: py -3.12 -m unittest discover -s sdlc/tools: 120 passed including metadata add/update, invalid verification choice, legacy records, advisory wording checks and whole-word matching. py -3.12 sdlc/tools/sdlc.py validate and git diff --check passed. README, CHANGELOG and intake guidance updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:50+00:00",
+    "updated_at": "2026-12-04T13:16:04+00:00"
+  },
+  {
+    "id": "T-051",
+    "title": "Add proposal template, workflow, and SRS consistency validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-021"
+    ],
+    "depends_on": [
+      "T-048"
+    ],
+    "milestone": "M10",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-021: py -3.12 -m unittest discover -s sdlc/tools: 121 passed including proposal reference warnings, clean proposal and absent proposal. py -3.12 sdlc/tools/sdlc.py validate: OK with no proposal warnings on the refreshed G3 proposal. git diff --check passed. README and CHANGELOG updated; no live agent proposal session was run."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:50+00:00",
+    "updated_at": "2026-12-04T13:19:56+00:00"
+  },
+  {
+    "id": "T-052",
+    "title": "Hash gate-request artifacts and verify hashes before approval",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-023"
+    ],
+    "depends_on": [
+      "T-047"
+    ],
+    "milestone": "M11",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-04 REQ-023 gate binding: py -3.12 -m unittest discover -s sdlc/tools: 124 passed including mixed line endings, stale and missing files before prompt, and edits during confirmation. py -3.12 sdlc/tools/sdlc.py validate: exit 0 with four expected legacy gate warnings; git diff --check passed. README and CHANGELOG updated. Snapshot and CR integration remain T-053/T-057."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:50+00:00",
+    "updated_at": "2026-12-04T13:26:17+00:00"
+  },
+  {
+    "id": "T-053",
+    "title": "Snapshot approved G1 baselines with manifest, diff, and integrity checks",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-023",
+      "REQ-028"
+    ],
+    "depends_on": [
+      "T-052"
+    ],
+    "milestone": "M11",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-04 REQ-023/REQ-028 baseline slice: py -3.12 -m unittest discover -s sdlc/tools: 126 passed; tests verify exact archived bytes, unchanged SRS, approver/time, numbered diff, and missing/altered copies. Temporary Git index with core.autocrlf=true preserved CRLF snapshot bytes. Tracker validate exited 0 with expected legacy warnings and git diff --check passed. README, CHANGELOG and lifecycle docs updated; CR manifests are integrated by T-057."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:50+00:00",
+    "updated_at": "2026-12-04T13:32:17+00:00"
+  },
+  {
+    "id": "T-054",
+    "title": "Require approved G1 before planning mutations and code-task progress",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-022"
+    ],
+    "depends_on": [
+      "T-047"
+    ],
+    "milestone": "M11",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-022 G1 guard: py -3.12 -m unittest discover -s sdlc/tools: 127 passed. Tests verify pre-G1 task/milestone creation refused, work transitions and planning refused when re-baseline is pending, and G3 still required for code work. py -3.12 sdlc/tools/sdlc.py validate: exit 0 with expected legacy warnings; git diff --check passed. README, CHANGELOG, planning and lifecycle guidance updated. Linked CR guards remain T-057."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T13:34:55+00:00"
+  },
+  {
+    "id": "T-055",
+    "title": "Add change-request registry, impact analysis, and human decisions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-024",
+      "REQ-028"
+    ],
+    "depends_on": [
+      "T-047"
+    ],
+    "milestone": "M12",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-04 REQ-024/028 registry slice: py -3.12 -m unittest discover -s sdlc/tools: 130 passed. Tests cover legacy ID allocation, impact links, interactive named approval/rejection and audit mismatch. cr list loaded absent legacy registry; validate exited 0 with expected legacy gate warnings; git diff --check passed. README and CHANGELOG updated. Edit authorization and re-baselining are T-056/T-057."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T13:49:58+00:00"
+  },
+  {
+    "id": "T-056",
+    "title": "Require approved CRs for requirement edits and record field revisions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-024",
+      "REQ-025"
+    ],
+    "depends_on": [
+      "T-055"
+    ],
+    "milestone": "M12",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-04 REQ-024/025: py -3.12 -m unittest discover -s sdlc/tools: 131 passed; tests cover matching approved CR, refusal with pending G1 or altered CR, add/update/removal revisions and acceptance replacement. validate exited 0 with expected legacy warnings and git diff --check passed. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T14:11:46+00:00"
+  },
+  {
+    "id": "T-057",
+    "title": "Baseline approved CRs and block work on change-pending requirements",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-022",
+      "REQ-024"
+    ],
+    "depends_on": [
+      "T-053",
+      "T-056"
+    ],
+    "milestone": "M12",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-022/024: py -3.12 -m unittest discover -s sdlc/tools: 132 passed, including linked/unrelated work, partial CR refusal, exact CR register archive, manifest approver metadata and work resumption. validate exited 0 with expected legacy warnings and git diff --check passed. README, CHANGELOG and change workflow updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T14:14:56+00:00"
+  },
+  {
+    "id": "T-058",
+    "title": "Add migration, approval-integrity, and end-to-end governance tests",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-022",
+      "REQ-023",
+      "REQ-024",
+      "REQ-025",
+      "REQ-026",
+      "REQ-028"
+    ],
+    "depends_on": [
+      "T-049",
+      "T-050",
+      "T-051",
+      "T-053",
+      "T-054",
+      "T-055",
+      "T-056",
+      "T-057"
+    ],
+    "milestone": "M13",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-04 migration/governance: py -3.12 -m unittest discover -s sdlc/tools: 134 passed, 0 failures/skips. git archive --format=zip v1.1.0: tagged and enhanced tracker status/validate exit 0; enhanced tracker reports expected legacy warnings and all five state files retained identical SHA-256. Appended tests verify manifest tampering, blank approver refusal and deployment audit attribution. git diff --check passed. No user-facing changes in this test task."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T14:28:01+00:00"
+  },
+  {
+    "id": "T-059",
+    "title": "Update README, workflows, changelog, and proposal documentation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-019",
+      "REQ-021",
+      "REQ-026"
+    ],
+    "depends_on": [
+      "T-049",
+      "T-051",
+      "T-057"
+    ],
+    "milestone": "M13",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 REQ-019/021/026 documentation: py -3.12 -m unittest discover -s sdlc/tools -k test_docs -k test_install: five passed; git diff --check passed. Inspected README, CHANGELOG, proposal, intake/change/docs/plan workflow links and lifecycle/template guidance for legacy approvals, CR review, snapshots and history."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:51+00:00",
+    "updated_at": "2026-12-04T14:30:26+00:00"
+  },
+  {
+    "id": "T-060",
+    "title": "Run final validation, regenerate traceability, and prepare G4 evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-019",
+      "REQ-020",
+      "REQ-021",
+      "REQ-022",
+      "REQ-023",
+      "REQ-024",
+      "REQ-025",
+      "REQ-026",
+      "REQ-028"
+    ],
+    "depends_on": [
+      "T-058",
+      "T-059"
+    ],
+    "milestone": "M13",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-04 final candidate: Python 3.12.10 and 3.14.7 unittest discovery each passed 135 (0 failures/skips); validate exit 0 with four expected legacy gate warnings; git diff --check passed. Added regression for deleted CR records; v1.1.0 migration verified in T-058. Test plan, test report and draft release review updated. Hosted CI and live stakeholder walkthrough not run; fresh G4 not requested."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T12:55:52+00:00",
+    "updated_at": "2026-12-04T14:39:23+00:00"
   }
 ]

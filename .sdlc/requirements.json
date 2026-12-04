@@ -218,5 +218,129 @@
       "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
     ],
     "created_at": "2026-12-04T06:04:42+00:00"
+  },
+  {
+    "id": "REQ-019",
+    "title": "Generate an IEEE 29148-aligned SRS from incomplete notes",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given only incomplete notes, when /sdlc-intake runs, then it records a requirements analysis against a completeness checklist and IEEE 29148 characteristics, logs each gap as a question with a recommended default, and writes the SRS from a template with document control, references, product perspective, interfaces, quality attributes, verification method per requirement and traceability."
+    ],
+    "created_at": "2026-12-04T12:19:49+00:00"
+  },
+  {
+    "id": "REQ-020",
+    "title": "Check requirement quality",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00"
+  },
+  {
+    "id": "REQ-021",
+    "title": "Generate a Project Proposal consistent with the SRS",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given an approved G1 baseline, when the proposal workflow runs, then docs/business/proposal.md covers scope, solution, architecture, technology, deliverables, timeline, effort, risks, assumptions and cost ([Input needed] when unknown), is marked preliminary until G2/G3, and validate warns on unknown/removed REQ IDs or omitted active must requirements."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00"
+  },
+  {
+    "id": "REQ-022",
+    "title": "Block planning and work until requirements are approved",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given G1 was never approved, when task add, milestone add or task update to in-progress/review/done runs, then it is refused naming G1; given a linked requirement is change-pending, task start/review/done is refused until G1 is approved again."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00"
+  },
+  {
+    "id": "REQ-023",
+    "title": "Bind approvals to reviewed content and keep approved baselines",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00"
+  },
+  {
+    "id": "REQ-024",
+    "title": "Approve changes before they are applied",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00"
+  },
+  {
+    "id": "REQ-025",
+    "title": "Keep requirement revision history",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given a requirement is added, changed or removed, then its revision increments, old and new values of every changed field are stored with CR ID and time, req history REQ-xxx shows them, and history.jsonl records the same values."
+    ],
+    "created_at": "2026-12-04T12:19:51+00:00"
+  },
+  {
+    "id": "REQ-026",
+    "title": "Document the requirement lifecycle and keep existing projects working",
+    "type": "non-functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported."
+    ],
+    "created_at": "2026-12-04T12:19:51+00:00"
+  },
+  {
+    "id": "REQ-027",
+    "title": "Record the named approver on every approval",
+    "type": "functional",
+    "priority": "must",
+    "status": "removed",
+    "source": "docs/requirements/changes/CR-006-exact-approval-hash.md",
+    "acceptance": [
+      "Given a gate, change-request or deployment approval, when a human approves or rejects it, then --by <ApproverName> is required and must be non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+      "Given an approved G1 baseline or CR, then the approver name and time appear in the baseline manifest, the SRS document-control approvals table and the CR record; no approver register or allow-list is introduced and approvals stay human-only and interactive.",
+      "Given an approval record without an approver name, when validate runs, then it reports an error naming the gate, CR or deployment."
+    ],
+    "created_at": "2026-12-04T12:24:11+00:00"
+  },
+  {
+    "id": "REQ-028",
+    "title": "Record the named approver without changing approved artifacts",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-006-exact-approval-hash.md",
+    "acceptance": [
+      "Given a gate, change-request or deployment approval or rejection, --by <ApproverName> is required and non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+      "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
+      "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
+    ],
+    "created_at": "2026-12-04T12:39:16+00:00"
   }
 ]
