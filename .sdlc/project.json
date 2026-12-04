@@ -47,14 +47,14 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "R1.0 release readiness: Go",
+      "summary": "R1.0 release readiness after CR-003: Go",
       "artifacts": [
         "docs/review/review-R1.0.md",
         "docs/test/test-report-R1.0.md"
       ],
-      "requested_at": "2026-12-03T17:59:54+00:00",
+      "requested_at": "2026-12-04T05:46:12+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-03T18:02:07+00:00",
+      "decided_at": "2026-12-04T05:47:26+00:00",
       "note": ""
     }
   },

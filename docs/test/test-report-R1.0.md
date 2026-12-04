@@ -22,8 +22,9 @@ Additional verification:
 - `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md` regenerated the traceability
   matrix; all 12 active must requirements are covered.
 - `git diff --check` was clean.
-- The prior GitHub-hosted governance run (run 47167590203) passed before CR-003. It does not
-  include these changes; a hosted run against the updated candidate remains outstanding.
+- [GitHub-hosted governance run 47274955629](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47274955629)
+  passed on commit `d4eec854b9ccbd3f3543bc9449215be9c2b5f0d6` using Python 3.12.16. Its 97-test
+  self-test, SDLC state validation, and traceability summary steps all succeeded.
 
 No live scanner binaries or external DAST targets were invoked. The security integration tests
 use synthetic scanner fixtures and fake command runners.
@@ -54,10 +55,9 @@ including manual documentation reviews for REQ-011 and REQ-013, are recorded in
 - All 12 active must requirements have coverage in the traceability matrix.
 - The missing-prompt negative check confirmed that a missing command is reported by name.
 - No open Critical or High defects are recorded in the SDLC tracker.
+- Hosted governance CI passed on the updated candidate commit.
 - No separate numeric line/branch coverage threshold applies to this release; coverage
   instrumentation was not run.
-- Hosted governance CI has not yet been rerun with CR-003, so hosted verification of the new
-  documentation test is outstanding.
 
 This report documents local automated and workflow-review evidence only. Live scanner execution,
 external-target DAST, performance, and accessibility checks were not run. These results are not

@@ -136,3 +136,7 @@
 {"at": "2026-12-04T05:29:35+00:00", "event": "task-update", "id": "T-031", "status": "in-progress", "evidence": []}
 {"at": "2026-12-04T05:29:57+00:00", "event": "task-update", "id": "T-031", "status": "review", "evidence": ["Reviewed implement, plan and review workflow diffs against REQ-013: docs or rationale before task review, direct docs check before release Go. README and CHANGELOG document rule. git diff --check: clean; python -m unittest discover -s sdlc/tools: 97 passed."]}
 {"at": "2026-12-04T05:30:09+00:00", "event": "task-update", "id": "T-031", "status": "done", "evidence": []}
+{"at": "2026-12-04T05:46:12+00:00", "event": "gate-request", "gate": "G4", "artifacts": ["docs/review/review-R1.0.md", "docs/test/test-report-R1.0.md"], "summary": "R1.0 release readiness after CR-003: Go"}
+{"at": "2026-12-04T05:46:43+00:00", "event": "phase", "old": "release", "new": "review"}
+{"at": "2026-12-04T05:47:26+00:00", "event": "gate-approve", "gate": "G4", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T05:49:32+00:00", "event": "phase", "old": "review", "new": "release"}
