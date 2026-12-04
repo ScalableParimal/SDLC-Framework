@@ -15,7 +15,8 @@
       "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:54+00:00",
-    "updated_at": "2026-12-03T13:39:16+00:00"
+    "updated_at": "2026-12-03T13:39:16+00:00",
+    "issue": 22
   },
   {
     "id": "T-002",
@@ -35,7 +36,8 @@
       "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:54+00:00",
-    "updated_at": "2026-12-03T13:39:16+00:00"
+    "updated_at": "2026-12-03T13:39:16+00:00",
+    "issue": 23
   },
   {
     "id": "T-003",
@@ -56,7 +58,8 @@
       "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:54+00:00",
-    "updated_at": "2026-12-03T13:39:16+00:00"
+    "updated_at": "2026-12-03T13:39:16+00:00",
+    "issue": 24
   },
   {
     "id": "T-004",
@@ -77,7 +80,8 @@
       "2026-12-03T13:39:16+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:54+00:00",
-    "updated_at": "2026-12-03T13:39:16+00:00"
+    "updated_at": "2026-12-03T13:39:16+00:00",
+    "issue": 25
   },
   {
     "id": "T-005",
@@ -97,7 +101,8 @@
       "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:54+00:00",
-    "updated_at": "2026-12-03T13:39:17+00:00"
+    "updated_at": "2026-12-03T13:39:17+00:00",
+    "issue": 26
   },
   {
     "id": "T-006",
@@ -121,7 +126,8 @@
       "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:17+00:00"
+    "updated_at": "2026-12-03T13:39:17+00:00",
+    "issue": 27
   },
   {
     "id": "T-007",
@@ -142,7 +148,8 @@
       "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:17+00:00"
+    "updated_at": "2026-12-03T13:39:17+00:00",
+    "issue": 28
   },
   {
     "id": "T-008",
@@ -162,7 +169,8 @@
       "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:17+00:00"
+    "updated_at": "2026-12-03T13:39:17+00:00",
+    "issue": 29
   },
   {
     "id": "T-009",
@@ -185,7 +193,8 @@
       "2026-12-03T13:39:17+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:17+00:00"
+    "updated_at": "2026-12-03T13:39:17+00:00",
+    "issue": 30
   },
   {
     "id": "T-010",
@@ -206,7 +215,8 @@
       "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:18+00:00"
+    "updated_at": "2026-12-03T13:39:18+00:00",
+    "issue": 31
   },
   {
     "id": "T-011",
@@ -227,7 +237,8 @@
       "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:55+00:00",
-    "updated_at": "2026-12-03T13:39:18+00:00"
+    "updated_at": "2026-12-03T13:39:18+00:00",
+    "issue": 32
   },
   {
     "id": "T-012",
@@ -254,7 +265,8 @@
       "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:56+00:00",
-    "updated_at": "2026-12-03T13:39:18+00:00"
+    "updated_at": "2026-12-03T13:39:18+00:00",
+    "issue": 33
   },
   {
     "id": "T-013",
@@ -275,7 +287,8 @@
       "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:56+00:00",
-    "updated_at": "2026-12-03T13:39:18+00:00"
+    "updated_at": "2026-12-03T13:39:18+00:00",
+    "issue": 34
   },
   {
     "id": "T-014",
@@ -299,7 +312,8 @@
       "2026-12-03T13:39:18+00:00 Superseded before G3 because requirement IDs in the SRS and tracker were misaligned; use the replacement backlog."
     ],
     "created_at": "2026-12-03T13:31:56+00:00",
-    "updated_at": "2026-12-03T13:39:18+00:00"
+    "updated_at": "2026-12-03T13:39:18+00:00",
+    "issue": 35
   },
   {
     "id": "T-015",
@@ -318,7 +332,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:18+00:00",
-    "updated_at": "2026-12-03T14:42:18+00:00"
+    "updated_at": "2026-12-03T14:42:18+00:00",
+    "issue": 36
   },
   {
     "id": "T-016",
@@ -339,7 +354,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:03:09+00:00"
+    "updated_at": "2026-12-03T15:03:09+00:00",
+    "issue": 37
   },
   {
     "id": "T-017",
@@ -360,7 +376,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:47:34+00:00"
+    "updated_at": "2026-12-03T15:47:34+00:00",
+    "issue": 38
   },
   {
     "id": "T-018",
@@ -381,7 +398,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:53:05+00:00"
+    "updated_at": "2026-12-03T15:53:05+00:00",
+    "issue": 39
   },
   {
     "id": "T-019",
@@ -401,7 +419,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:57:14+00:00"
+    "updated_at": "2026-12-03T15:57:14+00:00",
+    "issue": 40
   },
   {
     "id": "T-020",
@@ -425,7 +444,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T16:12:44+00:00"
+    "updated_at": "2026-12-03T16:12:44+00:00",
+    "issue": 41
   },
   {
     "id": "T-021",
@@ -446,7 +466,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:24:31+00:00"
+    "updated_at": "2026-12-03T16:24:31+00:00",
+    "issue": 42
   },
   {
     "id": "T-022",
@@ -469,7 +490,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:36:50+00:00"
+    "updated_at": "2026-12-03T16:36:50+00:00",
+    "issue": 43
   },
   {
     "id": "T-023",
@@ -494,7 +516,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:57:47+00:00"
+    "updated_at": "2026-12-03T16:57:47+00:00",
+    "issue": 44
   },
   {
     "id": "T-024",
@@ -515,7 +538,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T17:02:35+00:00"
+    "updated_at": "2026-12-03T17:02:35+00:00",
+    "issue": 45
   },
   {
     "id": "T-025",
@@ -536,7 +560,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T17:04:50+00:00"
+    "updated_at": "2026-12-03T17:04:50+00:00",
+    "issue": 46
   },
   {
     "id": "T-026",
@@ -562,7 +587,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T17:19:05+00:00"
+    "updated_at": "2026-12-03T17:19:05+00:00",
+    "issue": 47
   },
   {
     "id": "T-027",
@@ -583,7 +609,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:21+00:00",
-    "updated_at": "2026-12-03T17:22:08+00:00"
+    "updated_at": "2026-12-03T17:22:08+00:00",
+    "issue": 48
   },
   {
     "id": "T-028",
@@ -608,7 +635,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:21+00:00",
-    "updated_at": "2026-12-03T17:32:42+00:00"
+    "updated_at": "2026-12-03T17:32:42+00:00",
+    "issue": 49
   },
   {
     "id": "T-029",
@@ -625,7 +653,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T18:19:34+00:00",
-    "updated_at": "2026-12-04T05:29:04+00:00"
+    "updated_at": "2026-12-04T05:29:04+00:00",
+    "issue": 50
   },
   {
     "id": "T-030",
@@ -644,7 +673,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T18:19:35+00:00",
-    "updated_at": "2026-12-04T05:29:35+00:00"
+    "updated_at": "2026-12-04T05:29:35+00:00",
+    "issue": 51
   },
   {
     "id": "T-031",
@@ -661,6 +691,322 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T18:19:35+00:00",
-    "updated_at": "2026-12-04T05:30:09+00:00"
+    "updated_at": "2026-12-04T05:30:09+00:00",
+    "issue": 52
+  },
+  {
+    "id": "T-032",
+    "title": "Add tracker milestone records, task assignment, validation and status counts",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-014"
+    ],
+    "depends_on": [],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 101 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README.md and CHANGELOG.md updated; milestone list reports task counts for each status."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:27+00:00",
+    "updated_at": "2026-12-04T06:36:48+00:00",
+    "milestone": "M6",
+    "issue": 53
+  },
+  {
+    "id": "T-033",
+    "title": "Reconcile Epic, Feature and task issues using stable markers",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-015"
+    ],
+    "depends_on": [
+      "T-032"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 102 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; simulated-gh tests cover dry run, stable M/REQ/T markers, create, update, close, reopen and unchanged second sync; README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:27+00:00",
+    "updated_at": "2026-12-04T06:42:20+00:00",
+    "milestone": "M7",
+    "issue": 54
+  },
+  {
+    "id": "T-034",
+    "title": "Link GitHub sub-issues and roll up parent status",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-015"
+    ],
+    "depends_on": [
+      "T-033"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 104 tests passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:27+00:00",
+    "updated_at": "2026-12-04T06:48:49+00:00",
+    "milestone": "M7",
+    "issue": 55
+  },
+  {
+    "id": "T-035",
+    "title": "Apply type and priority labels and mirror GitHub milestones",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-016",
+      "REQ-018"
+    ],
+    "depends_on": [
+      "T-033"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 106 tests passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated; GitHub writes tested with simulated gh only"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:27+00:00",
+    "updated_at": "2026-12-04T07:01:09+00:00",
+    "milestone": "M7",
+    "issue": 56
+  },
+  {
+    "id": "T-036",
+    "title": "Configure Project v2 target and validate authorization scope",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [
+      "T-033"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 110 tests passed; python sdlc/tools/sdlc.py validate: OK; project and issues sync CLI help verified; git diff --check: clean; README and CHANGELOG updated; authorization checks tested with simulated gh"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:28+00:00",
+    "updated_at": "2026-12-04T07:10:22+00:00",
+    "milestone": "M8",
+    "issue": 57
+  },
+  {
+    "id": "T-037",
+    "title": "Sync issue items and fields to GitHub Project v2",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [
+      "T-035",
+      "T-036"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 112 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated; no live GitHub Project writes"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:28+00:00",
+    "updated_at": "2026-12-04T07:27:48+00:00",
+    "milestone": "M8",
+    "issue": 58
+  },
+  {
+    "id": "T-038",
+    "title": "Test migration, hierarchy, Project sync, failures and dry-run purity",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-015",
+      "REQ-016",
+      "REQ-017",
+      "REQ-018"
+    ],
+    "depends_on": [
+      "T-034",
+      "T-035",
+      "T-037"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 31 passed; python -m unittest discover -s sdlc/tools: 113 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; docs unchanged because this is test-only"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:28+00:00",
+    "updated_at": "2026-12-04T07:33:44+00:00",
+    "milestone": "M8",
+    "issue": 59
+  },
+  {
+    "id": "T-039",
+    "title": "Document GitHub PM view in README, changelog and workflows",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-018"
+    ],
+    "depends_on": [
+      "T-037"
+    ],
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 2 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README, CHANGELOG, and planning/status/implementation workflows updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:28+00:00",
+    "updated_at": "2026-12-04T07:37:56+00:00",
+    "milestone": "M9",
+    "issue": 60
+  },
+  {
+    "id": "T-040",
+    "title": "Run full verification and refresh CR-004 test and review evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-018"
+    ],
+    "depends_on": [
+      "T-038",
+      "T-039"
+    ],
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v (Python 3.14.7): 113 passed; py -3.12 -m unittest discover -s sdlc/tools -v (Python 3.12.10): 113 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; test plan and CR-004 test/review reports refreshed; no live GitHub access or writes",
+      "python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: regenerated after T-040 completion; all 17 active must requirements covered"
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T06:18:28+00:00",
+    "updated_at": "2026-12-04T07:57:39+00:00",
+    "milestone": "M9",
+    "issue": 61
+  },
+  {
+    "id": "T-041",
+    "title": "BUG-001 Parse GitHub Project authorization scopes",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "REQ-017 regression: parses GitHub CLI comma-separated scopes. Focused scope tests 3 passed; full suite 114 passed on Python 3.14.7 and 3.12.10; docs tests 2 passed. Live dry run stopped with the correct missing-project-scope message; no Project query or GitHub writes. Awaiting user acceptance and gh auth refresh -s project before live validation.",
+      "User accepted BUG-001 fix. Regression test and full suite passed: 114 tests on Python 3.14.7 and 3.12.10; docs tests 2 passed. Live Project validation remains blocked until user refreshes gh with project scope and requests a read-only dry-run retry."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T08:10:34+00:00",
+    "updated_at": "2026-12-04T08:17:15+00:00",
+    "issue": 62
+  },
+  {
+    "id": "T-042",
+    "title": "BUG-002 Resolve user-owned GitHub Projects",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "REQ-017: personal-owner regression failed before fix and passed afterward; 14 sync and 115 full suite tests passed. Live Project #5 dry run reaches field validation and exits 2 on separate built-in Milestone type mismatch; no GitHub writes.",
+      "User accepted BUG-002; 115 tests passed and live dry run now reads the personal Project before failing on the separate Milestone conflict."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T08:22:09+00:00",
+    "updated_at": "2026-12-04T08:27:23+00:00",
+    "issue": 63
+  },
+  {
+    "id": "T-043",
+    "title": "BUG-003 Preserve built-in Project Milestone field",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "REQ-017: built-in Milestone regression failed before fix and passed afterward; 116 full suite tests passed. Live Project #5 passes Milestone validation and now fails on the separate Estimate NUMBER vs TEXT mismatch; no GitHub writes.",
+      "User accepted BUG-003; 116 tests passed and live Project #5 passes the Milestone field check."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T08:27:24+00:00",
+    "updated_at": "2026-12-04T08:30:20+00:00",
+    "issue": 64
+  },
+  {
+    "id": "T-044",
+    "title": "BUG-004 Preserve numeric Project Estimate field",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "REQ-017: numeric Estimate regression failed before fix and passed afterward; 117 full-suite tests passed, including simulated field creation and preservation of numeric Estimate.",
+      "User reviewed and accepted BUG-004. REQ-017 regression passed; full unittest suite 117 passed in prior verification. Live Project #5 dry run exited 0 after preserving numeric Estimate and planning Tracker Estimate; no GitHub writes. Issue closure preview discrepancy remains separate."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T08:30:21+00:00",
+    "updated_at": "2026-12-04T08:37:00+00:00",
+    "issue": 65
+  },
+  {
+    "id": "T-045",
+    "title": "BUG-005 Count closes for newly created dry-run issues",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-018"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "REQ-018: regression failed before fix and passed afterward; 118 full suite tests passed on Python 3.14.7 and 3.12.10, docs tests 2 passed. Live Project #5 read-only dry run exited 0 with created=66 and closed=57; no GitHub writes.",
+      "User accepted BUG-005 fix. Regression test passed; full suites 118 passed on Python 3.14.7 and 3.12.10, docs tests 2 passed. Live Project #5 dry run reported created=66 and closed=57 before this task was marked done; no GitHub writes."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T08:39:21+00:00",
+    "updated_at": "2026-12-04T08:46:03+00:00",
+    "issue": 66
+  },
+  {
+    "id": "T-046",
+    "title": "BUG-006 Use non-reserved Project type field name",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-017"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -v: 118 passed (Python 3.14); py -3.12 -m unittest discover -s sdlc/tools -v: 118 passed; python sdlc/tools/test_docs.py: 2 passed; python sdlc/tools/sdlc.py validate: OK; traceability refreshed; CR-004 test and review reports updated; live Project preview read-only, no retry performed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-04T09:08:31+00:00",
+    "updated_at": "2026-12-04T09:25:13+00:00",
+    "issue": 67
   }
 ]

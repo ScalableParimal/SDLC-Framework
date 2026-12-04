@@ -8,55 +8,63 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-003: add REQ-011..REQ-013 to keep the framework user guide current",
+      "summary": "CR-004: GitHub project management sync (Epic=milestone, Feature=requirement, Task=task; labels, milestones, Project board; one-way). Adds REQ-014..REQ-018.",
       "artifacts": [
-        "docs/requirements/changes/CR-003-framework-docs-currency.md",
+        "docs/requirements/changes/CR-004-github-project-management-sync.md",
         "docs/requirements/srs.md"
       ],
-      "requested_at": "2026-12-03T18:20:17+00:00",
+      "requested_at": "2026-12-04T06:05:51+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T05:27:04+00:00",
+      "decided_at": "2026-12-04T06:08:55+00:00",
       "note": ""
     },
     "G2": {
       "status": "approved",
-      "summary": "Re-review corrected requirement ID references across the approved security design; no architecture behavior change.",
+      "summary": "CR-004 GitHub PM view: milestone Epic > requirement Feature > tracker Task/Bug; type/priority labels, GitHub milestones, Project v2 one-way sync, saved optional board default, simulated-gh tests and read-only dry runs.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-001-portable-security-scanner-adapters.md",
-        "docs/adr/ADR-002-opt-in-advisory-security-policy.md",
-        "docs/adr/ADR-003-private-security-artifacts.md",
-        "docs/requirements/changes/CR-002-requirement-id-alignment.md"
+        "docs/adr/ADR-004-github-project-management-sync.md"
       ],
-      "requested_at": "2026-12-03T14:29:03+00:00",
+      "requested_at": "2026-12-04T06:14:58+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-03T14:30:26+00:00",
+      "decided_at": "2026-12-04T06:16:15+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "14 active tasks across 5 one-week iterations; 21 estimated person-days; 12-day critical path.",
+      "summary": "CR-004 GitHub PM sync: 9 tasks (T-032\u2013T-040) across M6\u2013M9 and four one-week iterations; all five new requirements mapped; tracker validation and traceability pass.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
-      "requested_at": "2026-12-03T14:32:41+00:00",
+      "requested_at": "2026-12-04T06:23:48+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-03T14:33:49+00:00",
+      "decided_at": "2026-12-04T06:25:18+00:00",
       "note": ""
     },
     "G4": {
       "status": "approved",
-      "summary": "R1.0 release readiness after CR-003: Go",
+      "summary": "v1.1.0 release readiness: Go",
       "artifacts": [
-        "docs/review/review-R1.0.md",
-        "docs/test/test-report-R1.0.md"
+        "docs/review/review-1.1.0.md",
+        "docs/test/test-report-CR-004.md"
       ],
-      "requested_at": "2026-12-04T05:46:12+00:00",
+      "requested_at": "2026-12-04T09:53:18+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-04T05:47:26+00:00",
+      "decided_at": "2026-12-04T09:53:49+00:00",
       "note": ""
     }
   },
-  "deployments": []
+  "deployments": [
+    {
+      "id": "D-001",
+      "env": "github-release",
+      "version": "1.1.0",
+      "plan": "docs/release/deployment-plan-1.1.0.md",
+      "status": "approved",
+      "requested_at": "2026-12-04T09:59:37+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-04T10:02:29+00:00"
+    }
+  ]
 }

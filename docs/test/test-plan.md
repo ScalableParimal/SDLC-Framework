@@ -4,9 +4,11 @@
 
 Verify the opt-in security workflow, scanner adapters and normalization, report and SBOM
 generation, redaction, DAST boundaries, advisory policy, and honest coverage reporting. This
-plan also verifies framework documentation currency: every Copilot prompt has a README command
-row, and user-facing changes are covered by the documentation workflow. It does not certify the
-application or verify live scanner behavior against an external target.
+plan also verifies framework documentation currency and the CR-004 tracker-driven GitHub
+management sync, including hierarchy, labels, milestones, Project v2 field reconciliation,
+failure handling, idempotency, and dry-run purity. GitHub sync uses a simulated `gh` in automated
+tests; it does not verify live GitHub API behavior. The plan does not certify the application or
+verify live scanner behavior against an external target.
 
 ## Test levels
 
@@ -64,3 +66,8 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-011 | Review README command table, security-scanning section, and changelog link against the requirement | Documentation review | Manual |
 | REQ-012 | `test_req_012_every_prompt_has_readme_row`; `test_req_012_missing_row_is_reported_by_name` in `test_docs.py` | Unit | Yes |
 | REQ-013 | Review implement, planning definition-of-done, and release-review workflow instructions against the requirement | Workflow review | Manual |
+| REQ-014 | `test_req_014_milestones_track_task_assignments_and_status_counts`; `test_req_014_milestone_input_is_validated`; `test_req_014_validate_rejects_unknown_task_milestone`; backward-compatibility check in `test_req_014_existing_project_without_milestones_file_loads` | Unit | Yes |
+| REQ-015 | `test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues`; `test_req_015_parent_status_rollup_and_reopen`; `test_req_015_sync_moves_feature_to_earliest_assigned_milestone`; migration/no-duplicate check in `test_sync_relinks_existing_issue_instead_of_duplicating` | Integration (simulated `gh`) | Yes |
+| REQ-016 | `test_req_016_syncs_type_priority_labels_and_github_milestones`; `test_req_016_migrates_legacy_type_label_and_clears_stale_milestone` | Integration (simulated `gh`) | Yes |
+| REQ-017 | Project target/scope tests and `test_req_017_syncs_project_items_and_fields_idempotently`; incompatible-field and missing-scope failure tests | Integration (simulated `gh`) | Yes |
+| REQ-018 | `test_req_018_project_read_failure_is_reported_without_mutation`; migration/dry-run purity and repeat-sync assertions in `test_sync_relinks_existing_issue_instead_of_duplicating` and `test_req_017_syncs_project_items_and_fields_idempotently`; review README and workflow guidance | Integration, documentation review | Yes |

@@ -158,5 +158,65 @@
       "Review workflow checks README and CHANGELOG currency before recommending release"
     ],
     "created_at": "2026-12-03T18:18:39+00:00"
+  },
+  {
+    "id": "REQ-014",
+    "title": "Track delivery milestones in the tracker",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given a delivery plan, when the AI runs 'milestone add --id M6 --title <t> [--due <date>]' and 'task add|update --milestone M6', then the tracker stores the milestone and the assignment, 'milestone list' shows each milestone with task counts by status, and 'validate' errors on a task that references an unknown milestone."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00"
+  },
+  {
+    "id": "REQ-015",
+    "title": "Create an Epic, Feature and Task issue hierarchy on GitHub",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given milestones, requirements and tasks in the tracker, when 'issues sync' runs, then it creates or updates one Epic issue per milestone, one Feature issue per active requirement and one issue per task, links each task as a GitHub sub-issue of its first requirement's Feature (or of its milestone's Epic if it has no requirement) and each Feature under the Epic of the milestone of its earliest task, and a second run with no tracker change reports all issues unchanged."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00"
+  },
+  {
+    "id": "REQ-016",
+    "title": "Apply standard type and priority labels and GitHub milestones",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given synced issues, when a project manager filters on GitHub, then every issue has the 'sdlc' label plus exactly one 'type:' label (epic, feature, task, bug, test, doc, chore or deploy), Features and their tasks have a 'priority:' label from the requirement priority, and Features and tasks are assigned to the GitHub milestone matching their tracker milestone; bugs registered by /sdlc-fix appear as 'type:bug'."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00"
+  },
+  {
+    "id": "REQ-017",
+    "title": "Sync issues to a GitHub Project board",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope."
+    ],
+    "created_at": "2026-12-04T06:04:42+00:00"
+  },
+  {
+    "id": "REQ-018",
+    "title": "Keep project management sync safe, one-way and documented",
+    "type": "non-functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
+    ],
+    "created_at": "2026-12-04T06:04:42+00:00"
   }
 ]

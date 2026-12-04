@@ -2,6 +2,48 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## Unreleased
+
+## 1.1.0 - Candidate (not released)
+
+### Added
+
+- Tracker milestone records and CLI commands to add/list milestones, assign tasks, validate
+  milestone references, and view per-status task counts (CR-004, REQ-014).
+- GitHub Issues sync now creates or updates stable-marker issues for milestones, active
+  requirements and tasks, including milestone status and requirement acceptance criteria
+  (CR-004, REQ-015).
+- GitHub Issues sync now links tasks and Features as sub-issues and rolls up parent status from
+  descendant task states (CR-004, REQ-015).
+- GitHub Issues sync now applies `type:` and requirement-derived `priority:` labels, migrates
+  legacy task labels, and mirrors tracker milestones to GitHub Milestones (CR-004, REQ-016,
+  REQ-018).
+- Add `project set/show/clear` to configure the optional GitHub Project v2 target. `issues sync`
+  can override it with `--project` and checks the `project` authorization scope, with a specific
+  `gh auth refresh -s project` instruction when the scope is missing (CR-004, REQ-017).
+- `issues sync` now adds milestone, requirement and task issues to a selected GitHub Project v2
+  board and synchronizes Status, Tracker Type, Priority, Milestone, Estimate and Requirement fields.
+  Missing single-select options are appended without removing existing options; dry runs preview
+  all Project field and item changes (CR-004, REQ-017, REQ-018).
+- The README and planning, status, and implementation workflows now explain the Epic → Feature →
+  Task GitHub view, optional Project v2 setup, and the dry-run plus explicit-confirmation process
+  for GitHub writes (CR-004, REQ-018).
+
+### Fixed
+
+- Project sync now parses GitHub CLI's comma-separated authorization scopes and reports a missing
+  `project` scope instead of failing with an invalid-status-data error (BUG-001, REQ-017).
+- Project sync resolves personal and organization owners without querying the wrong account type
+  (BUG-002, REQ-017).
+- Project sync preserves GitHub's built-in Milestone field and stores tracker IDs in a separate
+  `Tracker Milestone` text field when needed (BUG-003, REQ-017).
+- Project sync preserves numeric Estimate fields and stores tracker estimates in a separate
+  `Tracker Estimate` text field when needed (BUG-004, REQ-017).
+- Dry-run summaries now count issues that will be closed immediately after creation for completed
+  or cancelled tracker records (BUG-005, REQ-018).
+- Project sync uses the non-reserved `Tracker Type` field for tracker issue classifications
+  (BUG-006, REQ-017).
+
 ## R1.0 - Candidate (not released)
 
 ### Added

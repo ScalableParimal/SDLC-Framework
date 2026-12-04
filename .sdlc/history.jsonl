@@ -140,3 +140,99 @@
 {"at": "2026-12-04T05:46:43+00:00", "event": "phase", "old": "release", "new": "review"}
 {"at": "2026-12-04T05:47:26+00:00", "event": "gate-approve", "gate": "G4", "by": "ScalableParimal", "note": ""}
 {"at": "2026-12-04T05:49:32+00:00", "event": "phase", "old": "review", "new": "release"}
+{"at": "2026-12-04T06:04:41+00:00", "event": "req-add", "id": "REQ-014", "title": "Track delivery milestones in the tracker"}
+{"at": "2026-12-04T06:04:41+00:00", "event": "req-add", "id": "REQ-015", "title": "Create an Epic, Feature and Task issue hierarchy on GitHub"}
+{"at": "2026-12-04T06:04:41+00:00", "event": "req-add", "id": "REQ-016", "title": "Apply standard type and priority labels and GitHub milestones"}
+{"at": "2026-12-04T06:04:42+00:00", "event": "req-add", "id": "REQ-017", "title": "Sync issues to a GitHub Project board"}
+{"at": "2026-12-04T06:04:42+00:00", "event": "req-add", "id": "REQ-018", "title": "Keep project management sync safe, one-way and documented"}
+{"at": "2026-12-04T06:05:51+00:00", "event": "gate-request", "gate": "G1", "artifacts": ["docs/requirements/changes/CR-004-github-project-management-sync.md", "docs/requirements/srs.md"], "summary": "CR-004: GitHub project management sync (Epic=milestone, Feature=requirement, Task=task; labels, milestones, Project board; one-way). Adds REQ-014..REQ-018."}
+{"at": "2026-12-04T06:06:02+00:00", "event": "phase", "old": "release", "new": "requirements"}
+{"at": "2026-12-04T06:08:55+00:00", "event": "gate-approve", "gate": "G1", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T06:14:58+00:00", "event": "phase", "old": "requirements", "new": "design"}
+{"at": "2026-12-04T06:14:58+00:00", "event": "gate-request", "gate": "G2", "artifacts": ["docs/design/architecture.md", "docs/adr/ADR-004-github-project-management-sync.md"], "summary": "CR-004 GitHub PM view: milestone Epic > requirement Feature > tracker Task/Bug; type/priority labels, GitHub milestones, Project v2 one-way sync, saved optional board default, simulated-gh tests and read-only dry runs."}
+{"at": "2026-12-04T06:16:15+00:00", "event": "gate-approve", "gate": "G2", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T06:18:27+00:00", "event": "phase", "old": "design", "new": "planning"}
+{"at": "2026-12-04T06:18:27+00:00", "event": "task-add", "id": "T-032", "title": "Add tracker milestone records, task assignment, validation and status counts"}
+{"at": "2026-12-04T06:18:27+00:00", "event": "task-add", "id": "T-033", "title": "Reconcile Epic, Feature and task issues using stable markers"}
+{"at": "2026-12-04T06:18:27+00:00", "event": "task-add", "id": "T-034", "title": "Link GitHub sub-issues and roll up parent status"}
+{"at": "2026-12-04T06:18:27+00:00", "event": "task-add", "id": "T-035", "title": "Apply type and priority labels and mirror GitHub milestones"}
+{"at": "2026-12-04T06:18:28+00:00", "event": "task-add", "id": "T-036", "title": "Configure Project v2 target and validate authorization scope"}
+{"at": "2026-12-04T06:18:28+00:00", "event": "task-add", "id": "T-037", "title": "Sync issue items and fields to GitHub Project v2"}
+{"at": "2026-12-04T06:18:28+00:00", "event": "task-add", "id": "T-038", "title": "Test migration, hierarchy, Project sync, failures and dry-run purity"}
+{"at": "2026-12-04T06:18:28+00:00", "event": "task-add", "id": "T-039", "title": "Document GitHub PM view in README, changelog and workflows"}
+{"at": "2026-12-04T06:18:28+00:00", "event": "task-add", "id": "T-040", "title": "Run full verification and refresh CR-004 test and review evidence"}
+{"at": "2026-12-04T06:23:48+00:00", "event": "gate-request", "gate": "G3", "artifacts": ["docs/plan/delivery-plan.md", "docs/pm/traceability.md"], "summary": "CR-004 GitHub PM sync: 9 tasks (T-032\u2013T-040) across M6\u2013M9 and four one-week iterations; all five new requirements mapped; tracker validation and traceability pass."}
+{"at": "2026-12-04T06:25:18+00:00", "event": "gate-approve", "gate": "G3", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T06:26:57+00:00", "event": "phase", "old": "planning", "new": "implementation"}
+{"at": "2026-12-04T06:26:58+00:00", "event": "task-update", "id": "T-032", "status": "in-progress", "evidence": []}
+{"at": "2026-12-04T06:34:26+00:00", "event": "milestone-add", "id": "M6", "title": "Tracker milestone model", "due_date": null}
+{"at": "2026-12-04T06:34:26+00:00", "event": "milestone-add", "id": "M7", "title": "GitHub issue hierarchy and classification", "due_date": null}
+{"at": "2026-12-04T06:34:27+00:00", "event": "milestone-add", "id": "M8", "title": "GitHub Project v2 integration", "due_date": null}
+{"at": "2026-12-04T06:34:27+00:00", "event": "milestone-add", "id": "M9", "title": "Documentation and release readiness", "due_date": null}
+{"at": "2026-12-04T06:34:27+00:00", "event": "task-update", "id": "T-032", "status": "in-progress", "milestone": "M6", "evidence": []}
+{"at": "2026-12-04T06:34:27+00:00", "event": "task-update", "id": "T-033", "status": "todo", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:34:27+00:00", "event": "task-update", "id": "T-034", "status": "todo", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-035", "status": "todo", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-036", "status": "todo", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-037", "status": "todo", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-038", "status": "todo", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-039", "status": "todo", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T06:34:28+00:00", "event": "task-update", "id": "T-040", "status": "todo", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T06:35:38+00:00", "event": "task-update", "id": "T-032", "status": "review", "milestone": "M6", "evidence": ["python -m unittest discover -s sdlc/tools: 101 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README.md and CHANGELOG.md updated; milestone list reports task counts for each status."]}
+{"at": "2026-12-04T06:36:48+00:00", "event": "task-update", "id": "T-032", "status": "done", "milestone": "M6", "evidence": []}
+{"at": "2026-12-04T06:36:48+00:00", "event": "task-update", "id": "T-033", "status": "in-progress", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:41:45+00:00", "event": "task-update", "id": "T-033", "status": "review", "milestone": "M7", "evidence": ["python -m unittest discover -s sdlc/tools: 102 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; simulated-gh tests cover dry run, stable M/REQ/T markers, create, update, close, reopen and unchanged second sync; README and CHANGELOG updated."]}
+{"at": "2026-12-04T06:42:20+00:00", "event": "task-update", "id": "T-033", "status": "done", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:42:20+00:00", "event": "task-update", "id": "T-034", "status": "in-progress", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:48:10+00:00", "event": "task-update", "id": "T-034", "status": "review", "milestone": "M7", "evidence": ["python -m unittest discover -s sdlc/tools: 104 tests passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated"]}
+{"at": "2026-12-04T06:48:49+00:00", "event": "task-update", "id": "T-034", "status": "done", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:53:03+00:00", "event": "task-update", "id": "T-035", "status": "in-progress", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T06:59:55+00:00", "event": "task-update", "id": "T-035", "status": "review", "milestone": "M7", "evidence": ["python -m unittest discover -s sdlc/tools: 106 tests passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated; GitHub writes tested with simulated gh only"]}
+{"at": "2026-12-04T07:01:09+00:00", "event": "task-update", "id": "T-035", "status": "done", "milestone": "M7", "evidence": []}
+{"at": "2026-12-04T07:03:20+00:00", "event": "task-update", "id": "T-036", "status": "in-progress", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:07:46+00:00", "event": "task-update", "id": "T-036", "status": "review", "milestone": "M8", "evidence": ["python -m unittest discover -s sdlc/tools: 110 tests passed; python sdlc/tools/sdlc.py validate: OK; project and issues sync CLI help verified; git diff --check: clean; README and CHANGELOG updated; authorization checks tested with simulated gh"]}
+{"at": "2026-12-04T07:10:22+00:00", "event": "task-update", "id": "T-036", "status": "done", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:11:12+00:00", "event": "task-update", "id": "T-037", "status": "in-progress", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:25:55+00:00", "event": "task-update", "id": "T-037", "status": "review", "milestone": "M8", "evidence": ["python -m unittest discover -s sdlc/tools: 112 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README and CHANGELOG updated; no live GitHub Project writes"]}
+{"at": "2026-12-04T07:27:48+00:00", "event": "task-update", "id": "T-037", "status": "done", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:29:56+00:00", "event": "task-update", "id": "T-038", "status": "in-progress", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:32:35+00:00", "event": "task-update", "id": "T-038", "status": "review", "milestone": "M8", "evidence": ["python -m unittest discover -s sdlc/tools -p test_sdlc.py: 31 passed; python -m unittest discover -s sdlc/tools: 113 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; docs unchanged because this is test-only"]}
+{"at": "2026-12-04T07:33:44+00:00", "event": "task-update", "id": "T-038", "status": "done", "milestone": "M8", "evidence": []}
+{"at": "2026-12-04T07:35:38+00:00", "event": "task-update", "id": "T-039", "status": "in-progress", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T07:36:42+00:00", "event": "task-update", "id": "T-039", "status": "review", "milestone": "M9", "evidence": ["python -m unittest discover -s sdlc/tools -p test_docs.py: 2 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; README, CHANGELOG, and planning/status/implementation workflows updated"]}
+{"at": "2026-12-04T07:37:56+00:00", "event": "task-update", "id": "T-039", "status": "done", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T07:39:26+00:00", "event": "task-update", "id": "T-040", "status": "in-progress", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T07:50:23+00:00", "event": "task-update", "id": "T-040", "status": "review", "milestone": "M9", "evidence": ["python -m unittest discover -s sdlc/tools -v (Python 3.14.7): 113 passed; py -3.12 -m unittest discover -s sdlc/tools -v (Python 3.12.10): 113 passed; python sdlc/tools/sdlc.py validate: OK; git diff --check: clean; test plan and CR-004 test/review reports refreshed; no live GitHub access or writes"]}
+{"at": "2026-12-04T07:51:20+00:00", "event": "task-update", "id": "T-040", "status": "done", "milestone": "M9", "evidence": []}
+{"at": "2026-12-04T07:57:39+00:00", "event": "task-update", "id": "T-040", "status": "done", "milestone": "M9", "evidence": ["python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: regenerated after T-040 completion; all 17 active must requirements covered"]}
+{"at": "2026-12-04T08:10:34+00:00", "event": "task-add", "id": "T-041", "title": "BUG-001 Parse GitHub Project authorization scopes"}
+{"at": "2026-12-04T08:12:39+00:00", "event": "task-update", "id": "T-041", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T08:14:35+00:00", "event": "task-update", "id": "T-041", "status": "review", "milestone": null, "evidence": ["REQ-017 regression: parses GitHub CLI comma-separated scopes. Focused scope tests 3 passed; full suite 114 passed on Python 3.14.7 and 3.12.10; docs tests 2 passed. Live dry run stopped with the correct missing-project-scope message; no Project query or GitHub writes. Awaiting user acceptance and gh auth refresh -s project before live validation."]}
+{"at": "2026-12-04T08:17:15+00:00", "event": "task-update", "id": "T-041", "status": "done", "milestone": null, "evidence": ["User accepted BUG-001 fix. Regression test and full suite passed: 114 tests on Python 3.14.7 and 3.12.10; docs tests 2 passed. Live Project validation remains blocked until user refreshes gh with project scope and requests a read-only dry-run retry."]}
+{"at": "2026-12-04T08:22:09+00:00", "event": "task-add", "id": "T-042", "title": "BUG-002 Resolve user-owned GitHub Projects"}
+{"at": "2026-12-04T08:22:09+00:00", "event": "task-update", "id": "T-042", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T08:26:02+00:00", "event": "task-update", "id": "T-042", "status": "review", "milestone": null, "evidence": ["REQ-017: personal-owner regression failed before fix and passed afterward; 14 sync and 115 full suite tests passed. Live Project #5 dry run reaches field validation and exits 2 on separate built-in Milestone type mismatch; no GitHub writes."]}
+{"at": "2026-12-04T08:27:23+00:00", "event": "task-update", "id": "T-042", "status": "done", "milestone": null, "evidence": ["User accepted BUG-002; 115 tests passed and live dry run now reads the personal Project before failing on the separate Milestone conflict."]}
+{"at": "2026-12-04T08:27:24+00:00", "event": "task-add", "id": "T-043", "title": "BUG-003 Preserve built-in Project Milestone field"}
+{"at": "2026-12-04T08:27:24+00:00", "event": "task-update", "id": "T-043", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T08:29:10+00:00", "event": "task-update", "id": "T-043", "status": "review", "milestone": null, "evidence": ["REQ-017: built-in Milestone regression failed before fix and passed afterward; 116 full suite tests passed. Live Project #5 passes Milestone validation and now fails on the separate Estimate NUMBER vs TEXT mismatch; no GitHub writes."]}
+{"at": "2026-12-04T08:30:20+00:00", "event": "task-update", "id": "T-043", "status": "done", "milestone": null, "evidence": ["User accepted BUG-003; 116 tests passed and live Project #5 passes the Milestone field check."]}
+{"at": "2026-12-04T08:30:21+00:00", "event": "task-add", "id": "T-044", "title": "BUG-004 Preserve numeric Project Estimate field"}
+{"at": "2026-12-04T08:30:21+00:00", "event": "task-update", "id": "T-044", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T08:31:19+00:00", "event": "task-update", "id": "T-044", "status": "review", "milestone": null, "evidence": ["REQ-017: numeric Estimate regression failed before fix and passed afterward; 117 full-suite tests passed, including simulated field creation and preservation of numeric Estimate."]}
+{"at": "2026-12-04T08:37:00+00:00", "event": "task-update", "id": "T-044", "status": "done", "milestone": null, "evidence": ["User reviewed and accepted BUG-004. REQ-017 regression passed; full unittest suite 117 passed in prior verification. Live Project #5 dry run exited 0 after preserving numeric Estimate and planning Tracker Estimate; no GitHub writes. Issue closure preview discrepancy remains separate."]}
+{"at": "2026-12-04T08:39:21+00:00", "event": "task-add", "id": "T-045", "title": "BUG-005 Count closes for newly created dry-run issues"}
+{"at": "2026-12-04T08:39:22+00:00", "event": "task-update", "id": "T-045", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T08:44:25+00:00", "event": "task-update", "id": "T-045", "status": "review", "milestone": null, "evidence": ["REQ-018: regression failed before fix and passed afterward; 118 full suite tests passed on Python 3.14.7 and 3.12.10, docs tests 2 passed. Live Project #5 read-only dry run exited 0 with created=66 and closed=57; no GitHub writes."]}
+{"at": "2026-12-04T08:46:03+00:00", "event": "task-update", "id": "T-045", "status": "done", "milestone": null, "evidence": ["User accepted BUG-005 fix. Regression test passed; full suites 118 passed on Python 3.14.7 and 3.12.10, docs tests 2 passed. Live Project #5 dry run reported created=66 and closed=57 before this task was marked done; no GitHub writes."]}
+{"at": "2026-12-04T09:08:31+00:00", "event": "task-add", "id": "T-046", "title": "BUG-006 Use non-reserved Project type field name"}
+{"at": "2026-12-04T09:12:06+00:00", "event": "task-update", "id": "T-046", "status": "in-progress", "milestone": null, "evidence": []}
+{"at": "2026-12-04T09:24:23+00:00", "event": "task-update", "id": "T-046", "status": "review", "milestone": null, "evidence": ["python -m unittest discover -s sdlc/tools -v: 118 passed (Python 3.14); py -3.12 -m unittest discover -s sdlc/tools -v: 118 passed; python sdlc/tools/test_docs.py: 2 passed; python sdlc/tools/sdlc.py validate: OK; traceability refreshed; CR-004 test and review reports updated; live Project preview read-only, no retry performed."]}
+{"at": "2026-12-04T09:25:13+00:00", "event": "task-update", "id": "T-046", "status": "done", "milestone": null, "evidence": []}
+{"at": "2026-12-04T09:33:15+00:00", "event": "issues-sync", "repo": "ScalableParimal/SDLC-Framework", "created": 1, "updated": 2, "closed": 1, "reopened": 0, "unchanged": 64, "linked": 1, "unlinked": 0, "milestones_created": 0, "milestones_updated": 0, "labels_created": 0, "labels_added": 0, "labels_removed": 0, "project_fields_created": 4, "project_options_added": 4, "project_items_added": 17, "project_fields_set": 280, "project_fields_cleared": 0}
+{"at": "2026-12-04T09:38:20+00:00", "event": "issues-sync", "repo": "ScalableParimal/SDLC-Framework", "created": 0, "updated": 35, "closed": 0, "reopened": 0, "unchanged": 32, "linked": 0, "unlinked": 0, "milestones_created": 0, "milestones_updated": 0, "labels_created": 0, "labels_added": 0, "labels_removed": 0, "project_fields_created": 0, "project_options_added": 0, "project_items_added": 0, "project_fields_set": 0, "project_fields_cleared": 0}
+{"at": "2026-12-04T09:53:18+00:00", "event": "gate-request", "gate": "G4", "artifacts": ["docs/review/review-1.1.0.md", "docs/test/test-report-CR-004.md"], "summary": "v1.1.0 release readiness: Go"}
+{"at": "2026-12-04T09:53:49+00:00", "event": "gate-approve", "gate": "G4", "by": "ScalableParimal", "note": ""}
+{"at": "2026-12-04T09:54:23+00:00", "event": "phase", "old": "implementation", "new": "release"}
+{"at": "2026-12-04T09:59:37+00:00", "event": "deploy-request", "id": "D-001", "env": "github-release", "version": "1.1.0", "plan": "docs/release/deployment-plan-1.1.0.md", "status": "requested", "requested_at": "2026-12-04T09:59:37+00:00"}
+{"at": "2026-12-04T10:02:29+00:00", "event": "deploy-approve", "id": "D-001", "by": "ScalableParimal"}

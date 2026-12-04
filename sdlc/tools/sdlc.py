@@ -71,6 +71,20 @@ TASK_TYPES = ["feature", "change", "bug", "test", "doc", "chore", "deploy"]
 TASK_STATUSES = ["todo", "in-progress", "review", "done", "blocked", "cancelled"]
 CODE_TASK_TYPES = {"feature", "change", "bug"}
 DEPLOY_RESULTS = ["succeeded", "failed", "rolled-back"]
+GITHUB_PROJECT_REF = re.compile(r"[A-Za-z0-9-]+/[1-9]\d*")
+PROJECT_FIELD_OPTIONS = {
+    "Status": ("Todo", "In progress", "In review", "Blocked", "Done", "Cancelled"),
+    "Type": ("epic", "feature", "task", "bug", "test", "doc", "chore", "deploy"),
+    "Priority": ("must", "should", "could", "wont"),
+}
+PROJECT_FIELDS = {
+    "Status": "SINGLE_SELECT",
+    "Type": "SINGLE_SELECT",
+    "Priority": "SINGLE_SELECT",
+    "Milestone": "TEXT",
+    "Estimate": "TEXT",
+    "Requirement": "TEXT",
+}
 
 
 class SdlcError(Exception):
@@ -129,12 +143,19 @@ class Store:
         self.project = self._load("project.json")
         self.requirements = self._load("requirements.json")
         self.tasks = self._load("tasks.json")
+        milestones_path = self.dir / "milestones.json"
+        self.milestones = (
+            json.loads(milestones_path.read_text(encoding="utf-8"))
+            if milestones_path.exists()
+            else []
+        )
         return self
 
     def save_all(self) -> None:
         self._save("project.json", self.project)
         self._save("requirements.json", self.requirements)
         self._save("tasks.json", self.tasks)
+        self._save("milestones.json", self.milestones)
 
     def log(self, event: str, **details) -> None:
         with (self.dir / "history.jsonl").open("a", encoding="utf-8") as fh:
@@ -178,6 +199,551 @@ def open_store(args) -> Store:
     return Store(root).load_all()
 
 
+def parse_github_project_ref(value: str) -> str:
+    if not isinstance(value, str) or not GITHUB_PROJECT_REF.fullmatch(value):
+        raise SdlcError(
+            "GitHub Project must use OWNER/NUMBER format, for example octocat/42."
+        )
+    return value
+
+
+def cmd_project_set(args) -> int:
+    s = open_store(args)
+    target = parse_github_project_ref(args.target)
+    if s.project.get("github_project") == target:
+        print(f"GitHub Project default is already {target}.")
+        return 0
+    s.project["github_project"] = target
+    s._save("project.json", s.project)
+    s.log("github-project-set", target=target)
+    print(f"GitHub Project default set to {target}.")
+    return 0
+
+
+def cmd_project_show(args) -> int:
+    s = open_store(args)
+    target = s.project.get("github_project")
+    print(f"GitHub Project default: {target}" if target else "GitHub Project is not configured.")
+    return 0
+
+
+def cmd_project_clear(args) -> int:
+    s = open_store(args)
+    target = s.project.get("github_project")
+    if target is None:
+        print("GitHub Project default is not configured.")
+        return 0
+    s.project["github_project"] = None
+    s._save("project.json", s.project)
+    s.log("github-project-clear", target=target)
+    print(f"Cleared GitHub Project default {target}.")
+    return 0
+
+
+def require_github_project_scope(target: str) -> None:
+    output = run_gh([
+        "auth", "status", "--json", "hosts", "--no-refresh",
+        "--jq", '.hosts[][] | select(.active and .host == "github.com") | .scopes',
+    ])
+    try:
+        scopes = json.loads(output) if output.strip() else []
+    except json.JSONDecodeError as exc:
+        scopes = output
+    if scopes is None:
+        scopes = []
+    if isinstance(scopes, str):
+        scopes = [scope.strip() for scope in scopes.split(",") if scope.strip()]
+    if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes):
+        raise SdlcError("GitHub CLI returned invalid authentication status data.")
+    if "project" not in scopes:
+        raise SdlcError(
+            f"GitHub Project {target} requires the 'project' authorization scope. "
+            "Run: gh auth refresh -s project"
+        )
+
+
+def github_graphql(query: str, variables: dict) -> dict:
+    response_text = run_gh(
+        ["api", "graphql", "--method", "POST", "--input", "-"],
+        stdin=json.dumps({"query": query, "variables": variables}),
+    )
+    try:
+        response = json.loads(response_text)
+    except json.JSONDecodeError as exc:
+        raise SdlcError("GitHub GraphQL returned invalid JSON.") from exc
+    errors = response.get("errors", [])
+    if errors:
+        messages = [error.get("message", "Unknown GraphQL error") for error in errors]
+        raise SdlcError("GitHub GraphQL request failed: " + "; ".join(messages))
+    data = response.get("data")
+    if not isinstance(data, dict):
+        raise SdlcError("GitHub GraphQL returned no data.")
+    return data
+
+
+PROJECT_QUERY = """
+query($owner: String!, $number: Int!) {
+  repositoryOwner(login: $owner) {
+    ... on User {
+      projectV2(number: $number) { ...ProjectSyncFields }
+    }
+    ... on Organization {
+      projectV2(number: $number) { ...ProjectSyncFields }
+    }
+  }
+}
+fragment ProjectSyncFields on ProjectV2 {
+  id
+  fields(first: 100) {
+    nodes {
+      __typename
+      ... on ProjectV2Field { id name dataType }
+      ... on ProjectV2SingleSelectField {
+        id name options { id name color description }
+      }
+      ... on ProjectV2IterationField { id name }
+      ... on ProjectV2MultiSelectField { id name }
+    }
+  }
+}
+"""
+
+PROJECT_ITEMS_QUERY = """
+query($projectId: ID!, $cursor: String) {
+  node(id: $projectId) {
+    ... on ProjectV2 {
+      items(first: 100, after: $cursor, archivedStates: [ARCHIVED, NOT_ARCHIVED]) {
+        nodes {
+          id
+          isArchived
+          content {
+            ... on Issue { id url }
+            ... on PullRequest { id url }
+          }
+          fieldValues(first: 100) {
+            nodes {
+              ... on ProjectV2ItemFieldTextValue {
+                text
+                field { ... on ProjectV2Field { id name } }
+              }
+              ... on ProjectV2ItemFieldSingleSelectValue {
+                name
+                optionId
+                field { ... on ProjectV2SingleSelectField { id name } }
+              }
+            }
+          }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+"""
+
+
+def load_github_project(target: str) -> dict:
+    owner, number_text = target.rsplit("/", 1)
+    data = github_graphql(PROJECT_QUERY, {"owner": owner, "number": int(number_text)})
+    project = (data.get("repositoryOwner") or {}).get("projectV2")
+    if not project or not project.get("id"):
+        raise SdlcError(f"GitHub Project {target} was not found or is not accessible.")
+    return project
+
+
+def load_github_project_items(project_id: str) -> list[dict]:
+    items = []
+    cursor = None
+    while True:
+        data = github_graphql(
+            PROJECT_ITEMS_QUERY, {"projectId": project_id, "cursor": cursor}
+        )
+        project = data.get("node")
+        connection = (project or {}).get("items")
+        if not isinstance(connection, dict):
+            raise SdlcError("GitHub Project returned no item connection.")
+        items.extend(connection.get("nodes") or [])
+        page_info = connection.get("pageInfo") or {}
+        if not page_info.get("hasNextPage"):
+            return items
+        cursor = page_info.get("endCursor")
+        if not cursor:
+            raise SdlcError("GitHub Project pagination did not return an end cursor.")
+
+
+def project_field_type(field: dict) -> str | None:
+    typename = field.get("__typename")
+    if typename == "ProjectV2SingleSelectField":
+        return "SINGLE_SELECT"
+    if typename == "ProjectV2IterationField":
+        return "ITERATION"
+    if typename == "ProjectV2MultiSelectField":
+        return "MULTI_SELECT"
+    if typename == "ProjectV2Field":
+        return field.get("dataType")
+    return None
+
+
+def analyze_project_fields(fields: list[dict], field_names: dict[str, str]) -> list[dict]:
+    operations = []
+    names = {}
+    for field in fields:
+        name = field.get("name")
+        if isinstance(name, str):
+            names.setdefault(name.casefold(), []).append(field)
+
+    for key, kind in PROJECT_FIELDS.items():
+        name = field_names[key]
+        matches = names.get(name.casefold(), [])
+        if len(matches) > 1:
+            raise SdlcError(f"GitHub Project has ambiguous fields named {name!r}.")
+        if not matches:
+            operation = {"action": "create", "name": name, "type": kind}
+            if kind == "SINGLE_SELECT":
+                operation["options"] = [
+                    {
+                        "name": option,
+                        "color": "GRAY",
+                        "description": f"SDLC-managed option: {option}",
+                    }
+                    for option in PROJECT_FIELD_OPTIONS[key]
+                ]
+            operations.append(operation)
+            continue
+
+        field = matches[0]
+        if field.get("name") != name:
+            raise SdlcError(
+                f"GitHub Project field {field['name']!r} conflicts with required name {name!r}."
+            )
+        if not field.get("id"):
+            raise SdlcError(f"GitHub Project field {name!r} did not return an ID.")
+        actual_type = project_field_type(field)
+        if actual_type != kind:
+            raise SdlcError(
+                f"GitHub Project field {name!r} has type {actual_type!r}; expected {kind}."
+            )
+        if kind != "SINGLE_SELECT":
+            continue
+
+        options = field.get("options") or []
+        option_names = {}
+        for option in options:
+            option_name = option.get("name")
+            if isinstance(option_name, str):
+                option_names.setdefault(option_name.casefold(), []).append(option)
+        if any(len(option_names.get(option.casefold(), [])) > 1 for option in PROJECT_FIELD_OPTIONS[key]):
+            raise SdlcError(f"GitHub Project field {name!r} has ambiguous option names.")
+        missing = [
+            option for option in PROJECT_FIELD_OPTIONS[key]
+            if not option_names.get(option.casefold())
+        ]
+        if missing:
+            merged = []
+            for option in options:
+                if not option.get("id") or not option.get("name") or not option.get("color"):
+                    raise SdlcError(
+                        f"Cannot safely extend {name!r}: an existing option is missing its ID, name or color."
+                    )
+                preserved = {
+                    "id": option["id"],
+                    "name": option["name"],
+                    "color": option["color"],
+                }
+                if option.get("description") is not None:
+                    preserved["description"] = option["description"]
+                merged.append(preserved)
+            merged.extend(
+                {
+                    "name": option,
+                    "color": "GRAY",
+                    "description": f"SDLC-managed option: {option}",
+                }
+                for option in missing
+            )
+            operations.append({
+                "action": "extend",
+                "name": name,
+                "field_id": field["id"],
+                "options": merged,
+                "added_options": missing,
+            })
+    return operations
+
+
+def apply_project_field_operations(project_id: str, operations: list[dict]) -> None:
+    create_query = """
+    mutation($projectId: ID!, $name: String!, $dataType: ProjectV2CustomFieldType!,
+             $options: [ProjectV2SingleSelectFieldOptionInput!]) {
+      createProjectV2Field(input: {
+        projectId: $projectId, name: $name, dataType: $dataType,
+        singleSelectOptions: $options
+      }) {
+        projectV2Field {
+          ... on ProjectV2Field { id name dataType }
+          ... on ProjectV2SingleSelectField { id name options { id name color description } }
+        }
+      }
+    }
+    """
+    update_query = """
+    mutation($fieldId: ID!, $options: [ProjectV2SingleSelectFieldOptionInput!]) {
+      updateProjectV2Field(input: {
+        fieldId: $fieldId, singleSelectOptions: $options
+      }) {
+        projectV2Field {
+          ... on ProjectV2SingleSelectField { id name options { id name color description } }
+        }
+      }
+    }
+    """
+    for operation in operations:
+        if operation["action"] == "create":
+            github_graphql(create_query, {
+                "projectId": project_id,
+                "name": operation["name"],
+                "dataType": operation["type"],
+                "options": operation.get("options"),
+            })
+        else:
+            github_graphql(update_query, {
+                "fieldId": operation["field_id"],
+                "options": operation["options"],
+            })
+
+
+def project_item_field_values(item: dict) -> dict[str, dict]:
+    values = {}
+    connection = item.get("fieldValues") or {}
+    for value in connection.get("nodes") or []:
+        field = value.get("field") or {}
+        name = field.get("name")
+        if name:
+            values[name] = value
+    return values
+
+
+def project_option_id(field: dict, desired: str) -> str:
+    matches = [
+        option for option in field.get("options", [])
+        if option.get("name", "").casefold() == desired.casefold()
+    ]
+    if len(matches) != 1 or not matches[0].get("id"):
+        raise SdlcError(
+            f"GitHub Project field {field.get('name')!r} has no unique option for {desired!r}."
+        )
+    return matches[0]["id"]
+
+
+def sync_github_project(
+    target: str,
+    records: list[dict],
+    dry: bool,
+    counts: dict[str, int],
+    act,
+) -> None:
+    project = load_github_project(target)
+    fields = project.get("fields", {}).get("nodes") or []
+    field_names = {name: name for name in PROJECT_FIELDS}
+    field_names["Type"] = "Tracker Type"
+    for name, existing_type in (("Milestone", "MILESTONE"), ("Estimate", "NUMBER")):
+        if any(
+            field.get("name") == name and project_field_type(field) == existing_type
+            for field in fields
+        ):
+            field_names[name] = f"Tracker {name}"
+    field_operations = analyze_project_fields(fields, field_names)
+    items = load_github_project_items(project["id"])
+    issue_ids = {
+        record["issue"].get("id")
+        for record in records
+        if record.get("issue") and record["issue"].get("id")
+    }
+    items_by_issue = {}
+    for item in items:
+        content = item.get("content") or {}
+        issue_id = content.get("id")
+        if issue_id not in issue_ids:
+            continue
+        if issue_id in items_by_issue:
+            raise SdlcError(
+                f"GitHub Project {target} contains duplicate items for issue {content.get('url', issue_id)}."
+            )
+        items_by_issue[issue_id] = item
+
+    if not dry:
+        for record in records:
+            issue = record.get("issue")
+            if not issue or not issue.get("id"):
+                raise SdlcError(
+                    f"Cannot sync {record['id']} to GitHub Project: its issue ID is unavailable."
+                )
+
+    for operation in field_operations:
+        if operation["action"] == "create":
+            detail = ""
+            if operation.get("options"):
+                detail = "; options: " + ", ".join(
+                    option["name"] for option in operation["options"]
+                )
+            act(f"create Project field {operation['name']} ({operation['type']}{detail})")
+            counts["project_fields_created"] += 1
+        else:
+            act(
+                f"add options to Project field {operation['name']}: "
+                + ", ".join(operation["added_options"])
+            )
+            counts["project_options_added"] += len(operation["added_options"])
+
+    if not dry and field_operations:
+        apply_project_field_operations(project["id"], field_operations)
+        project = load_github_project(target)
+        fields = project.get("fields", {}).get("nodes") or []
+        remaining = analyze_project_fields(fields, field_names)
+        if remaining:
+            raise SdlcError("GitHub Project fields remain incomplete after reconciliation.")
+
+    fields_by_name = {field["name"]: field for field in fields}
+    for record in records:
+        issue = record.get("issue")
+        issue_id = issue.get("id") if issue else None
+        project_item = items_by_issue.get(issue_id) if issue_id else None
+        issue_ref = (
+            f"#{issue['number']} ({record['id']})"
+            if issue else f"planned issue {record['id']}"
+        )
+        if project_item is None:
+            if dry:
+                act(f"add {issue_ref} to GitHub Project {target}")
+                counts["project_items_added"] += 1
+            else:
+                if not issue_id:
+                    raise SdlcError(
+                        f"Cannot add {record['id']} to GitHub Project: its issue ID is unavailable."
+                    )
+                add_query = """
+                mutation($projectId: ID!, $contentId: ID!) {
+                  addProjectV2ItemById(input: {
+                    projectId: $projectId, contentId: $contentId
+                  }) {
+                    item { id }
+                  }
+                }
+                """
+                result = github_graphql(add_query, {
+                    "projectId": project["id"],
+                    "contentId": issue_id,
+                })
+                project_item_id = (
+                    (result.get("addProjectV2ItemById") or {}).get("item") or {}
+                ).get("id")
+                if not project_item_id:
+                    raise SdlcError(
+                        f"GitHub did not return a Project item ID for {record['id']}."
+                    )
+                act(f"add {issue_ref} to GitHub Project {target}")
+                counts["project_items_added"] += 1
+                project_item = {"id": project_item_id, "fieldValues": {"nodes": []}}
+
+        current_values = project_item_field_values(project_item) if project_item else {}
+        for key, kind in PROJECT_FIELDS.items():
+            field_name = field_names[key]
+            desired = record["project_values"].get(key)
+            current = current_values.get(field_name)
+            field = fields_by_name.get(field_name)
+
+            if desired is None:
+                if current is None:
+                    continue
+                act(f"clear {issue_ref} Project field {field_name}")
+                counts["project_fields_cleared"] += 1
+                if not dry:
+                    clear_query = """
+                    mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!) {
+                      clearProjectV2ItemFieldValue(input: {
+                        projectId: $projectId, itemId: $itemId, fieldId: $fieldId
+                      }) {
+                        projectV2Item { id }
+                      }
+                    }
+                    """
+                    github_graphql(clear_query, {
+                        "projectId": project["id"],
+                        "itemId": project_item["id"],
+                        "fieldId": field["id"],
+                    })
+                continue
+
+            if field is None:
+                should_set = True
+                option_id = None
+            elif kind == "SINGLE_SELECT":
+                if dry:
+                    option_matches = [
+                        option for option in field.get("options", [])
+                        if option.get("name", "").casefold() == desired.casefold()
+                    ]
+                    option_id = option_matches[0].get("id") if len(option_matches) == 1 else None
+                    should_set = (
+                        current is None
+                        or current.get("name", "").casefold() != desired.casefold()
+                    )
+                else:
+                    option_id = project_option_id(field, desired)
+                    should_set = current is None or current.get("optionId") != option_id
+            else:
+                option_id = None
+                should_set = current is None or current.get("text") != desired
+
+            if not should_set:
+                continue
+            act(f"set {issue_ref} Project field {field_name}={desired}")
+            counts["project_fields_set"] += 1
+            if dry:
+                continue
+
+            if kind == "SINGLE_SELECT":
+                update_query = """
+                mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: $projectId, itemId: $itemId, fieldId: $fieldId,
+                    value: { singleSelectOptionId: $optionId }
+                  }) {
+                    projectV2Item { id }
+                  }
+                }
+                """
+                variables = {
+                    "projectId": project["id"],
+                    "itemId": project_item["id"],
+                    "fieldId": field["id"],
+                    "optionId": option_id,
+                }
+            else:
+                update_query = """
+                mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $text: String!) {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: $projectId, itemId: $itemId, fieldId: $fieldId,
+                    value: { text: $text }
+                  }) {
+                    projectV2Item { id }
+                  }
+                }
+                """
+                variables = {
+                    "projectId": project["id"],
+                    "itemId": project_item["id"],
+                    "fieldId": field["id"],
+                    "text": desired,
+                }
+            github_graphql(update_query, variables)
+            current_values[field_name] = (
+                {"optionId": option_id}
+                if kind == "SINGLE_SELECT"
+                else {"text": desired}
+            )
+
+
 # ---------------------------------------------------------------- init/status
 
 def cmd_init(args) -> int:
@@ -202,12 +768,14 @@ def cmd_init(args) -> int:
         "name": args.name,
         "created_at": now(),
         "phase": "intake",
+        "github_project": None,
         "requirement_sources": sources,
         "gates": {g: {"status": "not-requested"} for g in GATE_ORDER},
         "deployments": [],
     }
     store.requirements = []
     store.tasks = []
+    store.milestones = []
     store.save_all()
     store.log("init", name=args.name, sources=sources)
     print(f"Initialized SDLC project '{args.name}' in {root}")
@@ -416,12 +984,68 @@ def cmd_req_list(args) -> int:
 
 # ---------------------------------------------------------------------- tasks
 
+def cmd_milestone_add(args) -> int:
+    s = open_store(args)
+    milestone_id = args.id.upper()
+    if not re.fullmatch(r"M\d+", milestone_id):
+        raise SdlcError("Milestone ID must use the format M<number>, for example M6.")
+    if any(m["id"].upper() == milestone_id for m in s.milestones):
+        raise SdlcError(f"Milestone {milestone_id} already exists.")
+    title = args.title.strip()
+    if not title:
+        raise SdlcError("Milestone title cannot be empty.")
+    due_date = None
+    if args.due:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.due):
+            raise SdlcError("Due date must use YYYY-MM-DD.")
+        try:
+            due_date = _dt.date.fromisoformat(args.due).isoformat()
+        except ValueError as exc:
+            raise SdlcError("Due date must be a valid calendar date in YYYY-MM-DD format.") from exc
+
+    milestone = {
+        "id": milestone_id,
+        "title": title,
+        "due_date": due_date,
+        "created_at": now(),
+    }
+    s.milestones.append(milestone)
+    s.save_all()
+    s.log("milestone-add", id=milestone_id, title=title, due_date=due_date)
+    print(f"Added {milestone_id}: {title}" + (f" (due {due_date})" if due_date else ""))
+    return 0
+
+
+def cmd_milestone_list(args) -> int:
+    s = open_store(args)
+    if not s.milestones:
+        print("No milestones defined.")
+        return 0
+    for milestone in s.milestones:
+        milestone_id = milestone["id"]
+        counts = {
+            status: sum(
+                1 for task in s.tasks
+                if task.get("milestone") == milestone_id and task["status"] == status
+            )
+            for status in TASK_STATUSES
+        }
+        due = f" | due {milestone['due_date']}" if milestone.get("due_date") else ""
+        status_counts = " ".join(f"{status}={count}" for status, count in counts.items())
+        print(f"{milestone_id:<6} {milestone['title']}{due} | {status_counts}")
+    return 0
+
+
 def cmd_task_add(args) -> int:
     s = open_store(args)
     reqs = [s.find(s.requirements, r, "requirement")["id"] for r in (args.req or [])]
     if args.type in ("feature", "change") and not reqs:
         raise SdlcError("Feature/change tasks must trace to at least one requirement (--req).")
     deps = [s.find(s.tasks, d, "task")["id"] for d in (args.depends or [])]
+    milestone_id = (
+        s.find(s.milestones, args.milestone, "milestone")["id"]
+        if args.milestone else None
+    )
     task = {
         "id": next_id(s.tasks, "T"),
         "title": args.title,
@@ -429,6 +1053,7 @@ def cmd_task_add(args) -> int:
         "status": "todo",
         "requirements": reqs,
         "depends_on": deps,
+        "milestone": milestone_id,
         "estimate": args.estimate or "",
         "evidence": [],
         "notes": [],
@@ -445,6 +1070,8 @@ def cmd_task_add(args) -> int:
 def cmd_task_update(args) -> int:
     s = open_store(args)
     task = s.find(s.tasks, args.id, "task")
+    if args.milestone:
+        task["milestone"] = s.find(s.milestones, args.milestone, "milestone")["id"]
     if args.evidence:
         task["evidence"].extend(args.evidence)
     if args.note:
@@ -465,7 +1092,10 @@ def cmd_task_update(args) -> int:
         task["status"] = args.status
     task["updated_at"] = now()
     s.save_all()
-    s.log("task-update", id=task["id"], status=task["status"], evidence=args.evidence or [])
+    s.log(
+        "task-update", id=task["id"], status=task["status"],
+        milestone=task.get("milestone"), evidence=args.evidence or [],
+    )
     print(f"{task['id']} -> {task['status']}")
     return 0
 
@@ -476,8 +1106,12 @@ def cmd_task_list(args) -> int:
         if args.status and t["status"] != args.status:
             continue
         reqs = ",".join(t["requirements"]) or "-"
+        milestone = t.get("milestone") or "-"
         issue = f"  (#{t['issue']})" if t.get("issue") else ""
-        print(f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} {t['title']}{issue}")
+        print(
+            f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} "
+            f"{milestone:<6} {t['title']}{issue}"
+        )
     return 0
 
 
@@ -485,6 +1119,45 @@ def cmd_task_list(args) -> int:
 
 ISSUE_LABEL = "sdlc"
 ISSUE_CLOSED_STATUSES = ("done", "cancelled")
+ISSUE_TYPES = ("epic", "feature", "task", "bug", "test", "doc", "chore", "deploy")
+
+
+def issue_type_label(entity_type: str, task: bool = False) -> str:
+    if task and entity_type in ("feature", "change"):
+        entity_type = "task"
+    return f"type:{entity_type}"
+
+
+def issue_priority_label(s: Store, req_ids: list[str]) -> str | None:
+    priorities = {
+        requirement["id"]: requirement["priority"]
+        for requirement in s.requirements
+        if requirement["status"] != "removed"
+    }
+    linked = [priorities[req_id] for req_id in req_ids if req_id in priorities]
+    if not linked:
+        return None
+    priority = min(linked, key=REQ_PRIORITIES.index)
+    return f"priority:{priority}"
+
+
+def _milestone_description(milestone_id: str) -> str:
+    return (
+        f"<!-- sdlc:{milestone_id} -->\n"
+        "_Managed by `sdlc issues sync`; tracker changes are authoritative._"
+    )
+
+
+def _label_names(issue: dict) -> set[str]:
+    return {
+        label["name"] if isinstance(label, dict) else label
+        for label in issue.get("labels", [])
+        if isinstance(label, (dict, str))
+    }
+
+
+def _managed_issue_label(label: str) -> bool:
+    return label == ISSUE_LABEL or label.startswith(("sdlc:", "type:", "priority:"))
 
 
 def run_gh(args: list[str], stdin: str | None = None) -> str:
@@ -498,12 +1171,12 @@ def run_gh(args: list[str], stdin: str | None = None) -> str:
     return proc.stdout
 
 
-def issue_marker(task_id: str) -> str:
-    return f"<!-- sdlc:{task_id} -->"
+def issue_marker(entity_id: str) -> str:
+    return f"<!-- sdlc:{entity_id} -->"
 
 
-def issue_title(task: dict) -> str:
-    return f"[{task['id']}] {task['title']}"
+def issue_title(entity_id: str, title: str) -> str:
+    return f"[{entity_id}] {title}"
 
 
 def issue_body(s: Store, task: dict) -> str:
@@ -539,92 +1212,546 @@ def issue_body(s: Store, task: dict) -> str:
     return "\n".join(lines)
 
 
+def issue_parent_map(s: Store) -> dict[str, str]:
+    active_requirements = {
+        requirement["id"]
+        for requirement in s.requirements
+        if requirement["status"] != "removed"
+    }
+    milestone_ids = {milestone["id"] for milestone in s.milestones}
+    parents = {}
+
+    for requirement in s.requirements:
+        if requirement["id"] not in active_requirements:
+            continue
+        assigned_tasks = [
+            task for task in s.tasks
+            if requirement["id"] in task["requirements"]
+            and task.get("milestone") in milestone_ids
+        ]
+        if assigned_tasks:
+            earliest = min(
+                assigned_tasks,
+                key=lambda task: (task.get("created_at", ""), task["id"]),
+            )
+            parents[requirement["id"]] = earliest["milestone"]
+
+    for task in s.tasks:
+        requirements = task["requirements"]
+        if requirements and requirements[0] in active_requirements:
+            parents[task["id"]] = requirements[0]
+        elif not requirements and task.get("milestone") in milestone_ids:
+            parents[task["id"]] = task["milestone"]
+    return parents
+
+
+def descendant_tasks(s: Store, entity_id: str, parents: dict[str, str]) -> list[dict]:
+    return [
+        task for task in s.tasks
+        if parents.get(task["id"]) == entity_id
+        or parents.get(parents.get(task["id"], "")) == entity_id
+    ]
+
+
+def issue_rollup_status(tasks: list[dict]) -> str:
+    if not tasks:
+        return "Todo"
+    statuses = [task["status"] for task in tasks]
+    if all(status in ISSUE_CLOSED_STATUSES for status in statuses) and "done" in statuses:
+        return "Done"
+    if "blocked" in statuses:
+        return "Blocked"
+    if "in-progress" in statuses:
+        return "In progress"
+    if "review" in statuses:
+        return "In review"
+    return "Todo"
+
+
+def project_task_status(task_status: str) -> str:
+    return {
+        "todo": "Todo",
+        "in-progress": "In progress",
+        "review": "In review",
+        "blocked": "Blocked",
+        "done": "Done",
+        "cancelled": "Cancelled",
+    }[task_status]
+
+
+def milestone_issue_body(s: Store, milestone: dict, parents: dict[str, str]) -> str:
+    milestone_id = milestone["id"]
+    tasks = descendant_tasks(s, milestone_id, parents)
+    status = issue_rollup_status(tasks)
+    lines = [
+        issue_marker(milestone_id),
+        f"**SDLC milestone** `{milestone_id}` · status: **{status}**",
+    ]
+    if milestone.get("due_date"):
+        lines.append(f"Due date: {milestone['due_date']}")
+    lines.extend(["", "### Tasks"])
+    if tasks:
+        lines.extend(
+            f"- `{task['id']}` {task['title']} — **{task['status']}**"
+            for task in tasks
+        )
+    else:
+        lines.append("- No tasks assigned.")
+    lines.extend([
+        "",
+        "_Managed by `sdlc issues sync`; tracker changes are authoritative._",
+    ])
+    return "\n".join(lines)
+
+
+def requirement_issue_body(
+    s: Store, requirement: dict, parents: dict[str, str]
+) -> str:
+    req_id = requirement["id"]
+    tasks = descendant_tasks(s, req_id, parents)
+    status = issue_rollup_status(tasks)
+    lines = [
+        issue_marker(req_id),
+        f"**SDLC requirement** `{req_id}` · priority: **{requirement['priority']}** "
+        f"· lifecycle: **{requirement['status']}** · delivery: **{status}**",
+        "",
+    ]
+    if requirement.get("acceptance"):
+        lines.append("### Acceptance criteria")
+        lines.extend(f"- [ ] {criterion}" for criterion in requirement["acceptance"])
+        lines.append("")
+    lines.append("### Tasks")
+    if tasks:
+        lines.extend(
+            f"- `{task['id']}` {task['title']} — **{task['status']}**"
+            for task in tasks
+        )
+    else:
+        lines.append("- No tasks linked.")
+    lines.extend([
+        "",
+        "_Managed by `sdlc issues sync`; tracker changes are authoritative._",
+    ])
+    return "\n".join(lines)
+
+
 def _norm(text: str) -> str:
     return (text or "").replace("\r\n", "\n").strip()
 
 
 def cmd_issues_sync(args) -> int:
     s = open_store(args)
+    project_ref = (
+        args.project if args.project is not None else s.project.get("github_project")
+    )
+    if project_ref is not None:
+        project_ref = parse_github_project_ref(project_ref)
+        require_github_project_scope(project_ref)
+        print(f"GitHub Project target {project_ref}: authorization scope verified.")
     repo = ["--repo", args.repo] if args.repo else []
-    listed = json.loads(run_gh([
-        "issue", "list", *repo, "--label", ISSUE_LABEL, "--state", "all",
-        "--limit", "1000", "--json", "number,state,title,body",
-    ]) or "[]")
+
+    def list_issues() -> list[dict]:
+        return json.loads(run_gh([
+            "issue", "list", *repo, "--label", ISSUE_LABEL, "--state", "all",
+            "--limit", "1000", "--json", "id,number,parent,state,title,body,labels,milestone",
+        ]) or "[]")
+
+    listed = list_issues()
     by_number = {i["number"]: i for i in listed}
     by_marker = {}
     for i in listed:
-        m = re.search(r"<!-- sdlc:(T-\d+) -->", i.get("body") or "")
+        m = re.search(r"<!-- sdlc:(M\d+|REQ-\d+|T-\d+) -->", i.get("body") or "")
         if m:
             by_marker[m.group(1)] = i
 
     dry = args.dry_run
-    labels_ready = False
-    counts = {"created": 0, "updated": 0, "closed": 0, "reopened": 0, "unchanged": 0, "skipped": 0}
-
-    def ensure_labels() -> None:
-        nonlocal labels_ready
-        if labels_ready or dry:
-            return
-        run_gh(["label", "create", ISSUE_LABEL, *repo, "--color", "5319E7",
-                "--description", "Tracked by the Agentic SDLC framework", "--force"])
-        for t in TASK_TYPES:
-            run_gh(["label", "create", f"sdlc:{t}", *repo, "--color", "C5DEF5", "--force"])
-        labels_ready = True
+    counts = {
+        "created": 0, "updated": 0, "closed": 0, "reopened": 0,
+        "unchanged": 0, "linked": 0, "unlinked": 0, "milestones_created": 0,
+        "milestones_updated": 0, "labels_created": 0, "labels_added": 0,
+        "labels_removed": 0, "project_fields_created": 0,
+        "project_options_added": 0, "project_items_added": 0,
+        "project_fields_set": 0, "project_fields_cleared": 0,
+    }
 
     def act(message: str) -> None:
         print(("[dry-run] " if dry else "") + message)
 
-    for task in s.tasks:
-        want_closed = task["status"] in ISSUE_CLOSED_STATUSES
-        issue = by_number.get(task.get("issue")) or by_marker.get(task["id"])
-        if issue and task.get("issue") != issue["number"]:
+    parents = issue_parent_map(s)
+    github_milestones = []
+    if s.milestones:
+        endpoint = (
+            f"repos/{args.repo}/milestones"
+            if args.repo
+            else "repos/{owner}/{repo}/milestones"
+        )
+        github_milestones = json.loads(run_gh([
+            "api", f"{endpoint}?state=all&per_page=100", "--paginate",
+        ]) or "[]")
+        milestones_by_marker = {}
+        for github_milestone in github_milestones:
+            marker = re.search(
+                r"<!-- sdlc:(M\d+) -->", github_milestone.get("description") or ""
+            )
+            if marker:
+                milestones_by_marker[marker.group(1)] = github_milestone
+
+        for milestone in s.milestones:
+            milestone_id = milestone["id"]
+            desired_title = milestone["title"]
+            desired_description = _milestone_description(milestone_id)
+            desired_due = (
+                f"{milestone['due_date']}T00:00:00Z"
+                if milestone.get("due_date") else None
+            )
+            existing = milestones_by_marker.get(milestone_id)
+            if not existing:
+                due_text = f", due {milestone['due_date']}" if desired_due else ""
+                act(f"create GitHub milestone {milestone_id}: {desired_title}{due_text}")
+                counts["milestones_created"] += 1
+                if not dry:
+                    command = [
+                        "api", endpoint, "--method", "POST",
+                        "-f", f"title={desired_title}",
+                        "-f", f"description={desired_description}",
+                    ]
+                    if desired_due:
+                        command.extend(["-f", f"due_on={desired_due}"])
+                    run_gh(command)
+                continue
+
+            changes = (
+                existing.get("title") != desired_title
+                or (existing.get("description") or "") != desired_description
+                or existing.get("due_on") != desired_due
+            )
+            if changes:
+                act(f"update GitHub milestone {milestone_id}: {desired_title}")
+                counts["milestones_updated"] += 1
+                if not dry:
+                    command = [
+                        "api", f"{endpoint}/{existing['number']}", "--method", "PATCH",
+                        "-f", f"title={desired_title}",
+                        "-f", f"description={desired_description}",
+                        "-F", f"due_on={desired_due if desired_due else 'null'}",
+                    ]
+                    run_gh(command)
+
+    milestone_by_id = {milestone["id"]: milestone for milestone in s.milestones}
+
+    def milestone_title(milestone_id: str | None) -> str | None:
+        milestone = milestone_by_id.get(milestone_id) if milestone_id else None
+        return milestone["title"] if milestone else None
+
+    records = []
+    records.extend(
+        {
+            "id": milestone["id"],
+            "title": issue_title(milestone["id"], milestone["title"]),
+            "body": milestone_issue_body(s, milestone, parents),
+            "task": None,
+            "closed": issue_rollup_status(descendant_tasks(s, milestone["id"], parents)) == "Done",
+            "labels": [ISSUE_LABEL, issue_type_label("epic")],
+            "milestone": None,
+        }
+        for milestone in s.milestones
+    )
+    records.extend(
+        {
+            "id": requirement["id"],
+            "title": issue_title(requirement["id"], requirement["title"]),
+            "body": requirement_issue_body(s, requirement, parents),
+            "task": None,
+            "closed": issue_rollup_status(descendant_tasks(s, requirement["id"], parents)) == "Done",
+            "labels": [
+                ISSUE_LABEL,
+                issue_type_label("feature"),
+                issue_priority_label(s, [requirement["id"]]),
+            ],
+            "milestone": milestone_title(parents.get(requirement["id"])),
+        }
+        for requirement in s.requirements
+        if requirement["status"] != "removed"
+    )
+    records.extend(
+        {
+            "id": task["id"],
+            "title": issue_title(task["id"], task["title"]),
+            "body": issue_body(s, task),
+            "task": task,
+            "closed": task["status"] in ISSUE_CLOSED_STATUSES,
+            "labels": [
+                ISSUE_LABEL,
+                issue_type_label(task["type"], task=True),
+                issue_priority_label(s, task["requirements"]),
+            ],
+            "milestone": milestone_title(task.get("milestone")),
+        }
+        for task in s.tasks
+    )
+    for record in records:
+        record["labels"] = [label for label in record["labels"] if label]
+        task = record["task"]
+        if task:
+            priority_label = issue_priority_label(s, task["requirements"])
+            record["project_values"] = {
+                "Status": project_task_status(task["status"]),
+                "Type": issue_type_label(task["type"], task=True).split(":", 1)[1],
+                "Priority": priority_label.split(":", 1)[1] if priority_label else None,
+                "Milestone": task.get("milestone"),
+                "Estimate": task.get("estimate") or None,
+                "Requirement": ", ".join(task["requirements"]) or None,
+            }
+        elif record["id"] in milestone_by_id:
+            record["project_values"] = {
+                "Status": issue_rollup_status(
+                    descendant_tasks(s, record["id"], parents)
+                ),
+                "Type": "epic",
+                "Priority": None,
+                "Milestone": record["id"],
+                "Estimate": None,
+                "Requirement": None,
+            }
+        else:
+            requirement = next(
+                item for item in s.requirements if item["id"] == record["id"]
+            )
+            record["project_values"] = {
+                "Status": issue_rollup_status(
+                    descendant_tasks(s, record["id"], parents)
+                ),
+                "Type": "feature",
+                "Priority": requirement["priority"],
+                "Milestone": parents.get(record["id"]),
+                "Estimate": None,
+                "Requirement": record["id"],
+            }
+
+    required_labels = sorted({label for record in records for label in record["labels"]})
+    existing_labels = {
+        item["name"] for item in json.loads(run_gh([
+            "label", "list", *repo, "--limit", "1000", "--json", "name",
+        ]) or "[]")
+    }
+    label_descriptions = {
+        ISSUE_LABEL: ("5319E7", "Tracked by the Agentic SDLC framework"),
+    }
+    label_descriptions.update(
+        (f"type:{issue_type}", ("C5DEF5", f"SDLC issue type: {issue_type}"))
+        for issue_type in ISSUE_TYPES
+    )
+    label_descriptions.update(
+        (f"priority:{priority}", ("0E8A16", f"SDLC requirement priority: {priority}"))
+        for priority in REQ_PRIORITIES
+    )
+    for label in required_labels:
+        if label in existing_labels:
+            continue
+        color, description = label_descriptions[label]
+        act(f"create label {label}")
+        counts["labels_created"] += 1
+        if not dry:
+            run_gh([
+                "label", "create", label, *repo, "--color", color,
+                "--description", description,
+            ])
+
+    for record in records:
+        task = record["task"]
+        issue = (by_number.get(task.get("issue")) if task else None) or by_marker.get(record["id"])
+        if issue and task and task.get("issue") != issue["number"] and not dry:
             task["issue"] = issue["number"]
-            s.save_all()
-        title, body = issue_title(task), issue_body(s, task)
-        labels = ["--label", ISSUE_LABEL, "--label", f"sdlc:{task['type']}"]
+        record["issue"] = issue
+        title, body = record["title"], record["body"]
 
         if not issue:
-            if want_closed and not args.include_closed:
-                counts["skipped"] += 1
-                continue
-            act(f"create issue for {task['id']}: {title}")
+            labels_text = ", ".join(record["labels"])
+            milestone_text = (
+                f", milestone {record['milestone']}" if record["milestone"] else ""
+            )
+            act(
+                f"create issue for {record['id']}: {title} "
+                f"(labels: {labels_text}{milestone_text})"
+            )
             counts["created"] += 1
             if dry:
+                if record["closed"]:
+                    act(f"close new issue for {record['id']} (complete or cancelled)")
+                    counts["closed"] += 1
                 continue
-            ensure_labels()
-            url = run_gh(["issue", "create", *repo, "--title", title, "--body-file", "-", *labels], stdin=body)
+            label_args = [arg for label in record["labels"] for arg in ("--label", label)]
+            milestone_args = (
+                ["--milestone", record["milestone"]] if record["milestone"] else []
+            )
+            url = run_gh(
+                [
+                    "issue", "create", *repo, "--title", title, "--body-file", "-",
+                    *label_args, *milestone_args,
+                ],
+                stdin=body,
+            )
             number = int(url.strip().rstrip("/").rsplit("/", 1)[-1])
-            task["issue"] = number
-            s.save_all()
-            issue = {"number": number, "state": "OPEN", "title": title, "body": body}
+            if task:
+                task["issue"] = number
+            issue = {
+                "number": number, "state": "OPEN", "title": title, "body": body,
+                "labels": [{"name": label} for label in record["labels"]],
+                "milestone": {"title": record["milestone"]} if record["milestone"] else None,
+            }
+            record["issue"] = issue
 
         number = str(issue["number"])
-        changed = False
-        if issue["title"] != title or _norm(issue.get("body")) != _norm(body):
-            act(f"update #{number} ({task['id']})")
+        content_changed = issue["title"] != title or _norm(issue.get("body")) != _norm(body)
+        if content_changed:
+            act(f"update #{number} ({record['id']})")
             counts["updated"] += 1
-            changed = True
-            if not dry:
-                ensure_labels()
-                run_gh(["issue", "edit", number, *repo, "--title", title, "--body-file", "-",
-                        "--add-label", ISSUE_LABEL, "--add-label", f"sdlc:{task['type']}"], stdin=body)
+
+        current_labels = _label_names(issue)
+        desired_labels = set(record["labels"])
+        labels_to_add = sorted(desired_labels - current_labels)
+        labels_to_remove = sorted(
+            label for label in current_labels
+            if _managed_issue_label(label) and label not in desired_labels
+        )
+        for label in labels_to_add:
+            act(f"add label {label} to #{number} ({record['id']})")
+            counts["labels_added"] += 1
+        for label in labels_to_remove:
+            act(f"remove label {label} from #{number} ({record['id']})")
+            counts["labels_removed"] += 1
+
+        current_milestone = issue.get("milestone")
+        current_milestone_title = (
+            current_milestone.get("title")
+            if isinstance(current_milestone, dict) else None
+        )
+        milestone_changed = current_milestone_title != record["milestone"]
+        if milestone_changed:
+            if record["milestone"]:
+                act(f"assign {record['id']} to GitHub milestone {record['milestone']}")
+            else:
+                act(f"remove milestone from #{number} ({record['id']})")
+
+        edit_args = ["issue", "edit", number, *repo]
+        if content_changed:
+            edit_args.extend(["--title", title, "--body-file", "-"])
+        for label in labels_to_add:
+            edit_args.extend(["--add-label", label])
+        for label in labels_to_remove:
+            edit_args.extend(["--remove-label", label])
+        if milestone_changed:
+            if record["milestone"]:
+                edit_args.extend(["--milestone", record["milestone"]])
+            else:
+                edit_args.append("--remove-milestone")
+        if (content_changed or labels_to_add or labels_to_remove or milestone_changed) and not dry:
+            run_gh(edit_args, stdin=body if content_changed else None)
+
+        changed = content_changed or bool(labels_to_add or labels_to_remove) or milestone_changed
         is_closed = issue["state"].upper() == "CLOSED"
-        if want_closed and not is_closed:
-            act(f"close #{number} ({task['id']} is {task['status']})")
+        if record["closed"] and not is_closed:
+            act(f"close #{number} ({record['id']} is complete or cancelled)")
             counts["closed"] += 1
             changed = True
             if not dry:
-                run_gh(["issue", "close", number, *repo, "--comment",
-                        f"Closed by `sdlc issues sync`: {task['id']} is {task['status']}."])
-        elif not want_closed and is_closed:
-            act(f"reopen #{number}: {task['id']} is still {task['status']} in the tracker "
-                "(mark it done with evidence via `task update` if it is really finished)")
+                run_gh(["issue", "close", number, *repo,
+                        "--comment", f"Closed by `sdlc issues sync`: {record['id']} is closed in the tracker."])
+        elif not record["closed"] and is_closed:
+            act(f"reopen #{number}: {record['id']} is active in the tracker")
             counts["reopened"] += 1
             changed = True
             if not dry:
                 run_gh(["issue", "reopen", number, *repo])
         if not changed:
             counts["unchanged"] += 1
+
+    if not dry and counts["created"]:
+        refreshed = list_issues()
+        by_marker = {}
+        for issue in refreshed:
+            marker = re.search(r"<!-- sdlc:(M\d+|REQ-\d+|T-\d+) -->", issue.get("body") or "")
+            if marker:
+                by_marker[marker.group(1)] = issue
+        for record in records:
+            record["issue"] = by_marker.get(record["id"], record["issue"])
+
+    record_by_id = {record["id"]: record for record in records}
+    for record in records:
+        child = record.get("issue")
+        desired_parent_id = parents.get(record["id"])
+        parent_record = record_by_id.get(desired_parent_id) if desired_parent_id else None
+        parent = parent_record.get("issue") if parent_record else None
+        actual_parent = child.get("parent") if child else None
+        actual_parent_id = actual_parent.get("id") if isinstance(actual_parent, dict) else None
+
+        if desired_parent_id:
+            if dry:
+                if child and parent and actual_parent_id == parent.get("id"):
+                    continue
+                child_ref = f"#{child['number']}" if child else record["id"]
+                parent_ref = f"#{parent['number']}" if parent else desired_parent_id
+                action = "move" if actual_parent_id else "link"
+                act(f"{action} {child_ref} under {parent_ref}")
+                counts["linked"] += 1
+                continue
+            if not child or not parent:
+                raise SdlcError(
+                    f"Cannot link {record['id']} under {desired_parent_id}: "
+                    "the GitHub issue could not be resolved."
+                )
+            parent_id = parent.get("id")
+            child_id = child.get("id")
+            if not parent_id or not child_id:
+                raise SdlcError(f"GitHub did not return issue IDs for {record['id']} or {desired_parent_id}.")
+            if actual_parent_id == parent_id:
+                continue
+            action = "move" if actual_parent_id else "link"
+            act(f"{action} #{child['number']} ({record['id']}) under #{parent['number']} ({desired_parent_id})")
+            query = """
+                mutation($parentId: ID!, $subIssueId: ID!, $replaceParent: Boolean!) {
+                  addSubIssue(input: {
+                    issueId: $parentId,
+                    subIssueId: $subIssueId,
+                    replaceParent: $replaceParent
+                  }) {
+                    issue { id }
+                    subIssue { id }
+                  }
+                }
+            """
+            run_gh([
+                "api", "graphql", "-f", f"query={query}",
+                "-F", f"parentId={parent_id}", "-F", f"subIssueId={child_id}",
+                "-F", f"replaceParent={'true' if actual_parent_id else 'false'}",
+            ])
+            counts["linked"] += 1
+        elif actual_parent_id:
+            if dry:
+                act(f"remove parent from #{child['number']} ({record['id']})")
+                counts["unlinked"] += 1
+                continue
+            parent_id = actual_parent.get("id")
+            child_id = child.get("id")
+            if not parent_id or not child_id:
+                raise SdlcError(f"GitHub did not return parent/child IDs for {record['id']}.")
+            act(f"remove parent from #{child['number']} ({record['id']})")
+            query = """
+                mutation($parentId: ID!, $subIssueId: ID!) {
+                  removeSubIssue(input: {issueId: $parentId, subIssueId: $subIssueId}) {
+                    issue { id }
+                    subIssue { id }
+                  }
+                }
+            """
+            run_gh([
+                "api", "graphql", "-f", f"query={query}",
+                "-F", f"parentId={parent_id}", "-F", f"subIssueId={child_id}",
+            ])
+            counts["unlinked"] += 1
+
+    if project_ref is not None:
+        sync_github_project(project_ref, records, dry, counts, act)
 
     if not dry:
         s.save_all()
@@ -739,6 +1866,11 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     p = s.project
+    project_ref = p.get("github_project")
+    if project_ref is not None and (
+        not isinstance(project_ref, str) or not GITHUB_PROJECT_REF.fullmatch(project_ref)
+    ):
+        errors.append("Configured GitHub Project must use OWNER/NUMBER format.")
     gate_id = PHASE_GATE.get(p["phase"])
     if gate_id and not s.approved(gate_id):
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")
@@ -749,10 +1881,33 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                 if not (s.root / a).exists():
                     errors.append(f"{gid} artifact missing: {a}")
     req_ids = {r["id"] for r in s.requirements}
+    milestone_ids = set()
+    for milestone in s.milestones:
+        milestone_id = milestone.get("id", "")
+        if not isinstance(milestone_id, str) or not re.fullmatch(r"M\d+", milestone_id):
+            errors.append(f"Milestone has invalid ID {milestone_id!r}; expected M<number>.")
+        elif milestone_id in milestone_ids:
+            errors.append(f"Duplicate milestone ID {milestone_id}.")
+        else:
+            milestone_ids.add(milestone_id)
+        title = milestone.get("title")
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"{milestone_id or 'Milestone'} has an empty title.")
+        due_date = milestone.get("due_date")
+        if due_date:
+            try:
+                if not isinstance(due_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", due_date):
+                    raise ValueError
+                _dt.date.fromisoformat(due_date)
+            except (TypeError, ValueError):
+                errors.append(f"{milestone_id} has invalid due date {due_date!r}; expected YYYY-MM-DD.")
     for t in s.tasks:
         for r in t["requirements"]:
             if r not in req_ids:
                 errors.append(f"{t['id']} references unknown requirement {r}")
+        milestone_id = t.get("milestone")
+        if milestone_id and (not isinstance(milestone_id, str) or milestone_id not in milestone_ids):
+            errors.append(f"{t['id']} references unknown milestone {milestone_id}")
         if t["status"] == "done" and not t["evidence"]:
             errors.append(f"{t['id']} is done without evidence")
     for r in s.requirements:
@@ -1014,23 +2169,47 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--status", choices=REQ_STATUSES)
     p.set_defaults(func=cmd_req_list)
 
+    milestone = sub.add_parser("milestone", help="Delivery milestone tracking").add_subparsers(
+        dest="action", required=True
+    )
+    p = milestone.add_parser("add", help="Add a delivery milestone")
+    p.add_argument("--id", required=True, help="Stable milestone ID, for example M6")
+    p.add_argument("--title", required=True)
+    p.add_argument("--due", help="Optional due date (YYYY-MM-DD)")
+    p.set_defaults(func=cmd_milestone_add)
+    p = milestone.add_parser("list", help="List milestones and task counts by status")
+    p.set_defaults(func=cmd_milestone_list)
+
     task = sub.add_parser("task", help="Backlog and task tracking").add_subparsers(dest="action", required=True)
     p = task.add_parser("add")
     p.add_argument("--title", required=True)
     p.add_argument("--type", choices=TASK_TYPES, default="feature")
     p.add_argument("--req", action="append", help="Requirement id (repeatable)")
     p.add_argument("--depends", action="append", help="Task id this depends on (repeatable)")
+    p.add_argument("--milestone", help="Delivery milestone ID")
     p.add_argument("--estimate")
     p.set_defaults(func=cmd_task_add)
     p = task.add_parser("update")
     p.add_argument("id")
     p.add_argument("--status", choices=TASK_STATUSES)
+    p.add_argument("--milestone", help="Assign the task to a delivery milestone")
     p.add_argument("--evidence", action="append", help="Verification evidence, e.g. test command + result")
     p.add_argument("--note")
     p.set_defaults(func=cmd_task_update)
     p = task.add_parser("list")
     p.add_argument("--status", choices=TASK_STATUSES)
     p.set_defaults(func=cmd_task_list)
+
+    project = sub.add_parser(
+        "project", help="Configure the optional GitHub Project v2 target"
+    ).add_subparsers(dest="action", required=True)
+    p = project.add_parser("set", help="Save the default GitHub Project target")
+    p.add_argument("target", help="OWNER/NUMBER")
+    p.set_defaults(func=cmd_project_set)
+    p = project.add_parser("show", help="Show the saved GitHub Project target")
+    p.set_defaults(func=cmd_project_show)
+    p = project.add_parser("clear", help="Clear the saved GitHub Project target")
+    p.set_defaults(func=cmd_project_clear)
 
     dep = sub.add_parser("deploy", help="Deployment approvals").add_subparsers(dest="action", required=True)
     p = dep.add_parser("request")
@@ -1053,13 +2232,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = dep.add_parser("list")
     p.set_defaults(func=cmd_deploy_list)
 
-    issues = sub.add_parser("issues", help="Mirror tasks to GitHub Issues (needs gh)").add_subparsers(
+    issues = sub.add_parser("issues", help="Mirror SDLC work to GitHub (needs gh)").add_subparsers(
         dest="action", required=True
     )
-    p = issues.add_parser("sync", help="Create/update/close one issue per task; the tracker is the source of truth")
+    p = issues.add_parser(
+        "sync", help="Reconcile GitHub issues, labels and milestones from the tracker"
+    )
     p.add_argument("--repo", help="OWNER/REPO (default: the current git remote)")
+    p.add_argument(
+        "--project", help="GitHub Project OWNER/NUMBER (overrides the saved project target)"
+    )
     p.add_argument("--dry-run", action="store_true", help="Show what would change without touching GitHub")
-    p.add_argument("--include-closed", action="store_true", help="Also create issues for done/cancelled tasks")
     p.set_defaults(func=cmd_issues_sync)
 
     p = sub.add_parser("trace", help="Requirement -> task -> test traceability matrix")

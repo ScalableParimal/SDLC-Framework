@@ -27,7 +27,9 @@ Precondition: `gate check G3` exits 0.
 9. Show the diff summary and ask the user to review. When the user accepts, run
    `task update T-00x --status done`. Suggest a commit message that references the task and
    REQ IDs, plus `Closes #<issue>` if the task has a GitHub issue (`task list` shows it). Commit only if asked.
-   If the backlog is mirrored to GitHub Issues, offer to run `issues sync`.
+   If GitHub Issues or a Project board is configured, offer `issues sync --dry-run` to preview
+   reconciliation. Show the full plan and get explicit user confirmation before running
+   `issues sync` without `--dry-run`; sync is one-way from the tracker to GitHub.
 10. Recommend the next task.
 
 If the user wants a different approach mid-task, update the plan and continue. Do not discard

@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-04T05:44:16+00:00 by `sdlc trace`.
+Generated 2026-12-04T09:48:19+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -16,3 +16,8 @@ Generated 2026-12-04T05:44:16+00:00 by `sdlc trace`.
 | REQ-011 Keep the framework user guide complete | must | baselined | T-029 (done) | - | yes |
 | REQ-012 Detect user-guide drift automatically | must | baselined | - | T-030 (done) | yes |
 | REQ-013 Include docs in the definition of done | must | baselined | T-031 (done) | - | yes |
+| REQ-014 Track delivery milestones in the tracker | must | baselined | T-032 (done) | - | yes |
+| REQ-015 Create an Epic, Feature and Task issue hierarchy on GitHub | must | baselined | T-033 (done), T-034 (done) | T-038 (done) | yes |
+| REQ-016 Apply standard type and priority labels and GitHub milestones | must | baselined | T-035 (done) | T-038 (done) | yes |
+| REQ-017 Sync issues to a GitHub Project board | must | baselined | T-036 (done), T-037 (done), T-041 (done), T-042 (done), T-043 (done), T-044 (done), T-046 (done) | T-038 (done) | yes |
+| REQ-018 Keep project management sync safe, one-way and documented | must | baselined | T-035 (done), T-039 (done), T-045 (done) | T-038 (done), T-040 (done) | yes |

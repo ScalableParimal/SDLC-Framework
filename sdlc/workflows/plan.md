@@ -35,9 +35,12 @@ Precondition: `gate check G2` exits 0.
    ```
 
    After human approval, run `phase implementation` and continue with [implement.md](implement.md).
-7. **Optional: GitHub Issues.** If the repository is on GitHub, ask whether the team wants the
-   backlog mirrored to GitHub Issues (one issue per task). If yes, follow
-   [status.md](status.md) step 6.
+7. **Optional: GitHub project management.** If the repository is on GitHub, ask whether the
+   team wants the backlog mirrored as Epic (milestone), Feature (active requirement), and Task
+   (tracker task) issues. Ask separately whether to add those issues to a GitHub Project v2 board.
+   For a selected board, configure `python sdlc/tools/sdlc.py project set OWNER/NUMBER`. Follow
+   [status.md](status.md) step 6 for scope checks, the read-only dry run, and explicit approval
+   before GitHub writes. The tracker remains the source of truth.
 
 **Default definition of done:**
 - The code is merged and peer-reviewed.

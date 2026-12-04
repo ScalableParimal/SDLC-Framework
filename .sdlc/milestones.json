@@ -1,0 +1,26 @@
+[
+  {
+    "id": "M6",
+    "title": "Tracker milestone model",
+    "due_date": null,
+    "created_at": "2026-12-04T06:34:26+00:00"
+  },
+  {
+    "id": "M7",
+    "title": "GitHub issue hierarchy and classification",
+    "due_date": null,
+    "created_at": "2026-12-04T06:34:26+00:00"
+  },
+  {
+    "id": "M8",
+    "title": "GitHub Project v2 integration",
+    "due_date": null,
+    "created_at": "2026-12-04T06:34:27+00:00"
+  },
+  {
+    "id": "M9",
+    "title": "Documentation and release readiness",
+    "due_date": null,
+    "created_at": "2026-12-04T06:34:27+00:00"
+  }
+]

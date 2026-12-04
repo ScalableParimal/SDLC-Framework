@@ -1,6 +1,6 @@
 # Delivery plan — Agentic SDLC Framework security capability
 
-Status: Approved (G3, 2026-12-03) · Schedule: approval-based; no fixed ship date
+Status: Approved (G3, CR-004, 2026-12-04) · Schedule: approval-based; no fixed ship date
 
 ## Milestones
 
@@ -12,6 +12,10 @@ Status: Approved (G3, 2026-12-03) · Schedule: approval-based; no fixed ship dat
 | M3 — Human decisions and CI integration | REQ-001, REQ-004, REQ-008, REQ-010 | After M2, Iterations 3–5 | Advisory mode is non-blocking; optional enforcement has auditable human override; DAST is opt-in and authorized; private artifacts work |
 | M4 — Release readiness | All active REQs and NFRs | After M3 | Focused tests and schema checks pass; security report and traceability are reviewed; no unsupported assurance claims; G4 requested |
 | M5 — Framework guide currency ([CR-003](../requirements/changes/CR-003-framework-docs-currency.md)) | REQ-011, REQ-012, REQ-013 | After G1 and G3 re-approval, Iteration 6 | README lists every command and security scanning; drift check runs in CI; implement and review workflows require docs updates; test and review re-run for R1.0 |
+| M6 — Tracker milestone model ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-014 | After G3, Iteration 7 | Milestones can be added/listed; tasks can be assigned; unknown milestone IDs fail validation; status counts are available |
+| M7 — GitHub issue hierarchy and classification ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-015, REQ-016 | After M6, Iterations 7–8 | Epic/Feature/Task issues are idempotently reconciled; sub-issues and status roll-up work; type/priority labels and GitHub milestones are synced |
+| M8 — GitHub Project v2 integration ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-017, REQ-018 | After M7 foundation, Iterations 8–9 | Configured Project receives all issues and fields; missing scope and incompatible fields fail explicitly; simulated-gh tests prove dry-run purity and migration safety |
+| M9 — Documentation and release readiness ([CR-004](../requirements/changes/CR-004-github-project-management-sync.md)) | REQ-018 and all CR-004 requirements | After M8, Iterations 9–10 | README, changelog and workflows explain the PM view; full tests, traceability and review evidence are refreshed; G4 requested |
 
 ## Iterations
 
@@ -26,6 +30,10 @@ One iteration is one week; dates are intentionally not invented.
 | 4 — CI, docs, and report validation | 5 days | T-023, T-024, T-026 | Optional private CI artifacts, user docs, scanner/report integration fixtures, schema validation, and redaction tests |
 | 5 — Safety and end-to-end validation | 2 days | T-027, T-028 | DAST boundary and CI behavior tests, end-to-end fixture run, and release review evidence |
 | 6 — Framework guide currency | 0.5 day | T-029, T-030, T-031 | README complete; drift test passes locally and in CI; workflow rule added |
+| 7 — Tracker milestone model and issue identity | 4 days | T-032, T-033 | Tracker milestone CRUD/assignment/validation and stable Epic, Feature and task issue identities |
+| 8 — Hierarchy, labels and Project configuration | 5 days | T-034, T-035, T-036 | Sub-issues and roll-up; standard labels and GitHub milestones; optional saved Project target and scope checks |
+| 9 — Project sync, tests and user docs | 5 days | T-037, T-038, T-039 | Project items and fields reconcile; simulated-gh tests cover migration and dry run; user-facing docs updated |
+| 10 — CR-004 full verification | 2 days | T-040 | Full suite passes; CR-004 test report, traceability and review evidence refreshed; G4 requested |
 
 ## Team and roles
 
@@ -47,6 +55,9 @@ One iteration is one week; dates are intentionally not invented.
 - When security is enabled, findings and incomplete checks are reported and reviewed.
   Findings do not block completion in advisory mode; enforcement and human risk decisions
   follow the approved policy.
+- GitHub Issues and Projects are a project-management view, not an alternate source of truth.
+  The tracker keeps enforcing completion evidence; dry-run output is reviewed before any real
+  GitHub write.
 - Accepted risks have an owner, rationale, mitigation, approver, and expiry.
 - A task has concrete verification evidence. No claim of ASVS certification or "secure because
   the scan is clean" is made.
@@ -72,6 +83,15 @@ One iteration is one week; dates are intentionally not invented.
 | T-029 Update README with /sdlc-security, security scanning section and changelog link | doc | REQ-011 | 1h | — |
 | T-030 Add README/prompt drift check to the framework test suite | test | REQ-012 | 1h | T-029 |
 | T-031 Add README and changelog update rule to implement and review workflows | change | REQ-013 | 1h | — |
+| T-032 Add tracker milestone records, task assignment, validation and status counts | change | REQ-014 | 2d | — |
+| T-033 Reconcile Epic, Feature and task issues using stable markers | change | REQ-015 | 2d | T-032 |
+| T-034 Link GitHub sub-issues and roll up parent status | change | REQ-015 | 2d | T-033 |
+| T-035 Apply type and priority labels and mirror GitHub milestones | change | REQ-016, REQ-018 | 2d | T-033 |
+| T-036 Configure Project v2 target and validate authorization scope | change | REQ-017 | 1d | T-033 |
+| T-037 Sync issue items and fields to GitHub Project v2 | change | REQ-017 | 2d | T-035, T-036 |
+| T-038 Test migration, hierarchy, Project sync, failures and dry-run purity | test | REQ-015, REQ-016, REQ-017, REQ-018 | 2d | T-034, T-035, T-037 |
+| T-039 Document GitHub PM view in README, changelog and workflows | doc | REQ-018 | 1d | T-037 |
+| T-040 Run full verification and refresh CR-004 test and review evidence | test | REQ-018 | 2d | T-038, T-039 |
 
 ## Risk register
 
@@ -82,6 +102,9 @@ One iteration is one week; dates are intentionally not invented.
 | R-003 | Scanner noise or unstable advisory databases overwhelm teams | Medium | High | Implementer | Pin tool versions, record advisory DB versions, retain raw severity/context, test fixtures and provide human triage |
 | R-004 | Findings or scanner output leak secrets or sensitive source details | Medium | High | Implementer | Redact before output, keep artifacts private, test with seeded secrets, avoid committing generated reports |
 | R-005 | An opt-in security step accidentally becomes mandatory or active DAST hits an unsafe target | Low | Critical | Product owner | Default profile disabled/advisory; separate workflow; require target allowlisting and typed approval for active DAST; add negative safety tests |
+| R-006 | GitHub Projects API fields or option IDs differ from the expected schema | Medium | High | Implementer | Discover fields/options at runtime; fail explicitly on incompatible fields; cover existing and missing-field cases with simulated-gh tests |
+| R-007 | Repeated sync or legacy flat issues create duplicates or incorrect parent links | Medium | High | Implementer | Use stable markers and stored issue numbers; reconcile before create; enforce one-parent mapping; test migration and idempotent second runs |
+| R-008 | Missing `project` scope or an incorrect board target causes partial or unintended writes | Medium | High | Product owner + implementer | Read-only discovery/dry run; explicit project target or saved default; scope preflight; show planned writes and require user confirmation before live sync |
 
 ## Dependencies and assumptions
 
@@ -95,4 +118,6 @@ One iteration is one week; dates are intentionally not invented.
   validated and pinned during implementation.
 - DAST is restricted to explicitly authorized non-production targets. No external target is
   scanned as part of this plan.
-- GitHub Issues sync improvements remain deferred until after this security capability.
+- CR-004 tests use a simulated `gh`; any live GitHub write is a separate operation requiring a
+  dry-run review and explicit user approval. The optional `project` scope is granted by the user
+  only when Project v2 synchronization is ready to test.

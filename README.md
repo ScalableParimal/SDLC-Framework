@@ -87,16 +87,54 @@ evidence, not a security certification.
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py status                            # phase, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
+python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestones and status counts
 python sdlc/tools/sdlc.py task add|update|list ...          # backlog; "done" requires --evidence
 python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, humans decide
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # also checks approvals against history.jsonl
-python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tasks to GitHub Issues
+python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 ```
 
+Add a milestone with `milestone add --id M6 --title "Tracker foundation" [--due YYYY-MM-DD]`,
+then assign tasks with `task add ... --milestone M6` or
+`task update T-001 --milestone M6`. `milestone list` shows task counts by status. Milestone
+assignments are optional; `validate` reports tasks that reference an unknown milestone.
+
 Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every decision.
+
+### GitHub Issues sync
+
+`issues sync --dry-run` previews reconciliation without writing to GitHub, including issues that
+will be closed after creation when their tracker records are already complete or cancelled. A
+normal sync creates or updates one issue per tracker milestone, active requirement, and task,
+using stable SDLC markers to find existing issues and avoid duplicates. The issue bodies show
+milestone/task status and requirement acceptance criteria. Tasks link under their first
+requirement Feature or, when unlinked, their milestone Epic; Features link under the Epic of their earliest assigned
+task. Parent issue status rolls up from child tasks. Each issue receives the `sdlc` label and one
+`type:` label (`feature` and `change` tracker tasks map to `type:task`). Features and tasks linked
+to active requirements receive a `priority:` label from the highest-priority linked requirement.
+Tracker milestones are mirrored to GitHub Milestones, and Features/tasks are assigned to their
+matching milestone. Existing issues are relabeled and reassigned in place. The tracker remains
+authoritative.
+
+To save a Project v2 target, run `python sdlc/tools/sdlc.py project set OWNER/NUMBER`;
+the owner can be a personal account or a GitHub organization. `project show` displays it and
+`project clear` removes it. `issues sync --project OWNER/NUMBER`
+overrides the saved target. When a target is selected, sync checks the active `gh` account for
+the `project` authorization scope and reports `gh auth refresh -s project` if it is missing.
+Run `issues sync --dry-run` first to preview Project field creation, missing select options,
+issue additions and field updates. Show the preview and obtain explicit confirmation before
+running `issues sync` to apply writes.
+Sync adds each milestone, active requirement and task issue to the selected Project and
+populates Status, Tracker Type, Priority, Milestone, Estimate and Requirement. Missing fields are
+created; required single-select options are appended without removing existing options.
+If the board has GitHub's built-in Milestone field, sync leaves it alone and uses a separate
+`Tracker Milestone` text field for tracker IDs such as `M6`. If `Estimate` is numeric, sync
+leaves it alone and uses `Tracker Estimate` for text values such as `3d`.
+Incompatible or ambiguous fields stop the sync. Project edits never flow back into the tracker;
+the board reflects tracker status and evidence, but is not a replacement for the tracker.
 
 ## CI and GitHub integration
 
@@ -111,11 +149,13 @@ Commit `.sdlc/` with your code. `history.jsonl` is the audit trail of every deci
   [Optional security scanning](#optional-security-scanning).
 - **Project CI templates.** [sdlc/templates/ci/](sdlc/templates/ci/README.md) has Python, Node, .NET and
   Java/Maven pipelines. The planning workflow uses one of them for the first "Scaffold + CI" task.
-- **GitHub Issues.** `issues sync` creates one issue per open task, labelled `sdlc` and `sdlc:<type>`.
-  Each issue lists its requirements, acceptance criteria as checkboxes, dependencies and evidence.
-  The sync updates issues when tasks change, closes them when tasks are done or cancelled, and reopens
-  issues closed on GitHub while the task is still open. The tracker is the source of truth. It uses
-  your `gh` login; run `gh auth login` first.
+- **GitHub Issues.** `issues sync` creates Epic, Feature and task issues, classifies them with
+  `type:` and `priority:` labels, mirrors tracker milestones, and links sub-issues. Each task issue
+  lists its requirements, acceptance criteria as checkboxes, dependencies and evidence. The sync
+  updates and relabels issues in place, closes them when tracker work is done or cancelled, and
+  reopens issues closed on GitHub while the tracker says they are open. With a configured Project
+  target, it also adds and updates Project v2 items and fields. The tracker is the source of truth.
+  It uses your `gh` login; run `gh auth login` first.
 
 ## Layout
 
@@ -142,8 +182,9 @@ Python tracker.
 - Approval enforcement relies on an interactive terminal check, the agent rules, and the CI
   history check. Together they catch accidental or hand-edited approvals, but not a deliberately
   malicious actor who forges history too. Protect your main branch and require pull request reviews.
-- Issues sync is one-way (tracker → GitHub). It doesn't yet cover Azure Boards or Jira, and it
-  doesn't sync milestones or Projects boards.
+- Issues sync is one-way (tracker → GitHub). It creates and links Epic/Feature/task issues,
+  applies type/priority labels, mirrors GitHub Milestones, and can populate a configured Projects
+  v2 board. Azure Boards and Jira are not supported.
 - Deployment targets are chosen per project during design. The framework provides the approval
   flow and plan templates, not cloud-specific scripts.
 

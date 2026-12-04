@@ -21,12 +21,20 @@
    after the user confirms. If scope changes, use [change.md](change.md) instead.
 5. For (d), update the risk register in `docs/plan/delivery-plan.md`. For each risk, record the
    likelihood, impact, owner, and mitigation.
-6. For (e), mirror tasks to GitHub Issues. The tracker stays the source of truth: issues are
-   created, updated, closed and reopened to match it.
-   1. Check that `gh auth status` succeeds. If it fails, ask the user to run `gh auth login` themselves.
-   2. Run `python sdlc/tools/sdlc.py issues sync --dry-run` (add `--repo OWNER/REPO` if there is no
-      GitHub remote) and show the planned changes.
-   3. Only after the user confirms, run the same command without `--dry-run`, and quote the summary line.
-   4. If issues were closed on GitHub while their tasks are still open, the sync reopens them. Point
-      these out, and ask whether the tasks are really done. If they are, mark them done with
-      evidence through `task update` instead.
+6. For (e), publish the tracker backlog to GitHub Issues and optionally a GitHub Project v2 board.
+   The hierarchy is Epic per milestone → Feature per active requirement → Task per tracker task.
+   The tracker is authoritative: sync may overwrite GitHub edits and never imports board status
+   or completion into tracker state.
+   1. Check that `gh auth status` succeeds. If it fails, ask the user to run `gh auth login`.
+   2. If the team wants Project v2 tracking, inspect `python sdlc/tools/sdlc.py project show`.
+      If no target is configured, ask for the Project `OWNER/NUMBER` and save it with
+      `python sdlc/tools/sdlc.py project set OWNER/NUMBER`. The sync checks for the `project`
+      scope and reports `gh auth refresh -s project` if it is missing.
+   3. Run `python sdlc/tools/sdlc.py issues sync --dry-run` (add `--repo OWNER/REPO` if there
+      is no GitHub remote, or `--project OWNER/NUMBER` to override the saved target). The preview
+      includes issues, labels, milestones, sub-issue links, and Project items/fields when selected.
+   4. Show the complete preview and obtain the user's explicit confirmation before any GitHub
+      writes. Never run the write command based only on the fact that a dry run completed.
+   5. After confirmation, run the same command without `--dry-run` and quote its summary line.
+   6. If issues were closed on GitHub while tracker tasks remain open, sync reopens them. Point
+      these out; if the work is actually done, update the tracker with verification evidence.

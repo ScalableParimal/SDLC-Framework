@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework security capability
 
-Version: 0.1 · Status: Approved (G2, 2026-12-03) · ADRs: ADR-001, ADR-002, ADR-003
+Version: 0.2 · Status: Approved (G2, 2026-12-04) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004
 
 ## 1. Overview and architectural style
 
@@ -215,6 +215,113 @@ Only explicit manual evidence can produce a control-level `verified`, `failed`, 
   `not tested`/`incomplete` status preservation.
 - Policy tests: advisory findings do not block; enforcement fails only for configured
   thresholds; valid human decisions permit continuation without hiding the finding.
+
+## 11. CR-004: GitHub project management view
+
+CR-004 adds a tracker-backed project management view to the existing framework. The tracker
+remains authoritative for task status, completion evidence and lifecycle gates; GitHub Issues
+and Projects v2 are a read-oriented PM surface populated by one-way reconciliation.
+
+### Context and integration
+
+```mermaid
+flowchart LR
+  pm[Project manager] -->|view and filter| issues[GitHub Issues]
+  pm -->|track status and hierarchy| project[GitHub Project v2]
+  user[Developer / AI workflow] -->|tracker CLI| tracker[.sdlc project and requirements state]
+  tracker -->|dry-run or approved sync via gh| sync[Issues sync adapter]
+  sync -->|issues, labels, milestones, sub-issues| issues
+  sync -->|items and field values| project
+  issues -->|no status import| sync
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology | Requirements |
+|---|---|---|---|
+| Milestone tracker | Store stable milestone IDs, title, optional due date; assign tasks; validate references and report status counts | Existing Python CLI and `.sdlc` JSON state | REQ-014 |
+| Issue hierarchy reconciler | Upsert milestone Epic, requirement Feature, and tracker task issues; preserve identities and parent/child links | Existing `issues sync`, `gh` CLI, GraphQL sub-issue mutations; stable body markers | REQ-015, REQ-018 |
+| Label and milestone adapter | Apply one `type:` label, derived `priority:` labels, `sdlc`; mirror tracker milestones | GitHub Issues labels and milestone endpoints | REQ-016 |
+| Project v2 adapter | Add issues to a Project and update Status, Tracker Type, Priority, Milestone, Estimate and Requirement | GitHub GraphQL API through `gh api graphql` | REQ-017, REQ-018 |
+| Dry-run planner | Read GitHub state and print all proposed mutations without changing GitHub or tracker state | Existing `--dry-run` option, expanded action model | REQ-018 |
+| Simulated GitHub integration tests | Verify identity matching, idempotency, mappings, auth errors, partial failure reporting and dry-run purity | Python `unittest` with simulated `gh` | REQ-015–REQ-018 |
+
+### Data model additions
+
+| Record | Key fields | Storage |
+|---|---|---|
+| Milestone | `id`, `title`, optional `due_date` | `.sdlc/milestones.json` |
+| Task assignment | optional `milestone` ID | Existing `.sdlc/tasks.json` task record |
+| Project sync configuration | optional owner and Project number; no credential material | `.sdlc/project.json`, changed only through tracker CLI |
+| GitHub entity mapping | stable SDLC marker to GitHub issue number / node ID; task number stays in existing task record | Tracker state and issue body markers; Project item IDs resolved from GitHub |
+
+### Interface and mapping outline
+
+```text
+python sdlc/tools/sdlc.py milestone add --id M6 --title "..." [--due YYYY-MM-DD]
+python sdlc/tools/sdlc.py milestone list
+python sdlc/tools/sdlc.py task add ... [--milestone M6]
+python sdlc/tools/sdlc.py task update T-001 --milestone M6
+python sdlc/tools/sdlc.py issues project set OWNER/NUMBER
+python sdlc/tools/sdlc.py issues sync [--project OWNER/NUMBER] [--dry-run]
+```
+
+The explicit Project option overrides the optional saved default. The sync constructs three
+issue levels: tracker milestone → Epic; active requirement → Feature; task → corresponding
+task-type issue. A task with requirements is parented under its first Feature; a task without
+requirements is parented under its assigned Epic. A Feature is parented under the Epic for the
+milestone of its earliest assigned task. Entities without enough assignment data remain
+unparented. Body markers are `<!-- sdlc:M-... -->`, `<!-- sdlc:REQ-... -->` and
+`<!-- sdlc:T-... -->`.
+
+Tracker task types `feature` and `change` map to `type:task`; `bug`, `test`, `doc`, `chore`,
+and `deploy` map to matching type labels. Feature and Epic statuses roll up from descendant
+tasks: no assigned tasks means Todo; all terminal tasks with at least one done task means Done;
+otherwise precedence is Blocked, In progress, In review, then Todo. Cancelled tasks map to a
+distinct Project status `Cancelled` and closed issue state. Parent issues close when derived Done
+and reopen when their derived status becomes non-Done.
+
+The adapter ensures custom single-select fields for Status, Tracker Type and Priority and text
+fields for Milestone, Estimate and Requirement. It preserves estimate strings (for example `1h`)
+and lists all linked requirement IDs in the Requirement field. GitHub reserves the custom field
+name `Type`, so tracker classifications use `Tracker Type`. When the board has incompatible
+built-in Milestone or Estimate fields, the adapter preserves them and uses `Tracker Milestone`
+or `Tracker Estimate` instead. Other existing incompatible fields cause a clear error; they are
+not silently replaced. Project status values map from `todo`,
+`in-progress`, `review`, `blocked`, and `done` to `Todo`, `In progress`, `In review`, `Blocked`,
+and `Done`; tracker `cancelled` maps to `Cancelled`.
+
+GitHub native issue types are not assumed: this repo is personal-account-owned. Type is
+represented by labels (`type:epic`, `type:feature`, `type:task`, `type:bug`, `type:test`,
+`type:doc`, `type:chore`, `type:deploy`). The single task priority label is derived from its
+linked requirement(s). GitHub milestones mirror tracker milestones; Features and tasks are
+assigned, while an Epic represents its milestone.
+
+### Security and operational safeguards
+
+- Use the user's existing authenticated `gh` session; never read, log or persist token values.
+- Project v2 updates require the `project` token scope. On a missing scope, show
+  `gh auth refresh -s project` and fail the Project operation rather than claiming success.
+- Dry run is read-only, including no tracker issue-number updates and no label, milestone,
+  sub-issue, Project, field or option creation.
+- GitHub changes never flow back to tracker status. The tracker continues to enforce evidence
+  for `done`; the PM board does not require opening evidence files or the traceability matrix.
+- Existing task issues are reconciled via their saved issue number or stable marker, avoiding
+  duplicates. Stale legacy type labels are removed during a real sync.
+- GitHub writes against a real repository/project need an approved dry run and explicit user OK.
+
+### Test strategy and design risks
+
+Use simulated `gh` fixtures for the full create/update/reopen/close path, previously synced flat
+task issues, stable markers, duplicate avoidance, type/priority and status mappings, parent links,
+Project-item upserts, field discovery/creation, missing auth scope, API failures and strict
+dry-run purity. Keep existing security scanner tests unchanged.
+
+GitHub Project v2 field and option IDs are server-assigned and must be discovered at runtime.
+Sub-issues support one parent; multi-requirement tasks therefore use the first linked
+requirement for the parent and list every requirement in the body and board field. The first
+real-repository test is a separate, user-approved operation; simulated tests do not establish
+live API compatibility.
 
 ## 10. Risks and open issues
 
