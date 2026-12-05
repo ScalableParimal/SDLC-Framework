@@ -2,6 +2,8 @@
 
 Deployment ID: D-00x ? Window: ? Owner:
 
+Requirements: REQ-xxx, ... | Baseline: [verify from the deployment record; do not infer]
+
 ## Prerequisites (access, configuration, migrations, feature flags)
 ## Steps
 | # | Step / command | Expected result | Who |

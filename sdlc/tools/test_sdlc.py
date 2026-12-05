@@ -60,6 +60,36 @@ class TrackerCase(unittest.TestCase):
         self.assertEqual(self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"), 0, self.err)
         return cr_id
 
+    def import_historical_cr(self, cr_id="CR-001", req_ids=("REQ-001",), requester="Pat",
+                             decided_on="2026-12-03", commit=None):
+        args = ["cr", "import", cr_id, "--requester", requester, "--decided-on", decided_on]
+        for req_id in req_ids:
+            args.extend(("--req", req_id))
+        if commit:
+            args.extend(("--commit", commit))
+        return self.human(*args, typed=f"IMPORT HISTORICAL {cr_id}")
+
+    def prepare_approved_deployment(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Deliver the project", "--acceptance", "Project is delivered"),
+            0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "Documentation verified"),
+            0, self.err,
+        )
+        self.approve("G4")
+        plan = self.root / "docs" / "release" / "deploy.md"
+        plan.write_text("deployment plan\n", encoding="utf-8")
+        return plan
+
 
 class SdlcCliTest(TrackerCase):
     def test_init_detects_requirement_document(self):
@@ -255,19 +285,259 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("validate"), 1, self.out)
         self.assertIn("BL-001/files/docs/srs.md", self.out)
 
-    def test_req_023_baseline_diff_reports_requirement_changes(self):
+    def test_req_031_approved_edition_uses_verified_snapshot_and_reports_drift(self):
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Login", "--area", "Authentication",
+                "--acceptance", "Valid credentials open the dashboard",
+            ), 0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "add", "--title", "Legacy login"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-002", "--status", "removed"), 0, self.err)
+
+        srs_path = self.root / "docs" / "requirements" / "srs.md"
+        srs_path.parent.mkdir(parents=True, exist_ok=True)
+        reviewed_srs = b"# Requirements\r\n\r\n## Authentication\r\n\r\nUse secure login.\r\n"
+        srs_path.write_bytes(reviewed_srs)
+        evidence = self.root / "docs" / "G1.md"
+        evidence.write_text("Reviewed requirements\n", encoding="utf-8")
+        self.assertEqual(
+            self.run_cli(
+                "gate", "request", "G1", "--artifact", str(evidence), "--artifact", str(srs_path),
+                "--summary", "Approve requirements",
+            ), 0, self.err,
+        )
+        self.assertEqual(
+            self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+            0, self.err,
+        )
+        snapshot_attributes = (
+            self.root / "docs" / "requirements" / "baselines" / "BL-001" / ".gitattributes"
+        )
+        self.assertIn("cr-at-eol", snapshot_attributes.read_text(encoding="utf-8"))
+        historical_document = self.root / "docs" / "requirements" / "changes" / "CR-001.md"
+        historical_document.parent.mkdir(parents=True, exist_ok=True)
+        historical_document.write_text("# Historical requirements update\n", encoding="utf-8")
+        self.assertEqual(
+            self.import_historical_cr("CR-001", ("REQ-001",), decided_on="2026-12-04"),
+            0, self.err,
+        )
+        cr_id = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--title", "Secure login", "--cr", cr_id),
+            0, self.err,
+        )
+        evidence.write_text("Updated requirements review\n", encoding="utf-8")
+        self.assertEqual(
+            self.run_cli(
+                "gate", "request", "G1", "--artifact", str(evidence), "--artifact", str(srs_path),
+                "--summary", "Approve revised requirements",
+            ), 0, self.err,
+        )
+        self.assertEqual(
+            self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+            0, self.err,
+        )
+
+        baseline = self.root / "docs" / "requirements" / "baselines" / "BL-002"
+        snapshot_srs = baseline / "files" / "docs" / "requirements" / "srs.md"
+        snapshot_register = baseline / "files" / ".sdlc" / "requirements.json"
+        snapshot_srs_bytes = snapshot_srs.read_bytes()
+        snapshot_register_bytes = snapshot_register.read_bytes()
+        working_srs_bytes = srs_path.read_bytes()
+
+        self.assertEqual(self.run_cli("baseline", "edition", "BL-002"), 0, self.err)
+        edition = self.root / "docs" / "requirements" / "approved" / "SRS-BL-002.md"
+        generated = edition.read_bytes()
+        self.assertIn(reviewed_srs, generated)
+        text = generated.decode("utf-8")
+        self.assertIn("| Baseline ID | BL-002 |", text)
+        self.assertIn("| Approved by | Pat |", text)
+        self.assertIn("Manifest SHA-256", text)
+        self.assertIn("CR-001 (historical)", text)
+        self.assertIn("not included in a tracker-approved baseline", text)
+        self.assertIn("BL-001", text)
+        self.assertIn("CR-002", text)
+        self.assertIn("#### Authentication", text)
+        self.assertIn("#### General", text)
+        self.assertIn("REQ-001", text)
+        self.assertIn("### Removed or superseded requirements", text)
+        self.assertIn("REQ-002", text)
+        self.assertEqual(srs_path.read_bytes(), working_srs_bytes)
+        self.assertEqual(snapshot_srs.read_bytes(), snapshot_srs_bytes)
+        self.assertEqual(snapshot_register.read_bytes(), snapshot_register_bytes)
+
+        self.assertEqual(self.run_cli("baseline", "edition", "BL-002"), 0, self.err)
+        self.assertEqual(edition.read_bytes(), generated)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        edition.write_text("tampered\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("differs from regenerated output", self.out)
+        self.assertEqual(self.run_cli("baseline", "edition", "BL-002"), 0, self.err)
+        self.assertEqual(edition.read_bytes(), generated)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_030_requirements_history_report_is_complete_deterministic_and_read_only(self):
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Login", "--area", "Identity",
+                "--acceptance", "Valid credentials open the dashboard",
+            ), 0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Legacy export",
+                "--acceptance", "Exported data is complete",
+            ), 0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "done", "--evidence", "Documentation verified"),
+            0, self.err,
+        )
+        self.approve("G4")
+        plan = self.root / "docs" / "release" / "deploy.md"
+        plan.write_text("deployment plan\n", encoding="utf-8")
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(plan)),
+            0, self.err,
+        )
+
+        historical_document = self.root / "docs" / "requirements" / "changes" / "CR-001.md"
+        historical_document.parent.mkdir(parents=True, exist_ok=True)
+        historical_document.write_text("# Historical login change\n", encoding="utf-8")
+        self.assertEqual(
+            self.import_historical_cr("CR-001", ("REQ-001",), decided_on="2026-12-04"),
+            0, self.err,
+        )
+        cr_id = self.approve_change("REQ-001", "REQ-002", "REQ-003")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--title", "Secure login", "--cr", cr_id),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-002", "--status", "removed", "--cr", cr_id),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--id", "REQ-003", "--title", "Export data", "--area", "Data",
+                "--acceptance", "Export completes", "--cr", cr_id,
+            ), 0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "test", "--version", "1.1", "--plan", str(plan)),
+            0, self.err,
+        )
+
+        state_dir = self.root / ".sdlc"
+        state_before = {
+            path.relative_to(state_dir): path.read_bytes()
+            for path in state_dir.rglob("*") if path.is_file()
+        }
+        self.assertEqual(self.run_cli("req", "report"), 0, self.err)
+        report_path = self.root / "docs" / "requirements" / "requirements-history.md"
+        report = report_path.read_bytes()
+        text = report.decode("utf-8")
+        self.assertIn("requirements/spec.md", text)
+        self.assertIn("BL-001 - Initial approved requirement set", text)
+        self.assertIn("#### Initial approved requirement set", text)
+        self.assertIn("BL-002 - Approved requirement changes", text)
+        self.assertIn(f"#### {cr_id}: Revise scope", text)
+        self.assertIn("Requested by: Pat", text)
+        self.assertIn("Requirements added: `REQ-003` Export data", text)
+        self.assertIn("Requirements changed: `REQ-001` Secure login", text)
+        self.assertIn("Requirements removed: `REQ-002` Legacy export", text)
+        self.assertIn("CR-001: Historical login change", text)
+        self.assertIn("Approved outside the tracker", text)
+        self.assertIn("D-001", text)
+        self.assertIn("D-002", text)
+        self.assertIn("#### Identity", text)
+        self.assertIn("#### General", text)
+        self.assertIn("| REQ-001 | baselined |", text)
+        self.assertIn("| REQ-002 | removed |", text)
+
+        self.assertEqual(self.run_cli("req", "report", "--out", "reports/history.md"), 0, self.err)
+        self.assertEqual((self.root / "reports" / "history.md").read_bytes(), report)
+        self.assertEqual(self.run_cli("req", "report"), 0, self.err)
+        self.assertEqual(report_path.read_bytes(), report)
+        state_after = {
+            path.relative_to(state_dir): path.read_bytes()
+            for path in state_dir.rglob("*") if path.is_file()
+        }
+        self.assertEqual(state_after, state_before)
+
+    def test_req_030_requirements_history_report_handles_project_without_baselines(self):
+        self.assertEqual(self.run_cli("req", "report"), 0, self.err)
+        report = (self.root / "docs" / "requirements" / "requirements-history.md").read_text(encoding="utf-8")
+        self.assertIn("No approved requirement baseline is recorded", report)
+        self.assertIn("requirements/spec.md", report)
+        self.assertIn("## Current requirement set\n\n_None._", report)
+        self.assertEqual(self.run_cli("req", "report", "--out", "..\\outside.md"), 2)
+        self.assertIn("project-relative path without parent traversal", self.err)
+        state_dir = self.root / ".sdlc"
+        state_before = {
+            path.relative_to(state_dir): path.read_bytes()
+            for path in state_dir.rglob("*") if path.is_file()
+        }
+        self.assertEqual(self.run_cli("req", "report", "--out", ".sdlc/requirements.json"), 2)
+        self.assertIn("must not target SDLC tracker state", self.err)
+        state_after = {
+            path.relative_to(state_dir): path.read_bytes()
+            for path in state_dir.rglob("*") if path.is_file()
+        }
+        self.assertEqual(state_after, state_before)
+
+    def test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
         self.run_cli("req", "add", "--title", "Unchanged", "--acceptance", "Export succeeds")
         self.approve("G1")
-        cr_id = self.approve_change("REQ-001")
+        cr_id = self.approve_change("REQ-001", "REQ-002", "REQ-003")
         self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr_id), 0, self.err)
-        self.approve("G1")
+        self.assertEqual(self.run_cli("req", "update", "REQ-002", "--status", "removed", "--cr", cr_id), 0, self.err)
+        self.assertEqual(
+            self.run_cli("req", "add", "--id", "REQ-003", "--title", "Export", "--cr", cr_id),
+            0, self.err,
+        )
+        artifact = self.root / "docs" / "G1.md"
+        artifact.write_text("updated evidence\n", encoding="utf-8")
+        self.assertEqual(
+            self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "Updated evidence"),
+            0, self.err,
+        )
+        self.assertEqual(self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"), 0, self.err)
 
         self.assertEqual(self.run_cli("baseline", "diff", "BL-001", "BL-002"), 0, self.err)
         changes = json.loads(self.out)
-        self.assertEqual(list(changes), ["REQ-001"])
+        self.assertEqual(list(changes), ["REQ-001", "REQ-002", "REQ-003"])
         self.assertEqual(changes["REQ-001"]["old"]["title"], "Login")
         self.assertEqual(changes["REQ-001"]["new"]["title"], "Sign in")
+        self.assertIsNotNone(changes["REQ-002"]["old"])
+        self.assertIsNone(changes["REQ-002"]["new"])
+        self.assertIsNone(changes["REQ-003"]["old"])
+        self.assertEqual(changes["REQ-003"]["new"]["title"], "Export")
+
+        self.assertEqual(
+            self.run_cli("baseline", "diff", "BL-001", "BL-002", "--format", "md"),
+            0, self.err,
+        )
+        self.assertIn("## Requirements added", self.out)
+        self.assertIn("**REQ-003**", self.out)
+        self.assertIn("## Requirements removed", self.out)
+        self.assertIn("**REQ-002**", self.out)
+        self.assertIn("### REQ-001", self.out)
+        self.assertIn('**title**: old `"Login"` -> new `"Sign in"`', self.out)
+        self.assertIn("## Snapshot artifact changes", self.out)
+        self.assertIn("--- BL-001/docs/G1.md", self.out)
+        self.assertIn("+++ BL-002/docs/G1.md", self.out)
+        self.assertIn("+updated evidence", self.out)
 
     def test_req_023_req_028_validate_detects_altered_baseline_approval_manifest(self):
         self.run_cli("req", "add", "--title", "Login")
@@ -418,6 +688,54 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(updated["rationale"], "Meet retention policy")
         self.assertEqual(self.run_cli("validate"), 0, self.out)
 
+    def test_req_035_areas_are_optional_cr_authorized_and_case_insensitive(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Blank area", "--area", " \t "),
+            2,
+        )
+        self.assertIn("Requirement area cannot be blank", self.err)
+        self.run_cli("req", "add", "--title", "Platform service")
+        self.run_cli("req", "add", "--title", "General service")
+        self.approve("G1")
+
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--area", " Platform "), 2)
+        self.assertIn("requires --cr", self.err)
+        cr = self.approve_change("REQ-001", "REQ-003")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--area", " Platform ", "--cr", cr),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--area", " ", "--cr", cr),
+            2,
+        )
+        self.assertIn("Requirement area cannot be blank", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--id", "REQ-003", "--title", "New platform service",
+                "--area", "PLATFORM", "--cr", cr,
+            ),
+            0, self.err,
+        )
+
+        register = json.loads((self.root / ".sdlc" / "requirements.json").read_text(encoding="utf-8"))
+        self.assertEqual(register[0]["area"], "Platform")
+        self.assertNotIn("area", register[1])
+        self.assertEqual(register[2]["area"], "PLATFORM")
+        history = register[0]["history"][-1]
+        self.assertEqual(history["cr"], cr)
+        self.assertEqual(history["changes"]["area"], {"old": None, "new": "Platform"})
+
+        self.assertEqual(self.run_cli("req", "list", "--area", "platform"), 0, self.err)
+        self.assertIn("REQ-001", self.out)
+        self.assertIn("REQ-003", self.out)
+        self.assertNotIn("REQ-002", self.out)
+        self.assertEqual(self.run_cli("req", "list", "--area", "General"), 0, self.err)
+        self.assertEqual(self.out.strip(), "")
+        self.assertEqual(self.run_cli("req", "list", "--area", "  "), 2)
+        self.assertIn("Requirement area cannot be blank", self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
     def test_req_020_vague_terms_are_advisory_for_active_requirements(self):
         self.run_cli("req", "add", "--title", "Fast, user-friendly export",
                      "--acceptance", "Use CSV and/or JSON as appropriate, etc. Limit: TBD.")
@@ -430,6 +748,26 @@ class SdlcCliTest(TrackerCase):
             self.assertIn(f"WARNING REQ-001 uses vague term '{term}'", self.out)
         self.assertNotIn("REQ-002", self.out)
         self.assertNotIn("REQ-003", self.out)
+
+    def test_req_032_validate_warns_only_for_approval_status_in_srs_header(self):
+        srs = self.root / "docs" / "requirements" / "srs.md"
+        srs.parent.mkdir(parents=True, exist_ok=True)
+        srs.write_text(
+            "# Requirements\n\nApproved status: PENDING and baselined.\n"
+            "## Document control\n\nThese words are approved pending baselined history.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("srs.md header contains approval-status wording", self.out)
+        self.assertIn("approved, baselined, pending", self.out)
+        self.assertIn("status, the baseline manifest, or an approved edition", self.out)
+
+        srs.write_text(
+            "# Requirements\n\n## Document control\n\nApproved, pending, baselined.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("srs.md header contains approval-status wording", self.out)
 
     def test_req_021_proposal_checks_requirement_references_without_blocking(self):
         for title, priority in (("Retained", "must"), ("Omitted", "must"),
@@ -498,6 +836,133 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("CR-001 has no approver name", self.out)
         self.assertIn("no matching human change decision", self.out)
 
+    def test_req_034_historical_import_is_confirmed_audited_and_non_authorizing(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Login"), 0, self.err)
+        document = self.root / "docs" / "requirements" / "changes" / "CR-001-legacy.md"
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("# CR-001: Legacy login change\nApproved before tracker history.\n", encoding="utf-8")
+
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(
+                self.run_cli("cr", "import", "CR-001", "--requester", "Pat", "--decided-on", "2026-12-03",
+                             "--req", "REQ-001"),
+                2,
+            )
+        self.assertIn("interactive terminal", self.err)
+        self.assertEqual(json.loads((self.root / ".sdlc" / "change_requests.json").read_text()), [])
+
+        self.assertEqual(self.import_historical_cr(), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        historical = store.change_requests[0]
+        self.assertEqual(historical["status"], "historical")
+        self.assertEqual(historical["requester"], "Pat")
+        self.assertEqual(historical["decided_on"], "2026-12-03")
+        self.assertEqual(historical["requirements"], ["REQ-001"])
+        self.assertEqual(historical["document_hash"], sdlc.artifact_digest(document.read_bytes(), historical["document"]))
+        imported = next(event for event in store.history() if event["event"] == "cr-import")
+        self.assertEqual(imported["provenance"],
+                         "Approval recorded outside the tracker; imported for historical traceability only.")
+        self.assertEqual(self.run_cli("cr", "list"), 0, self.err)
+        self.assertIn("[historical - decision outside tracker]", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--title", "Unauthorized edit", "--cr", "CR-001"),
+            2,
+        )
+        self.assertIn("no valid pending-baseline approval", self.err)
+        self.assertEqual(self.run_cli("cr", "import", "CR-001", "--requester", "Pat", "--decided-on", "2026-12-03",
+                                     "--req", "REQ-001"), 2)
+        self.assertIn("already registered or imported", self.err)
+
+        self.approve("G1")
+        gate = sdlc.Store(self.root).load_all().gate("G1")
+        self.assertEqual(gate["baselined_changes"], [])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        document.write_text(document.read_text(encoding="utf-8") + "Tampered.\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("CR-001 historical document changed after import", self.out)
+
+    def test_req_034_import_rejects_missing_documents_and_invalid_metadata(self):
+        base = ["cr", "import", "CR-001", "--requester", "Pat", "--decided-on", "2026-12-03", "--req", "REQ-001"]
+        self.assertEqual(self.run_cli(*base), 2)
+        self.assertIn("without a document", self.err)
+
+        document = self.root / "docs" / "requirements" / "changes" / "CR-001-legacy.md"
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("# Legacy request\n", encoding="utf-8")
+        for args, message in (
+            (["--decided-on", "2026-02-30"], "valid date"),
+            (["--req", "REQ-1"], "Invalid requirement ID"),
+            (["--commit", "not-a-sha"], "Git commit SHA"),
+        ):
+            command = base.copy()
+            if "--decided-on" in args:
+                command[command.index("--decided-on") + 1] = args[1]
+            else:
+                command.extend(args)
+            self.assertEqual(self.run_cli(*command), 2)
+            self.assertIn(message, self.err)
+        self.assertEqual(json.loads((self.root / ".sdlc" / "change_requests.json").read_text()), [])
+
+    def test_req_034_validate_checks_historical_import_audit_provenance(self):
+        document = self.root / "docs" / "requirements" / "changes" / "CR-001-legacy.md"
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("# Legacy request\n", encoding="utf-8")
+        self.assertEqual(self.import_historical_cr(), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        history_path = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        events[-1]["provenance"] = "Approved by tracker"
+        history_path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("does not match its historical import", self.out)
+
+    def test_req_034_legacy_tracker_without_optional_files_imports_and_reports_history(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Legacy login"), 0, self.err)
+        requirements_path = self.root / ".sdlc" / "requirements.json"
+        requirements = json.loads(requirements_path.read_text(encoding="utf-8"))
+        for field in ("area", "history", "revision", "rationale", "verification"):
+            requirements[0].pop(field, None)
+        requirements_path.write_text(json.dumps(requirements), encoding="utf-8")
+        history_path = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        for event in events:
+            if event["event"] == "req-add" and event.get("id") == "REQ-001":
+                event.pop("revision", None)
+        history_path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+
+        project_path = self.root / ".sdlc" / "project.json"
+        project = json.loads(project_path.read_text(encoding="utf-8"))
+        project.pop("github_project", None)
+        project_path.write_text(json.dumps(project), encoding="utf-8")
+        (self.root / ".sdlc" / "change_requests.json").unlink()
+        milestones_path = self.root / ".sdlc" / "milestones.json"
+        milestones_path.unlink()
+
+        document = self.root / "docs" / "requirements" / "changes" / "CR-001-legacy.md"
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("# Legacy login approval\n", encoding="utf-8")
+        self.assertEqual(self.import_historical_cr(), 0, self.err)
+        self.assertTrue((self.root / ".sdlc" / "change_requests.json").is_file())
+        self.assertEqual(self.run_cli("status"), 0, self.err)
+        self.assertEqual(self.run_cli("milestone", "list"), 0, self.err)
+        self.assertIn("No milestones defined", self.out)
+        self.assertFalse(milestones_path.exists())
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        self.assertEqual(self.run_cli("req", "report"), 0, self.err)
+        report = (self.root / "docs" / "requirements" / "requirements-history.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("No approved requirement baseline is recorded", report)
+        self.assertIn("CR-001: Legacy login approval", report)
+        self.assertIn("Approved outside the tracker", report)
+        self.assertIn("#### General", report)
+        self.assertIn("| REQ-001 | draft |", report)
+
     def test_req_021_absent_proposal_does_not_warn(self):
         path = self.root / "docs" / "business" / "proposal.md"
         path.write_text("REQ-099", encoding="utf-8")
@@ -558,6 +1023,84 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("deploy", "record", "D-001", "--result", "succeeded", "--evidence", "x"), 2)
         self.assertEqual(self.human("deploy", "approve", "D-001", "--by", "Pat", typed="DEPLOY D-001 TO prod"), 0)
         self.assertEqual(self.run_cli("deploy", "check", "D-001"), 0)
+
+    def test_req_029_deployment_records_latest_approved_baseline(self):
+        plan = self.prepare_approved_deployment()
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--cr", cr, "--title", "Deliver the updated project"),
+            0, self.err,
+        )
+        self.approve("G1")
+
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "test", "--version", "1.1", "--plan", str(plan)),
+            0, self.err,
+        )
+        store = sdlc.Store(self.root).load_all()
+        deployment = store.project["deployments"][0]
+        event = next(e for e in store.history() if e["event"] == "deploy-request")
+        self.assertEqual(deployment["baseline_id"], "BL-002")
+        self.assertEqual(event["baseline_id"], "BL-002")
+        self.assertIn("Requirement baseline: BL-002", self.out)
+
+        self.assertEqual(self.run_cli("deploy", "list"), 0, self.err)
+        self.assertIn("BL-002", self.out)
+        self.assertIn("Deployment baseline traceability", sdlc.trace_markdown(store))
+        self.assertIn("| D-001 | requested | test | 1.1 | BL-002 |", sdlc.trace_markdown(store))
+
+        project_path = self.root / ".sdlc" / "project.json"
+        project = json.loads(project_path.read_text(encoding="utf-8"))
+        project["deployments"][0]["baseline_id"] = "BL-001"
+        project_path.write_text(json.dumps(project), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("requirement baseline does not match its deploy-request audit event", self.out)
+
+    def test_req_029_deployment_warns_for_changes_pending_g1(self):
+        plan = self.prepare_approved_deployment()
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--cr", cr, "--title", "Changed pending baseline"),
+            0, self.err,
+        )
+
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(plan)),
+            0, self.err,
+        )
+        self.assertIn("[warning]", self.out)
+        self.assertIn("REQ-001", self.out)
+        self.assertIn(cr, self.out)
+        deployment = sdlc.Store(self.root).load_all().project["deployments"][0]
+        self.assertEqual(deployment["baseline_id"], "BL-001")
+
+    def test_req_029_legacy_deployment_without_baseline_is_warning_not_error(self):
+        plan = self.prepare_approved_deployment()
+        project_path = self.root / ".sdlc" / "project.json"
+        project = json.loads(project_path.read_text(encoding="utf-8"))
+        for key in ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes"):
+            project["gates"]["G1"].pop(key, None)
+        project_path.write_text(json.dumps(project), encoding="utf-8")
+
+        history_path = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        for event in events:
+            if event["event"] in ("gate-request", "gate-approve") and event.get("gate") == "G1":
+                for key in ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes"):
+                    event.pop(key, None)
+        history_path.write_text(
+            "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
+        )
+
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(plan)),
+            0, self.err,
+        )
+        deployment = sdlc.Store(self.root).load_all().project["deployments"][0]
+        self.assertIsNone(deployment["baseline_id"])
+        self.assertIn("not recorded (legacy project)", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("no linked approved requirement baseline", self.out)
 
     def test_validate_flags_must_requirement_without_task(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")

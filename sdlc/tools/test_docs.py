@@ -68,5 +68,30 @@ class ReadmeCommandTableTests(unittest.TestCase):
             self.assertEqual(missing_commands(root), ["/sdlc-security"])
 
 
+class SrsDocumentGuidanceTests(unittest.TestCase):
+    def test_req_032_template_and_workflows_keep_gate_status_out_of_srs_header(self):
+        template = (ROOT / "sdlc" / "templates" / "srs.md").read_text(encoding="utf-8")
+        header = template.split("##", 1)[0]
+        self.assertNotRegex(header, re.compile(r"\b(?:approved|pending|baselined)\b", re.IGNORECASE))
+        self.assertIn("Status at submission", template)
+
+        for workflow_name in ("intake.md", "change.md"):
+            workflow = (ROOT / "sdlc" / "workflows" / workflow_name).read_text(encoding="utf-8")
+            self.assertIn("SRS header", workflow)
+            self.assertIn("approval", workflow.casefold())
+            self.assertIn("status", workflow.casefold())
+
+    def test_req_035_srs_template_groups_both_requirement_tables_by_area(self):
+        template = (ROOT / "sdlc" / "templates" / "srs.md").read_text(encoding="utf-8")
+        functional = template.split("## 6. Functional requirements", 1)[1].split(
+            "## 7. Quality attributes", 1
+        )[0]
+        quality = template.split("## 7. Quality attributes", 1)[1].split("## 8. Constraints", 1)[0]
+        self.assertIn("### <Area>", functional)
+        self.assertIn("### <Area>", quality)
+        self.assertIn("General", functional)
+        self.assertIn("General", quality)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,7 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
 2. **Plan.** Write `docs/release/deployment-plan-<version>.md` from
    [`templates/deployment-plan.md`](../templates/deployment-plan.md). Include:
    - prerequisites
+   - requirements covered and the baseline to be verified from the tracker
    - exact commands or pipeline steps
    - the smoke tests
    - monitoring checks
@@ -21,6 +22,10 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
    ```
    python sdlc/tools/sdlc.py deploy request --env <env> --version <version> --plan docs/release/deployment-plan-<version>.md
    ```
+
+   The tracker records the latest approved requirement baseline on the deployment request and
+   reports pending requirement changes. Review those warnings and confirm the recorded baseline
+   with `deploy list` before execution. Do not infer a baseline for an older, unlinked release.
 
    Ask the user to review the plan and run
    `python sdlc/tools/sdlc.py deploy approve D-00x --by "<name>"` themselves.

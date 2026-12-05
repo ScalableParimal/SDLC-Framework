@@ -51,7 +51,15 @@ the GitHub CLI (`gh`) for Issues sync.
    again. Previously approved gates without hashes remain valid and are flagged as legacy.
    G1 also preserves a copy of the reviewed documents and requirements register in
    `docs/requirements/baselines/`. Use `baseline list`, `baseline show BL-001`, or
-   `baseline diff BL-001 BL-002` to inspect approved versions without editing them.
+   `baseline diff BL-001 BL-002` to inspect approved versions without editing them. JSON is the
+   default; add `--format md` for added, removed, and field-by-field requirement changes plus
+   unified text diffs of changed snapshot artifacts. Run `baseline edition BL-001` to generate
+   `docs/requirements/approved/SRS-BL-001.md` from the integrity-verified snapshot; validation
+   warns if an existing edition has drifted and does not regenerate it automatically.
+   Run `req report` to generate `docs/requirements/requirements-history.md`, combining source
+   documents, approved baselines and their change requests, historical imports, linked
+   deployments, and the current requirements grouped by area. Use `req report --out <path>` to
+   choose another project-relative output path.
    The tracker requires G1 to be approved before adding tasks or milestones or moving tasks
    into progress, review, or done.
 
@@ -110,10 +118,11 @@ python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, human
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py cr list
 python sdlc/tools/sdlc.py cr impact CR-001
+python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
-python sdlc/tools/sdlc.py validate                          # also checks approvals against history.jsonl
+python sdlc/tools/sdlc.py validate                          # checks audit history and warns on approval status in the SRS header
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 ```
 
@@ -122,6 +131,20 @@ for a human-approved change covering that requirement. Use `req update --replace
 to replace criteria rather than appending to them.
 Linked work pauses until G1 baselines the approved CR. A G1 snapshot preserves both registers
 and the reviewed documents for included changes.
+
+Requirements may have an optional subject area, set with `req add --area "Security"` or
+`req update REQ-001 --area "Security"`. Use `req list --area security` to filter by area
+(case-insensitive); requirements without an area remain valid and can be grouped as General
+in generated documents. Post-G1 area changes require an approved CR like other requirement edits.
+
+Each new deployment request records the latest approved G1 requirement baseline in the
+deployment list and traceability matrix. Existing deployments without that link remain explicitly
+unlinked; the framework does not infer a historical baseline.
+
+Use `cr import` only for a pre-registry change request with a document under
+`docs/requirements/changes/`. The command displays the supplied metadata and requires typed
+confirmation. Imported entries are labelled historical, retain an external decision date and
+document hash, and never authorize requirement edits or count toward a G1 baseline.
 
 Add a milestone with `milestone add --id M6 --title "Tracker foundation" [--due YYYY-MM-DD]`,
 then assign tasks with `task add ... --milestone M6` or

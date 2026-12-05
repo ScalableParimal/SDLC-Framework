@@ -1330,5 +1330,245 @@
     "created_at": "2026-12-04T12:55:52+00:00",
     "updated_at": "2026-12-04T14:39:23+00:00",
     "issue": 94
+  },
+  {
+    "id": "T-061",
+    "title": "Capture approved baseline ID on deployment requests",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-029"
+    ],
+    "depends_on": [],
+    "milestone": "M14",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py: 56 passed; python -m unittest discover -s sdlc\\tools -p test_docs.py: 2 passed; py_compile and git diff --check: clean; sdlc validate: OK with legacy unlinked deployment warnings for D-001 and D-002"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:17+00:00",
+    "updated_at": "2026-12-05T05:10:02+00:00",
+    "issue": 105
+  },
+  {
+    "id": "T-062",
+    "title": "Add optional requirement areas and area filtering",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-035"
+    ],
+    "depends_on": [],
+    "milestone": "M14",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py: 57 passed; python -m unittest discover -s sdlc\\tools -p test_docs.py: 2 passed; py_compile and git diff --check: clean; sdlc validate: OK with legacy unlinked deployment warnings D-001 and D-002"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:18+00:00",
+    "updated_at": "2026-12-05T05:14:01+00:00",
+    "issue": 106
+  },
+  {
+    "id": "T-063",
+    "title": "Import legacy CRs as historical records without authority",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-034"
+    ],
+    "depends_on": [],
+    "milestone": "M14",
+    "estimate": "1.5d",
+    "evidence": [
+      "py_compile: passed; test_sdlc.py: 60 passed; test_docs.py: 2 passed; validate: exit 0 with legacy baseline warnings for D-001 and D-002; git diff --check: clean; README and CHANGELOG updated",
+      "User reviewed and accepted; py_compile passed; test_sdlc.py: 60 passed; test_docs.py: 2 passed; validate: exit 0 with legacy baseline warnings for D-001 and D-002; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:18+00:00",
+    "updated_at": "2026-12-05T05:44:46+00:00",
+    "issue": 107
+  },
+  {
+    "id": "T-064",
+    "title": "Add readable Markdown baseline comparisons",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-033"
+    ],
+    "depends_on": [],
+    "milestone": "M15",
+    "estimate": "1.5d",
+    "evidence": [
+      "py_compile: passed; test_sdlc.py: 60 passed; test_docs.py: 2 passed; validate: exit 0 with legacy baseline warnings for D-001 and D-002; git diff --check: clean; README and CHANGELOG updated",
+      "User reviewed and accepted; py_compile passed; test_sdlc.py: 60 passed; test_docs.py: 2 passed; validate: exit 0 with legacy baseline warnings for D-001 and D-002; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:18+00:00",
+    "updated_at": "2026-12-05T06:57:08+00:00",
+    "issue": 108
+  },
+  {
+    "id": "T-065",
+    "title": "Generate approved SRS editions from verified snapshots",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-031"
+    ],
+    "depends_on": [
+      "T-062"
+    ],
+    "milestone": "M15",
+    "estimate": "2d",
+    "evidence": [
+      "Implemented baseline edition generation from integrity-verified snapshots, including approval metadata, revision history, verbatim SRS content, and area-grouped requirements. Added drift warnings and focused regression coverage. Verified with py_compile, focused T-065 test, all 61 SDLC tests, both docs tests, validate (exit 0; only legacy deployment warnings), and git diff --check."
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:18+00:00",
+    "updated_at": "2026-12-05T08:24:48+00:00",
+    "issue": 109
+  },
+  {
+    "id": "T-066",
+    "title": "Generate deterministic requirements history report",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-030"
+    ],
+    "depends_on": [
+      "T-061",
+      "T-062",
+      "T-063"
+    ],
+    "milestone": "M15",
+    "estimate": "2d",
+    "evidence": [
+      "python -m py_compile sdlc\\\\tools\\\\sdlc.py sdlc\\\\tools\\\\test_sdlc.py: passed; python sdlc\\\\tools\\\\test_sdlc.py: 63 tests passed; python sdlc\\\\tools\\\\test_docs.py: 2 tests passed; python sdlc\\\\tools\\\\sdlc.py validate: exit 0 with legacy unlinked-deployment warnings for D-001 and D-002; git diff --check: passed. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:19+00:00",
+    "updated_at": "2026-12-05T08:32:30+00:00",
+    "issue": 110
+  },
+  {
+    "id": "T-067",
+    "title": "Validate SRS document control and area-grouped templates",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-032",
+      "REQ-035"
+    ],
+    "depends_on": [
+      "T-062"
+    ],
+    "milestone": "M16",
+    "estimate": "1d",
+    "evidence": [
+      "python -m py_compile sdlc\\\\tools\\\\sdlc.py sdlc\\\\tools\\\\test_sdlc.py sdlc\\\\tools\\\\test_docs.py: passed; python sdlc\\\\tools\\\\test_sdlc.py: 64 tests passed; python sdlc\\\\tools\\\\test_docs.py: 4 tests passed; python sdlc\\\\tools\\\\sdlc.py validate: exit 0, with only legacy unlinked-deployment warnings for D-001 and D-002; git diff --check: passed. README and CHANGELOG updated; existing SRS template and intake/change guidance confirmed compliant by documentation tests."
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:19+00:00",
+    "updated_at": "2026-12-05T08:38:44+00:00",
+    "issue": 111
+  },
+  {
+    "id": "T-068",
+    "title": "Test CR-007 history, editions, migration and compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-029",
+      "REQ-030",
+      "REQ-031",
+      "REQ-032",
+      "REQ-033",
+      "REQ-034",
+      "REQ-035"
+    ],
+    "depends_on": [
+      "T-061",
+      "T-062",
+      "T-063",
+      "T-064",
+      "T-065",
+      "T-066",
+      "T-067"
+    ],
+    "milestone": "M16",
+    "estimate": "2d",
+    "evidence": [
+      "python -m py_compile sdlc\\\\tools\\\\sdlc.py sdlc\\\\tools\\\\test_sdlc.py sdlc\\\\tools\\\\test_docs.py: passed; python sdlc\\\\tools\\\\test_sdlc.py: 65 tests passed; python sdlc\\\\tools\\\\test_docs.py: 4 tests passed; python sdlc\\\\tools\\\\sdlc.py validate: exit 0 with only legacy unlinked-deployment warnings for D-001 and D-002; git diff --check: passed. No docs changes: T-068 is test-only and user-facing CR-007 documentation was updated in prior tasks."
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:19+00:00",
+    "updated_at": "2026-12-05T08:49:35+00:00",
+    "issue": 112
+  },
+  {
+    "id": "T-069",
+    "title": "Update proposal, documentation, workflows and changelog for CR-007",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-029",
+      "REQ-030",
+      "REQ-031",
+      "REQ-032",
+      "REQ-033",
+      "REQ-034",
+      "REQ-035"
+    ],
+    "depends_on": [
+      "T-061",
+      "T-062",
+      "T-063",
+      "T-064",
+      "T-065",
+      "T-066",
+      "T-067"
+    ],
+    "milestone": "M16",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc\\tools\\test_docs.py: 4 passed; python sdlc\\tools\\sdlc.py gate check G3: approved; python sdlc\\tools\\sdlc.py validate: exit 0 with expected D-001/D-002 unlinked-baseline warnings; git diff --check: clean",
+      "User accepted T-069; python sdlc\\tools\\test_docs.py: 4 passed; python sdlc\\tools\\sdlc.py gate check G3: approved; python sdlc\\tools\\sdlc.py validate: exit 0 with expected D-001/D-002 unlinked-baseline warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:19+00:00",
+    "updated_at": "2026-12-05T08:58:14+00:00",
+    "issue": 113
+  },
+  {
+    "id": "T-070",
+    "title": "Run final validation, traceability and G4 readiness checks",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-029",
+      "REQ-030",
+      "REQ-031",
+      "REQ-032",
+      "REQ-033",
+      "REQ-034",
+      "REQ-035"
+    ],
+    "depends_on": [
+      "T-068",
+      "T-069"
+    ],
+    "milestone": "M16",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools: 149 passed, 0 failed, 0 skipped; python sdlc\\tools\\test_docs.py: 4 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with expected D-001/D-002 legacy baseline warnings; python sdlc\\tools\\sdlc.py trace --out docs/pm/traceability.md: generated; git diff --check: clean. Final trace refresh remains after acceptance because T-070 is still open.",
+      "User accepted T-070; python -m unittest discover -s sdlc\\tools: 149 passed, 0 failed, 0 skipped; python sdlc\\tools\\test_docs.py: 4 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with expected D-001/D-002 legacy baseline warnings; python sdlc\\tools\\sdlc.py trace --out docs/pm/traceability.md: generated; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T04:09:19+00:00",
+    "updated_at": "2026-12-05T09:05:20+00:00",
+    "issue": 114
   }
 ]

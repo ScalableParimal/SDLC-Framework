@@ -23,7 +23,8 @@ intake ─► requirements ─[G1]─► design ─[G2]─► planning ─[G3]�
 
 Cross-cutting workflows can run in any phase:
 
-- `/sdlc-status`: project management, status report, risks and next steps.
+- `/sdlc-status`: project management, status report, risks and next steps; requirement provenance
+  is available through `req report`.
 - `/sdlc-docs`: business documents such as the BRD, business case, user guide and stakeholder update.
 - `/sdlc-change`: change request impact analysis and re-baselining.
 - `/sdlc-fix`: defect triage, root cause analysis, a regression test and the fix.
@@ -40,11 +41,22 @@ Cross-cutting workflows can run in any phase:
 | Code tasks (feature/change/bug) start only after G3 | `task update --status in-progress` refuses |
 | A task is done only with evidence | `task update --status done` refuses |
 | Deployments need G4 and a per-deployment human approval | `deploy request` / `deploy approve` |
+| New deployment requests record the latest approved requirement baseline; unresolved requirement changes are reported and legacy releases stay unlinked | `deploy request`, `deploy list`, `trace` |
 | Approvals need a named human with typed confirmation | `gate approve`, `cr approve`, `deploy approve` |
 | New gate approvals verify reviewed evidence; G1 records a versioned snapshot | `gate request`, `gate approve`, `baseline list/show/diff`, `validate` |
 | Post-baseline requirement edits need an approved CR and record field-level revisions | `req add --cr`, `req update --cr`, `req history` |
 | Work linked to pending requirement changes pauses until G1 baselines them | `task update` refuses |
 | Gate and CR decisions and deployment approvals must match human decisions in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
+
+## Requirement history and release evidence
+
+- `baseline list`, `baseline show`, and `baseline diff` inspect approved snapshots;
+  `baseline edition BL-n` generates a standalone approved SRS from an integrity-verified snapshot.
+- `req report` generates a deterministic history of source documents, approved baselines, CRs,
+  revisions, historical imports, deployments, and current requirements. Use
+  `req report --out <path>` for another project-relative output.
+- A deployment record links to the baseline captured by the tracker. Never infer a baseline for
+  a release that predates this recording; it remains unlinked.
 
 ## Re-baselining after a change
 

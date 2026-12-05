@@ -6,6 +6,30 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ### Added
 
+- `validate` warns when the SRS header contains current approval-state wording; the SRS
+  template and intake/change guidance keep approval state in the tracker and baseline manifest.
+  Functional and quality-attribute requirements are grouped under area subheadings
+  (CR-007, REQ-032, REQ-035).
+- `req report [--out <path>]` generates a deterministic requirements history covering source
+  documents, initial and later approved baselines, included changes and their requirement
+  effects, historical CR imports, linked deployments, and the current area-grouped register
+  (CR-007, REQ-030).
+- `baseline edition BL-n` generates a standalone approved SRS from an integrity-verified
+  snapshot, including approval metadata, revision history, verbatim SRS content, and grouped
+  requirement appendix; `validate` warns about edition drift without rewriting it
+  (CR-007, REQ-031).
+- `baseline diff --format md` shows added, removed, and field-by-field changed requirements,
+  plus unified text diffs for changed snapshot artifacts; JSON remains the default
+  (CR-007, REQ-033).
+- `cr import` records pre-registry change requests as hash-verified historical entries with
+  explicit external-approval provenance and per-import human confirmation; these entries do not
+  authorize edits or enter approved baselines (CR-007, REQ-034).
+- Requirements support an optional subject area via `req add/update --area`; `req list --area`
+  filters case-insensitively, and area edits retain normal CR authorization and revision history
+  (CR-007, REQ-035).
+- Deployment requests now record the latest approved requirement baseline; `deploy list` and the
+  traceability matrix show the link. Existing deployments remain unlinked, and pending G1
+  requirement changes are reported without being treated as baselined (CR-007, REQ-029).
 - Add an ISO/IEC/IEEE 29148-aligned checklist for reviewing incomplete notes and expand the SRS
   template with document control, verification methods, and traceability (CR-005, REQ-019).
 - Intake now records cited findings and linked clarification questions before drafting the SRS,

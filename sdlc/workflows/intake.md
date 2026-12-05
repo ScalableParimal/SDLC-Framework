@@ -35,12 +35,17 @@ the approved SRS or changing the requirements register in intake.
 ## 3. Write the baseline
 
 - Write `docs/requirements/srs.md` from [`templates/srs.md`](../templates/srs.md).
+- Keep current approval or pending status out of the SRS header. Record status at submission
+  only in revision history; use `status` and the baseline manifest for approval decisions.
 - Use the cited notes and confirmed answers. Link accepted assumptions and unresolved
   non-blocking questions rather than filling gaps with invented details.
 - Give each functional and non-functional requirement a unique `REQ-xxx` ID, a MoSCoW
   priority, a traceable source, at least one observable acceptance criterion, and a
   verification method (test, inspection, analysis, or demonstration). Record why the
   requirement is needed when known. Given/When/Then is preferred for acceptance criteria.
+- Add an optional subject area when it helps organize the requirements. Use
+  `req add --area "<area>"` to set it and `req list --area "<area>"` to filter; requirements
+  without an area remain valid and appear under "General" in generated documents.
 - Register each requirement in the tracker, matching the SRS IDs:
 
   ```

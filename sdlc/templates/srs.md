@@ -8,6 +8,10 @@
 |---|---|---|---|---|
 | 0.1 | Draft | | | Initial draft |
 
+Do not put the current gate state (for example, approved or pending) in the document header.
+The revision history records the status at submission; use the tracker and baseline manifest
+for the current approval state.
+
 ### Approvals
 
 G1 is the formal approval of this SRS. Use the tracker to check the decision and its audit
@@ -35,10 +39,12 @@ Describe the product boundary, operating environment, and relationships to exist
 
 ## 6. Functional requirements
 
-Use a unique tracker ID for each requirement across both requirement tables. Cite the source
-and specify observable acceptance criteria (Given/When/Then is preferred). Choose a
-verification method: test, inspection, analysis, or demonstration.
+Use a unique tracker ID for each requirement across both requirement tables. Group requirements
+under area subheadings; use "General" when no area is assigned. Cite the source and specify
+observable acceptance criteria (Given/When/Then is preferred). Choose a verification method:
+test, inspection, analysis, or demonstration.
 
+### <Area>
 | ID | Requirement | Priority (MoSCoW) | Source | Acceptance criteria | Verification method |
 |---|---|---|---|---|---|
 | REQ-001 | | must | | | |
@@ -46,8 +52,10 @@ verification method: test, inspection, analysis, or demonstration.
 ## 7. Quality attributes / non-functional requirements
 
 Consider performance, security, availability, usability, accessibility, and compliance.
-Use measurable targets and specify the conditions under which they apply.
+Use measurable targets and specify the conditions under which they apply. Group requirements
+under area subheadings; use "General" when no area is assigned.
 
+### <Area>
 | ID | Quality attribute | Priority (MoSCoW) | Source | Measurable acceptance criteria | Verification method |
 |---|---|---|---|---|---|
 

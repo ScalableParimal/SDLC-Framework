@@ -461,3 +461,97 @@ existing standard-library unit suite and documentation tests, then the governanc
   Git history. Keep normal code review and protected-branch controls.
 - Exact file hashes make line-ending normalization and clear re-request errors essential across
   Windows and Linux.
+
+## 13. CR-007: Requirement history, release baselines and approved SRS editions
+
+This design extends the existing Python standard-library tracker and Markdown workflow. The
+tracker remains authoritative; reports and approved editions are deterministic generated
+artifacts. No external requirements service, database, or runtime dependency is introduced.
+The decisions below are proposed for G2 and trace to REQ-029–REQ-035 and [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md).
+
+### Context and lifecycle
+
+```mermaid
+flowchart LR
+  source[Initial requirement notes] --> srs[Working area-grouped SRS]
+  srs -->|human G1| baseline[Immutable baseline BL-n]
+  baseline --> edition[Generated approved SRS edition]
+  baseline --> report[Requirements history report]
+  baseline --> cr[Approved CRs and requirement revisions]
+  cr -->|human G1 re-approval| baseline
+  baseline -->|baseline ID recorded at deploy request| release[Deployment record and release]
+  registry[Requirement register with optional area] --> srs
+  registry --> edition
+  history[Audit history and deployment records] --> report
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Deployment baseline capture | Bind a new deployment record to the latest approved G1 baseline; report pending requirement/CR work and preserve legacy null baseline values | Existing Python CLI; deployment data in `.sdlc/project.json`; audit in `.sdlc/history.jsonl` | REQ-029 |
+| Requirement history report | Render initial and subsequent baselines, included CRs and requirement changes, historical imports, deployment links, and current register from read-only tracker inputs | Existing Python CLI; deterministic Markdown at `docs/requirements/requirements-history.md` | REQ-030 |
+| Approved SRS edition generator | Combine baseline metadata, revision history, the exact snapshotted SRS, and the snapshotted register appendix without modifying a source or snapshot | Existing Python CLI; generated `docs/requirements/approved/SRS-BL-<n>.md` | REQ-031 |
+| SRS document-control validation | Keep mutable approval state out of the working SRS header; validate and direct users to tracker status and manifests | Existing `validate`; SRS template and intake/change workflows | REQ-032 |
+| Readable baseline comparison | Keep existing JSON diff as default; render register changes and unified diffs of changed snapshot artifacts when Markdown is requested | Existing baseline diff command and Python standard library `difflib` | REQ-033 |
+| Historical CR importer | Import existing CR documents as `historical`, record their source/document hash and supplied historical context, and deny edit/baseline authority | Existing Python CLI; `.sdlc/change_requests.json` and append-only `.sdlc/history.jsonl` | REQ-034 |
+| Requirement area | Store an optional user-assigned subject area on a requirement and filter/group reports and SRS tables; absent values render as `General` | Optional `area` in `.sdlc/requirements.json`; `req add`, `req update`, and `req list` | REQ-035 |
+
+### Data model and compatibility
+
+| Record | CR-007 addition | Compatibility |
+|---|---|---|
+| Deployment | Optional approved `baseline_id` captured on request and repeated in audit | Existing deployments without the field remain readable and display no linked baseline; never infer or backdate one |
+| Requirement | Optional `area` string | Existing register rows remain valid and appear under `General` until explicitly assigned |
+| Historical CR | Status `historical`, document hash, requester, supplied historical decision date, linked requirement IDs, optional Git commit, and audit provenance that approval occurred outside the tracker | Does not count as a current approval, authorize `req add/update`, or enter a G1 manifest's approved-CR list |
+| Approved edition | Generated output based only on an integrity-verified baseline manifest and snapshot | Generation is repeatable; the source snapshot and working SRS are read-only |
+| History report | Generated output based on baseline snapshots, CR register, revision history, deployment records, and audit events | Read-only and deterministic; imported history is explicitly distinguished from tracker-approved decisions |
+
+The user selected optional explicit areas rather than inferred classifications. Applying areas to
+requirements that predate REQ-035 is deferred to a separate, approved CR; until then those
+requirements remain in `General`. For this repository, CR-001–CR-006 are imported only after
+the feature is implemented and its import plan is shown to the user. No historical approval is
+fabricated, and releases v1.1.0 and v1.2.0 remain unlinked to a baseline.
+
+### Interfaces and behavior
+
+```text
+python sdlc/tools/sdlc.py deploy request --env <environment> --version <version> --plan <path>
+python sdlc/tools/sdlc.py req report [--out docs/requirements/requirements-history.md]
+python sdlc/tools/sdlc.py baseline edition BL-001
+python sdlc/tools/sdlc.py baseline diff BL-001 BL-002 --format md
+python sdlc/tools/sdlc.py cr import CR-001 --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>]
+python sdlc/tools/sdlc.py req add --title "..." --area "Security testing" ...
+python sdlc/tools/sdlc.py req update REQ-xxx --cr CR-xxx --area "Security testing"
+python sdlc/tools/sdlc.py req list --area "Security testing"
+```
+
+- Deployment request reads the latest approved baseline from tracker state and stores the ID
+  with the deployment; it never creates or approves a baseline.
+- Reports and editions fail explicitly on inconsistent or tampered snapshots. Existing report
+  destinations are updated only by the explicit generation command; validation reports drift
+  without silently rewriting files.
+- The Markdown baseline diff adds unified content diffs for snapshotted text artifacts and
+  field-level register changes; JSON remains the default for automation compatibility.
+- The importer requires an existing CR Markdown document, refuses an already registered ID,
+  stores the document digest, and labels provenance as external/historical. Historical records
+  cannot satisfy change authorization or be included as approved changes in a new baseline.
+- `area` is optional, validated as non-blank when provided, and treated as ordinary requirement
+  data subject to the same approved-CR authorization and revision-history behavior as other
+  requirement fields.
+
+### Security, verification and design risks
+
+- The tracker and content-bound baselines remain the source of truth; reports and editions are
+  generated from repository files and local state without sending requirement content to a
+  third-party service.
+- Generated editions expose baseline approval metadata already present in the manifest; they
+  do not imply that the current working SRS or a historical import was approved by the tracker.
+- Tests use temporary repositories to verify deployment linkage, legacy null-baseline behavior,
+  deterministic report/edition output, snapshot tamper handling, artifact diffs, historical CR
+  non-authority, and optional area filtering/grouping. Existing CLI and documentation tests
+  remain required.
+- Main risks are source-history gaps for old releases, inconsistent or incomplete imported CR
+  metadata, and generated-file drift. The design addresses these by preserving null baseline
+  links, labelling imported records historical, hashing source documents, and validating
+  generated outputs without silently overwriting them.

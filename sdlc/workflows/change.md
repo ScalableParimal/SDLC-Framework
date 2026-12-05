@@ -24,10 +24,15 @@ Use this workflow for new features, or for changes to requirements that are alre
 4. **Update the baseline:**
    - Use `req add --id REQ-xxx --cr CR-xxx` or `req update REQ-xxx --cr CR-xxx` with the
      actual changes, then update the SRS. Use `--status removed` for retirement and
-     `--replace-acceptance` to replace acceptance criteria. `req history REQ-xxx` shows changes.
+     `--replace-acceptance` to replace acceptance criteria. Use `--area "<area>"` to set or
+     change a subject area under the same CR authorization rules. `req history REQ-xxx` shows changes.
+   - Do not put current approval or pending status in the SRS header. Record status at
+     submission in revision history and use the tracker/baseline manifest for decisions.
    - Update `architecture.md` and add an ADR if the design changes.
    - Identify affected delivery, test, and proposal artifacts without starting implementation
      planning. If planning is needed, do it only after the updated G1 is approved.
+   - A CR imported with `cr import` is historical traceability only; it never authorizes these
+     edits. Use a currently approved CR for requirement changes.
 5. **Re-approve.** Request G1 again with the revised SRS and related evidence. The tracker
    includes the registers and fully applied CR documents. Partially applied CRs prevent
    re-baselining. Linked tasks pause until the CR is baselined. After G1, re-request any affected

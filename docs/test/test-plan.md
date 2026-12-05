@@ -17,6 +17,12 @@ For this scope, every active must requirement needs evidence and traceability, a
 High or Critical defect may remain. Local verification does not imply a hosted CI run or a
 live stakeholder walkthrough.
 
+For CR-007, verify deployment-to-baseline links, deterministic requirement history reports,
+snapshot-based approved SRS editions, status-free SRS headers, readable baseline diffs, historical
+CR imports, and optional requirement areas through the framework regression and documentation
+tests. Review generated traceability and user-facing documentation before G4; local results do
+not imply hosted CI or a live stakeholder walkthrough.
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -87,3 +93,10 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-025 | `test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions` | CLI integration | Yes |
 | REQ-026 | Tagged v1.1.0 fixture read-only validation; README and workflow inspection; `test_docs.py` and `test_install.py` | Migration, installation, and inspection | Partial |
 | REQ-028 | `test_req_028_*`, `test_req_023_req_028_*`, and `test_req_024_req_028_*` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-029 | `test_req_029_deployment_records_latest_approved_baseline`; `test_req_029_deployment_warns_for_changes_pending_g1`; `test_req_029_legacy_deployment_without_baseline_is_warning_not_error` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-030 | `test_req_030_requirements_history_report_is_complete_deterministic_and_read_only`; `test_req_030_requirements_history_report_handles_project_without_baselines` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-031 | `test_req_031_approved_edition_uses_verified_snapshot_and_reports_drift` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-032 | `test_req_032_validate_warns_only_for_approval_status_in_srs_header` in `test_sdlc.py`; SRS template and workflow checks in `test_docs.py` | CLI integration and documentation | Yes |
+| REQ-033 | `test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-034 | `test_req_034_*` in `test_sdlc.py` | CLI integration | Yes |
+| REQ-035 | `test_req_035_areas_are_optional_cr_authorized_and_case_insensitive` in `test_sdlc.py`; SRS grouping check in `test_docs.py` | CLI integration and documentation | Yes |

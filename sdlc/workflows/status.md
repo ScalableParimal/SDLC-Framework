@@ -8,6 +8,10 @@
    - `trace --out docs/pm/traceability.md`
 
    Also read the last entries of `.sdlc/history.jsonl` and `git log --oneline -20` if git is available.
+   When the status request concerns requirement provenance, use
+   `python sdlc/tools/sdlc.py req report` and `python sdlc/tools/sdlc.py baseline list` as the
+   source for baseline, CR, and release history. Keep historical imports and releases without a
+   recorded baseline clearly labelled; do not infer tracker approvals.
 2. Ask what the user needs:
    - (a) a quick status
    - (b) a status report document

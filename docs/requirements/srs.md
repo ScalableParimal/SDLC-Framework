@@ -1,14 +1,39 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 0.7 · Status: Draft (CR-006 G1 re-baseline pending) · Source: `requirements/security-testing.md`
+Version: 0.8 · Source: `requirements/security-testing.md`
 
-## 1. Purpose and business goals
+## 1. Document control
+
+### Revision history
+
+| Version | Status at submission | Date | Author | Summary of changes |
+|---|---|---|---|---|
+| 0.8 | Submitted for G1 review | 2026-12-05 | ScalableParimal | Adds CR-007 requirements REQ-029–REQ-035; reorganizes requirements by subject area; removes approval status from the document header. |
+
+G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
+decision and its identity. Do not edit this document after approval to record approval metadata.
+This submitted revision includes CR-007 requirements in `change-pending` status; they become
+baselined only after G1 is approved.
+
+## 2. Purpose and business goals
 
 Add a reusable, interactive security-testing capability to help development teams find,
 triage, and report software security risks throughout the SDLC. The capability must provide
 useful automation without implying that automated scans prove software is secure.
 
-## 2. Scope
+## 3. References
+
+- [Initial security-testing requirements](../../requirements/security-testing.md)
+- [CR-001](changes/CR-001-optional-security-testing.md)
+- [CR-002](changes/CR-002-requirement-id-alignment.md)
+- [CR-003](changes/CR-003-framework-docs-currency.md)
+- [CR-004](changes/CR-004-github-project-management-sync.md)
+- [CR-005](changes/CR-005-requirement-lifecycle-governance.md)
+- [CR-006](changes/CR-006-exact-approval-hash.md)
+- [CR-007](changes/CR-007.md)
+- IEEE 29148 requirements-engineering guidance; alignment only, not certification.
+
+## 4. Scope and product perspective
 
 ### In scope
 
@@ -35,7 +60,7 @@ useful automation without implying that automated scans prove software is secure
 - A claim of security certification or proof that an application has no vulnerabilities.
 - GitHub Issues sync improvements, which are deferred until after this security capability.
 
-## 3. Stakeholders and users / personas
+## 5. Stakeholders and users / personas
 
 | Persona | Description | Key needs |
 |---|---|---|
@@ -43,7 +68,9 @@ useful automation without implying that automated scans prove software is secure
 | Security reviewer | Reviews risk and exceptions | Traceable findings, ASVS coverage, evidence, and limitations |
 | Project owner | Approves delivery decisions | Clear CI policy, security report, and release risk summary |
 
-## 4. Functional requirements
+## 6. Functional requirements
+
+### 6.1 Security testing
 
 | ID | Requirement | Priority | Source | Acceptance criteria |
 |---|---|---|---|---|
@@ -53,17 +80,37 @@ useful automation without implying that automated scans prove software is secure
 | REQ-004 | Limit DAST to authorized non-production targets | must | `requirements/security-testing.md#Confirmed scope` | Given DAST is enabled, when the target is not explicitly configured and authorized as non-production, then no network scan runs; when authorization is present, then only that target is scanned. |
 | REQ-005 | Produce security reports and SBOM | must | `requirements/security-testing.md#Confirmed scope` | Given applicable scans complete, when report generation succeeds, then SARIF and a human-readable Markdown report are produced, and a CycloneDX SBOM is produced when dependency inventory is available. |
 | REQ-006 | Report standards coverage and provenance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given findings and an ASVS profile, when the report is generated, then it records commit, scan time, scope, tool/ruleset versions, counts, severity, available CWE/CVSS references, remediation guidance, and evidence-based ASVS/WSTG coverage statuses without a certification claim. |
-| REQ-010 | Make security testing opt-in and advisory by default | must | `docs/requirements/changes/CR-001-optional-security-testing.md` | Given a project with security testing not enabled, when its normal SDLC workflow runs, then security scans are not run. Given an enabled scan with findings or scanner failure, when the normal SDLC progresses, then findings do not block progression by default and failures are marked incomplete, never passed. Given a project that explicitly enables enforcement and a check would block, when a human records a risk decision with owner, rationale, mitigation, and expiry, then the workflow records the decision and allows the human-authorized continuation. |
+
+### 6.2 Security policy and reporting
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
 | REQ-008 | Protect sensitive security data | must | `requirements/security-testing.md#Initial acceptance expectations` | Given a secret finding or sensitive scan evidence, when logs, SARIF, SBOM, or Markdown reports are generated, then secret values are redacted and the report does not disclose credentials. |
 | REQ-009 | Describe coverage boundaries and avoid false assurance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given any scan result, when users read the report or workflow summary, then skipped checks, limitations, and the need for human review are explicit; no clean result is presented as proof of security. |
+| REQ-010 | Make security testing opt-in and advisory by default | must | `docs/requirements/changes/CR-001-optional-security-testing.md` | Given a project with security testing not enabled, when its normal SDLC workflow runs, then security scans are not run. Given an enabled scan with findings or scanner failure, when the normal SDLC progresses, then findings do not block progression by default and failures are marked incomplete, never passed. Given a project that explicitly enables enforcement and a check would block, when a human records a risk decision with owner, rationale, mitigation, and expiry, then the workflow records the decision and allows the human-authorized continuation. |
+
+### 6.3 Framework documentation
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
 | REQ-011 | Keep the framework user guide complete | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given the framework README, when a user reads it, then the workflow command table lists every `/sdlc-*` command including `/sdlc-security`, a section explains optional security scanning and links to `security/README.md`, and the README links to `CHANGELOG.md`. |
 | REQ-012 | Detect user-guide drift automatically | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a prompt file `.github/prompts/<name>.prompt.md`, when the framework test suite runs locally or in the SDLC governance CI workflow, then the suite fails and names the command if `/<name>` has no row in the README command table, and passes when every prompt has a row. |
 | REQ-013 | Include docs in the definition of done | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a task that adds or changes a user-facing feature, when the implement workflow reaches review or done, then it requires the README and `CHANGELOG.md` to be updated (or records why no update is needed), and the review workflow checks this before recommending release. |
+
+### 6.4 GitHub project management
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
 | REQ-014 | Track delivery milestones in the tracker | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given a delivery plan, when the AI runs `milestone add --id M6 --title <t> [--due <date>]` and `task add\|update --milestone M6`, then the tracker stores the milestone and the assignment, `milestone list` shows each milestone with task counts by status, and `validate` errors on a task that references an unknown milestone. |
 | REQ-015 | Create an Epic, Feature and Task issue hierarchy on GitHub | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given milestones, requirements and tasks in the tracker, when `issues sync` runs, then it creates or updates one Epic issue per milestone, one Feature issue per active requirement and one issue per task, links each task as a GitHub sub-issue of its first requirement's Feature (or of its milestone's Epic if it has no requirement) and each Feature under the Epic of the milestone of its earliest task, and a second run with no tracker change reports all issues unchanged. |
 | REQ-016 | Apply standard type and priority labels and GitHub milestones | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given synced issues, when a project manager filters on GitHub, then every issue has the `sdlc` label plus exactly one `type:` label (epic, feature, task, bug, test, doc, chore or deploy), Features and their tasks have a `priority:` label from the requirement priority, and Features and tasks are assigned to the GitHub milestone matching their tracker milestone; bugs registered by `/sdlc-fix` appear as `type:bug`. |
 | REQ-017 | Sync issues to a GitHub Project board | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given `issues sync --project <owner>/<number>` (or a `project` setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear `gh auth refresh -s project` instruction when the token lacks the project scope. |
 | REQ-018 | Keep project management sync safe, one-way and documented (non-functional) | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, `--dry-run` lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated `gh`, and the README, status and plan workflows explain the project manager view. |
+
+### 6.5 Requirements lifecycle and change management
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
 | REQ-019 | Generate an IEEE 29148-aligned SRS from incomplete notes | must | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given a repository with only incomplete requirement notes, when `/sdlc-intake` runs, then it records a requirements analysis that checks the notes against a completeness checklist (purpose, scope, stakeholders, functions, quality attributes, interfaces, data, constraints, assumptions, verification) and the IEEE 29148 requirement characteristics, logs every gap as a question with a recommended default, and writes the SRS from a template that contains document control (version, status, revision history, approvals), references, product perspective, interface and quality-attribute sections, a verification method per requirement, and traceability. |
 | REQ-020 | Check requirement quality | should | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given a requirement whose title or acceptance criteria contain a vague term (for example fast, user-friendly, etc., TBD, as appropriate, and/or), when `validate` runs, then it warns and names the requirement and the term; `req add`/`req update` accept optional `--rationale` and `--verification` (test, inspection, analysis, demonstration) and store them. |
 | REQ-021 | Generate a Project Proposal consistent with the SRS | should | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given an approved G1 baseline, when the proposal workflow runs, then it writes `docs/business/proposal.md` from a template covering scope, proposed solution, architecture, technology, deliverables, timeline, effort, risks, assumptions and estimated cost (marked `[Input needed]` when not provided), marked preliminary until G2/G3 and refreshed after them; and `validate` warns when the proposal references an unknown or removed REQ ID or omits an active *must* requirement. |
@@ -72,10 +119,26 @@ useful automation without implying that automated scans prove software is secure
 | REQ-024 | Approve changes before they are applied | must | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given an approved G1 baseline, when `req add` or `req update` runs without `--cr` naming an approved CR, then it is refused. `cr add` registers a CR with requester, reason and affected REQ IDs; `cr impact` lists affected requirements, tasks (by status), tests, ADRs and documents that mention the REQ IDs, and deployments; `cr approve` and `cr reject` are human-only with interactive confirmation and are audited by `validate`; when G1 is approved again, approved CRs become `baselined` and are listed in the baseline manifest. |
 | REQ-025 | Keep requirement revision history | must | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given a requirement is added, changed or removed, then the tracker increments its revision, stores the old and new value of every changed field with the CR ID and time, and `req history REQ-xxx` shows the full history; `history.jsonl` records the same values. |
 | REQ-026 | Document the requirement lifecycle and keep existing projects working | must | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md` | Given the framework README and workflows, when a user reads them, then they describe notes-to-SRS intake, the proposal, the G1 approval rule, the CR approval flow, baselines and revision history, and `CHANGELOG.md` lists the changes; given a project created with v1.1.0, when the new version runs `status` and `validate`, then it reports no new errors. |
-| REQ-027 | Record the named approver on every approval (superseded by REQ-028; retained for history) | removed | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md`; superseded by `docs/requirements/changes/CR-006-exact-approval-hash.md` | Retired by approved CR-006 because its identifier was already baselined with an incompatible SRS-table acceptance criterion. The replacement is REQ-028. |
 | REQ-028 | Record the named approver without changing approved artifacts | must | `docs/requirements/changes/CR-006-exact-approval-hash.md` | Given a gate, change-request or deployment approval or rejection, when a human runs it, then `--by "<ApproverName>"` is required and must not be blank, and the approver name and time are stored in the tracker and `history.jsonl`. Given an approved G1 baseline or CR, then the approver name and time appear in the baseline manifest and the CR record. G1 approval must not modify the SRS or any other reviewed artifact after approval. No approver register or allow-list is introduced; approvals stay human-only and interactive. Given an approval record without an approver name, when `validate` runs, then it reports an error naming the gate, CR or deployment. |
+| REQ-029 | Link each release to its approved requirement baseline | must | `docs/requirements/changes/CR-007.md` | Given at least one approved baseline, when `deploy request` runs, then the deployment and its `history.jsonl` event record the latest approved baseline ID, and `deploy list` and the traceability matrix show it. Given a requirement is `change-pending` or an approved CR is not yet baselined, `deploy request` warns and names them. Given no baseline exists (legacy project), the deployment records no baseline and `validate` warns rather than errors. |
+| REQ-030 | Generate a requirements history report | must | `docs/requirements/changes/CR-007.md` | Given tracker state, when `req report [--out <path>]` runs (default `docs/requirements/requirements-history.md`), then it writes a Markdown report without changing tracker state that lists source documents; the first baseline as the initial approved requirement set; each later baseline with approver and time; CRs included in each baseline with requester, approver, decision time and requirements added, changed and removed; imported historical CRs labelled as approved outside the tracker; deployments that recorded each baseline; and the current requirement set with status. The same tracker state produces byte-identical output. |
+| REQ-031 | Generate an approved SRS edition from a baseline | must | `docs/requirements/changes/CR-007.md` | Given an approved baseline BL-n, when `baseline edition BL-n` runs, then it writes `docs/requirements/approved/SRS-BL-n.md` with a document-control block from the baseline manifest (baseline ID, approver, approval time, manifest hash, included CRs); revision history built from baselines and CRs up to BL-n; snapshotted SRS content verbatim; and an appendix of the baseline requirement register grouped by area, with removed or superseded requirements separately. It never modifies the snapshot or working SRS. `validate` warns when an existing edition differs from regeneration output. |
+| REQ-032 | Keep approval status out of the working SRS | should | `docs/requirements/changes/CR-007.md` | The SRS template header records no approval or pending-approval status; revision history records only status at submission. Intake and change workflows instruct authors not to write approval status into the SRS. Given `docs/requirements/srs.md` text before its first `## ` heading contains `approved`, `pending`, or `baselined` (case-insensitive), when `validate` runs, then it warns and points to status, the baseline manifest, or an approved edition. |
+| REQ-033 | Show readable baseline differences | should | `docs/requirements/changes/CR-007.md` | Given two baselines, when `baseline diff BL-a BL-b --format md` runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON. |
+| REQ-034 | Import change history from before the CR registry existed | must | `docs/requirements/changes/CR-007.md` | Given a CR document under `docs/requirements/changes/` not present in the registry, when `cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>]` runs, then the tracker records it with status `historical`, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in `cr list` and the history report, and are not treated as unaudited approvals by `validate`. Import is refused for a CR already registered or without a document. |
+| REQ-035 | Organise requirements by subject area | should | `docs/requirements/changes/CR-007.md` | `req add` and `req update` accept an optional `--area <name>`, subject to the same CR rules as other fields, and `req list --area <name>` filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new `validate` errors. |
 
-## 5. Non-functional requirements
+The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
+requirements REQ-029 to REQ-035 are included in this submitted revision and remain
+`change-pending` until G1 approval.
+
+### Retired requirement
+
+| ID | Requirement | Status | Source | History |
+|---|---|---|---|---|
+| REQ-027 | Record the named approver on every approval (superseded by REQ-028; retained for history) | removed | `docs/requirements/changes/CR-005-requirement-lifecycle-governance.md`; superseded by `docs/requirements/changes/CR-006-exact-approval-hash.md` | Retired by approved CR-006 because its identifier was already baselined with an incompatible SRS-table acceptance criterion. The replacement is REQ-028. |
+
+## 7. Non-functional requirements
 
 | ID | Category | Measurable target | Priority | Verification |
 |---|---|---|---|---|
@@ -85,7 +148,7 @@ useful automation without implying that automated scans prove software is secure
 | NFR-004 | Interoperability | SARIF parses as SARIF 2.1.0; SBOM validates as CycloneDX | must | Run schema validators in tests/CI |
 | NFR-005 | Honest reporting | Unavailable, skipped, and non-applicable checks are distinguishable from passed checks | must | Report fixture tests |
 
-## 6. Constraints
+## 8. Constraints
 
 - Use the framework's existing Python tracker, Copilot workflows, and GitHub Actions patterns.
 - Do not deploy or perform production scans as part of this feature.
@@ -93,20 +156,20 @@ useful automation without implying that automated scans prove software is secure
 - Scanner choices, licensing, and hosted-service dependencies remain to be decided in design.
 - ASVS Level 2 is a reporting and test-planning target, not a certification.
 
-## 7. External interfaces and integrations
+## 9. External interfaces and integrations
 
 - GitHub Actions and SARIF-compatible code scanning/report upload.
 - Scanner tools and advisory sources, to be selected at design.
 - CycloneDX SBOM format and OWASP ASVS/WSTG references.
 
-## 8. Data requirements (entities, retention, privacy)
+## 10. Data requirements (entities, retention, privacy)
 
 Security findings need stable identifiers, severity, available CWE/CVSS data, tool provenance,
 evidence references, remediation, disposition, exception owner, and exception expiry. Reports,
 SARIF, and SBOMs must not include raw secrets. Artifact retention and access controls are open
 questions.
 
-## 9. Assumptions and dependencies
+## 11. Assumptions and dependencies
 
 - The first implementation covers Python, JavaScript/TypeScript (including React and jQuery),
   and .NET, as selected by the user.
@@ -130,11 +193,15 @@ questions.
   `--by "<ApproverName>"`; approver and time are recorded in baseline manifests and CR records.
   No approver register is added. Gap analysis:
   [gap-analysis-requirements-lifecycle.md](../review/gap-analysis-requirements-lifecycle.md).
+- [CR-007](changes/CR-007.md) adds REQ-029 to REQ-035 for release-to-baseline traceability,
+  a requirements history report, generated approved SRS editions, status-free SRS headers,
+  readable baseline diffs, historical CR imports, and requirement subject areas. These
+  requirements are submitted for G1 approval and are not yet baselined.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).
 
-## 10. Glossary
+## 12. Glossary
 
 - **SAST:** Static Application Security Testing.
 - **SCA:** Software Composition Analysis.

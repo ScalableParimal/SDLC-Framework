@@ -342,5 +342,411 @@
       "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
     ],
     "created_at": "2026-12-04T12:39:16+00:00"
+  },
+  {
+    "id": "REQ-029",
+    "title": "Link each release to its approved requirement baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given at least one approved baseline, when deploy request runs, then the deployment and its history.jsonl event record the latest approved baseline ID, and deploy list and the traceability matrix show it. Given a requirement is change-pending or an approved CR is not yet baselined, deploy request warns and names them. Given no baseline exists (legacy project), the deployment records no baseline and validate warns rather than errors."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Identify the exact approved requirements implemented by each release.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given at least one approved baseline, when deploy request runs, then the deployment and its history.jsonl event record the latest approved baseline ID, and deploy list and the traceability matrix show it. Given a requirement is change-pending or an approved CR is not yet baselined, deploy request warns and names them. Given no baseline exists (legacy project), the deployment records no baseline and validate warns rather than errors."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Identify the exact approved requirements implemented by each release."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Link each release to its approved requirement baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-030",
+    "title": "Generate a requirements history report",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given tracker state, when req report [--out <path>] runs (default docs/requirements/requirements-history.md), then it writes a Markdown report without changing tracker state that lists source documents; the first baseline as the initial approved requirement set; each later baseline with approver and time; CRs included in each baseline with requester, approver, decision time and requirements added, changed and removed; imported historical CRs labelled as approved outside the tracker; deployments that recorded each baseline; and the current requirement set with status. The same tracker state produces byte-identical output."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Bring baseline, CR, requirement revision and release history together in a deterministic report.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given tracker state, when req report [--out <path>] runs (default docs/requirements/requirements-history.md), then it writes a Markdown report without changing tracker state that lists source documents; the first baseline as the initial approved requirement set; each later baseline with approver and time; CRs included in each baseline with requester, approver, decision time and requirements added, changed and removed; imported historical CRs labelled as approved outside the tracker; deployments that recorded each baseline; and the current requirement set with status. The same tracker state produces byte-identical output."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Bring baseline, CR, requirement revision and release history together in a deterministic report."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate a requirements history report"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-031",
+    "title": "Generate an approved SRS edition from a baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given an approved baseline BL-n, when baseline edition BL-n runs, then it writes docs/requirements/approved/SRS-BL-n.md with a document-control block from the baseline manifest (baseline ID, approver, approval time, manifest hash, included CRs); revision history built from baselines and CRs up to BL-n; snapshotted SRS content verbatim; and an appendix of the baseline requirement register grouped by area, with removed or superseded requirements separately. It never modifies the snapshot or working SRS. validate warns when an existing edition differs from regeneration output."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Provide a standalone, auditable SRS edition while preserving immutable snapshots and the working SRS.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given an approved baseline BL-n, when baseline edition BL-n runs, then it writes docs/requirements/approved/SRS-BL-n.md with a document-control block from the baseline manifest (baseline ID, approver, approval time, manifest hash, included CRs); revision history built from baselines and CRs up to BL-n; snapshotted SRS content verbatim; and an appendix of the baseline requirement register grouped by area, with removed or superseded requirements separately. It never modifies the snapshot or working SRS. validate warns when an existing edition differs from regeneration output."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Provide a standalone, auditable SRS edition while preserving immutable snapshots and the working SRS."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate an approved SRS edition from a baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-032",
+    "title": "Keep approval status out of the working SRS",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "The SRS template header records no approval or pending-approval status; revision history records only status at submission. Intake and change workflows instruct authors not to write approval status into the SRS. Given docs/requirements/srs.md text before its first ## heading contains approved, pending, or baselined (case-insensitive), when validate runs, then it warns and points to status, the baseline manifest, or an approved edition."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Avoid stale approval state and preserve exact content hashes by keeping approval metadata outside the reviewed SRS.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The SRS template header records no approval or pending-approval status; revision history records only status at submission. Intake and change workflows instruct authors not to write approval status into the SRS. Given docs/requirements/srs.md text before its first ## heading contains approved, pending, or baselined (case-insensitive), when validate runs, then it warns and points to status, the baseline manifest, or an approved edition."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Avoid stale approval state and preserve exact content hashes by keeping approval metadata outside the reviewed SRS."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Keep approval status out of the working SRS"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-033",
+    "title": "Show readable baseline differences",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given two baselines, when baseline diff BL-a BL-b --format md runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Make requirement and artifact differences usable in human review while retaining the existing JSON interface.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given two baselines, when baseline diff BL-a BL-b --format md runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make requirement and artifact differences usable in human review while retaining the existing JSON interface."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Show readable baseline differences"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-034",
+    "title": "Import change history from before the CR registry existed",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given a CR document under docs/requirements/changes/ not present in the registry, when cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>] runs, then the tracker records it with status historical, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in cr list and the history report, and are not treated as unaudited approvals by validate. Import is refused for a CR already registered or without a document."
+    ],
+    "created_at": "2026-12-05T03:55:44+00:00",
+    "rationale": "Make older projects auditable without falsely granting historical approvals the authority of current tracker decisions.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:44+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given a CR document under docs/requirements/changes/ not present in the registry, when cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>] runs, then the tracker records it with status historical, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in cr list and the history report, and are not treated as unaudited approvals by validate. Import is refused for a CR already registered or without a document."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make older projects auditable without falsely granting historical approvals the authority of current tracker decisions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Import change history from before the CR registry existed"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "REQ-035",
+    "title": "Organise requirements by subject area",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "req add and req update accept an optional --area <name>, subject to the same CR rules as other fields, and req list --area <name> filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new validate errors."
+    ],
+    "created_at": "2026-12-05T03:55:44+00:00",
+    "rationale": "Make requirement sets and generated SRS editions easier to navigate by project domain.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:44+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "req add and req update accept an optional --area <name>, subject to the same CR rules as other fields, and req list --area <name> filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new validate errors."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make requirement sets and generated SRS editions easier to navigate by project domain."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Organise requirements by subject area"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ]
   }
 ]
