@@ -1570,5 +1570,23 @@
     "created_at": "2026-12-05T04:09:19+00:00",
     "updated_at": "2026-12-05T09:05:20+00:00",
     "issue": 114
+  },
+  {
+    "id": "T-071",
+    "title": "BUG-007 Make report path test portable",
+    "type": "bug",
+    "status": "review",
+    "requirements": [
+      "REQ-030"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "GitHub Actions run 47529143426 failed on Linux because the REQ-030 traversal test hard-coded a Windows separator. Changed the test to build the parent path with pathlib.Path. Verified locally: python -m unittest discover -s sdlc\\tools (149 passed), python sdlc\\tools\\test_docs.py (4 passed), sdlc validate (exit 0 with expected D-001/D-002 warnings), and git diff --check clean. Hosted retry pending."
+    ],
+    "notes": [],
+    "created_at": "2026-12-05T14:13:45+00:00",
+    "updated_at": "2026-12-05T14:14:46+00:00"
   }
 ]

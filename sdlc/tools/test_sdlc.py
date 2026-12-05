@@ -480,7 +480,7 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("No approved requirement baseline is recorded", report)
         self.assertIn("requirements/spec.md", report)
         self.assertIn("## Current requirement set\n\n_None._", report)
-        self.assertEqual(self.run_cli("req", "report", "--out", "..\\outside.md"), 2)
+        self.assertEqual(self.run_cli("req", "report", "--out", str(Path("..") / "outside.md")), 2)
         self.assertIn("project-relative path without parent traversal", self.err)
         state_dir = self.root / ".sdlc"
         state_before = {
