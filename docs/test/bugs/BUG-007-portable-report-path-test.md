@@ -30,4 +30,6 @@ traversal on POSIX systems.
 Use `str(Path("..") / "outside.md")` to construct the path with the host platform's separator.
 The existing REQ-030 regression test checks the same traversal behavior on Windows and Linux;
 `python -m unittest discover -s sdlc\tools` passed all 149 tests locally, and
-`python sdlc\tools\test_docs.py` passed all 4 documentation tests. The hosted CI retry is pending.
+`python sdlc\tools\test_docs.py` passed all 4 documentation tests. Hosted governance CI run
+[47529676410](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47529676410)
+passed on commit `2206e4868de5650798252b963d838f8174a6e69d`.
