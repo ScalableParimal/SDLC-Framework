@@ -67,6 +67,29 @@ the GitHub CLI (`gh`) for Issues sync.
 
 Run `python sdlc/tools/sdlc.py status` at any time to see where you are and what comes next.
 
+For a targeted workflow walkthrough, create an isolated synthetic project without building a
+temporary product:
+
+```
+python sdlc/tools/sdlc.py sample create --dir C:\path\to\empty-sample --phase design
+```
+
+Supported phases are `intake`, `design`, `plan`, `implement`, `test`, and `review`. The command
+accepts a new directory or an empty existing directory, and refuses destinations inside an
+existing SDLC project or the framework repository. Its fixture gate decisions are synthetic,
+not human approvals. In the generated project, `status` and `validate` label those decisions
+explicitly and validation checks their synthetic audit records.
+
+### Risk-based verification for framework changes
+
+Use the highest verification tier triggered by a change: T1 automated checks when assistant
+instructions are unchanged, T2 targeted walkthroughs when they change, and T3 full walkthroughs
+when a phase or gate is added, removed, or reordered; approval semantics change; or the owner
+elects one. Record the tier, rationale, and evidence in the change request and test/review
+artifacts. Do not select a lower tier than required unless the owner explicitly records risk
+acceptance. See the
+[verification-tier policy](sdlc/core/verification-tiers.md).
+
 ## Workflows (Copilot slash commands)
 
 <!-- sdlc-framework:command-table (sdlc/tools/test_docs.py checks every .github/prompts file has a row) -->
@@ -109,6 +132,7 @@ evidence, not a security certification.
 
 ```
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
+python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated walkthrough fixture
 python sdlc/tools/sdlc.py status                            # phase, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
@@ -195,6 +219,8 @@ the board reflects tracker status and evidence, but is not a replacement for the
   - a gate or deployment was approved by editing `.sdlc/*.json` instead of a recorded human decision
   - a task is marked done without evidence
   - a must-have requirement has no task
+  `validate` also warns when a newly registered CR is missing its Verification tier section.
+  Earlier CRs and historical imports are not subject to this warning.
 - **Security workflow.** [.github/workflows/security-scan.yml](.github/workflows/security-scan.yml)
   runs only on manual dispatch, and only when the profile is enabled. See
   [Optional security scanning](#optional-security-scanning).

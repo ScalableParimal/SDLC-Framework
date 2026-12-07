@@ -1589,5 +1589,127 @@
     "notes": [],
     "created_at": "2026-12-05T14:13:45+00:00",
     "updated_at": "2026-12-05T14:22:09+00:00"
+  },
+  {
+    "id": "T-072",
+    "title": "Define verification tiers and update workflow/templates",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-036"
+    ],
+    "depends_on": [],
+    "milestone": "M17",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 4 passed; python sdlc/tools/sdlc.py validate: exit 0 with two known legacy baseline warnings; git diff --check: clean. T-072 adds the tier policy and aligns workflows/templates; README, CHANGELOG, and release-facing docs are in T-077 because no CLI behavior is introduced here."
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:52+00:00",
+    "updated_at": "2026-12-07T08:30:06+00:00"
+  },
+  {
+    "id": "T-073",
+    "title": "Warn when new CRs lack a verification tier",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-036"
+    ],
+    "depends_on": [
+      "T-072"
+    ],
+    "milestone": "M17",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 67 passed; focused REQ-036 tests: 2 passed; python sdlc/tools/test_docs.py: 4 passed; python sdlc/tools/sdlc.py validate: exit 0 with two known legacy baseline warnings; git diff --check: clean. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:52+00:00",
+    "updated_at": "2026-12-07T08:39:51+00:00"
+  },
+  {
+    "id": "T-074",
+    "title": "Generate isolated sample projects at requested phases",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-037"
+    ],
+    "depends_on": [
+      "T-072"
+    ],
+    "milestone": "M18",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 72 passed; python sdlc/tools/test_docs.py: 4 passed; python sdlc/tools/sdlc.py validate: exit 0 with two legacy deployment-baseline warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py and git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:52+00:00",
+    "updated_at": "2026-12-07T08:55:51+00:00"
+  },
+  {
+    "id": "T-075",
+    "title": "Mark synthetic gate state in status and validate",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-037"
+    ],
+    "depends_on": [
+      "T-074"
+    ],
+    "milestone": "M18",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 74 passed; python sdlc/tools/test_docs.py: 4 passed; python sdlc/tools/sdlc.py validate: exit 0 with two existing legacy deployment-baseline warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py and git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:53+00:00",
+    "updated_at": "2026-12-07T09:00:28+00:00"
+  },
+  {
+    "id": "T-076",
+    "title": "Test verification tiers and sample-project safeguards",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-036",
+      "REQ-037"
+    ],
+    "depends_on": [
+      "T-073",
+      "T-075"
+    ],
+    "milestone": "M19",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 74 passed; python sdlc/tools/test_docs.py: 6 passed; python sdlc/tools/sdlc.py validate: exit 0 with two existing legacy deployment-baseline warnings; T2 temporary-sample walkthrough exercised change-tier recording and test/review fixtures, stopped before human CR approval and G4; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py sdlc/tools/test_docs.py and git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:53+00:00",
+    "updated_at": "2026-12-07T09:07:20+00:00"
+  },
+  {
+    "id": "T-077",
+    "title": "Update user docs and release evidence for CR-008",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-036",
+      "REQ-037"
+    ],
+    "depends_on": [
+      "T-076"
+    ],
+    "milestone": "M19",
+    "estimate": "1d",
+    "evidence": [
+      "T-077 docs updated: test plan/report, review, release notes/deployment plan, proposal, README, CHANGELOG; approved CR-008 left unchanged. python sdlc/tools/test_docs.py: 6 passed. python sdlc/tools/sdlc.py validate: exit 0, only legacy D-001/D-002 baseline warnings. git diff --check: clean. Prior CR-008 tracker suite: 74 passed. Temporary T2 design/test/review samples exercised; stopped before CR approval/G4, no real approvals. Hosted governance CI and CR-007 T2 evidence remain outstanding.",
+      "User accepted T-077. python sdlc/tools/test_docs.py: 6 passed. python sdlc/tools/sdlc.py validate: exit 0, only legacy D-001/D-002 baseline warnings. git diff --check: clean. Prior CR-008 tracker suite: 74 passed. Temporary T2 design/test/review samples exercised; stopped before CR approval/G4, no real approvals. Hosted governance CI and CR-007 T2 evidence remain outstanding."
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T08:19:53+00:00",
+    "updated_at": "2026-12-07T09:13:51+00:00"
   }
 ]

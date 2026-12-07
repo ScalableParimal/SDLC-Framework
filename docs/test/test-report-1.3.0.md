@@ -37,3 +37,56 @@ were not run; this local report does not imply either. Complete those checks bef
 
 This report is evidence for review only. It is not G4 approval and does not authorize publishing
 or deployment.
+
+## CR-008 verification supplement - 2026-12-07
+
+**Required tier: T2 targeted walkthrough.** The change modifies assistant-facing workflows. The
+approved design keeps human gate approval semantics unchanged; synthetic decisions are restricted
+to isolated fixture projects and are explicitly labelled and audited. The local walkthrough
+portion is complete; hosted governance CI remains outstanding.
+
+Focused local evidence for CR-008:
+
+| Check | Result |
+|---|---|
+| `python -m unittest discover -s sdlc/tools -p test_sdlc.py -v` | 74 passed |
+| `python sdlc/tools/test_docs.py` | 6 passed |
+| `python sdlc/tools/sdlc.py validate` | Exit 0; only the existing unlinked-baseline warnings for D-001 and D-002 |
+| `python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py sdlc/tools/test_docs.py` | Passed |
+| `git diff --check` | Passed |
+
+The targeted walkthrough used temporary sample projects at design, test, and review. In the
+design sample, a proposed CR recorded T2 rationale/evidence, `cr impact` was exercised, and
+validation found no missing-tier warning; the walkthrough stopped before CR approval. The test
+sample recorded tiered test-plan/report evidence and exercised `status` and `validate`. The review
+sample recorded the same tier evidence, documented a No-go while hosted CI and CR-007 evidence
+remain outstanding, and stopped before requesting G4. Fixture gate labels were explicitly
+synthetic. No real project or human approval was used.
+
+This supplement does not combine the focused CR-008 counts with the earlier 149-test CR-007 run.
+Hosted governance CI has not been run on a reviewed commit. The CR-008 walkthrough does not
+substitute for CR-007 evidence; see the separate CR-007 supplement below. The required hosted CI
+result remains outstanding. This supplement is not G4 approval.
+
+## CR-007 verification supplement - 2026-12-07
+
+The release review classifies CR-007's assistant-facing workflow changes as T2. The local
+targeted walkthrough used isolated sample projects; no product implementation or human decision
+was simulated:
+
+- Intake sample: checked `status` and `validate`, then stopped before G1.
+- Change sample: registered and impact-assessed a synthetic CR, recorded its T2 rationale,
+  validated the tier declaration, and stopped before CR approval or requirement edits.
+- History/status sample: `baseline list` reported no snapshots; `req report` generated a sample
+  history without inventing a baseline. No approved SRS edition was generated because the fixture
+  has no approved snapshot.
+- Release/review: read the real project's baseline and deployment lists (BL-001 and BL-002;
+  D-001 and D-002 remain unlinked), and checked that a review-phase fixture leaves G4
+  `not-requested`. No deployment request, approval, or execution was performed.
+
+The original CR-007 local run remains recorded separately as 149 passing tests. A subsequent
+current-worktree run, `python -m unittest discover -s sdlc/tools -v`, passed 160 tests; this
+includes CR-008 tests and is not added to the historical 149 count. The targeted walkthrough is
+recorded locally, but hosted governance CI on the reviewed commit remains outstanding. T2 includes
+the T1 evidence, so CR-007's verification tier is not complete until that CI result is available.
+This supplement is not G4 approval.

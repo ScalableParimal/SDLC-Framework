@@ -1,11 +1,11 @@
-# Project Proposal — Requirement Lifecycle Governance
+# Project Proposal — Agentic SDLC Framework
 
 | Document control | Value |
 |---|---|
-| Status | G1, G2, and G3 approved for CR-007; implementation in progress |
-| Version | 0.4 |
-| Date | 2026-12-05 |
-| Source baseline | BL-001; CR-007 requirements and G2-approved ADR-006 |
+| Status | CR-007 and CR-008 implementation in progress; G1, G2, and CR-008 G3 approved |
+| Version | 0.5 |
+| Date | 2026-12-07 |
+| Source baseline | BL-002; CR-007 and CR-008 requirements and design baselined |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -14,9 +14,10 @@ Extend the existing Agentic SDLC Framework so teams can identify the initial and
 requirements, see the change requests applied between baselines, and obtain a complete standalone
 SRS edition tied to the release that implemented it. CR-007 adds release-to-baseline links,
 deterministic history reports, approved SRS editions, readable baseline diffs, explicitly
-historical imports for older CRs, and optional requirement areas. The implementation extends the
-current tracker and workflows rather than introducing a new agent, external requirements service,
-or database.
+historical imports for older CRs, and optional requirement areas. CR-008 adds risk-based
+verification tiers and a reusable synthetic sample project, replacing the expectation that every
+framework change needs a full temporary product walkthrough. Both changes extend the current
+tracker and workflows rather than introducing an external requirements service or runtime.
 
 ## 2. Business need and objectives
 
@@ -38,6 +39,9 @@ Success means:
 - a generated SRS edition contains the exact approved SRS and register snapshot plus approval
   metadata, while the working SRS remains immutable after approval;
 - proposals remain consistent with the approved SRS and do not invent estimates or costs.
+- verification effort is proportionate to change risk, with targeted workflow walkthroughs
+  starting from a reusable sample project and full walkthroughs reserved for major lifecycle
+  changes or owner choice.
 
 ## 3. Scope
 
@@ -53,17 +57,22 @@ Success means:
 - Implement CR-007: deployment baseline capture, a deterministic requirement-history report,
   generated approved SRS editions, status-free SRS headers, Markdown baseline diffs, historical
   CR imports, and optional requirement areas.
+- Implement CR-008 under its approved G1/G2/G3 scope: define verification tiers; record the selected
+  tier and evidence in CR, test, and review artifacts; validate tier declarations for new CRs;
+  and generate isolated synthetic sample projects for targeted walkthroughs.
 - Retain the existing security-testing and GitHub project-management capabilities; this proposal
   does not redesign them.
 
-Traceability for this change: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
+Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
+Traceability for CR-008: REQ-036 and REQ-037.
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
-REQ-031, and REQ-034. Should-priority requirements are REQ-020, REQ-021, REQ-032, REQ-033, and
-REQ-035. See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
+REQ-031, REQ-034, and REQ-036. Should-priority requirements are REQ-020, REQ-021, REQ-032,
+REQ-033, REQ-035, and REQ-037. See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
-[CR-007](../requirements/changes/CR-007.md) for requirement evolution and decisions.
+[CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md)
+for requirement evolution and decisions.
 
 ### Out of scope
 
@@ -84,6 +93,13 @@ components: deployment baseline capture; history-report and approved-edition gen
 SRS document-control validation; readable baseline comparison; a historical CR importer; and
 optional requirement-area support. Reports and editions are deterministic, read-only views of
 tracker records and integrity-verified snapshots.
+
+The CR-008 architecture and [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md)
+define a risk-based evidence policy and a `sample create` command. The sample generator is
+confined to an empty directory outside existing SDLC projects and labels fixture decisions as
+synthetic; it cannot approve gates in a real project. G1 BL-002, G2, and the revised G3 plan are
+approved in the tracker; implementation and release readiness remain subject to task evidence,
+human G4, and separate deployment approval.
 
 At G1 request, the tracker hashes each reviewed file using SHA-256 after line-ending
 normalization. Approval verifies that those files still match, then snapshots the exact files
@@ -108,20 +124,25 @@ Actions. No additional runtime dependency is proposed.
 5. Historical CR import that records external approval provenance without granting authority.
 6. Optional requirement areas, SRS document-control validation, and area-grouped templates.
 7. Focused migration, regression, documentation, traceability, and governance tests.
+8. Risk-based verification tiers, with rationale and evidence recorded in change, test, and
+   review artifacts.
+9. A reusable synthetic sample project for phase-scoped walkthroughs, with isolation and
+   synthetic-approval safeguards.
 
-## 6. Proposed delivery plan
+## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | v1.3.0, subject to G4 readiness and deployment approval |
-| Schedule and target dates | Three one-week iterations as approved at G3; approval-based, no fixed calendar date |
-| Effort | 14.5 provisional person-days across 10 tasks; excludes approval/review wait time |
+| Target release | v1.3.0, including CR-008, subject to G3/G4 readiness and deployment approval |
+| Schedule and target dates | Three one-week iterations; approval-based, no fixed calendar date |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks. CR-008: 8.5 provisional person-days across six tasks; excludes approval/review wait time. |
 | Team and roles | Product owner/final approver: ScalableParimal; AI assistant supports implementation, tests, documentation and evidence after G3; additional capacity unknown |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
-The effort covers the CR-007 backlog T-061–T-070 in
+The estimate covers only the CR-007 backlog T-061–T-070 in
 [delivery-plan.md](../plan/delivery-plan.md); it is provisional, not a schedule or cost
-commitment. The three iterations are a planning cadence, not fixed dates.
+commitment. The three iterations are a planning cadence, not fixed dates. The CR-008 estimate
+is recorded in the approved revised G3 plan.
 
 ## 7. Risks and mitigations
 
@@ -135,12 +156,16 @@ commitment. The three iterations are a planning cadence, not fixed dates.
 | Historical CRs appear to have tracker approval | Audit confidence could be overstated | Use a separate historical status, preserve source-document hashes, and show that approval occurred outside the tracker |
 | A release is linked to an incorrect baseline | Release traceability becomes misleading | Capture only the latest approved baseline at deployment request; leave legacy releases explicitly unlinked |
 | Estimates or costs are interpreted as commitments | Budget/schedule expectations could be misleading | Keep unknown values as `[Input needed]`; re-estimate and obtain stakeholder input at G3 |
+| A change is assigned too low a verification tier | Affected behavior may not receive enough review | Use objective tier rules, record rationale, require owner risk acceptance for a downgrade, and retain G3 for lifecycle or approval changes |
+| Synthetic fixture decisions are mistaken for human approvals | A walkthrough could appear to bypass governance | Mark all fixture decisions synthetic, label them in `status` and `validate`, and prohibit fixture writes inside existing projects |
 
 ## 8. Assumptions and dependencies
 
 - The repository remains the source of truth, with Git history and review protections available.
 - G1 BL-001, G2, and G3 are approved for CR-007. The prior G3 approval for CR-005/006 was not
   reused.
+- G1 BL-002, G2, and the revised G3 plan are approved for CR-008. Implementation follows the
+  approved T-072–T-077 backlog; approval does not authorize release or deployment.
 - Approval names remain human-entered and no allow-list is introduced.
 - The user selected approval-based scheduling, one-week iterations, and the standard definition
   of done. ScalableParimal is the final approver; no additional team capacity is assumed.
@@ -154,4 +179,5 @@ commitment. The three iterations are a planning cadence, not fixed dates.
 
 G1, G2, and G3 are approved for CR-007. Implementation proceeds under the approved plan and
 tracker task evidence; this proposal does not authorize a release or deployment. Proposal sign-off
-is optional and does not replace G1, G2, or G3.
+is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
+revised G3 plan are approved.

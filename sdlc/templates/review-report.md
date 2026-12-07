@@ -2,6 +2,10 @@
 
 Type: Code / Design / Release readiness ? Reviewer: AI (proposed) + <human>
 
+## Verification tier evidence
+| CR | Required tier | Rationale | Evidence reviewed | Owner risk acceptance (if any) |
+|---|---|---|---|---|
+
 ## Findings
 | # | Severity | Location | Finding | Suggested fix | Status |
 |---|---|---|---|---|---|

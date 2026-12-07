@@ -14,13 +14,19 @@ Use this workflow for new features, or for changes to requirements that are alre
    - deployed environments
    - effort, schedule, and risk impact
 
+   For framework changes, select a proposed verification tier using
+   [`verification-tiers.md`](../core/verification-tiers.md). Record the tier, trigger,
+   rationale, and required evidence in the CR. Do not propose a tier below its rule unless the
+   owner explicitly accepts and records the risk.
+
    Start with `cr impact CR-xxx`. Treat reference matches as candidates, check for indirect
    impacts, and present options, effort, and risks in the CR.
 3. **Decision.** Pause before edits. In their terminal, the stakeholder runs
    `python sdlc/tools/sdlc.py cr approve CR-xxx --by "<name>"` or
    `python sdlc/tools/sdlc.py cr reject CR-xxx --by "<name>" --note "<why>"`.
    If rejected or deferred, stop. Do not edit the approved CR document; its hash is checked
-   when applying changes. Read the decision and approver from the tracker.
+   when applying changes. Read the decision and approver from the tracker. The owner reviews
+   the proposed verification tier and any risk acceptance as part of the CR decision.
 4. **Update the baseline:**
    - Use `req add --id REQ-xxx --cr CR-xxx` or `req update REQ-xxx --cr CR-xxx` with the
      actual changes, then update the SRS. Use `--status removed` for retirement and

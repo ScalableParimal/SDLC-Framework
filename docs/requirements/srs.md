@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 0.8 · Source: `requirements/security-testing.md`
+Version: 0.9 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -9,11 +9,13 @@ Version: 0.8 · Source: `requirements/security-testing.md`
 | Version | Status at submission | Date | Author | Summary of changes |
 |---|---|---|---|---|
 | 0.8 | Submitted for G1 review | 2026-12-05 | ScalableParimal | Adds CR-007 requirements REQ-029–REQ-035; reorganizes requirements by subject area; removes approval status from the document header. |
+| 0.9 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-008 requirements REQ-036–REQ-037 for risk-based verification tiers and a reusable synthetic sample project. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
-This submitted revision includes CR-007 requirements in `change-pending` status; they become
-baselined only after G1 is approved.
+CR-007 requirements REQ-029–REQ-035 are baselined in BL-001. This submitted revision includes
+CR-008 requirements REQ-036–REQ-037 in `change-pending` status; they become baselined only
+after G1 is approved.
 
 ## 2. Purpose and business goals
 
@@ -31,6 +33,7 @@ useful automation without implying that automated scans prove software is secure
 - [CR-005](changes/CR-005-requirement-lifecycle-governance.md)
 - [CR-006](changes/CR-006-exact-approval-hash.md)
 - [CR-007](changes/CR-007.md)
+- [CR-008](changes/CR-008.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -127,10 +130,12 @@ useful automation without implying that automated scans prove software is secure
 | REQ-033 | Show readable baseline differences | should | `docs/requirements/changes/CR-007.md` | Given two baselines, when `baseline diff BL-a BL-b --format md` runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON. |
 | REQ-034 | Import change history from before the CR registry existed | must | `docs/requirements/changes/CR-007.md` | Given a CR document under `docs/requirements/changes/` not present in the registry, when `cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>]` runs, then the tracker records it with status `historical`, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in `cr list` and the history report, and are not treated as unaudited approvals by `validate`. Import is refused for a CR already registered or without a document. |
 | REQ-035 | Organise requirements by subject area | should | `docs/requirements/changes/CR-007.md` | `req add` and `req update` accept an optional `--area <name>`, subject to the same CR rules as other fields, and `req list --area <name>` filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new `validate` errors. |
+| REQ-036 | Assign a risk-based verification tier to each framework change | must | `docs/requirements/changes/CR-008.md` | The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in `sdlc/core/verification-tiers.md`. T1 applies to changes covered by automated tests and `validate` that do not change assistant instructions; evidence is unit, integration, documentation tests, `validate`, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. `change.md`, `test.md`, and `review.md` require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. `validate` warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs. |
+| REQ-037 | Provide a reusable sample project for targeted walkthroughs | should | `docs/requirements/changes/CR-008.md` | Given an empty directory outside any existing SDLC project, `sample create --dir <path> --phase <intake\|design\|plan\|implement\|test\|review>` creates a small synthetic project with a one-page requirement source, SRS, architecture, and delivery plan as needed for the phase, and tracker state at that phase. Fixture gate decisions are marked synthetic with approver `sample-fixture`; `status` and `validate` display them as synthetic, not human approvals. The command refuses a non-empty directory, a directory inside an existing SDLC project, and the framework repository itself, and never changes the calling project's tracker. The same command and phase produce identical files apart from timestamps. |
 
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
-requirements REQ-029 to REQ-035 are included in this submitted revision and remain
-`change-pending` until G1 approval.
+requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
+REQ-037 are included in this submitted revision and remain `change-pending` until G1 approval.
 
 ### Retired requirement
 
@@ -196,7 +201,10 @@ questions.
 - [CR-007](changes/CR-007.md) adds REQ-029 to REQ-035 for release-to-baseline traceability,
   a requirements history report, generated approved SRS editions, status-free SRS headers,
   readable baseline diffs, historical CR imports, and requirement subject areas. These
-  requirements are submitted for G1 approval and are not yet baselined.
+  requirements are baselined in BL-001.
+- [CR-008](changes/CR-008.md) adds REQ-036 and REQ-037 for risk-based verification tiers and
+  reusable, clearly labelled synthetic sample projects. These requirements are submitted for
+  G1 approval and are not yet baselined.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).

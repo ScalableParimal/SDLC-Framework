@@ -93,5 +93,32 @@ class SrsDocumentGuidanceTests(unittest.TestCase):
         self.assertIn("General", quality)
 
 
+class VerificationTierGuidanceTests(unittest.TestCase):
+    def test_req_036_policy_and_reporting_templates_define_verification_tiers(self):
+        policy = (ROOT / "sdlc" / "core" / "verification-tiers.md").read_text(encoding="utf-8")
+        for tier in ("T1 — Automated", "T2 — Targeted walkthrough", "T3 — Full walkthrough"):
+            self.assertIn(tier, policy)
+        self.assertIn("does not alter assistant-facing instructions", policy)
+        self.assertIn("adds, removes, or reorders a lifecycle phase or gate", policy)
+        self.assertIn("explicit risk acceptance", policy)
+
+        for template_name in ("change-request.md", "test-plan.md", "review-report.md"):
+            with self.subTest(template=template_name):
+                template = (ROOT / "sdlc" / "templates" / template_name).read_text(encoding="utf-8")
+                self.assertIn("Verification tier", template)
+
+    def test_req_036_workflows_require_tier_rationale_and_owner_risk_acceptance(self):
+        expectations = {
+            "change.md": ("select a proposed verification tier", "owner explicitly accepts and records the risk"),
+            "test.md": ("Record the tier, rationale, and evidence", "owner's explicit, recorded risk"),
+            "review.md": ("check the tier and rationale", "owner explicitly recorded risk acceptance"),
+        }
+        for workflow_name, phrases in expectations.items():
+            with self.subTest(workflow=workflow_name):
+                workflow = (ROOT / "sdlc" / "workflows" / workflow_name).read_text(encoding="utf-8")
+                for phrase in phrases:
+                    self.assertIn(phrase, workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

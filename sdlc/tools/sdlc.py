@@ -75,6 +75,24 @@ DOC_DIRS = [
     "docs/pm",
 ]
 
+SAMPLE_PHASES = {
+    "intake": ("intake", 0),
+    "design": ("design", 1),
+    "plan": ("planning", 2),
+    "implement": ("implementation", 3),
+    "test": ("testing", 4),
+    "review": ("review", 5),
+}
+
+SAMPLE_DOCUMENTS = (
+    ("requirements.md", "requirements/sample-requirements.md", 0),
+    ("srs.md", SRS_ARTIFACT, 1),
+    ("architecture.md", "docs/design/architecture.md", 1),
+    ("delivery-plan.md", "docs/plan/delivery-plan.md", 2),
+    ("test-plan.md", "docs/test/test-plan.md", 4),
+    ("review-report.md", "docs/review/review-report.md", 5),
+)
+
 REQ_PRIORITIES = ["must", "should", "could", "wont"]
 REQ_TYPES = ["functional", "non-functional", "constraint"]
 REQ_VERIFICATION_METHODS = ("test", "inspection", "analysis", "demonstration")
@@ -804,6 +822,121 @@ def cmd_init(args) -> int:
     return 0
 
 
+def path_is_within(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def validate_sample_target(raw_target: Path) -> Path:
+    if raw_target.is_symlink():
+        raise SdlcError("Sample destination must not be a symbolic link.")
+    target = raw_target.resolve()
+    framework_root = Path(__file__).resolve().parents[2]
+    if path_is_within(target, framework_root):
+        raise SdlcError("Sample destination must be outside the framework repository.")
+    for ancestor in (target, *target.parents):
+        if (ancestor / STATE_DIR / "project.json").is_file():
+            raise SdlcError("Sample destination must be outside every existing SDLC project.")
+    if target.exists():
+        if not target.is_dir():
+            raise SdlcError("Sample destination must be a directory.")
+        if any(target.iterdir()):
+            raise SdlcError("Sample destination must be empty.")
+    elif not target.parent.is_dir():
+        raise SdlcError(f"Sample destination parent does not exist: {target.parent}")
+    return target
+
+
+def create_sample_project(root: Path, phase: str, phase_rank: int) -> None:
+    for directory in DOC_DIRS:
+        (root / directory).mkdir(parents=True, exist_ok=True)
+
+    sample_dir = Path(__file__).resolve().parents[1] / "samples"
+    sources = []
+    for source_name, destination, required_rank in SAMPLE_DOCUMENTS:
+        if phase_rank < required_rank:
+            continue
+        source = sample_dir / source_name
+        destination_path = root / destination
+        destination_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination_path)
+        if source_name == "requirements.md":
+            sources.append(destination)
+
+    store = Store(root)
+    store.project = {
+        "name": "SDLC Sample Project",
+        "created_at": now(),
+        "phase": phase,
+        "synthetic_fixture": True,
+        "github_project": None,
+        "requirement_sources": sources,
+        "gates": {gate: {"status": "not-requested"} for gate in GATE_ORDER},
+        "deployments": [],
+    }
+    store.requirements = []
+    store.tasks = []
+    store.milestones = []
+    store.dir.mkdir(parents=True, exist_ok=True)
+    store.save_all()
+    store._save(CR_FILENAME, [])
+    store.log("init", name=store.project["name"], sources=sources)
+    store.log("sample-create", fixture="sdlc-sample-v1", phase=phase)
+
+    approved_gates = {"design": 1, "planning": 2, "implementation": 3, "testing": 3, "review": 3}
+    for gate_id in GATE_ORDER[:approved_gates.get(phase, 0)]:
+        decided_at = now()
+        gate = store.project["gates"][gate_id]
+        gate.update(
+            status="approved",
+            decided_by="sample-fixture",
+            decided_at=decided_at,
+            synthetic=True,
+            artifacts=[],
+            artifact_hashes={},
+        )
+        store.log("gate-request", gate=gate_id, artifact_hashes={}, synthetic=True,
+                  fixture="sdlc-sample-v1")
+        store.log("gate-approve", gate=gate_id, by="sample-fixture", at=decided_at,
+                  synthetic=True, fixture="sdlc-sample-v1", artifact_hashes={})
+    store.save_all()
+
+
+def cmd_sample_create(args) -> int:
+    tracker_phase, phase_rank = SAMPLE_PHASES[args.phase]
+    target = validate_sample_target(Path(args.dir).expanduser())
+    try:
+        with tempfile.TemporaryDirectory(prefix=".sdlc-sample-", dir=target.parent) as temporary:
+            staging = Path(temporary) / "project"
+            staging.mkdir()
+            create_sample_project(staging, tracker_phase, phase_rank)
+
+            removed_empty_destination = False
+            if target.exists():
+                if not target.is_dir() or any(target.iterdir()):
+                    raise SdlcError("Sample destination changed and is no longer an empty directory.")
+                try:
+                    target.rmdir()
+                    removed_empty_destination = True
+                except OSError as exc:
+                    raise SdlcError(f"Cannot prepare sample destination: {exc}") from exc
+            try:
+                staging.rename(target)
+            except OSError as exc:
+                if removed_empty_destination and not target.exists():
+                    target.mkdir()
+                raise SdlcError(f"Cannot publish sample project to {target}: {exc}") from exc
+    except OSError as exc:
+        raise SdlcError(f"Cannot create sample project at {target}: {exc}") from exc
+
+    print(f"Created synthetic {args.phase} sample project at {target}")
+    print("Gate decisions are fixture data attributed to sample-fixture, not human approvals.")
+    return 0
+
+
 def next_step(store: Store) -> str:
     p = store.project
     for gate_id in ["G1", "G2", "G3"]:
@@ -828,16 +961,37 @@ def next_step(store: Store) -> str:
     return "Ready to deploy (/sdlc-deploy), or start a change (/sdlc-change) or fix (/sdlc-fix)."
 
 
+def gate_has_synthetic_decision(gate_id: str, gate: dict, events: list[dict]) -> bool:
+    if gate.get("synthetic") is True:
+        return True
+    last_request = max(
+        (i for i, event in enumerate(events)
+         if event["event"] == "gate-request" and event.get("gate") == gate_id),
+        default=None,
+    )
+    return last_request is not None and any(
+        event["event"] in ("gate-approve", "gate-reject") and event.get("gate") == gate_id
+        and event.get("synthetic") is True
+        for event in events[last_request + 1:]
+    )
+
+
 def cmd_status(args) -> int:
     s = open_store(args)
     p = s.project
-    print(f"Project : {p['name']}")
+    synthetic_project = p.get("synthetic_fixture") is True
+    suffix = " (synthetic sample fixture)" if synthetic_project else ""
+    print(f"Project : {p['name']}{suffix}")
     print(f"Phase   : {p['phase']}")
     print(f"Sources : {', '.join(p['requirement_sources']) or '(none)'}")
     print("Gates   :")
+    events = s.history()
     for gate_id in GATE_ORDER:
         g = p["gates"][gate_id]
-        extra = f" by {g['decided_by']} {g['decided_at']}" if g.get("decided_by") else ""
+        if gate_has_synthetic_decision(gate_id, g, events):
+            extra = f" (synthetic fixture decision, not a human approval; by {g.get('decided_by') or 'sample-fixture'})"
+        else:
+            extra = f" by {g['decided_by']} {g['decided_at']}" if g.get("decided_by") else ""
         print(f"  {gate_id} {GATES[gate_id][0]:<36} {g['status']}{extra}")
 
     def counts(items, key):
@@ -1480,7 +1634,7 @@ def cmd_cr_add(args) -> int:
     cr = {
         "id": cr_id, "title": title, "requester": requester, "reason": reason,
         "requirements": requirements, "document": f"{CR_DOCS_DIR}/{cr_id}.md",
-        "status": "proposed", "created_at": now(),
+        "status": "proposed", "created_at": now(), "verification_tier_required": True,
     }
     s.change_requests.append(cr)
     s._save(CR_FILENAME, s.change_requests)
@@ -2957,6 +3111,50 @@ def proposal_warnings(s: Store) -> list[str]:
     return warnings
 
 
+def has_verification_tier_section(text: str) -> bool:
+    fence_char = None
+    fence_length = 0
+    heading = re.compile(r"^#{1,6}[ \t]+Verification[ \t]+tier[ \t]*#*[ \t]*$", re.IGNORECASE)
+    for line in text.splitlines():
+        fence = re.match(r"^[ \t]*(`{3,}|~{3,})", line)
+        if fence:
+            marker = fence.group(1)
+            if fence_char is None:
+                fence_char, fence_length = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_length:
+                fence_char, fence_length = None, 0
+            continue
+        if fence_char is None and heading.match(line):
+            return True
+    return False
+
+
+def verification_tier_warnings(s: Store) -> list[str]:
+    warnings = []
+    for cr in s.change_requests:
+        if cr.get("status") == "historical" or cr.get("verification_tier_required") is not True:
+            continue
+        cr_id = cr.get("id", "Change request")
+        document = cr.get("document")
+        if not isinstance(document, str) or not document:
+            warnings.append(f"{cr_id} has no document to check for a Verification tier section.")
+            continue
+        if not (s.root / document).is_file():
+            warnings.append(f"{cr_id} document is missing a Verification tier section: {document}.")
+            continue
+        try:
+            text = artifact_bytes(s, document).decode("utf-8")
+        except SdlcError as exc:
+            warnings.append(f"{cr_id} document could not be checked for a Verification tier section: {exc}")
+            continue
+        except UnicodeDecodeError:
+            warnings.append(f"{cr_id} document must be UTF-8 to check for a Verification tier section.")
+            continue
+        if not has_verification_tier_section(text):
+            warnings.append(f"{cr_id} document is missing a 'Verification tier' section.")
+    return warnings
+
+
 def srs_header_warnings(s: Store) -> list[str]:
     path = s.root / SRS_ARTIFACT
     if not path.exists():
@@ -2982,6 +3180,10 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     p = s.project
+    if p.get("synthetic_fixture") is True:
+        warnings.append(
+            "Project is a synthetic sample fixture; its artifacts and gate decisions are test data, not real project evidence."
+        )
     project_ref = p.get("github_project")
     if project_ref is not None and (
         not isinstance(project_ref, str) or not GITHUB_PROJECT_REF.fullmatch(project_ref)
@@ -2992,6 +3194,8 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")
     for gid in GATE_ORDER:
         g = p["gates"][gid]
+        if g.get("synthetic") is True:
+            warnings.append(f"{gid} is a synthetic sample-fixture decision, not a human approval.")
         if g["status"] == "approved" and "artifact_hashes" not in g:
             warnings.append(f"{gid} approved without artifact hashes (legacy/unbound).")
         if g["status"] in ("pending", "approved"):
@@ -3052,6 +3256,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             ):
                 errors.append(f"Must-have {r['id']} has no task.")
     warnings.extend(proposal_warnings(s))
+    warnings.extend(verification_tier_warnings(s))
     warnings.extend(srs_header_warnings(s))
     for baseline_id, event in baseline_events(s).items():
         try:
@@ -3121,6 +3326,10 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
     added = next((e for e in events if e["event"] == "cr-add" and e.get("id") == cr_id), {})
     if any(added.get(key) != cr[key] for key in ("title", "requester", "reason", "requirements", "document")):
         errors.append(f"{cr_id} does not match its change registration in history.jsonl.")
+    if "verification_tier_required" in added and (
+        added.get("verification_tier_required") != cr.get("verification_tier_required")
+    ):
+        errors.append(f"{cr_id} verification-tier policy does not match its registration event.")
     if cr["status"] == "proposed":
         return errors
     if cr["status"] not in ("approved", "rejected", "baselined"):
@@ -3143,14 +3352,61 @@ def missing_change_records(s: Store, events: list[dict]) -> list[str]:
 
 
 def audit_issues(s: Store) -> list[str]:
-    """Decisions in state must match a human decision in history.jsonl (catches hand-edited state)."""
+    """Decisions must match human or explicitly synthetic audit history."""
     from security_policy import SecurityPolicyError, audit_decisions, read_decision_state
 
     events = s.history()
     errors = []
+    synthetic_project = s.project.get("synthetic_fixture") is True
+    sample_events = [
+        event for event in events
+        if event["event"] == "sample-create" and event.get("fixture") == "sdlc-sample-v1"
+    ]
+    if s.project.get("synthetic_fixture") is not None and not synthetic_project:
+        errors.append("Project has an invalid synthetic fixture marker.")
+    if synthetic_project and not sample_events:
+        errors.append("Project is marked synthetic but history.jsonl has no sample creation event.")
+    if sample_events and not synthetic_project:
+        errors.append("Sample creation is recorded in history.jsonl but the project is not marked synthetic.")
+
     for gid in GATE_ORDER:
         gate = s.project["gates"][gid]
         status = gate["status"]
+        synthetic_event = gate_has_synthetic_decision(gid, gate, events)
+        if synthetic_event and gate.get("synthetic") is not True:
+            errors.append(f"{gid} has a synthetic decision in history.jsonl but is not marked synthetic in state.")
+        if "synthetic" in gate and gate.get("synthetic") is not True:
+            errors.append(f"{gid} has an invalid synthetic decision marker.")
+        if gate.get("synthetic") is True:
+            if not synthetic_project:
+                errors.append(f"{gid} is marked synthetic outside a synthetic sample project.")
+            if status != "approved":
+                errors.append(f"{gid} synthetic fixture decision must have approved status.")
+            if gate.get("decided_by") != "sample-fixture":
+                errors.append(f"{gid} synthetic fixture decision must be attributed to sample-fixture.")
+            last_request = max(
+                (i for i, event in enumerate(events)
+                 if event["event"] == "gate-request" and event.get("gate") == gid),
+                default=None,
+            )
+            if last_request is None:
+                errors.append(f"{gid} synthetic decision has no matching fixture request in history.jsonl.")
+            else:
+                request = events[last_request]
+                if request.get("synthetic") is not True or request.get("fixture") != "sdlc-sample-v1":
+                    errors.append(f"{gid} synthetic decision request is not identified as fixture data.")
+                if request.get("artifact_hashes") != gate.get("artifact_hashes"):
+                    errors.append(f"{gid} synthetic decision request does not match its artifact hashes.")
+                decision = next((
+                    event for event in events[last_request + 1:]
+                    if event["event"] == "gate-approve" and event.get("gate") == gid
+                    and event.get("by") == "sample-fixture" and event.get("synthetic") is True
+                    and event.get("fixture") == "sdlc-sample-v1"
+                    and event.get("artifact_hashes") == gate.get("artifact_hashes")
+                ), None)
+                if decision is None:
+                    errors.append(f"{gid} synthetic approval has no matching fixture decision in history.jsonl.")
+            continue
         if status not in ("approved", "rejected"):
             continue
         if not str(gate.get("decided_by") or "").strip():
@@ -3162,6 +3418,7 @@ def audit_issues(s: Store) -> list[str]:
         )
         if last_request is None or not any(
             e["event"] == decision and e.get("gate") == gid and e.get("by") == gate.get("decided_by") and
+            e.get("synthetic") is not True and
             all(e.get(key) == gate.get(key) for key in
                 ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes"))
             for e in events[last_request + 1:]
@@ -3378,6 +3635,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--name", required=True)
     p.add_argument("--requirements", action="append", help="Requirement document path (repeatable)")
     p.set_defaults(func=cmd_init)
+
+    sample = sub.add_parser("sample", help="Create reusable synthetic sample projects")
+    sample_commands = sample.add_subparsers(dest="action", required=True)
+    p = sample_commands.add_parser("create", help="Create an isolated sample project at a lifecycle phase")
+    p.add_argument("--dir", required=True, help="Empty destination directory (or a new child of an existing parent)")
+    p.add_argument("--phase", choices=tuple(SAMPLE_PHASES), required=True)
+    p.set_defaults(func=cmd_sample_create)
 
     p = sub.add_parser("status", help="Show phase, gates, counts and the next step")
     p.set_defaults(func=cmd_status)

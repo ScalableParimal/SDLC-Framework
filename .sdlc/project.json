@@ -8,67 +8,59 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-007 re-baseline: consolidated, area-grouped SRS with 33 active requirements; 7 new requirements remain change-pending until approval",
+      "summary": "Re-baseline REQ-036 and REQ-037 under approved CR-008; review SRS v0.9 and CR evidence.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "sdlc/templates/srs.md",
-        "sdlc/workflows/intake.md",
-        "sdlc/workflows/change.md",
+        "docs/requirements/changes/CR-008.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-007.md",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "d5e9103beac5eed93b971e6056c7ce6769404d8775e7d3aceb91ef4faf98547f",
-        "sdlc/templates/srs.md": "931f464c44150060f2652a459973cb2d31af5d6ef3d470ada6f12a9690d7f0b3",
-        "sdlc/workflows/intake.md": "af01bd48efd6f5a32635d83dfb35f70df9330900e2af8fd0d42de8f3045b922d",
-        "sdlc/workflows/change.md": "991ae0c2eb051c27b63e3d24f9fa0445cb603f0d7454620781b4fdc073bc1b3b",
-        ".sdlc/requirements.json": "33169b0647c6d4de34d4a882b5e7545fc93a0b88466106b71770735019bf4eec",
-        "docs/requirements/changes/CR-007.md": "d809058d79106cdebdc21fa5d2c09ebabac40a14e14f087b48d514ccbc0c62b3",
-        ".sdlc/change_requests.json": "d7200d36a6027860241f9e419d20f7ec7a19ce8299c0d51ade42b90b41c9f0fa"
+        "docs/requirements/srs.md": "2a5c0c0ea9c9c565be20b9b6269a84d09576ea2e1853ee6a4a435d96699f162c",
+        "docs/requirements/changes/CR-008.md": "3c9007e37ea7833c771df093b1c727b513af20318872ab37d6f64934ac741ff9",
+        ".sdlc/requirements.json": "5ae1125445b3d264bb40995c99610f51aaa512571c74a4dc6b31827fbec22a1f",
+        ".sdlc/change_requests.json": "837e32f086771093e7dde6d5772682b69f5fc0c69cb677104233f51a1cbd8bc4"
       },
-      "requested_at": "2026-12-05T04:00:18+00:00",
+      "requested_at": "2026-12-07T08:12:30+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-05T04:01:07+00:00",
+      "decided_at": "2026-12-07T08:13:17+00:00",
       "note": "",
-      "baseline": "BL-001",
-      "manifest_sha256": "2e0c50f2dbc83cdda7c5fcde09b128ee584fac4204197c5eabcd9911fd30fb89",
+      "baseline": "BL-002",
+      "manifest_sha256": "e601c8a5b3cf2d3f44860b3472a644d1d989b0fe27124bb1ac4625bdb982ddb1",
       "baselined_changes": [
-        "CR-007"
+        "CR-008"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-007 design for requirement history, release baseline links, approved SRS editions, historical CR imports and requirement areas",
+      "summary": "CR-008 design: risk-based verification tiers and isolated synthetic sample projects.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-006-requirement-history-and-approved-editions.md"
+        "docs/adr/ADR-007-risk-based-verification-and-sample-projects.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "582f3699528342f4c1e9bf37466f18175f68041b9edb1f915bdebc0cf6ab0158",
-        "docs/adr/ADR-006-requirement-history-and-approved-editions.md": "15400c325f5c7ba4ad2337e596e7188cec00e850a2bc4ed74507c067af3d7127"
+        "docs/design/architecture.md": "1933a9b5901ee34f84b233ec428969ecd70922f3ff759d3aa104f08be15337ec",
+        "docs/adr/ADR-007-risk-based-verification-and-sample-projects.md": "59639ef12653c64e3032fc4e4c7f9364fa8a36b209dc7f6ee392feed1ca56769"
       },
-      "requested_at": "2026-12-05T04:05:40+00:00",
+      "requested_at": "2026-12-07T08:15:01+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-05T04:06:31+00:00",
+      "decided_at": "2026-12-07T08:16:01+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-007 plan: 10 tasks, 3 one-week iterations, 14.5 provisional person-days",
+      "summary": "CR-008 v1.3.0 plan: 6 tasks across M17-M19, 3 one-week iterations, 8.5 provisional person-days.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md",
-        "docs/business/proposal.md"
+        "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "1b92cd2256cd1161c37774c294507d4c2de41b67b34e640ef80cd50d1f3d1198",
-        "docs/pm/traceability.md": "7b8687fed115fa641cf237186314d3a28faad884cc428e36c43e08b9acf98319",
-        "docs/business/proposal.md": "2e8abf82a92e81b144db51531854e526c8cb24e9532d4c4c8707acbcb5d5119a"
+        "docs/plan/delivery-plan.md": "952e704cfddc8e29eec631871756cafc749ee81117d2051497210eed2f253f51",
+        "docs/pm/traceability.md": "ef418255a71404f515b3d8dc5c2319b03be0ea0584f6e8e84b3538047725dc11"
       },
-      "requested_at": "2026-12-05T05:01:19+00:00",
+      "requested_at": "2026-12-07T08:24:22+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-05T05:01:53+00:00",
+      "decided_at": "2026-12-07T08:24:44+00:00",
       "note": ""
     },
     "G4": {

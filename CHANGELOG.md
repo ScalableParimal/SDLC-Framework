@@ -6,6 +6,16 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ### Added
 
+- Define T1/T2/T3 risk-based verification for framework changes, including required rationale
+  and evidence in change, test, and review artifacts; updated workflows require owner-recorded
+  risk acceptance before using a lower tier (CR-008, REQ-036).
+- `sample create --dir <path> --phase <intake|design|plan|implement|test|review>` generates
+  an isolated synthetic walkthrough project without altering the calling project; destination
+  safeguards protect existing SDLC projects and the framework repository. `status` and
+  `validate` identify synthetic decisions as fixture data, not human approvals (CR-008, REQ-037).
+- New CRs are marked for verification-tier review; `validate` warns when a newly registered
+  change request lacks a `## Verification tier` section. Earlier and historical CRs are not
+  warned (CR-008, REQ-036).
 - `validate` warns when the SRS header contains current approval-state wording; the SRS
   template and intake/change guidance keep approval state in the tracker and baseline manifest.
   Functional and quality-attribute requirements are grouped under area subheadings

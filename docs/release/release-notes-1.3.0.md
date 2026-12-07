@@ -1,12 +1,14 @@
 # Release notes - v1.3.0 (date pending)
 
 Status: Candidate; not released
-Requirement baseline: BL-001 is currently latest; confirm the baseline captured in the deployment record
+Requirement baseline: BL-002 is currently latest; confirm the baseline captured in the deployment record
 
 ## Highlights
 
 - Adds release-to-baseline traceability and generated requirement history for the Agentic SDLC
   Framework.
+- Adds risk-based verification tiers and isolated synthetic sample projects for targeted
+  workflow walkthroughs.
 - Extends the existing Python tracker and Markdown workflows; no runtime service is introduced.
 
 ## New features (REQ IDs)
@@ -20,6 +22,9 @@ Requirement baseline: BL-001 is currently latest; confirm the baseline captured 
 - **REQ-033:** Show readable requirement and artifact differences between baselines.
 - **REQ-034:** Import older change requests as historical records that do not authorize edits.
 - **REQ-035:** Group and filter requirements by optional subject area.
+- **REQ-036:** Define T1/T2/T3 verification tiers and warn when new change requests omit a tier.
+- **REQ-037:** Generate phase-specific synthetic sample projects with destination safeguards and
+  explicit synthetic approval labelling.
 
 ## Changes
 
@@ -34,10 +39,12 @@ No separate BUG IDs are included in this candidate.
 
 ## Known issues
 
-- Hosted governance CI and a live stakeholder walkthrough are required before publication and
-  have not yet been completed for this candidate.
-- Local automated checks do not replace stakeholder acceptance. This candidate has not been
-  published; these notes do not authorize publication or deployment.
+- Hosted governance CI has not yet been run on the reviewed commit. CR-007's and CR-008's local
+  T2 walkthrough evidence is recorded in the test report; see the release review and deployment
+  plan for the outstanding CI prerequisite.
+- CR-008's T2 targeted walkthrough and focused local tests are recorded in the test report.
+  Evidence is selected by the approved tier; a full walkthrough is not a blanket prerequisite.
+  This candidate has not been published; these notes do not authorize publication or deployment.
 
 ## Upgrade / migration notes
 

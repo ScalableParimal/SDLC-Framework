@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "BL-002",
+  "approved_by": "ScalableParimal",
+  "approved_at": "2026-12-07T08:13:17+00:00",
+  "change_requests": [
+    {
+      "id": "CR-008",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-07T08:08:18+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "2a5c0c0ea9c9c565be20b9b6269a84d09576ea2e1853ee6a4a435d96699f162c",
+      "bytes_sha256": "9b0d3bd095a995d66179c43bb11bc01bd9416279ac23bc93d3bc5310e90284c0"
+    },
+    "docs/requirements/changes/CR-008.md": {
+      "sha256": "3c9007e37ea7833c771df093b1c727b513af20318872ab37d6f64934ac741ff9",
+      "bytes_sha256": "65027c124a2a5a5378af4181ac87908b437440be122d324f35a9021ce5eab493"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "5ae1125445b3d264bb40995c99610f51aaa512571c74a4dc6b31827fbec22a1f",
+      "bytes_sha256": "c81041e38029197f3c32840671e7efc303abd08f1aecec3791765bd41dfbd5d7"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "837e32f086771093e7dde6d5772682b69f5fc0c69cb677104233f51a1cbd8bc4",
+      "bytes_sha256": "a58085ca454040d04dfd42c0aa76566c0751e772329e646445c9a796415e4e07"
+    }
+  }
+}

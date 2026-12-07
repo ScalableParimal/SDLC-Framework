@@ -14,14 +14,24 @@ For CR-005/006, verify the notes-to-SRS and proposal workflows by inspection and
 installation. Exercise content-bound approvals, change control, and revision history through
 CLI tests in isolated fixtures, then check the enhanced CLI against an untouched v1.1.0 project.
 For this scope, every active must requirement needs evidence and traceability, and no open
-High or Critical defect may remain. Local verification does not imply a hosted CI run or a
-live stakeholder walkthrough.
+High or Critical defect may remain. Local verification does not imply hosted CI; walkthrough
+evidence is selected and recorded according to the approved verification tier for each change.
 
 For CR-007, verify deployment-to-baseline links, deterministic requirement history reports,
 snapshot-based approved SRS editions, status-free SRS headers, readable baseline diffs, historical
 CR imports, and optional requirement areas through the framework regression and documentation
-tests. Review generated traceability and user-facing documentation before G4; local results do
-not imply hosted CI or a live stakeholder walkthrough.
+tests. The release review classifies its assistant-facing workflow changes as T2; see the test
+report for the affected-step sample walkthrough. Review generated traceability and user-facing
+documentation before G4. Local results do not imply hosted CI or require an automatic full-product
+walkthrough.
+
+For CR-008, REQ-036 and REQ-037 are verified with the focused tracker and documentation suites,
+`validate`, and a T2 targeted walkthrough because assistant-facing workflows changed. The
+walkthrough used isolated design, test, and review samples; it recorded a T2 tier in a sample
+change request, stopped before its human decision, and stopped before G4 in the test/review
+samples. No real approval was requested or recorded. This change does not alter human gate
+approval semantics; fixture decisions remain isolated test data. Hosted governance CI has not
+been run in this session and remains a publication prerequisite.
 
 ## Test levels
 
@@ -100,3 +110,5 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-033 | `test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes` in `test_sdlc.py` | CLI integration | Yes |
 | REQ-034 | `test_req_034_*` in `test_sdlc.py` | CLI integration | Yes |
 | REQ-035 | `test_req_035_areas_are_optional_cr_authorized_and_case_insensitive` in `test_sdlc.py`; SRS grouping check in `test_docs.py` | CLI integration and documentation | Yes |
+| REQ-036 | `test_req_036_*` in `test_sdlc.py`; `VerificationTierGuidanceTests` in `test_docs.py`; T2 sample workflow walkthrough | CLI integration, documentation, walkthrough | Yes; walkthrough recorded separately |
+| REQ-037 | `test_req_037_*` in `test_sdlc.py`: phase outputs, refusal cases, caller isolation, synthetic status/validation, and reproducibility | CLI integration | Yes |

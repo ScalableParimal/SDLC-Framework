@@ -1,5 +1,9 @@
 # Test plan ? <project>
 
+## Verification tier
+| CR | Tier | Rationale / trigger | Required evidence | Evidence location / result |
+|---|---|---|---|---|
+
 ## Scope and objectives
 ## Test levels
 | Level | Tools | Owner | Runs in |

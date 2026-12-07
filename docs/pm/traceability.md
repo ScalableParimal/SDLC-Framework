@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-05T09:05:30+00:00 by `sdlc trace`.
+Generated 2026-12-07T09:13:56+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -31,12 +31,14 @@ Generated 2026-12-05T09:05:30+00:00 by `sdlc trace`.
 | REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done) | T-047 (done), T-058 (done), T-060 (done) | yes |
 | REQ-028 Record the named approver without changing approved artifacts | must | baselined | T-053 (done), T-055 (done) | T-058 (done), T-060 (done) | yes |
 | REQ-029 Link each release to its approved requirement baseline | must | baselined | T-061 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
-| REQ-030 Generate a requirements history report | must | baselined | T-066 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-030 Generate a requirements history report | must | baselined | T-066 (done), T-069 (done), T-071 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-031 Generate an approved SRS edition from a baseline | must | baselined | T-065 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-032 Keep approval status out of the working SRS | should | baselined | T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-033 Show readable baseline differences | should | baselined | T-064 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-034 Import change history from before the CR registry existed | must | baselined | T-063 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-035 Organise requirements by subject area | should | baselined | T-062 (done), T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done) | T-076 (done) | yes |
+| REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
 
 ## Deployment baseline traceability
 

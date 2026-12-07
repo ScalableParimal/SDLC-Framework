@@ -555,3 +555,53 @@ python sdlc/tools/sdlc.py req list --area "Security testing"
   metadata, and generated-file drift. The design addresses these by preserving null baseline
   links, labelling imported records historical, hashing source documents, and validating
   generated outputs without silently overwriting them.
+
+## 14. CR-008: Risk-based verification and synthetic sample projects
+
+This design extends the existing Python tracker and Markdown workflow. It introduces no runtime
+service or third-party dependency. Verification tiers are owner-reviewed evidence guidance;
+they do not replace G1–G4 or deployment approvals. The decisions below are proposed for G2 and
+trace to REQ-036–REQ-037 and [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md).
+
+### Verification policy
+
+| Tier | Selection rule | Required evidence |
+|---|---|---|
+| T1 Automated | Changes do not alter assistant-facing instructions and are covered by automated tests and `validate` | Unit, integration and documentation tests, `validate`, and hosted CI |
+| T2 Targeted walkthrough | Changes edit assistant-facing instructions, prompts, agent or workflow files | T1 evidence plus a walkthrough of the affected workflows on a sample project, stopping at the first gate after the changed step |
+| T3 Full walkthrough | A phase or gate is added, removed or reordered; approval semantics change; or the owner elects the tier | T1 evidence plus an intake-to-release walkthrough |
+
+The CR, test-plan, and review-report templates record the proposed tier, rationale, and evidence.
+Change, test, and review workflows require a tier proposal. The owner remains the decision-maker;
+any request to use a tier below its rule needs explicit, recorded owner risk acceptance. Tier
+selection never changes gate authority or the evidence policy.
+
+### Sample project command and isolation
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Sample project generator | Create a small synthetic project with state and documents suitable for a requested workflow phase | Existing Python CLI, `sample create --dir <path> --phase <phase>`; fixtures under `sdlc/samples/` | REQ-037 |
+| Synthetic gate state | Make fixture-only gate decisions visible as synthetic and distinguishable from human approvals | Fixture project's `.sdlc` state; `status` and `validate` output | REQ-037 |
+
+The generator is constrained to an empty destination outside the framework repository and every
+existing SDLC project. It writes the fixture into that destination only and never modifies the
+calling project's tracker. Generated decisions use the explicit `synthetic` marker and
+`sample-fixture` approver label; they are test data, not identity claims or approvals. `status`
+and `validate` must preserve the marker in their output, so copied or inspected fixture state is
+not mistaken for a human decision.
+
+The phase selector is limited to intake, design, plan, implement, test, and review. Documents
+and tracker phase are populated only as far as needed to exercise the requested workflow. The
+fixture does not imply G4 or deployment approval. The same fixture and phase yield the same
+content apart from timestamps.
+
+### Verification and risks
+
+- Automated tests cover each supported phase, empty-directory and isolation constraints,
+  refusal cases, caller-tracker immutability, deterministic content, and synthetic labeling.
+- A user walkthrough must stop at the phase's next applicable gate; the fixture's synthetic
+  state cannot satisfy a real project's approval requirements.
+- The main risk is confusion between synthetic and real approvals. Explicit state labeling,
+  isolated destinations, and output checks in `status` and `validate` mitigate that risk.
+- Path validation must resolve the destination before writing and reject any location inside
+  the framework repository or an existing SDLC project.

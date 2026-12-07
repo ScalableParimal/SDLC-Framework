@@ -23,3 +23,11 @@ List each affected or planned requirement ID and the proposed addition, edit, or
 ## Options
 
 Describe the recommended option and what should happen if the change is deferred.
+
+## Verification tier
+
+- Proposed tier (T1 / T2 / T3):
+- Trigger and rationale:
+- Required evidence:
+- Any lower-tier risk acceptance by the owner (rationale and decision reference):
+- Completed evidence (fill in during testing/review):

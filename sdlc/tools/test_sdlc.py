@@ -809,6 +809,93 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(impact["candidate_adrs"], ["docs/adr/ADR-001.md"])
         self.assertEqual(impact["candidate_documents"], ["docs/design/architecture.md"])
 
+    def test_req_036_validate_requires_tier_section_for_new_change_requests(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Deliver the project",
+                         "--acceptance", "The project is delivered."),
+            0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("cr", "add", "--title", "Add a capability", "--requester", "Pat",
+                         "--reason", "Support the project", "--req", "REQ-001"),
+            0, self.err,
+        )
+        cr = sdlc.Store(self.root).load_all().change_requests[0]
+        self.assertTrue(cr["verification_tier_required"])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("CR-001 document is missing a Verification tier section", self.out)
+
+        document = self.root / cr["document"]
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text(
+            "# CR-001: Add a capability\n\nThe words Verification tier in body text are not a section.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("CR-001 document is missing a 'Verification tier' section", self.out)
+
+        document.write_text(
+            "# CR-001: Add a capability\n\n```markdown\n## Verification tier\n```\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("CR-001 document is missing a 'Verification tier' section", self.out)
+
+        document.write_text(
+            "# CR-001: Add a capability\n\n## Verification tier\n\nT1; automated checks.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("Verification tier", self.out)
+
+        registry_path = self.root / ".sdlc" / "change_requests.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        registry[0]["verification_tier_required"] = False
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("CR-001 verification-tier policy does not match its registration event", self.out)
+
+    def test_req_036_validate_does_not_warn_for_legacy_or_historical_change_requests(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Deliver the project",
+                         "--acceptance", "The project is delivered."),
+            0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("cr", "add", "--title", "Legacy change", "--requester", "Pat",
+                         "--reason", "Support old records", "--req", "REQ-001"),
+            0, self.err,
+        )
+
+        registry_path = self.root / ".sdlc" / "change_requests.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        registry[0].pop("verification_tier_required")
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+        history_path = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        for event in events:
+            if event["event"] == "cr-add":
+                event.pop("verification_tier_required", None)
+        history_path.write_text(
+            "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
+        )
+        legacy_doc = self.root / registry[0]["document"]
+        legacy_doc.parent.mkdir(parents=True, exist_ok=True)
+        legacy_doc.write_text("# Legacy change\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("Verification tier", self.out)
+
+        historical_doc = self.root / "docs" / "requirements" / "changes" / "CR-002-legacy.md"
+        historical_doc.write_text("# Historical change\n", encoding="utf-8")
+        self.assertEqual(
+            self.import_historical_cr("CR-002", ("REQ-001",)),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("Verification tier", self.out)
+
     def test_req_024_req_028_cr_decisions_require_named_human_and_are_audited(self):
         for title in ("Export", "Import"):
             self.assertEqual(self.run_cli("cr", "add", "--title", title, "--requester", "Pat",
@@ -1115,6 +1202,10 @@ class SdlcCliTest(TrackerCase):
     def test_validate_detects_hand_edited_approval(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "user can sign in")
         self.approve("G1")
+        self.assertEqual(self.run_cli("status"), 0)
+        self.assertIn("G1 Requirements baseline", self.out)
+        self.assertIn("approved by Pat", self.out)
+        self.assertNotIn("synthetic", self.out.lower())
         self.assertEqual(self.run_cli("validate"), 0, self.out)
         path = self.root / ".sdlc" / "project.json"
         project = json.loads(path.read_text())
@@ -2225,6 +2316,187 @@ class IssuesSyncTest(TrackerCase):
         self.assertIn("GitHub GraphQL request failed: Project is inaccessible", self.err)
         self.assertEqual(gh.mutations(), [])
         self.assertEqual(self.tracker_snapshot(), before)
+
+
+class SampleProjectCliTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.root.mkdir(exist_ok=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = sdlc.main(list(argv))
+        self.out, self.err = out.getvalue(), err.getvalue()
+        return code
+
+    def create_sample(self, target, phase, *prefix):
+        return self.run_cli(
+            *prefix, "sample", "create", "--dir", str(target), "--phase", phase
+        )
+
+    def snapshot(self, root):
+        return {
+            path.relative_to(root).as_posix(): path.read_bytes()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        }
+
+    def test_req_037_creates_phase_appropriate_isolated_projects(self):
+        expected = {
+            "intake": ("intake", [], ["requirements/sample-requirements.md"]),
+            "design": ("design", ["G1"], [
+                "requirements/sample-requirements.md",
+                "docs/requirements/srs.md",
+                "docs/design/architecture.md",
+            ]),
+            "plan": ("planning", ["G1", "G2"], [
+                "requirements/sample-requirements.md",
+                "docs/requirements/srs.md",
+                "docs/design/architecture.md",
+                "docs/plan/delivery-plan.md",
+            ]),
+            "implement": ("implementation", ["G1", "G2", "G3"], [
+                "requirements/sample-requirements.md",
+                "docs/requirements/srs.md",
+                "docs/design/architecture.md",
+                "docs/plan/delivery-plan.md",
+            ]),
+            "test": ("testing", ["G1", "G2", "G3"], [
+                "requirements/sample-requirements.md",
+                "docs/requirements/srs.md",
+                "docs/design/architecture.md",
+                "docs/plan/delivery-plan.md",
+                "docs/test/test-plan.md",
+            ]),
+            "review": ("review", ["G1", "G2", "G3"], [
+                "requirements/sample-requirements.md",
+                "docs/requirements/srs.md",
+                "docs/design/architecture.md",
+                "docs/plan/delivery-plan.md",
+                "docs/test/test-plan.md",
+                "docs/review/review-report.md",
+            ]),
+        }
+        parent = self.root / "samples"
+        parent.mkdir()
+        for phase, (tracker_phase, synthetic_gates, documents) in expected.items():
+            with self.subTest(phase=phase):
+                target = parent / phase
+                if phase == "intake":
+                    target.mkdir()
+                self.assertEqual(self.create_sample(target, phase), 0, self.err)
+                self.assertIn("not human approvals", self.out)
+
+                project = json.loads((target / ".sdlc" / "project.json").read_text(encoding="utf-8"))
+                self.assertEqual(project["phase"], tracker_phase)
+                self.assertEqual(project["requirement_sources"], ["requirements/sample-requirements.md"])
+                self.assertTrue(all((target / path).is_file() for path in documents))
+
+                for gate_id, gate in project["gates"].items():
+                    if gate_id in synthetic_gates:
+                        self.assertEqual(gate["status"], "approved")
+                        self.assertEqual(gate["decided_by"], "sample-fixture")
+                        self.assertTrue(gate["synthetic"])
+                    else:
+                        self.assertEqual(gate["status"], "not-requested")
+                events = [
+                    json.loads(line)
+                    for line in (target / ".sdlc" / "history.jsonl").read_text(encoding="utf-8").splitlines()
+                ]
+                for event in events:
+                    if event["event"] == "gate-approve":
+                        self.assertTrue(event["synthetic"])
+                        self.assertEqual(event["by"], "sample-fixture")
+
+                self.assertEqual(
+                    self.run_cli("--root", str(target), "validate"),
+                    0,
+                    self.out + self.err,
+                )
+                self.assertNotIn("ERROR", self.out)
+                self.assertNotIn("SRS header contains approval-status wording", self.out)
+
+    def test_req_037_refuses_nonempty_project_and_framework_destinations(self):
+        parent = self.root / "targets"
+        parent.mkdir()
+        nonempty = parent / "nonempty"
+        nonempty.mkdir()
+        marker = nonempty / "keep.txt"
+        marker.write_text("unchanged", encoding="utf-8")
+        before = self.snapshot(nonempty)
+        self.assertEqual(self.create_sample(nonempty, "intake"), 2)
+        self.assertIn("must be empty", self.err)
+        self.assertEqual(self.snapshot(nonempty), before)
+
+        framework_root = Path(__file__).resolve().parents[2]
+        self.assertEqual(self.create_sample(framework_root, "intake"), 2)
+        self.assertIn("outside the framework repository", self.err)
+
+    def test_req_037_status_and_validate_identify_synthetic_gate_decisions(self):
+        target = self.root / "sample"
+        self.assertEqual(self.create_sample(target, "review"), 0, self.err)
+
+        self.assertEqual(self.run_cli("--root", str(target), "status"), 0, self.err)
+        self.assertIn("synthetic sample fixture", self.out)
+        self.assertIn("synthetic fixture decision, not a human approval", self.out)
+        self.assertIn("by sample-fixture", self.out)
+
+        self.assertEqual(self.run_cli("--root", str(target), "validate"), 0, self.err)
+        self.assertIn("Project is a synthetic sample fixture", self.out)
+        self.assertIn("G1 is a synthetic sample-fixture decision, not a human approval", self.out)
+
+    def test_req_037_status_and_validate_detect_missing_synthetic_state_marker(self):
+        target = self.root / "sample"
+        self.assertEqual(self.create_sample(target, "design"), 0, self.err)
+        project_path = target / ".sdlc" / "project.json"
+        project = json.loads(project_path.read_text(encoding="utf-8"))
+        project["gates"]["G1"].pop("synthetic")
+        project_path.write_text(json.dumps(project), encoding="utf-8")
+
+        self.assertEqual(self.run_cli("--root", str(target), "status"), 0, self.err)
+        self.assertIn("synthetic fixture decision, not a human approval", self.out)
+        self.assertEqual(self.run_cli("--root", str(target), "validate"), 1, self.err)
+        self.assertIn("G1 has a synthetic decision in history.jsonl but is not marked synthetic in state", self.out)
+
+    def test_req_037_refuses_destination_inside_existing_sdlc_project(self):
+        project = self.root / "caller"
+        state = project / ".sdlc"
+        state.mkdir(parents=True)
+        (state / "project.json").write_text("{}", encoding="utf-8")
+        target = project / "sample"
+
+        self.assertEqual(self.create_sample(target, "design"), 2)
+        self.assertIn("outside every existing SDLC project", self.err)
+        self.assertFalse(target.exists())
+
+    def test_req_037_never_changes_calling_project_tracker(self):
+        caller = self.root / "caller"
+        caller.mkdir()
+        self.assertEqual(
+            self.run_cli("--root", str(caller), "init", "--name", "Caller"),
+            0,
+            self.err,
+        )
+        before = self.snapshot(caller)
+
+        self.assertEqual(
+            self.create_sample(self.root / "sample", "plan", "--root", str(caller)),
+            0,
+            self.err,
+        )
+        self.assertEqual(self.snapshot(caller), before)
+
+    def test_req_037_repeated_phase_generation_is_deterministic(self):
+        first, second = self.root / "first", self.root / "second"
+        with mock.patch.object(sdlc, "now", return_value="2026-12-07T00:00:00+00:00"):
+            self.assertEqual(self.create_sample(first, "review"), 0, self.err)
+            self.assertEqual(self.create_sample(second, "review"), 0, self.err)
+        self.assertEqual(self.snapshot(first), self.snapshot(second))
 
 
 if __name__ == "__main__":

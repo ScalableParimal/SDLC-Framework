@@ -2,6 +2,11 @@
 
 Ask which kind of review the user wants. The default is **release readiness**.
 
+For framework changes, check the tier and rationale recorded in the approved CR against
+[`verification-tiers.md`](../core/verification-tiers.md). Confirm the required evidence is
+present. A lower tier is acceptable only when the owner explicitly recorded risk acceptance;
+the assistant must not downgrade the tier on its own.
+
 ## Code review (any time)
 
 - Scope: the diff the user names, or `git diff` against the main branch.
@@ -29,6 +34,8 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
      (and the user guide, if one exists) and `CHANGELOG.md` directly. If task evidence says
      no update was needed, verify the reason against the change and the existing docs.
      Any unexplained gap means **No-go** until it is fixed.
+   - the approved verification tier is met and its evidence and any owner-accepted risk are
+     recorded in the test and review reports.
    - the version and changelog are ready
 3. Write `docs/review/review-<version>.md` with a clear recommendation of **Go** or **No-go**,
    giving the reasons and any accepted risks.
