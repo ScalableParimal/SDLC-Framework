@@ -1,6 +1,6 @@
 # Release notes - v1.3.0 (date pending)
 
-Status: Candidate; not released
+Status: Candidate; G4 approved; deployment approval pending; not released
 Requirement baseline: BL-002 is currently latest; confirm the baseline captured in the deployment record
 
 ## Highlights
@@ -40,12 +40,14 @@ No separate BUG IDs are included in this candidate.
 ## Known issues
 
 - Hosted governance CI succeeded on commit
-  `89180adb3f096383734abe0635b3a257b18cf7dd`; the local T2 walkthrough evidence for CR-007 and
-  CR-008 is recorded in the test report. The post-run evidence update needs CI rerun on the final
-  commit. A new G4 decision and separate deployment approval are still required before publication.
+  `90103ada26d054a760769530dc1ef053a2e107ab` (run 47791336284). The local T2 walkthrough
+  evidence for CR-007 and CR-008 is recorded in the test report. G4 is approved; a separate
+  deployment approval is still required before creating a tag or draft.
 - CR-008's T2 targeted walkthrough and focused local tests are recorded in the test report.
   Evidence is selected by the approved tier; a full walkthrough is not a blanket prerequisite.
   This candidate has not been published; these notes do not authorize publication or deployment.
+  The planned deployment is a GitHub Release draft only, with no runtime service deployment.
+  Public publication requires separate explicit confirmation.
 
 ## Upgrade / migration notes
 
