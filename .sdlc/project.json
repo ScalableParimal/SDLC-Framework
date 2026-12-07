@@ -118,5 +118,6 @@
       "evidence": "Published https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.3.0; tag v1.3.0 resolves to 865dca7dbe9cc803b91b5dd499b50eb3828b5fd8; hosted governance CI run 47793381588 succeeded on the same SHA.",
       "finished_at": "2026-12-07T09:57:09+00:00"
     }
-  ]
+  ],
+  "github_project": "ScalableParimal/5"
 }
