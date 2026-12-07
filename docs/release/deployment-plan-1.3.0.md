@@ -12,10 +12,14 @@ Requirements: REQ-029-REQ-037 | Baseline: BL-002 is currently latest; verify the
 - Publish only after hosted governance CI succeeds on the reviewed commit and each change has
   its required verification-tier evidence. CR-008's T2 targeted walkthrough is recorded in the
   test report. CR-007's T2 local walkthrough is also recorded there; CR-008 evidence does not
-  substitute for it. Hosted governance CI remains outstanding. No full lifecycle walkthrough is
-  required unless a CR triggers T3 or the owner elects one.
-- The current candidate worktree is uncommitted. Review the complete diff and stage only the
-  intended v1.3.0 files. Do not use `git add -A` on the dirty worktree.
+  substitute for it. Hosted governance CI succeeded on commit
+  `89180adb3f096383734abe0635b3a257b18cf7dd` (run 47790722906). If any files change, rerun CI
+  on the final reviewed commit. The test/review evidence was updated after that run, so it remains
+  outstanding for the final evidence commit. No full lifecycle walkthrough is required unless a
+  CR triggers T3 or the owner elects one.
+- Candidate commit `89180adb3f096383734abe0635b3a257b18cf7dd` is pushed to
+  `release/R1.0-candidate`. Review and verify any follow-up changes before release; do not assume
+  the existing CI result covers a later commit.
 - The latest approved requirements baseline is currently BL-002. The tracker captures the
   baseline when the deployment request is created; verify the actual D-00x record and do not
   infer or backdate a baseline.
@@ -37,11 +41,12 @@ Requirements: REQ-029-REQ-037 | Baseline: BL-002 is currently latest; verify the
 | 7 | Create an annotated tag on the verified commit with `git tag -a v1.3.0 -m "Release v1.3.0" <verified-commit>`, then push it with `git push origin v1.3.0`. Create a draft only with `gh release create v1.3.0 --repo ScalableParimal/SDLC-Framework --target <verified-commit> --title "v1.3.0" --notes-file docs/release/release-notes-1.3.0.md --draft --verify-tag`. Verify using `gh release view v1.3.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,url`. | The tag points to the exact commit whose hosted workflow passed, and the draft is unpublished. Stop if the tag already exists or any SHA differs. | Owner |
 | 8 | Review the draft. Publish it only after the owner separately confirms with `gh release edit v1.3.0 --repo ScalableParimal/SDLC-Framework --draft=false`. Record the result with `python sdlc/tools/sdlc.py deploy record D-00x --result succeeded --evidence "<verified publication URL and tag SHA>"`. | The release is public only after separate explicit confirmation; the tracker records the verified result. | Owner |
 
-No publication, push, tag, or deployment step above has been executed by this plan. The local T2
-walkthroughs for CR-007 and CR-008 are recorded in the test report; hosted CI remains outstanding.
-Do not publish until the review findings are resolved and the human G4 and deployment decisions
-are recorded. Publishing the draft is a separate explicit decision. No runtime deployment is
-included.
+The candidate branch push and hosted CI run above have completed for commit
+`89180adb3f096383734abe0635b3a257b18cf7dd`. The evidence update is not yet committed or covered by
+hosted CI. No G4 request, deployment request, tag, draft, publication, or runtime deployment has
+been executed. Do not publish until the final evidence commit passes CI and the human G4 and
+deployment decisions are recorded. Publishing the draft is a separate explicit decision. No
+runtime deployment is included.
 
 ## Smoke tests and health checks
 

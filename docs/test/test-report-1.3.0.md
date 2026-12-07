@@ -42,8 +42,10 @@ or deployment.
 
 **Required tier: T2 targeted walkthrough.** The change modifies assistant-facing workflows. The
 approved design keeps human gate approval semantics unchanged; synthetic decisions are restricted
-to isolated fixture projects and are explicitly labelled and audited. The local walkthrough
-portion is complete; hosted governance CI remains outstanding.
+to isolated fixture projects and are explicitly labelled and audited. Local walkthrough evidence
+and hosted governance CI succeeded for commit `89180adb3f096383734abe0635b3a257b18cf7dd`.
+This report update followed that run, so hosted CI must be repeated on the final reviewed commit
+before requesting G4.
 
 Focused local evidence for CR-008:
 
@@ -54,6 +56,7 @@ Focused local evidence for CR-008:
 | `python sdlc/tools/sdlc.py validate` | Exit 0; only the existing unlinked-baseline warnings for D-001 and D-002 |
 | `python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py sdlc/tools/test_docs.py` | Passed |
 | `git diff --check` | Passed |
+| [Hosted governance CI run 47790722906](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47790722906) | Success on `89180adb3f096383734abe0635b3a257b18cf7dd`; GitHub emitted a Node.js 20 deprecation annotation for existing actions |
 
 The targeted walkthrough used temporary sample projects at design, test, and review. In the
 design sample, a proposed CR recorded T2 rationale/evidence, `cr impact` was exercised, and
@@ -64,9 +67,9 @@ remain outstanding, and stopped before requesting G4. Fixture gate labels were e
 synthetic. No real project or human approval was used.
 
 This supplement does not combine the focused CR-008 counts with the earlier 149-test CR-007 run.
-Hosted governance CI has not been run on a reviewed commit. The CR-008 walkthrough does not
-substitute for CR-007 evidence; see the separate CR-007 supplement below. The required hosted CI
-result remains outstanding. This supplement is not G4 approval.
+The CR-008 walkthrough does not substitute for CR-007 evidence; see the separate CR-007 supplement
+below. The hosted CI result is on the candidate commit above and is not G4 approval. Because this
+report was updated afterward, rerun CI on the final evidence commit before requesting G4.
 
 ## CR-007 verification supplement - 2026-12-07
 
@@ -86,7 +89,7 @@ was simulated:
 
 The original CR-007 local run remains recorded separately as 149 passing tests. A subsequent
 current-worktree run, `python -m unittest discover -s sdlc/tools -v`, passed 160 tests; this
-includes CR-008 tests and is not added to the historical 149 count. The targeted walkthrough is
-recorded locally, but hosted governance CI on the reviewed commit remains outstanding. T2 includes
-the T1 evidence, so CR-007's verification tier is not complete until that CI result is available.
-This supplement is not G4 approval.
+includes CR-008 tests and is not added to the historical 149 count. Hosted governance CI also
+succeeded on the candidate commit listed in the CR-008 supplement. The T2 walkthroughs are
+complete, but CI must be rerun after this post-run evidence update is committed. This supplement
+is not G4 approval.

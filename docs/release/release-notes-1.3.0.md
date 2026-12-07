@@ -39,9 +39,10 @@ No separate BUG IDs are included in this candidate.
 
 ## Known issues
 
-- Hosted governance CI has not yet been run on the reviewed commit. CR-007's and CR-008's local
-  T2 walkthrough evidence is recorded in the test report; see the release review and deployment
-  plan for the outstanding CI prerequisite.
+- Hosted governance CI succeeded on commit
+  `89180adb3f096383734abe0635b3a257b18cf7dd`; the local T2 walkthrough evidence for CR-007 and
+  CR-008 is recorded in the test report. The post-run evidence update needs CI rerun on the final
+  commit. A new G4 decision and separate deployment approval are still required before publication.
 - CR-008's T2 targeted walkthrough and focused local tests are recorded in the test report.
   Evidence is selected by the approved tier; a full walkthrough is not a blanket prerequisite.
   This candidate has not been published; these notes do not authorize publication or deployment.
