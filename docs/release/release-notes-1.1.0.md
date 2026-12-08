@@ -1,6 +1,6 @@
 # Release notes - v1.1.0 (2026-12-04)
 
-Status: Candidate; not released
+Status: Published 2026-12-04
 
 ## Highlights
 
@@ -61,4 +61,6 @@ Status: Candidate; not released
 - Existing issues are matched by stable SDLC markers to avoid duplicate creation.
 - Set a Project target with `python sdlc/tools/sdlc.py project set OWNER/NUMBER`; confirm the
   `gh` account and scope before syncing.
-- This candidate has not been released. No deployment or production migration is authorized.
+- Published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.1.0.
+  Tag `v1.1.0` resolves to `6d2828ee40923c7a44c4d658a4137a100fc1a49f`; hosted governance
+  CI run 47313908344 succeeded on that commit. GitHub Release only; no runtime deployment.

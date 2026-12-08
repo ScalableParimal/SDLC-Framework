@@ -4,6 +4,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+## 1.4.0 - Candidate (not released)
+
 ### Added
 
 - Required dry-run and explicit-confirmation sync checkpoints are now part of the plan,
@@ -12,6 +14,11 @@ Notable changes to the Agentic SDLC Framework are recorded here.
   `validate` locally warns about unmapped milestones, active requirements and tasks when sync is
   in use. Real sync persists issue numbers for these records; dry runs remain tracker-read-only
   (CR-009, REQ-038).
+
+## 1.3.0 - Published (2026-12-07)
+
+### Added
+
 - Define T1/T2/T3 risk-based verification for framework changes, including required rationale
   and evidence in change, test, and review artifacts; updated workflows require owner-recorded
   risk acceptance before using a lower tier (CR-008, REQ-036).
@@ -46,6 +53,11 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Deployment requests now record the latest approved requirement baseline; `deploy list` and the
   traceability matrix show the link. Existing deployments remain unlinked, and pending G1
   requirement changes are reported without being treated as baselined (CR-007, REQ-029).
+
+## 1.2.0 - Published (2026-12-04)
+
+### Added
+
 - Add an ISO/IEC/IEEE 29148-aligned checklist for reviewing incomplete notes and expand the SRS
   template with document control, verification methods, and traceability (CR-005, REQ-019).
 - Intake now records cited findings and linked clarification questions before drafting the SRS,
@@ -67,7 +79,7 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Pause work linked to approved changes until G1 baselines them; archive the approved CR
   documents and both registers alongside the reviewed SRS (CR-005/006, REQ-022–REQ-024).
 
-## 1.1.0 - Candidate (not released)
+## 1.1.0 - Published (2026-12-04)
 
 ### Added
 

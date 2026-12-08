@@ -1,7 +1,7 @@
-# Release notes - v1.3.0 (date pending)
+# Release notes - v1.3.0 (2026-12-07)
 
-Status: Candidate; G4 approved; deployment approval pending; not released
-Requirement baseline: BL-002 is currently latest; confirm the baseline captured in the deployment record
+Status: Published 2026-12-07
+Requirement baseline at release: BL-002 (recorded on D-003)
 
 ## Highlights
 
@@ -39,15 +39,13 @@ No separate BUG IDs are included in this candidate.
 
 ## Known issues
 
-- Hosted governance CI succeeded on commit
-  `90103ada26d054a760769530dc1ef053a2e107ab` (run 47791336284). The local T2 walkthrough
-  evidence for CR-007 and CR-008 is recorded in the test report. G4 is approved; a separate
-  deployment approval is still required before creating a tag or draft.
+- Hosted governance CI run 47793381588 succeeded on the published tag commit
+  `865dca7dbe9cc803b91b5dd499b50eb3828b5fd8`. CR-007 and CR-008 T2 walkthrough evidence is
+  recorded in the test report.
 - CR-008's T2 targeted walkthrough and focused local tests are recorded in the test report.
   Evidence is selected by the approved tier; a full walkthrough is not a blanket prerequisite.
-  This candidate has not been published; these notes do not authorize publication or deployment.
-  The planned deployment is a GitHub Release draft only, with no runtime service deployment.
-  Public publication requires separate explicit confirmation.
+- Published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.3.0. This was a
+  GitHub Release only; no runtime service deployment was included.
 
 ## Upgrade / migration notes
 

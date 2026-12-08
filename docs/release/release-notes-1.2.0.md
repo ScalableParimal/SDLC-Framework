@@ -1,6 +1,6 @@
 # Release notes - v1.2.0 (2026-12-04)
 
-Status: Candidate; not released
+Status: Published 2026-12-04
 
 ## Highlights
 
@@ -56,5 +56,6 @@ No separate BUG IDs are included in this candidate.
   remain valid with warnings; they are not retroactively bound to artifact content.
 - Post-G1 requirement edits now require an approved change request and a subsequent G1
   re-baseline. Review the change-management workflow before editing an approved SRS.
-- This candidate has not been published. No publication or runtime deployment is authorized by
-  these notes.
+- Published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.2.0.
+  Tag `v1.2.0` resolves to `e29c1ffa9b0969c41d797724376e063d07399791`; hosted governance CI
+  run 47380781370 succeeded on the same commit. GitHub Release only; no runtime deployment.
