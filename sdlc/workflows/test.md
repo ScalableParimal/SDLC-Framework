@@ -17,10 +17,15 @@
    there are no open critical or high defects, and coverage is at least the agreed threshold.
 3. **Gap analysis.** Find every requirement without a test (`trace`). Propose test tasks
    (`task add --type test --req REQ-x`) and ask before adding them.
+   If sync is configured or issue mappings exist, preview these tracker changes with
+   `issues sync --dry-run`, show the full plan, and run `issues sync` only after explicit user
+   confirmation. If declined, record the sync as pending.
 4. **Execute.** Run the full automated suite and any agreed non-functional checks. For manual
    tests, give the user step-by-step scripts and record their results.
 5. **Report.** Write `docs/test/test-report-<version>.md` from
    [`templates/test-report.md`](../templates/test-report.md). Use real counts and list every failure,
    skip, and defect. For each failure, ask whether to open a defect through [fix.md](fix.md).
-6. Update the evidence on test tasks. Regenerate `docs/pm/traceability.md`.
+6. Update the evidence on test tasks. Regenerate `docs/pm/traceability.md`. After tracker
+   changes, run `issues sync --dry-run` and show the preview; run `issues sync` only after
+   explicit user confirmation. If declined, record the sync as pending.
 7. Say clearly whether the exit criteria are met. That decision feeds G4 through [review.md](review.md).

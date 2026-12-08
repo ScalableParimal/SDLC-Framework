@@ -6,6 +6,12 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ### Added
 
+- Required dry-run and explicit-confirmation sync checkpoints are now part of the plan,
+  implement, change, fix, test, review and deploy workflows. Readiness guidance lists outstanding
+  sync changes before G4 and deployment requests. `status` displays the saved GitHub Project;
+  `validate` locally warns about unmapped milestones, active requirements and tasks when sync is
+  in use. Real sync persists issue numbers for these records; dry runs remain tracker-read-only
+  (CR-009, REQ-038).
 - Define T1/T2/T3 risk-based verification for framework changes, including required rationale
   and evidence in change, test, and review artifacts; updated workflows require owner-recorded
   risk acceptance before using a lower tier (CR-008, REQ-036).

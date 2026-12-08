@@ -1,8 +1,8 @@
-# Delivery plan — CR-007 history and CR-008 risk-based verification
+# Delivery plan — CR-007 through CR-009
 
-Status: CR-007 G3 approved and complete; CR-008 draft awaiting G3 re-approval
-Scope: CR-007 REQ-029–REQ-035 and CR-008 REQ-036–REQ-037
-Source: [CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md), based on approved baselines [BL-001](../requirements/baselines/BL-001/manifest.json) and [BL-002](../requirements/baselines/BL-002/manifest.json), with [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md) and [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md)
+Status: CR-007/CR-008 G3 approved and complete; CR-009 G3 approved, implementation in progress
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, and CR-009 REQ-038
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), and [CR-009](../requirements/changes/CR-009.md), based on approved baselines [BL-001](../requirements/baselines/BL-001/manifest.json), [BL-002](../requirements/baselines/BL-002/manifest.json), and [BL-003](../requirements/baselines/BL-003/manifest.json), with [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md), [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md), and [ADR-004](../adr/ADR-004-github-project-management-sync.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -12,8 +12,8 @@ Schedule: Approval-based; no fixed calendar date
 - Provisional effort: 14.5 person-days, excluding approval/review wait time. This is an
   estimate, not a commitment; calendar dates and cost remain unknown.
 - Critical path: T-063 → T-066 → T-068 → T-069 → T-070 (approximately 8 person-days).
-- CR-007 was approved at G3 and its tasks are complete. That approval does not authorize
-  implementation of the additional CR-008 scope.
+- CR-007 and CR-008 were approved at G3 and their tasks are complete. Those approvals do not
+  authorize implementation of CR-009.
 
 The approved G1 baseline is BL-001. The approved G2 design is recorded in
 [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md) and
@@ -107,22 +107,21 @@ claim that every task is strictly sequential.
 - No historical baseline is inferred for published v1.1.0 or v1.2.0 releases. The next
   potential framework release is v1.3.0, subject to G4 and a separate deployment approval.
 
-## CR-008 G3 plan — risk-based verification
+## CR-008 G3 plan — risk-based verification (approved and complete)
 
-This addendum extends the previously approved CR-007 plan for the selected v1.3.0 release
-candidate. CR-007 tasks and estimates above remain historical evidence; the CR-008 work below
-requires a fresh G3 approval. The user selected approval-based scheduling, three one-week
-iterations, the existing team roles, and the standard definition of done. No fixed dates or
-additional team capacity are assumed.
+This addendum extended the previously approved CR-007 plan for the v1.3.0 release candidate.
+CR-007 tasks and estimates above remain historical evidence. CR-008 received G3 approval, its
+tasks T-072–T-077 are complete, and v1.3.0 has been released. The user selected approval-based
+scheduling, three one-week iterations, the existing team roles, and the standard definition of
+done. No fixed dates or additional team capacity are assumed.
 
 ### Summary and milestones
 
 - Six new tasks, T-072–T-077, across three milestones, M17–M19.
 - Provisional effort: 8.5 person-days, excluding approval/review wait time.
 - Critical path: T-072 → T-074 → T-075 → T-076 → T-077 (approximately 7.5 person-days).
-- No CR-008 implementation task may start until this revised plan receives human G3 approval.
-- Release target: v1.3.0, as selected by the owner; release remains subject to G4 and a separate
-  deployment approval.
+- CR-008 implementation tasks started only after human G3 approval; they are now complete.
+- Release target v1.3.0 was published after G4 and separate deployment approval.
 
 | Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
 |---|---|---|---|---:|---|
@@ -157,8 +156,7 @@ planned.
 
 ### CR-008 dependencies and assumptions
 
-- G1 BL-002 and G2 are approved for CR-008. This addendum requires a fresh G3 request and
-  human approval; the earlier G3 approval covered CR-007 only.
+- G1 BL-002, G2, and G3 were approved for CR-008. The prior CR-007 G3 approval was not reused.
 - Requirements REQ-036 and REQ-037 are baselined. Task evidence must verify each acceptance
   criterion, including the synthetic-approval boundary.
 - Tier selection is advisory evidence guidance and does not change G1–G4 or deployment
@@ -168,3 +166,57 @@ planned.
 - Update test plans, review reports, release notes, and the v1.3.0 deployment plan to reflect
   tier-specific evidence before G4; do not claim hosted CI or stakeholder walkthrough evidence
   until verified.
+
+## CR-009 G3 plan — required GitHub Project synchronization
+
+This addendum plans the approved REQ-038 scope after G1 baseline BL-003 and G2 approval. The
+existing delivery assumptions are retained: approval-based dates, one-week iterations, the
+existing product-owner/AI-assistant roles, and the standard definition of done. No new runtime
+service, external dependency, fixed date, or additional team capacity is proposed.
+
+### Summary and milestones
+
+- Five tasks, T-078–T-082, across two milestones, M20–M21.
+- Provisional effort: 7.5 person-days across two one-week iterations; approval and review wait
+  time is excluded.
+- Critical path: T-079 → T-080 → T-081 → T-082 (approximately 6 person-days).
+- CR-009 implementation began after G3 approval and proceeds one task at a time with evidence.
+- Release version and date are not set; a future release requires its own G4 and deployment
+  approval.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M20 — Required sync workflows and diagnostics | REQ-038 | 1 | T-078–T-079 | 3.5 days | Lifecycle workflows require a dry-run and explicit confirmation; status and validation expose the configured target and unsynced items without network calls. |
+| M21 — Sync regression, documentation, and walkthrough | REQ-038 | 2 | T-080–T-082 | 4 days | Regression and documentation checks pass; targeted T2 walkthrough and final readiness evidence are recorded. |
+
+### CR-009 backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-078 — Require confirmed Project sync checkpoints in lifecycle workflows | doc | REQ-038 | 1.5d | — | M20 |
+| T-079 — Report Project target and unsynced tracker items in status and validate | change | REQ-038 | 2d | — | M20 |
+| T-080 — Test workflow sync checkpoints and local readiness diagnostics | test | REQ-038 | 1.5d | T-078, T-079 | M21 |
+| T-081 — Update user docs, changelog, proposal, and traceability for CR-009 | doc | REQ-038 | 1d | T-078, T-079 | M21 |
+| T-082 — Run CR-009 T2 walkthrough and final readiness checks | test | REQ-038 | 1.5d | T-080, T-081 | M21 |
+
+The workflow changes remain one-way from tracker to GitHub. All real GitHub writes continue to
+require an `issues sync --dry-run` preview and explicit user confirmation. Validation will use
+local tracker state only and will not make network requests. Implementation and verification
+must preserve these limits.
+
+### CR-009 risks and mitigations
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-011 | Projects that do not use GitHub receive irrelevant missing-issue warnings | Low | Medium | Implementer | Warn only when a Project target or existing issue mapping shows sync is in use; test the never-synced case. |
+| R-012 | A partial GitHub write leaves issues and Project fields inconsistent | Medium | Medium | Implementer | Keep sync idempotent, report failure explicitly, and verify convergence with a subsequent dry-run. |
+| R-013 | Workflow changes omit a lifecycle path or readiness checkpoint | Medium | High | Implementer + product owner | Cover the named workflows with documentation tests and walk through the affected implement and deploy paths at T2. |
+
+### CR-009 dependencies and assumptions
+
+- G1 BL-003, G2, and G3 approvals for CR-009 are recorded; implementation follows tasks
+  T-078–T-082 and does not authorize release or deployment.
+- Project target `ScalableParimal/5` is configured, and the tracker remains authoritative.
+- The repo's one-week cadence, roles, and default definition of done are reused; no due dates
+  or cost figures are inferred.
+- G4 and deployment remain separate human approval steps.

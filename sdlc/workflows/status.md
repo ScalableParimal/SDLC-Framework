@@ -7,6 +7,9 @@
    - `validate`
    - `trace --out docs/pm/traceability.md`
 
+   Include the GitHub Project target reported by `status`; if sync is pending, name it in the
+   status summary and keep that work distinct from verified completion.
+
    Also read the last entries of `.sdlc/history.jsonl` and `git log --oneline -20` if git is available.
    When the status request concerns requirement provenance, use
    `python sdlc/tools/sdlc.py req report` and `python sdlc/tools/sdlc.py baseline list` as the
@@ -39,6 +42,8 @@
       includes issues, labels, milestones, sub-issue links, and Project items/fields when selected.
    4. Show the complete preview and obtain the user's explicit confirmation before any GitHub
       writes. Never run the write command based only on the fact that a dry run completed.
-   5. After confirmation, run the same command without `--dry-run` and quote its summary line.
+   5. After explicit user confirmation, run the same command without `--dry-run` and quote its summary line.
    6. If issues were closed on GitHub while tracker tasks remain open, sync reopens them. Point
       these out; if the work is actually done, update the tracker with verification evidence.
+   7. If the user declines or a sync fails, record the sync as pending; do not describe the
+      tracker as synchronized.

@@ -33,6 +33,12 @@ samples. No real approval was requested or recorded. This change does not alter 
 approval semantics; fixture decisions remain isolated test data. Hosted governance CI has not
 been run in this session and remains a publication prerequisite.
 
+For CR-009, REQ-038 uses T2 because the lifecycle workflows and `AGENTS.md` changed. The local
+suite, offline validation and sync-read-only checks are supplemented by implement and deploy
+walkthroughs in isolated sample projects; the deploy walkthrough stops at the unapproved synthetic
+G4 gate. See [test-report-CR-009.md](test-report-CR-009.md) for commands, results, and limits.
+Hosted governance CI remains outstanding until it can run on the final reviewed commit.
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -112,3 +118,4 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-035 | `test_req_035_areas_are_optional_cr_authorized_and_case_insensitive` in `test_sdlc.py`; SRS grouping check in `test_docs.py` | CLI integration and documentation | Yes |
 | REQ-036 | `test_req_036_*` in `test_sdlc.py`; `VerificationTierGuidanceTests` in `test_docs.py`; T2 sample workflow walkthrough | CLI integration, documentation, walkthrough | Yes; walkthrough recorded separately |
 | REQ-037 | `test_req_037_*` in `test_sdlc.py`: phase outputs, refusal cases, caller isolation, synthetic status/validation, and reproducibility | CLI integration | Yes |
+| REQ-038 | `test_req_038_*` in `test_sdlc.py`: Project status, offline unsynced-item warnings, sync-use triggers, and removed-requirement handling; `RequiredProjectSyncGuidanceTests` in `test_docs.py`: lifecycle checkpoints, pending-sync guidance, and readiness counts; `test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues` also verifies mapping persistence and dry-run purity | CLI integration and documentation | Yes |

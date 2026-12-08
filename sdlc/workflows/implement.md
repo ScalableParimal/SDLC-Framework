@@ -5,6 +5,9 @@ Precondition: `gate check G3` exits 0.
 1. Pick the task. Use the one the user names, or else the first `todo` task whose dependencies
    are done (`task list`). State which task you picked, its requirement IDs, and its acceptance criteria.
 2. Mark it started with `python sdlc/tools/sdlc.py task update T-00x --status in-progress`.
+   If sync is configured or tracker issue mappings exist, run the required sync checkpoint after
+   this status change: preview with `issues sync --dry-run`, show the result, and write only
+   after explicit user confirmation. If declined, record the sync as pending.
 3. Propose a short plan: the files to touch, the tests to add, and the risks. Wait for an OK if the
    change is large (more than about 5 files, a new dependency, or a schema change). For small
    changes, proceed.
@@ -27,9 +30,10 @@ Precondition: `gate check G3` exits 0.
 9. Show the diff summary and ask the user to review. When the user accepts, run
    `task update T-00x --status done`. Suggest a commit message that references the task and
    REQ IDs, plus `Closes #<issue>` if the task has a GitHub issue (`task list` shows it). Commit only if asked.
-   If GitHub Issues or a Project board is configured, offer `issues sync --dry-run` to preview
-   reconciliation. Show the full plan and get explicit user confirmation before running
-   `issues sync` without `--dry-run`; sync is one-way from the tracker to GitHub.
+   If sync is configured or tracker issue mappings exist, run `issues sync --dry-run` after
+   tracker status changes and show the full preview. Run `issues sync` only after explicit user
+   confirmation. If declined, record the sync as pending. Sync is one-way from the tracker to
+   GitHub.
 10. Recommend the next task.
 
 If the user wants a different approach mid-task, update the plan and continue. Do not discard

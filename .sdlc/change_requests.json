@@ -142,5 +142,23 @@
     "note": "",
     "document_hash": "3c9007e37ea7833c771df093b1c727b513af20318872ab37d6f64934ac741ff9",
     "baseline": "BL-002"
+  },
+  {
+    "id": "CR-009",
+    "title": "Make GitHub Project sync a required lifecycle step",
+    "requester": "ScalableParimal",
+    "reason": "GitHub Project sync of Epics, Features, Tasks and Bugs was missed after CR-007/CR-008 because no workflow required it and no target was saved; sync must be a mandatory step and missed syncs must be detected.",
+    "requirements": [
+      "REQ-038"
+    ],
+    "document": "docs/requirements/changes/CR-009.md",
+    "status": "baselined",
+    "created_at": "2026-12-07T10:27:25+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-07T10:40:28+00:00",
+    "note": "",
+    "document_hash": "ec6ba7bd12615d4df2d721fdc37655f2714b5aecad9f8dde19aefef4edd3cff9",
+    "baseline": "BL-003"
   }
 ]

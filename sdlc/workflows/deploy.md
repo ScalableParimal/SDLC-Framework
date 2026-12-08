@@ -17,6 +17,11 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
 
    Also write `docs/release/release-notes-<version>.md` from
    [`templates/release-notes.md`](../templates/release-notes.md).
+   Before `deploy request`, run `issues sync --dry-run` when sync is configured or issue mappings
+   exist. List non-zero `created`, `updated`, `closed`, `reopened`, and `linked` counts as
+   outstanding in deployment readiness. Show the full preview and run `issues sync` only after
+   explicit user confirmation. If declined or sync fails, record the sync as pending; outstanding
+   sync does not by itself block the deployment request.
 3. **Request approval:**
 
    ```
@@ -26,6 +31,8 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
    The tracker records the latest approved requirement baseline on the deployment request and
    reports pending requirement changes. Review those warnings and confirm the recorded baseline
    with `deploy list` before execution. Do not infer a baseline for an older, unlinked release.
+   After deployment tracker records change, run `issues sync --dry-run` and show the preview.
+   Run `issues sync` only after explicit user confirmation. If declined, record the sync as pending.
 
    Ask the user to review the plan and run
    `python sdlc/tools/sdlc.py deploy approve D-00x --by "<name>"` themselves.

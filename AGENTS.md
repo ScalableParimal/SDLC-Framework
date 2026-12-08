@@ -33,10 +33,13 @@ files under `.github/` only point here.
    in `docs/adr/`.
 7. **Small, reviewable steps.** Do one task at a time. Keep diffs focused. Summarize what
    changed, what was verified, and what is next.
-8. **Safety.** Never commit secrets. Never run destructive commands (data deletion,
-   force-push, production changes) without explicit approval for that exact command.
-   Show writes to external systems (for example `issues sync`) as a `--dry-run` first, and
-   run them only after the user confirms.
+8. **Safety and GitHub sync.** Never commit secrets. Never run destructive commands (data
+   deletion, force-push, production changes) without explicit approval for that exact command.
+   When a GitHub Project target is configured or tracker issue mappings exist, sync is required
+   after tracker changes and before G4/deployment requests: show `issues sync --dry-run` first,
+   then run `issues sync` only after explicit user confirmation. If declined or unsuccessful,
+   record the sync as pending and surface it at the end of the turn. Never claim synchronization
+   succeeded without verifying it.
 
 ## End of every turn
 

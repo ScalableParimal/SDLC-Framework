@@ -39,6 +39,10 @@ Use this workflow for new features, or for changes to requirements that are alre
      planning. If planning is needed, do it only after the updated G1 is approved.
    - A CR imported with `cr import` is historical traceability only; it never authorizes these
      edits. Use a currently approved CR for requirement changes.
+   - If a GitHub Project target is configured or issue mappings exist, run
+     `issues sync --dry-run` after tracker changes and show the full preview. Run `issues sync`
+     only after explicit user confirmation. If declined, record the sync as pending. Reconcile
+     the approved G1 status change the same way after the gate is approved.
 5. **Re-approve.** Request G1 again with the revised SRS and related evidence. The tracker
    includes the registers and fully applied CR documents. Partially applied CRs prevent
    re-baselining. Linked tasks pause until the CR is baselined. After G1, re-request any affected

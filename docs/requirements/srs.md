@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 0.9 · Source: `requirements/security-testing.md`
+Version: 1.0 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -10,12 +10,13 @@ Version: 0.9 · Source: `requirements/security-testing.md`
 |---|---|---|---|---|
 | 0.8 | Submitted for G1 review | 2026-12-05 | ScalableParimal | Adds CR-007 requirements REQ-029–REQ-035; reorganizes requirements by subject area; removes approval status from the document header. |
 | 0.9 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-008 requirements REQ-036–REQ-037 for risk-based verification tiers and a reusable synthetic sample project. |
+| 1.0 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-009 requirement REQ-038 to require and detect GitHub Project synchronization. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
-CR-007 requirements REQ-029–REQ-035 are baselined in BL-001. This submitted revision includes
-CR-008 requirements REQ-036–REQ-037 in `change-pending` status; they become baselined only
-after G1 is approved.
+CR-007 requirements REQ-029–REQ-035 are baselined in BL-001, and CR-008 requirements
+REQ-036–REQ-037 are baselined in BL-002. This submitted revision includes CR-009 requirement
+REQ-038 in `change-pending` status; it becomes baselined only after G1 is approved.
 
 ## 2. Purpose and business goals
 
@@ -34,6 +35,7 @@ useful automation without implying that automated scans prove software is secure
 - [CR-006](changes/CR-006-exact-approval-hash.md)
 - [CR-007](changes/CR-007.md)
 - [CR-008](changes/CR-008.md)
+- [CR-009](changes/CR-009.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -61,7 +63,6 @@ useful automation without implying that automated scans prove software is secure
 
 - Unapproved scans of third-party or production systems.
 - A claim of security certification or proof that an application has no vulnerabilities.
-- GitHub Issues sync improvements, which are deferred until after this security capability.
 
 ## 5. Stakeholders and users / personas
 
@@ -109,6 +110,7 @@ useful automation without implying that automated scans prove software is secure
 | REQ-016 | Apply standard type and priority labels and GitHub milestones | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given synced issues, when a project manager filters on GitHub, then every issue has the `sdlc` label plus exactly one `type:` label (epic, feature, task, bug, test, doc, chore or deploy), Features and their tasks have a `priority:` label from the requirement priority, and Features and tasks are assigned to the GitHub milestone matching their tracker milestone; bugs registered by `/sdlc-fix` appear as `type:bug`. |
 | REQ-017 | Sync issues to a GitHub Project board | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given `issues sync --project <owner>/<number>` (or a `project` setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear `gh auth refresh -s project` instruction when the token lacks the project scope. |
 | REQ-018 | Keep project management sync safe, one-way and documented (non-functional) | must | `docs/requirements/changes/CR-004-github-project-management-sync.md` | Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, `--dry-run` lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated `gh`, and the README, status and plan workflows explain the project manager view. |
+| REQ-038 | Make GitHub Project sync a required lifecycle step | must | `docs/requirements/changes/CR-009.md` | When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs `issues sync --dry-run`, presents the preview and runs `issues sync` only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs `issues sync --dry-run` and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, `validate` warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, `validate` does not warn. `status` displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub. |
 
 ### 6.5 Requirements lifecycle and change management
 
@@ -203,8 +205,10 @@ questions.
   readable baseline diffs, historical CR imports, and requirement subject areas. These
   requirements are baselined in BL-001.
 - [CR-008](changes/CR-008.md) adds REQ-036 and REQ-037 for risk-based verification tiers and
-  reusable, clearly labelled synthetic sample projects. These requirements are submitted for
-  G1 approval and are not yet baselined.
+  reusable, clearly labelled synthetic sample projects. These requirements are baselined in
+  BL-002.
+- [CR-009](changes/CR-009.md) adds REQ-038 to require safe GitHub Project synchronization at
+  lifecycle change and readiness points, and to identify unsynced tracker items.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).

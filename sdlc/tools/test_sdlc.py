@@ -127,6 +127,64 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("validate"), 1)
         self.assertIn("Configured GitHub Project must use OWNER/NUMBER format", self.out)
 
+    def test_req_038_status_reports_github_project_target(self):
+        self.assertEqual(self.run_cli("status"), 0, self.err)
+        self.assertIn("GitHub Project: not configured", self.out)
+
+        self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
+        self.assertEqual(self.run_cli("status"), 0, self.err)
+        self.assertIn("GitHub Project: octocat/42", self.out)
+
+    def test_req_038_validate_warns_for_unsynced_items_when_project_is_configured(self):
+        self.approve_planning_fixture()
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
+        self.run_cli(
+            "task", "add", "--title", "Implement milestone tracking",
+            "--req", "REQ-001", "--milestone", "M6",
+        )
+
+        self.assertEqual(self.run_cli("validate"), 0, self.err)
+        self.assertNotIn("has no GitHub issue number", self.out)
+
+        self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
+        with mock.patch.object(
+            sdlc, "run_gh", side_effect=AssertionError("validate must stay offline")
+        ):
+            self.assertEqual(self.run_cli("validate"), 0, self.err)
+        for record_id in ("M6", "REQ-001", "T-001"):
+            self.assertIn(f"{record_id} has no GitHub issue number", self.out)
+
+    def test_req_038_existing_mapping_enables_warnings_and_ignores_removed_requirements(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Deliver the project", "--acceptance", "delivery is complete"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Retired requirement", "--acceptance", "retired"),
+            0, self.err,
+        )
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Tracker foundation")
+        self.run_cli(
+            "task", "add", "--title", "Implement milestone tracking",
+            "--req", "REQ-001", "--milestone", "M6",
+        )
+
+        requirements_path = self.root / ".sdlc" / "requirements.json"
+        requirements = json.loads(requirements_path.read_text())
+        requirements[1]["status"] = "removed"
+        requirements_path.write_text(json.dumps(requirements), encoding="utf-8")
+        tasks_path = self.root / ".sdlc" / "tasks.json"
+        tasks = json.loads(tasks_path.read_text())
+        tasks[0]["issue"] = 777
+        tasks_path.write_text(json.dumps(tasks), encoding="utf-8")
+
+        self.assertEqual(self.run_cli("validate"), 0, self.err)
+        self.assertIn("M6 has no GitHub issue number", self.out)
+        self.assertIn("REQ-001 has no GitHub issue number", self.out)
+        self.assertNotIn("T-001 has no GitHub issue number", self.out)
+        self.assertNotIn("REQ-002 has no GitHub issue number", self.out)
+
     def test_req_014_milestones_track_task_assignments_and_status_counts(self):
         self.approve_planning_fixture()
         self.assertEqual(
@@ -1823,6 +1881,11 @@ class IssuesSyncTest(TrackerCase):
         )
         self.run_cli("task", "add", "--type", "chore", "--title", "Unlinked task", "--milestone", "M6")
         gh = FakeGh()
+        state_dir = self.root / ".sdlc"
+        state_before_dry_run = {
+            name: (state_dir / name).read_bytes()
+            for name in ("milestones.json", "requirements.json", "tasks.json")
+        }
 
         self.assertEqual(self.sync(gh, "--dry-run"), 0, self.err)
         self.assertIn("create issue for M6", self.out)
@@ -1832,6 +1895,13 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.mutations(), [])
         task_state = json.loads((self.root / ".sdlc" / "tasks.json").read_text())
         self.assertTrue(all("issue" not in task for task in task_state))
+        self.assertEqual(
+            state_before_dry_run,
+            {
+                name: (state_dir / name).read_bytes()
+                for name in ("milestones.json", "requirements.json", "tasks.json")
+            },
+        )
 
         self.assertEqual(self.sync(gh), 0, self.err)
         self.assertEqual(len(gh.issues), 4)
@@ -1843,6 +1913,13 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(gh.issues[1]["parent"]["id"], gh.issues[0]["id"])
         self.assertEqual(gh.issues[2]["parent"]["id"], gh.issues[1]["id"])
         self.assertEqual(gh.issues[3]["parent"]["id"], gh.issues[0]["id"])
+        milestone_state = json.loads((state_dir / "milestones.json").read_text())
+        requirement_state = json.loads((state_dir / "requirements.json").read_text())
+        task_state = json.loads((state_dir / "tasks.json").read_text())
+        self.assertEqual(milestone_state[0]["issue"], gh.issues[0]["number"])
+        self.assertEqual(requirement_state[0]["issue"], gh.issues[1]["number"])
+        self.assertEqual(task_state[0]["issue"], gh.issues[2]["number"])
+        self.assertEqual(task_state[1]["issue"], gh.issues[3]["number"])
 
         gh.calls.clear()
         self.assertEqual(self.sync(gh), 0, self.err)

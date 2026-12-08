@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework security capability
 
-Version: 0.3 · Status: Approved (G2, CR-005/006, 2026-12-04) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005
+Version: 0.4 · Status: Approved through CR-008; CR-009 update proposed (G2 re-approval pending) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007
 
 ## 1. Overview and architectural style
 
@@ -605,3 +605,31 @@ content apart from timestamps.
   isolated destinations, and output checks in `status` and `validate` mitigate that risk.
 - Path validation must resolve the destination before writing and reject any location inside
   the framework repository or an existing SDLC project.
+
+## 15. CR-009: Required GitHub Project synchronization
+
+The CR-009 change extends the existing tracker-to-GitHub integration without changing its
+one-way authority model or adding network access to local validation. The design is proposed
+for G2 and traces to REQ-038 and the addendum to
+[ADR-004](../adr/ADR-004-github-project-management-sync.md).
+
+### Workflow integration
+
+When a Project target is configured or tracker records already have GitHub issue numbers, the
+plan, implement, change, fix, test, review and deploy workflows require a synchronization step
+after tracker mutations. The assistant runs `issues sync --dry-run`, presents the planned
+actions, and writes to GitHub only after explicit user confirmation. A declined write is
+recorded as pending. Before a G4 request or deployment request, the dry-run summary is part of
+readiness evidence; planned creates, updates, closes, reopens or links remain outstanding.
+
+### Local status and validation
+
+| Component | Responsibility | Data / behavior | Requirement |
+|---|---|---|---|
+| Project target display | Show the saved target or that GitHub Project is not configured | Local `.sdlc/project.json` state; `status` output | REQ-038 |
+| Sync completeness validation | Warn with the IDs of milestones, active requirements and tasks without issue mappings when sync has been used | Local tracker files only; no GitHub request and no gate block | REQ-038 |
+| Workflow sync checkpoint | Require preview, explicit confirmation, and pending-sync recording after tracker changes and before G4/deployment requests | Existing `issues sync --dry-run` and tracker CLI | REQ-038 |
+
+This design deliberately does not compare the tracker against live GitHub from `validate`.
+Network-backed reconciliation remains the explicit `issues sync --dry-run` operation. Real
+GitHub writes continue to require a preview and user confirmation.

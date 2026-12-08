@@ -120,5 +120,44 @@ class VerificationTierGuidanceTests(unittest.TestCase):
                     self.assertIn(phrase, workflow)
 
 
+class RequiredProjectSyncGuidanceTests(unittest.TestCase):
+    WORKFLOWS = (
+        "plan.md",
+        "implement.md",
+        "change.md",
+        "fix.md",
+        "test.md",
+        "review.md",
+        "deploy.md",
+        "status.md",
+    )
+
+    def test_req_038_workflows_require_confirmed_sync_and_track_pending_work(self):
+        for workflow_name in self.WORKFLOWS:
+            with self.subTest(workflow=workflow_name):
+                workflow = (ROOT / "sdlc" / "workflows" / workflow_name).read_text(encoding="utf-8")
+                self.assertIn("issues sync --dry-run", workflow)
+                self.assertIn("explicit user confirmation", workflow.casefold())
+                self.assertIn("record the sync as pending", workflow.casefold())
+
+    def test_req_038_readiness_workflows_list_sync_changes_before_gate_or_deploy(self):
+        for workflow_name, checkpoint in (
+            ("review.md", "before requesting G4"),
+            ("deploy.md", "before `deploy request`"),
+        ):
+            with self.subTest(workflow=workflow_name):
+                workflow = (ROOT / "sdlc" / "workflows" / workflow_name).read_text(encoding="utf-8").casefold()
+                self.assertIn(checkpoint.casefold(), workflow)
+                self.assertIn("outstanding", workflow)
+                for change in ("created", "updated", "closed", "reopened", "linked"):
+                    self.assertIn(change, workflow)
+
+    def test_req_038_agent_rules_require_sync_and_surface_pending_state(self):
+        guidance = (ROOT / "AGENTS.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("issues sync --dry-run", guidance)
+        self.assertIn("explicit user confirmation", guidance)
+        self.assertIn("record the sync as pending", guidance)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,8 @@
     "acceptance": [
       "Given an initialized project When the security workflow runs Then it guides a user through applicable security checks, triage, and report generation while separating proposed from verified results."
     ],
-    "created_at": "2026-12-03T12:59:03+00:00"
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 5
   },
   {
     "id": "REQ-002",
@@ -21,7 +22,8 @@
     "acceptance": [
       "Given a supported project When security checks run Then applicable SAST, SCA, secret, IaC, and container checks execute and skipped or inapplicable checks are reported."
     ],
-    "created_at": "2026-12-03T12:59:03+00:00"
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 6
   },
   {
     "id": "REQ-003",
@@ -33,7 +35,8 @@
     "acceptance": [
       "Given a Python, JavaScript/TypeScript including React or jQuery, or .NET project When the workflow detects its stack Then it selects the corresponding supported profile."
     ],
-    "created_at": "2026-12-03T12:59:03+00:00"
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 7
   },
   {
     "id": "REQ-004",
@@ -45,7 +48,8 @@
     "acceptance": [
       "Given DAST is enabled When a target is not explicitly configured and authorized as non-production Then no network scan runs; when authorization and target are present Then only that target is scanned."
     ],
-    "created_at": "2026-12-03T12:59:04+00:00"
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 8
   },
   {
     "id": "REQ-005",
@@ -57,7 +61,8 @@
     "acceptance": [
       "Given applicable scans complete When report generation succeeds Then SARIF and Markdown reports are produced and a CycloneDX SBOM is produced when dependency inventory is available."
     ],
-    "created_at": "2026-12-03T12:59:04+00:00"
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 9
   },
   {
     "id": "REQ-006",
@@ -69,7 +74,8 @@
     "acceptance": [
       "Given a scan report When it is generated Then it includes scan scope, commit, timestamp, tool and ruleset versions, result counts, available CWE/CVSS references, remediation, and ASVS v5 Level 2 coverage status."
     ],
-    "created_at": "2026-12-03T12:59:04+00:00"
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 10
   },
   {
     "id": "REQ-007",
@@ -93,7 +99,8 @@
     "acceptance": [
       "Given a scanner detects a secret When logs and report artifacts are generated Then the secret value is redacted and absent from outputs."
     ],
-    "created_at": "2026-12-03T12:59:04+00:00"
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 11
   },
   {
     "id": "REQ-009",
@@ -105,7 +112,8 @@
     "acceptance": [
       "Given any check is skipped, unavailable, or not automatable When the report is generated Then it is marked not run/not tested/not applicable rather than passed, and the report states scans do not certify security."
     ],
-    "created_at": "2026-12-03T12:59:04+00:00"
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 12
   },
   {
     "id": "REQ-010",
@@ -117,7 +125,8 @@
     "acceptance": [
       "Given security testing is disabled, normal SDLC runs do not invoke security scans; when enabled, findings are advisory and do not block normal progression; scanner failures are marked incomplete, never passed; if a project explicitly enables enforcement and a check would block, a human can record an auditable risk decision with owner, rationale, mitigation, and expiry to continue."
     ],
-    "created_at": "2026-12-03T13:16:59+00:00"
+    "created_at": "2026-12-03T13:16:59+00:00",
+    "issue": 13
   },
   {
     "id": "REQ-011",
@@ -131,7 +140,8 @@
       "README has an optional security scanning section linking security/README.md",
       "README links to CHANGELOG.md"
     ],
-    "created_at": "2026-12-03T18:18:39+00:00"
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 14
   },
   {
     "id": "REQ-012",
@@ -144,7 +154,8 @@
       "Test suite fails and names the command when a .github/prompts/<name>.prompt.md has no /<name> row in the README command table",
       "The check runs in the SDLC governance CI workflow and passes when every prompt has a row"
     ],
-    "created_at": "2026-12-03T18:18:39+00:00"
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 15
   },
   {
     "id": "REQ-013",
@@ -157,7 +168,8 @@
       "Implement workflow requires README and CHANGELOG updates (or a recorded reason) for tasks that add or change user-facing features before review or done",
       "Review workflow checks README and CHANGELOG currency before recommending release"
     ],
-    "created_at": "2026-12-03T18:18:39+00:00"
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 16
   },
   {
     "id": "REQ-014",
@@ -169,7 +181,8 @@
     "acceptance": [
       "Given a delivery plan, when the AI runs 'milestone add --id M6 --title <t> [--due <date>]' and 'task add|update --milestone M6', then the tracker stores the milestone and the assignment, 'milestone list' shows each milestone with task counts by status, and 'validate' errors on a task that references an unknown milestone."
     ],
-    "created_at": "2026-12-04T06:04:41+00:00"
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 17
   },
   {
     "id": "REQ-015",
@@ -181,7 +194,8 @@
     "acceptance": [
       "Given milestones, requirements and tasks in the tracker, when 'issues sync' runs, then it creates or updates one Epic issue per milestone, one Feature issue per active requirement and one issue per task, links each task as a GitHub sub-issue of its first requirement's Feature (or of its milestone's Epic if it has no requirement) and each Feature under the Epic of the milestone of its earliest task, and a second run with no tracker change reports all issues unchanged."
     ],
-    "created_at": "2026-12-04T06:04:41+00:00"
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 18
   },
   {
     "id": "REQ-016",
@@ -193,7 +207,8 @@
     "acceptance": [
       "Given synced issues, when a project manager filters on GitHub, then every issue has the 'sdlc' label plus exactly one 'type:' label (epic, feature, task, bug, test, doc, chore or deploy), Features and their tasks have a 'priority:' label from the requirement priority, and Features and tasks are assigned to the GitHub milestone matching their tracker milestone; bugs registered by /sdlc-fix appear as 'type:bug'."
     ],
-    "created_at": "2026-12-04T06:04:41+00:00"
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 19
   },
   {
     "id": "REQ-017",
@@ -205,7 +220,8 @@
     "acceptance": [
       "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope."
     ],
-    "created_at": "2026-12-04T06:04:42+00:00"
+    "created_at": "2026-12-04T06:04:42+00:00",
+    "issue": 20
   },
   {
     "id": "REQ-018",
@@ -217,7 +233,8 @@
     "acceptance": [
       "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
     ],
-    "created_at": "2026-12-04T06:04:42+00:00"
+    "created_at": "2026-12-04T06:04:42+00:00",
+    "issue": 21
   },
   {
     "id": "REQ-019",
@@ -229,7 +246,8 @@
     "acceptance": [
       "Given only incomplete notes, when /sdlc-intake runs, then it records a requirements analysis against a completeness checklist and IEEE 29148 characteristics, logs each gap as a question with a recommended default, and writes the SRS from a template with document control, references, product perspective, interfaces, quality attributes, verification method per requirement and traceability."
     ],
-    "created_at": "2026-12-04T12:19:49+00:00"
+    "created_at": "2026-12-04T12:19:49+00:00",
+    "issue": 72
   },
   {
     "id": "REQ-020",
@@ -241,7 +259,8 @@
     "acceptance": [
       "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them."
     ],
-    "created_at": "2026-12-04T12:19:50+00:00"
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 73
   },
   {
     "id": "REQ-021",
@@ -253,7 +272,8 @@
     "acceptance": [
       "Given an approved G1 baseline, when the proposal workflow runs, then docs/business/proposal.md covers scope, solution, architecture, technology, deliverables, timeline, effort, risks, assumptions and cost ([Input needed] when unknown), is marked preliminary until G2/G3, and validate warns on unknown/removed REQ IDs or omitted active must requirements."
     ],
-    "created_at": "2026-12-04T12:19:50+00:00"
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 74
   },
   {
     "id": "REQ-022",
@@ -265,7 +285,8 @@
     "acceptance": [
       "Given G1 was never approved, when task add, milestone add or task update to in-progress/review/done runs, then it is refused naming G1; given a linked requirement is change-pending, task start/review/done is refused until G1 is approved again."
     ],
-    "created_at": "2026-12-04T12:19:50+00:00"
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 75
   },
   {
     "id": "REQ-023",
@@ -277,7 +298,8 @@
     "acceptance": [
       "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy."
     ],
-    "created_at": "2026-12-04T12:19:50+00:00"
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 76
   },
   {
     "id": "REQ-024",
@@ -289,7 +311,8 @@
     "acceptance": [
       "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest."
     ],
-    "created_at": "2026-12-04T12:19:50+00:00"
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 77
   },
   {
     "id": "REQ-025",
@@ -301,7 +324,8 @@
     "acceptance": [
       "Given a requirement is added, changed or removed, then its revision increments, old and new values of every changed field are stored with CR ID and time, req history REQ-xxx shows them, and history.jsonl records the same values."
     ],
-    "created_at": "2026-12-04T12:19:51+00:00"
+    "created_at": "2026-12-04T12:19:51+00:00",
+    "issue": 78
   },
   {
     "id": "REQ-026",
@@ -313,7 +337,8 @@
     "acceptance": [
       "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported."
     ],
-    "created_at": "2026-12-04T12:19:51+00:00"
+    "created_at": "2026-12-04T12:19:51+00:00",
+    "issue": 79
   },
   {
     "id": "REQ-027",
@@ -341,7 +366,8 @@
       "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
       "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
     ],
-    "created_at": "2026-12-04T12:39:16+00:00"
+    "created_at": "2026-12-04T12:39:16+00:00",
+    "issue": 80
   },
   {
     "id": "REQ-029",
@@ -399,7 +425,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 98
   },
   {
     "id": "REQ-030",
@@ -457,7 +484,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 99
   },
   {
     "id": "REQ-031",
@@ -515,7 +543,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 100
   },
   {
     "id": "REQ-032",
@@ -573,7 +602,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 101
   },
   {
     "id": "REQ-033",
@@ -631,7 +661,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 102
   },
   {
     "id": "REQ-034",
@@ -689,7 +720,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 103
   },
   {
     "id": "REQ-035",
@@ -747,7 +779,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 104
   },
   {
     "id": "REQ-036",
@@ -805,7 +838,8 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 118
   },
   {
     "id": "REQ-037",
@@ -863,6 +897,71 @@
           }
         }
       }
-    ]
+    ],
+    "issue": 119
+  },
+  {
+    "id": "REQ-038",
+    "title": "Make GitHub Project sync a required lifecycle step",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-009.md",
+    "acceptance": [
+      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+    ],
+    "created_at": "2026-12-07T10:56:26+00:00",
+    "rationale": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items.",
+    "verification": "test",
+    "area": "Project management",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-009",
+        "at": "2026-12-07T10:56:26+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Project management"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-009.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Make GitHub Project sync a required lifecycle step"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 127
   }
 ]

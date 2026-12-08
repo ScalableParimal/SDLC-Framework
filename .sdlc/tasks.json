@@ -1718,5 +1718,109 @@
     "created_at": "2026-12-07T08:19:53+00:00",
     "updated_at": "2026-12-07T09:13:51+00:00",
     "issue": 126
+  },
+  {
+    "id": "T-078",
+    "title": "Require confirmed Project sync checkpoints in lifecycle workflows",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-038"
+    ],
+    "depends_on": [],
+    "milestone": "M20",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 9 tests passed; python sdlc/tools/sdlc.py validate: exit 0 (only legacy D-001/D-002 warnings); git diff --check: clean. Updated AGENTS.md and required lifecycle workflows; README/CHANGELOG remain scoped to T-081 because T-078 changes workflow guidance only, not CLI/runtime behavior."
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T12:57:45+00:00",
+    "updated_at": "2026-12-07T16:41:38+00:00",
+    "issue": 130
+  },
+  {
+    "id": "T-079",
+    "title": "Report Project target and unsynced tracker items in status and validate",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-038"
+    ],
+    "depends_on": [],
+    "milestone": "M20",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 77 passed; python sdlc/tools/test_docs.py: 9 passed; python sdlc/tools/sdlc.py validate: exit 0, only D-001/D-002 legacy baseline warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T12:57:45+00:00",
+    "updated_at": "2026-12-08T01:14:57+00:00",
+    "issue": 131
+  },
+  {
+    "id": "T-080",
+    "title": "Test workflow sync checkpoints and local readiness diagnostics",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-038"
+    ],
+    "depends_on": [
+      "T-078",
+      "T-079"
+    ],
+    "milestone": "M21",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 77 passed; python sdlc/tools/test_docs.py: 9 passed; python sdlc/tools/sdlc.py validate: exit 0, only D-001/D-002 legacy baseline warnings; git diff --check: clean; docs: REQ-038 test mapping updated in docs/test/test-plan.md (README/CHANGELOG not applicable for test-only task)"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T12:57:45+00:00",
+    "updated_at": "2026-12-08T01:27:24+00:00",
+    "issue": 132
+  },
+  {
+    "id": "T-081",
+    "title": "Update user docs, changelog, proposal, and traceability for CR-009",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-038"
+    ],
+    "depends_on": [
+      "T-078",
+      "T-079"
+    ],
+    "milestone": "M21",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: wrote traceability; python sdlc/tools/test_docs.py: 9 passed; python sdlc/tools/sdlc.py validate: exit 0, only D-001/D-002 legacy baseline warnings; git diff --check: clean; docs: README, CHANGELOG, proposal, delivery plan and generated traceability updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T12:57:45+00:00",
+    "updated_at": "2026-12-08T01:37:07+00:00",
+    "issue": 133
+  },
+  {
+    "id": "T-082",
+    "title": "Run CR-009 T2 walkthrough and final readiness checks",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-038"
+    ],
+    "depends_on": [
+      "T-080",
+      "T-081"
+    ],
+    "milestone": "M21",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 166 passed; python sdlc/tools/test_docs.py: 9 passed; python sdlc/tools/sdlc.py validate: exit 0 with D-001/D-002 legacy baseline warnings; git diff --check: clean; T2 implement/deploy samples used FakeGh dry-runs with zero mutations and unchanged tracker state; deploy request stopped at synthetic G4 gate without recording; hosted governance CI pending final reviewed commit"
+    ],
+    "notes": [],
+    "created_at": "2026-12-07T12:57:45+00:00",
+    "updated_at": "2026-12-08T03:40:29+00:00",
+    "issue": 134
   }
 ]

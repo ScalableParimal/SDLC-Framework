@@ -10,6 +10,9 @@
 
    Write `docs/test/bugs/BUG-NNN-<slug>.md` from [`templates/bug-report.md`](../templates/bug-report.md).
    Then run `python sdlc/tools/sdlc.py task add --type bug --title "BUG-NNN <summary>" --req <REQ if known>`.
+   If a GitHub Project target is configured or issue mappings exist, run
+   `issues sync --dry-run` after creating the bug task, show the full preview, and run
+   `issues sync` only after explicit user confirmation. If declined, record the sync as pending.
 2. **Reproduce.** Write a failing automated test that reproduces the bug. Run it, and quote the
    failure as evidence. If it cannot be reproduced, say so and ask for more information. Do not guess-fix.
 3. **Root cause.** Explain the cause and where it lives. Propose the fix and its blast radius.
@@ -17,6 +20,8 @@
 4. **Fix.** Make the change. Run the new test, the related suite, and the linter, and quote the results.
 5. **Close out.**
    - Record the evidence with `task update T-x --status review --evidence "..."`, then mark it done once the user accepts.
+   - After tracker status changes, preview GitHub reconciliation with `issues sync --dry-run`.
+     Run `issues sync` only after explicit user confirmation; if declined, record the sync as pending.
    - Update the bug report with the root cause, the fix, and the regression test name.
    - If the fix must ship to an already-deployed version, follow [review.md](review.md) and
      [deploy.md](deploy.md) for a patch release.

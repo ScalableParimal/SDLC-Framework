@@ -133,7 +133,7 @@ evidence, not a security certification.
 ```
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated walkthrough fixture
-python sdlc/tools/sdlc.py status                            # phase, gates, counts, next step
+python sdlc/tools/sdlc.py status                            # phase, GitHub Project, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
 python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestones and status counts
@@ -146,7 +146,7 @@ python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
-python sdlc/tools/sdlc.py validate                          # checks audit history and warns on approval status in the SRS header
+python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 ```
 
@@ -184,7 +184,9 @@ converted into snapshots; the next G1 approval creates the first one.
 `issues sync --dry-run` previews reconciliation without writing to GitHub, including issues that
 will be closed after creation when their tracker records are already complete or cancelled. A
 normal sync creates or updates one issue per tracker milestone, active requirement, and task,
-using stable SDLC markers to find existing issues and avoid duplicates. The issue bodies show
+using stable SDLC markers to find existing issues and avoid duplicates. It saves the GitHub issue
+number on each corresponding tracker record; older records without a saved number remain valid
+and gain one on the next real sync. Dry runs never change tracker mappings. The issue bodies show
 milestone/task status and requirement acceptance criteria. Tasks link under their first
 requirement Feature or, when unlinked, their milestone Epic; Features link under the Epic of their earliest assigned
 task. Parent issue status rolls up from child tasks. Each issue receives the `sdlc` label and one
@@ -196,12 +198,19 @@ authoritative.
 
 To save a Project v2 target, run `python sdlc/tools/sdlc.py project set OWNER/NUMBER`;
 the owner can be a personal account or a GitHub organization. `project show` displays it and
-`project clear` removes it. `issues sync --project OWNER/NUMBER`
+`project clear` removes it. `status` displays the saved target or `GitHub Project: not configured`.
+When a target is configured or issue mappings already exist, `validate` warns about each milestone,
+active requirement, and task without an issue number. These checks use only local state, do not
+block gates, and do not call GitHub. `issues sync --project OWNER/NUMBER`
 overrides the saved target. When a target is selected, sync checks the active `gh` account for
 the `project` authorization scope and reports `gh auth refresh -s project` if it is missing.
 Run `issues sync --dry-run` first to preview Project field creation, missing select options,
 issue additions and field updates. Show the preview and obtain explicit confirmation before
 running `issues sync` to apply writes.
+When sync is in use, the plan, implement, change, fix, test, review and deploy workflows require
+this preview after tracker changes. If you decline the write, record the sync as pending. Before
+requesting G4 or running `deploy request`, include any nonzero create, update, close, reopen or
+link counts as outstanding work.
 Sync adds each milestone, active requirement and task issue to the selected Project and
 populates Status, Tracker Type, Priority, Milestone, Estimate and Requirement. Missing fields are
 created; required single-select options are appended without removing existing options.

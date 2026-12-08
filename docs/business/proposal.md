@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-007 and CR-008 implementation in progress; G1, G2, and CR-008 G3 approved |
-| Version | 0.5 |
-| Date | 2026-12-07 |
-| Source baseline | BL-002; CR-007 and CR-008 requirements and design baselined |
+| Status | CR-007/CR-008 complete; CR-009 implementation underway; tracker is the source of truth |
+| Version | 0.7 |
+| Date | 2026-12-08 |
+| Source baseline | BL-003; CR-009 REQ-038 baselined and delivery plan approved in the tracker |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -18,6 +18,10 @@ historical imports for older CRs, and optional requirement areas. CR-008 adds ri
 verification tiers and a reusable synthetic sample project, replacing the expectation that every
 framework change needs a full temporary product walkthrough. Both changes extend the current
 tracker and workflows rather than introducing an external requirements service or runtime.
+CR-009 makes the existing one-way GitHub Project sync a required lifecycle action and adds local
+signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
+writes; `status` and offline `validate` expose the target and missing mappings without changing
+gate behavior or the sync direction.
 
 ## 2. Business need and objectives
 
@@ -42,6 +46,8 @@ Success means:
 - verification effort is proportionate to change risk, with targeted workflow walkthroughs
   starting from a reusable sample project and full walkthroughs reserved for major lifecycle
   changes or owner choice.
+- tracker changes are reconciled to GitHub Issues and the configured Project after a dry-run
+  preview and explicit confirmation, with unsynced work visible before review and deployment.
 
 ## 3. Scope
 
@@ -60,15 +66,17 @@ Success means:
 - Implement CR-008 under its approved G1/G2/G3 scope: define verification tiers; record the selected
   tier and evidence in CR, test, and review artifacts; validate tier declarations for new CRs;
   and generate isolated synthetic sample projects for targeted walkthroughs.
-- Retain the existing security-testing and GitHub project-management capabilities; this proposal
-  does not redesign them.
+- Implement CR-009: require the existing GitHub sync step across lifecycle workflows, report
+  likely unsynced tracker records in local status and validation without making network calls,
+  and list outstanding sync actions before G4 or deployment requests.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
+Traceability for CR-009: REQ-038.
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
-REQ-031, REQ-034, and REQ-036. Should-priority requirements are REQ-020, REQ-021, REQ-032,
+REQ-031, REQ-034, REQ-036, and REQ-038. Should-priority requirements are REQ-020, REQ-021, REQ-032,
 REQ-033, REQ-035, and REQ-037. See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
 [CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md)
@@ -101,6 +109,12 @@ synthetic; it cannot approve gates in a real project. G1 BL-002, G2, and the rev
 approved in the tracker; implementation and release readiness remain subject to task evidence,
 human G4, and separate deployment approval.
 
+CR-009 retains the tracker as the source of truth and projects changes one-way to GitHub. Lifecycle
+workflows preview sync changes and require explicit confirmation before writes; declined syncs
+remain pending. Real sync stores issue numbers for milestones, active requirements and tasks so
+local `validate` can identify missing mappings without network access. The warnings do not block
+gates.
+
 At G1 request, the tracker hashes each reviewed file using SHA-256 after line-ending
 normalization. Approval verifies that those files still match, then snapshots the exact files
 and requirement register with an approver/time manifest. Post-baseline edits require an
@@ -128,21 +142,23 @@ Actions. No additional runtime dependency is proposed.
    review artifacts.
 9. A reusable synthetic sample project for phase-scoped walkthroughs, with isolation and
    synthetic-approval safeguards.
+10. Required GitHub Project reconciliation and local unsynced-item warnings, without a network
+    dependency in `validate`.
 
 ## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | v1.3.0, including CR-008, subject to G3/G4 readiness and deployment approval |
+| Target release | Future release after CR-009 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
 | Schedule and target dates | Three one-week iterations; approval-based, no fixed calendar date |
-| Effort | CR-007: 14.5 provisional person-days across 10 tasks. CR-008: 8.5 provisional person-days across six tasks; excludes approval/review wait time. |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks. All are provisional and exclude approval/review wait time. |
 | Team and roles | Product owner/final approver: ScalableParimal; AI assistant supports implementation, tests, documentation and evidence after G3; additional capacity unknown |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
 The estimate covers only the CR-007 backlog T-061–T-070 in
 [delivery-plan.md](../plan/delivery-plan.md); it is provisional, not a schedule or cost
 commitment. The three iterations are a planning cadence, not fixed dates. The CR-008 estimate
-is recorded in the approved revised G3 plan.
+is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in its approved plan.
 
 ## 7. Risks and mitigations
 
@@ -158,6 +174,7 @@ is recorded in the approved revised G3 plan.
 | Estimates or costs are interpreted as commitments | Budget/schedule expectations could be misleading | Keep unknown values as `[Input needed]`; re-estimate and obtain stakeholder input at G3 |
 | A change is assigned too low a verification tier | Affected behavior may not receive enough review | Use objective tier rules, record rationale, require owner risk acceptance for a downgrade, and retain G3 for lifecycle or approval changes |
 | Synthetic fixture decisions are mistaken for human approvals | A walkthrough could appear to bypass governance | Mark all fixture decisions synthetic, label them in `status` and `validate`, and prohibit fixture writes inside existing projects |
+| Tracker changes are not published to GitHub | Project boards and issue reports become stale | Require a dry-run and explicit confirmation in lifecycle workflows, and warn about missing issue numbers when sync is configured |
 
 ## 8. Assumptions and dependencies
 
@@ -166,6 +183,8 @@ is recorded in the approved revised G3 plan.
   reused.
 - G1 BL-002, G2, and the revised G3 plan are approved for CR-008. Implementation follows the
   approved T-072–T-077 backlog; approval does not authorize release or deployment.
+- CR-009 REQ-038 is baselined in BL-003 and its delivery plan has G3 approval. Work proceeds
+  against the approved T-078–T-082 backlog; release remains subject to G4 and deployment approval.
 - Approval names remain human-entered and no allow-list is introduced.
 - The user selected approval-based scheduling, one-week iterations, and the standard definition
   of done. ScalableParimal is the final approver; no additional team capacity is assumed.
@@ -180,4 +199,5 @@ is recorded in the approved revised G3 plan.
 G1, G2, and G3 are approved for CR-007. Implementation proceeds under the approved plan and
 tracker task evidence; this proposal does not authorize a release or deployment. Proposal sign-off
 is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
-revised G3 plan are approved.
+revised G3 plan are approved. Current CR-009 gate decisions and task progress are recorded in the
+tracker; this proposal does not authorize a release or deployment.

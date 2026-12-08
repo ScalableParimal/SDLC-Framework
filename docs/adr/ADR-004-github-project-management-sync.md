@@ -90,3 +90,20 @@ continues to require task evidence before completion and sync reflects that veri
   `project` scope; ordinary issue sync does not.
 - Live integration testing is separate from simulated tests. A real GitHub write requires an
   approved dry run and explicit user confirmation.
+
+## CR-009 proposed decision addendum (G2 re-approval required)
+
+For REQ-038, make the existing sync part of lifecycle completion and readiness rather than an
+optional offer. When sync is configured or issue mappings already exist, the plan, implement,
+change, fix, test, review and deploy workflows run `issues sync --dry-run` after tracker changes,
+show the preview, and run the write command only after explicit user confirmation. If the user
+declines, the workflow records sync as pending. Before G4 and deployment requests, the dry-run
+summary is included in readiness evidence.
+
+`status` displays the configured Project target or that no Project is configured. `validate`
+uses only local tracker state to warn about milestones, active requirements and tasks lacking
+issue mappings when GitHub sync is in use; it does not call GitHub and does not block gates.
+Real sync persists issue numbers on milestone, active requirement and task records; legacy
+records without mappings remain valid, and dry runs do not persist mappings. Issue and Project
+state remains a one-way projection from the tracker. This addendum is proposed under CR-009 and
+takes effect only after G2 approval.

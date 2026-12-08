@@ -984,6 +984,8 @@ def cmd_status(args) -> int:
     print(f"Project : {p['name']}{suffix}")
     print(f"Phase   : {p['phase']}")
     print(f"Sources : {', '.join(p['requirement_sources']) or '(none)'}")
+    project_ref = p.get("github_project")
+    print(f"GitHub Project: {project_ref if project_ref is not None else 'not configured'}")
     print("Gates   :")
     events = s.history()
     for gate_id in GATE_ORDER:
@@ -2643,6 +2645,7 @@ def cmd_issues_sync(args) -> int:
             "title": issue_title(milestone["id"], milestone["title"]),
             "body": milestone_issue_body(s, milestone, parents),
             "task": None,
+            "tracker_record": milestone,
             "closed": issue_rollup_status(descendant_tasks(s, milestone["id"], parents)) == "Done",
             "labels": [ISSUE_LABEL, issue_type_label("epic")],
             "milestone": None,
@@ -2655,6 +2658,7 @@ def cmd_issues_sync(args) -> int:
             "title": issue_title(requirement["id"], requirement["title"]),
             "body": requirement_issue_body(s, requirement, parents),
             "task": None,
+            "tracker_record": requirement,
             "closed": issue_rollup_status(descendant_tasks(s, requirement["id"], parents)) == "Done",
             "labels": [
                 ISSUE_LABEL,
@@ -2672,6 +2676,7 @@ def cmd_issues_sync(args) -> int:
             "title": issue_title(task["id"], task["title"]),
             "body": issue_body(s, task),
             "task": task,
+            "tracker_record": task,
             "closed": task["status"] in ISSUE_CLOSED_STATUSES,
             "labels": [
                 ISSUE_LABEL,
@@ -2751,10 +2756,10 @@ def cmd_issues_sync(args) -> int:
             ])
 
     for record in records:
-        task = record["task"]
-        issue = (by_number.get(task.get("issue")) if task else None) or by_marker.get(record["id"])
-        if issue and task and task.get("issue") != issue["number"] and not dry:
-            task["issue"] = issue["number"]
+        tracker_record = record["tracker_record"]
+        issue = by_number.get(tracker_record.get("issue")) or by_marker.get(record["id"])
+        if issue and tracker_record.get("issue") != issue["number"] and not dry:
+            tracker_record["issue"] = issue["number"]
         record["issue"] = issue
         title, body = record["title"], record["body"]
 
@@ -2785,8 +2790,7 @@ def cmd_issues_sync(args) -> int:
                 stdin=body,
             )
             number = int(url.strip().rstrip("/").rsplit("/", 1)[-1])
-            if task:
-                task["issue"] = number
+            tracker_record["issue"] = number
             issue = {
                 "number": number, "state": "OPEN", "title": title, "body": body,
                 "labels": [{"name": label} for label in record["labels"]],
@@ -3189,6 +3193,34 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         not isinstance(project_ref, str) or not GITHUB_PROJECT_REF.fullmatch(project_ref)
     ):
         errors.append("Configured GitHub Project must use OWNER/NUMBER format.")
+
+    def has_github_issue_number(record: dict) -> bool:
+        number = record.get("issue")
+        return isinstance(number, int) and not isinstance(number, bool) and number > 0
+
+    sync_records = [*s.milestones, *s.requirements, *s.tasks]
+    sync_in_use = project_ref is not None or any(
+        has_github_issue_number(record) for record in sync_records
+    )
+    if sync_in_use:
+        for milestone in s.milestones:
+            if not has_github_issue_number(milestone):
+                warnings.append(
+                    f"{milestone.get('id', 'Milestone')} has no GitHub issue number; "
+                    "run `issues sync` to reconcile it."
+                )
+        for requirement in s.requirements:
+            if requirement["status"] != "removed" and not has_github_issue_number(requirement):
+                warnings.append(
+                    f"{requirement['id']} has no GitHub issue number; "
+                    "run `issues sync` to reconcile it."
+                )
+        for task in s.tasks:
+            if not has_github_issue_number(task):
+                warnings.append(
+                    f"{task['id']} has no GitHub issue number; "
+                    "run `issues sync` to reconcile it."
+                )
     gate_id = PHASE_GATE.get(p["phase"])
     if gate_id and not s.approved(gate_id):
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")

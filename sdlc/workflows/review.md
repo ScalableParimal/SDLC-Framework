@@ -26,6 +26,11 @@ the assistant must not downgrade the tier on its own.
 Preconditions: every task is done or cancelled (`task list`), and a current test report exists.
 
 1. Run `validate` and `trace --out docs/pm/traceability.md`.
+   Before requesting G4, run `issues sync --dry-run` when sync is configured or issue mappings
+   exist. List non-zero `created`, `updated`, `closed`, `reopened`, and `linked` counts as
+   outstanding in the readiness evidence. Show the full preview and run `issues sync` only after
+   explicit user confirmation. If declined or sync fails, record the sync as pending; outstanding
+   sync does not by itself block the gate request.
 2. Check:
    - every *must* requirement is covered and verified
    - the test exit criteria are met

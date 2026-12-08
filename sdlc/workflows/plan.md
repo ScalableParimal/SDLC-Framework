@@ -24,6 +24,11 @@ stop before drafting a plan or creating tasks or milestones.
    python sdlc/tools/sdlc.py task add --title "Acceptance tests REQ-001" --type test --req REQ-001 --depends T-002
    ```
 
+   If a GitHub Project target is configured or tracker issue mappings exist, reconcile these
+   tracker changes before continuing: run `issues sync --dry-run` and show the full preview.
+   Run `issues sync` only after explicit user confirmation. If declined, record the sync as
+   pending and include the outstanding work in the plan status.
+
 4. Write `docs/plan/delivery-plan.md` from [`templates/delivery-plan.md`](../templates/delivery-plan.md).
    Include milestones, iterations, the risk register (top 5, with mitigations), and the definition of done.
 5. Run `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md` and
@@ -36,12 +41,13 @@ stop before drafting a plan or creating tasks or milestones.
    ```
 
    After human approval, run `phase implementation` and continue with [implement.md](implement.md).
-7. **Optional: GitHub project management.** If the repository is on GitHub, ask whether the
+7. **GitHub project management.** If no Project target or issue mappings exist, ask whether the
    team wants the backlog mirrored as Epic (milestone), Feature (active requirement), and Task
-   (tracker task) issues. Ask separately whether to add those issues to a GitHub Project v2 board.
-   For a selected board, configure `python sdlc/tools/sdlc.py project set OWNER/NUMBER`. Follow
-   [status.md](status.md) step 6 for scope checks, the read-only dry run, and explicit approval
-   before GitHub writes. The tracker remains the source of truth.
+   (tracker task) issues, and separately whether to add those issues to a GitHub Project v2 board.
+   Configure a selected board with `python sdlc/tools/sdlc.py project set OWNER/NUMBER`. Once a
+   target or issue mappings exist, sync is required after tracker changes: run
+   `issues sync --dry-run`, show the full preview, and run `issues sync` only after explicit
+   user confirmation. If declined, record the sync as pending. The tracker remains authoritative.
 
 **Default definition of done:**
 - The code is merged and peer-reviewed.
