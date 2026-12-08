@@ -67,18 +67,18 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.3.0 release readiness: Go",
+      "summary": "v1.4.0 release readiness: Go; hosted governance CI run 47993129888 succeeded on commit 8698527be513398f54973afa399c5bfb9c126b23",
       "artifacts": [
-        "docs/review/review-1.3.0.md",
-        "docs/test/test-report-1.3.0.md"
+        "docs/review/review-1.4.0.md",
+        "docs/test/test-report-1.4.0.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.3.0.md": "a6346d305490a688f84a1baabc7870d0d6a72e89fc007f3b2e0221c7db303200",
-        "docs/test/test-report-1.3.0.md": "968c23ec9f3584b886a9f2d3c9bc227fe4436b41cfbeb94c75f2de1e1e7dd20b"
+        "docs/review/review-1.4.0.md": "e6250c5684bac6855b86691bd722695917bd97f64b0773eca011bf92054e88a5",
+        "docs/test/test-report-1.4.0.md": "adf978275b6a89e41e76f19d9b8730d1471c1f16193b485d46a2930c931869d6"
       },
-      "requested_at": "2026-12-07T09:37:03+00:00",
+      "requested_at": "2026-12-08T05:18:49+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-07T09:38:04+00:00",
+      "decided_at": "2026-12-08T05:20:12+00:00",
       "note": ""
     }
   },
@@ -119,6 +119,17 @@
       "approved_at": "2026-12-07T09:49:14+00:00",
       "evidence": "Published https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.3.0; tag v1.3.0 resolves to 865dca7dbe9cc803b91b5dd499b50eb3828b5fd8; hosted governance CI run 47793381588 succeeded on the same SHA.",
       "finished_at": "2026-12-07T09:57:09+00:00"
+    },
+    {
+      "id": "D-004",
+      "env": "github-release",
+      "version": "1.4.0",
+      "plan": "docs/release/deployment-plan-1.4.0.md",
+      "baseline_id": "BL-003",
+      "status": "approved",
+      "requested_at": "2026-12-08T05:21:23+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-08T05:22:52+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"
