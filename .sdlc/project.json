@@ -67,7 +67,7 @@
       "note": ""
     },
     "G4": {
-      "status": "pending",
+      "status": "approved",
       "summary": "v1.5.0 release readiness: Go",
       "artifacts": [
         "docs/review/review-1.5.0.md",
@@ -85,7 +85,10 @@
         "docs/release/release-notes-1.5.0.md": "b38aa086287e1ec91fa26f29f33d2281469702143ae6d722ca9838e51b843249",
         "docs/release/deployment-plan-1.5.0.md": "78312a1258c56b3f57d1ea8cfe8ffd0e423d9c08091b363383ecb99cf1c4a1ad"
       },
-      "requested_at": "2026-12-08T11:22:22+00:00"
+      "requested_at": "2026-12-08T11:22:22+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-08T11:24:30+00:00",
+      "note": ""
     }
   },
   "deployments": [
@@ -138,6 +141,15 @@
       "approved_at": "2026-12-08T05:22:52+00:00",
       "evidence": "Published https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.4.0 at 2026-12-08T05:29:52Z; isDraft=false; local and remote v1.4.0 tag commit d69dc1afbc9bd6e152bc96a2ce46737b296582b3; governance CI 47994058748 success on exact SHA; 166 framework tests and 9 documentation tests passed; published body verified against owner-authorized corrected notes; BL-003.",
       "finished_at": "2026-12-08T05:30:17+00:00"
+    },
+    {
+      "id": "D-005",
+      "env": "github-release",
+      "version": "1.5.0",
+      "plan": "docs/release/deployment-plan-1.5.0.md",
+      "baseline_id": "BL-004",
+      "status": "requested",
+      "requested_at": "2026-12-08T11:33:51+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"
