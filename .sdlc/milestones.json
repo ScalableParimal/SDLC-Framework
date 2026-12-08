@@ -110,5 +110,26 @@
     "due_date": null,
     "created_at": "2026-12-07T12:57:44+00:00",
     "issue": 129
+  },
+  {
+    "id": "M22",
+    "title": "Opt-in UX gate and task classification",
+    "due_date": null,
+    "created_at": "2026-12-08T08:23:39+00:00",
+    "issue": 140
+  },
+  {
+    "id": "M23",
+    "title": "UX prototype workflow and validation",
+    "due_date": null,
+    "created_at": "2026-12-08T08:23:39+00:00",
+    "issue": 141
+  },
+  {
+    "id": "M24",
+    "title": "UX lifecycle integration and release readiness",
+    "due_date": null,
+    "created_at": "2026-12-08T08:23:39+00:00",
+    "issue": 142
   }
 ]

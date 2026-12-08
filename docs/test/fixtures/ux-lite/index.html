@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lite UX directions - sample task tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #24231f;
+      background: #e9e7e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; padding: 2rem; }
+    main { max-width: 76rem; margin: auto; }
+    h1, h2, p { margin-top: 0; }
+    .intro { max-width: 68ch; margin-bottom: 2rem; }
+    .directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .direction { min-width: 0; }
+    .rationale { min-height: 7rem; }
+    .demo { min-height: 28rem; padding: 1.5rem; }
+    .demo h3 { margin: 0 0 0.5rem; }
+    .demo p { line-height: 1.5; }
+    .task-list { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+    .task { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; cursor: pointer; }
+    .task-name { flex: 1; }
+    .task-state::after { content: "Open"; }
+    .task input:checked ~ .task-state::after { content: "Complete"; }
+
+    .ledger .demo { color: #332b20; background: #fffaf0; border: 1px solid #8b7961; }
+    .ledger .demo h3 { font-family: Georgia, serif; font-size: 1.7rem; }
+    .ledger .ledger-note { color: #5c4d39; }
+    .ledger .task { border-bottom: 1px solid #c8b99f; }
+    .ledger .task-state { color: #5c4d39; font-family: Georgia, serif; }
+    .ledger .task input:checked ~ .task-name { text-decoration: line-through; }
+
+    .dispatch .demo { color: #102a36; background: #f5fbfc; border: 3px solid #16475b; }
+    .dispatch .demo h3 { color: #103c51; font-size: 1.5rem; letter-spacing: 0.02em; }
+    .dispatch .dispatch-label { color: #315a69; font-size: 0.875rem; font-weight: 700; }
+    .dispatch .task { padding: 0.6rem; border: 2px solid #527582; }
+    .dispatch .task-name { font-weight: 650; }
+    .dispatch .task-state { padding: 0.2rem 0.5rem; color: #fff; background: #16475b; font-size: 0.8rem; }
+
+    @media (max-width: 48rem) {
+      body { padding: 1rem; }
+      .directions { grid-template-columns: 1fr; }
+      .rationale { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p>SDLC sample project · synthetic requirements and personas · Lite level</p>
+      <h1>Two ways to finish a small task list</h1>
+      <p>
+        Scenario: a session facilitator checks two sample tasks and marks one complete.
+        Both directions serve REQ-SAMPLE-001 (show each task and status) and
+        REQ-SAMPLE-002 (let the facilitator mark a task complete). Select a checkbox
+        in either list to see its visual status change.
+      </p>
+    </header>
+    <div class="directions">
+      <section class="direction ledger" aria-labelledby="ledger-title">
+        <div class="rationale">
+          <h2 id="ledger-title">A · Session ledger</h2>
+          <p>Paper-like rows suit a facilitator scanning a short workshop list; a quiet
+             serif heading and ruled entries keep attention on task names and completion.</p>
+        </div>
+        <div class="demo">
+          <h3>Today's work</h3>
+          <p class="ledger-note">Session 04 · 2 items</p>
+          <div class="task-list">
+            <label class="task"><input type="checkbox"><span class="task-name">Prepare session notes</span><span class="task-state" aria-hidden="true"></span></label>
+            <label class="task"><input type="checkbox"><span class="task-name">Review open questions</span><span class="task-state" aria-hidden="true"></span></label>
+          </div>
+        </div>
+      </section>
+      <section class="direction dispatch" aria-labelledby="dispatch-title">
+        <div class="rationale">
+          <h2 id="dispatch-title">B · Action queue</h2>
+          <p>A compact, high-contrast checklist supports quick repeated status checks.
+             Strong row boundaries distinguish actions without adding dashboard charts.</p>
+        </div>
+        <div class="demo">
+          <p class="dispatch-label">WORK QUEUE / 02 ITEMS</p>
+          <h3>Open tasks</h3>
+          <div class="task-list">
+            <label class="task"><input type="checkbox"><span class="task-name">Prepare session notes</span><span class="task-state" aria-hidden="true"></span></label>
+            <label class="task"><input type="checkbox"><span class="task-name">Review open questions</span><span class="task-state" aria-hidden="true"></span></label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

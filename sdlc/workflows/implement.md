@@ -2,6 +2,13 @@
 
 Precondition: `gate check G3` exits 0.
 
+For opted-in projects, confirm explicit UI scope for code tasks. Start UI tasks only
+after `gate check UX` succeeds. Implement against the approved screen, design system,
+components and tokens; do not introduce a separate theme. Check the brief's responsive
+breakpoints, applicable accessibility criteria, adopted practices and the
+[Anti-AI-Slop checklist](../templates/ux-validation.md). When UX is off, use these
+principles as guidance for UI work, not as a start gate.
+
 1. Pick the task. Use the one the user names, or else the first `todo` task whose dependencies
    are done (`task list`). State which task you picked, its requirement IDs, and its acceptance criteria.
 2. Mark it started with `python sdlc/tools/sdlc.py task update T-00x --status in-progress`.

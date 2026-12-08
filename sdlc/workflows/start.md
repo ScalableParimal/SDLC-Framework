@@ -4,6 +4,9 @@ Use this workflow when the user opens the project, says "start", or is unsure wh
 
 ## Steps
 
+For projects with a user interface, offer the optional [UX workflow](ux.md) after G1.
+Do not enable it without the owner's choice or block the normal lifecycle when it is off.
+
 1. Run `python sdlc/tools/sdlc.py status`.
 2. **If no project exists:**
    1. List the files in `requirements/`. If it is empty, ask the user to add their requirement

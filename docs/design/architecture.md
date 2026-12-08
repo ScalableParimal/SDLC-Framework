@@ -633,3 +633,51 @@ readiness evidence; planned creates, updates, closes, reopens or links remain ou
 This design deliberately does not compare the tracker against live GitHub from `validate`.
 Network-backed reconciliation remains the explicit `issues sync --dry-run` operation. Real
 GitHub writes continue to require a preview and user confirmation.
+
+## 16. CR-010 / CR-011: Opt-in UX design and prototype
+
+This proposed design adds a product-level UX workflow for projects with a user interface.
+It is disabled by default; projects that do not opt in retain the existing G1 → G2 → G3
+flow and no UX-specific task is blocked. The design supports REQ-039 to REQ-043 and is
+captured in [ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md).
+
+### Workflow and artifacts
+
+After G1, an owner may enable the UX gate for one or more UI surfaces and choose Lite or
+Standard. The UX brief and design directions may start after G1. UX approval cannot be
+requested until G2 is approved, so the prototype uses the front-end technology selected in
+the architecture ADRs. If enabled before G3, the UX gate must be approved before G3; enabling
+it after G3 does not reopen G3.
+
+The workflow produces:
+
+| Artifact | Location | Purpose |
+|---|---|---|
+| UX brief and specification | `docs/ux/ux-spec.md` | Domain, personas, workflows, objectives, accessibility, breakpoints, selected frontend stack, UI states and screen-to-requirement mapping |
+| Design decision | `docs/adr/ADR-<n>-*.md` | Owner-selected or combined design direction |
+| Design tokens | `docs/ux/design-tokens.json` | Approved reusable visual values and system reference |
+| Static prototype | `docs/ux/prototype/` | Clickable HTML/CSS for the selected journeys, responsive and without a build step |
+| UX validation record | `docs/ux/ux-validation.md` | Owner walkthrough, anti-slop checklist, and evidence for adopted practices |
+
+Lite requires two distinct design directions and prototypes for key journeys. Standard
+requires at least three directions and covers all screens in scope. Standard is the default.
+Both levels use the default best-practice set P1, P2, P7, P10 and P14 from REQ-043; other
+practices are selected by the owner.
+
+### Tracker state and enforcement
+
+The tracker stores whether UX is enabled, the UI surfaces, the chosen level and UX approval
+evidence. UI tasks carry an explicit `ui` boolean (`task add/update --ui` or `--no-ui`).
+Enabling the gate reports existing open code tasks without a UI decision; the owner marks them,
+and the tracker does not infer their scope. With the gate enabled, an unapproved UX gate blocks
+`ui` tasks from starting. With the gate disabled, UX does not block tasks or G3. Gate enable,
+disable, approval and level changes are auditable human decisions.
+
+### Validation and implementation handoff
+
+`ux check` runs locally without network access. Missing or malformed tokens and WCAG contrast
+failures are errors that prevent UX gate request. Missing screen traceability and hard-coded
+colour, font or spacing values are warnings for review; neutral CSS values are excluded.
+When the gate is approved, planning links UI tasks to prototype screens, and implementation and
+review compare the UI with the approved system, tokens, responsive breakpoints and accessibility
+criteria. When the gate is off, these practices remain non-blocking guidance.

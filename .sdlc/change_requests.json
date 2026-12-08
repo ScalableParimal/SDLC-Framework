@@ -160,5 +160,44 @@
     "note": "",
     "document_hash": "ec6ba7bd12615d4df2d721fdc37655f2714b5aecad9f8dde19aefef4edd3cff9",
     "baseline": "BL-003"
+  },
+  {
+    "id": "CR-010",
+    "title": "Opt-in UX design and UI prototype gate",
+    "requester": "ScalableParimal",
+    "reason": "The framework has no UX or prototype step; UIs are styled ad hoc during implementation and look generic across products. Owners need an approved, domain-specific, responsive prototype before planning and implementation.",
+    "requirements": [
+      "REQ-039",
+      "REQ-040",
+      "REQ-041"
+    ],
+    "document": "docs/requirements/changes/CR-010.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T05:54:50+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T07:16:41+00:00",
+    "note": "",
+    "document_hash": "7493f7a1ceeab63a77cecc51e0d51bc913f4f93a09e13dc085161ce805fa5010",
+    "baseline": "BL-004"
+  },
+  {
+    "id": "CR-011",
+    "title": "Anti-AI-Slop design rules and UX best-practice catalogue (companion to CR-010)",
+    "requester": "ScalableParimal",
+    "reason": "Owner directive 2026-12-08: UI/UX must be derived from approved requirements, personas, workflows and UX objectives, follow an established design system, and prioritise usability. Splits these rules and the optional best-practice catalogue out of REQ-039 so each is traceable and testable.",
+    "requirements": [
+      "REQ-042",
+      "REQ-043"
+    ],
+    "document": "docs/requirements/changes/CR-011.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T06:49:11+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T07:16:53+00:00",
+    "note": "",
+    "document_hash": "1a85526d908385fda4218ed3732dd1e651b3111cc93122ade963121613518a0c",
+    "baseline": "BL-004"
   }
 ]

@@ -1,5 +1,9 @@
 # Workflow: status (project management)
 
+When UX is enabled, include its level, scoped surfaces, approval status and any
+unclassified code tasks from `status` or `validate`. Ask the owner to classify ambiguous
+tasks; never infer their scope. When UX is off, do not report it as a blocker.
+
 1. Gather facts. Do not estimate from memory. Run:
    - `python sdlc/tools/sdlc.py status`
    - `task list`

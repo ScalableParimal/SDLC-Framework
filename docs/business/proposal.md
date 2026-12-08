@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-007/CR-008 complete; CR-009 implementation underway; tracker is the source of truth |
-| Version | 0.7 |
+| Status | CR-007–CR-010/CR-011 baselined; revised G2/G3 approval pending; tracker is the source of truth |
+| Version | 0.9 |
 | Date | 2026-12-08 |
-| Source baseline | BL-003; CR-009 REQ-038 baselined and delivery plan approved in the tracker |
+| Source baseline | BL-004; CR-010/CR-011 requirements REQ-039–REQ-043 baselined |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -22,6 +22,13 @@ CR-009 makes the existing one-way GitHub Project sync a required lifecycle actio
 signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
 writes; `status` and offline `validate` expose the target and missing mappings without changing
 gate behavior or the sync direction.
+
+CR-010 and companion CR-011 propose an opt-in UX design workflow for products with a UI. It
+adds Lite and Standard levels, domain-derived design directions, an approved responsive HTML/CSS
+prototype, design tokens, and owner validation before frontend work only when the UX gate is
+enabled. The Anti-AI-Slop rules prohibit generic layouts unsupported by requirements and user
+workflows. The feature extends existing tracker and documentation workflows and does not add a
+runtime service or mandatory external design tool.
 
 ## 2. Business need and objectives
 
@@ -48,6 +55,9 @@ Success means:
   changes or owner choice.
 - tracker changes are reconciled to GitHub Issues and the configured Project after a dry-run
   preview and explicit confirmation, with unsynced work visible before review and deployment.
+- UI teams that opt in can validate domain-derived designs and clickable responsive prototypes
+  before frontend implementation, while non-UI projects and projects with the gate off retain
+  the current workflow.
 
 ## 3. Scope
 
@@ -69,15 +79,21 @@ Success means:
 - Implement CR-009: require the existing GitHub sync step across lifecycle workflows, report
   likely unsynced tracker records in local status and validation without making network calls,
   and list outstanding sync actions before G4 or deployment requests.
+- Implement CR-010/CR-011 after their revised G1 and affected G2/G3 approvals: provide an
+  opt-in UX gate, Lite/Standard design process, design tokens, static prototype, accessibility
+  and responsive checks, and Anti-AI-Slop guidance and validation. No UX tasks are blocked when
+  the gate is disabled.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
 Traceability for CR-009: REQ-038.
+Traceability for CR-010/CR-011: REQ-039 to REQ-043 (proposed pending G1).
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
-REQ-031, REQ-034, REQ-036, and REQ-038. Should-priority requirements are REQ-020, REQ-021, REQ-032,
-REQ-033, REQ-035, and REQ-037. See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
+REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, and REQ-042. Should-priority
+requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
+See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
 [CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md)
 for requirement evolution and decisions.
@@ -144,6 +160,8 @@ Actions. No additional runtime dependency is proposed.
    synthetic-approval safeguards.
 10. Required GitHub Project reconciliation and local unsynced-item warnings, without a network
     dependency in `validate`.
+11. An optional UX workflow with a responsive static prototype, owner approval and Anti-AI-Slop
+    design-system rules for products that choose to enable it.
 
 ## 6. Delivery plan
 

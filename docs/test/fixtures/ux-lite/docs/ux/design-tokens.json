@@ -1,0 +1,42 @@
+{
+  "contrast_target": "AA",
+  "colors": {
+    "ink": "#102A36",
+    "surface": "#F5FBFC",
+    "accent": "#16475B",
+    "on_accent": "#FFFFFF",
+    "muted_ink": "#315A69"
+  },
+  "fonts": {
+    "body": "system-ui, sans-serif",
+    "state": "0.875rem",
+    "row_weight": "650"
+  },
+  "spacing": {
+    "page": "1rem",
+    "row": "0.75rem",
+    "title_after": "0 0.5rem",
+    "list_before": "1.5rem",
+    "state_padding": "0.2rem 0.5rem"
+  },
+  "line_heights": {
+    "body": "1.5"
+  },
+  "contrast": [
+    {
+      "foreground": "ink",
+      "background": "surface",
+      "text": "normal"
+    },
+    {
+      "foreground": "muted_ink",
+      "background": "surface",
+      "text": "normal"
+    },
+    {
+      "foreground": "on_accent",
+      "background": "accent",
+      "text": "normal"
+    }
+  ]
+}

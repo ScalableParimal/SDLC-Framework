@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample task list - Action queue</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --color-ink: #102a36;
+      --color-surface: #f5fbfc;
+      --color-accent: #16475b;
+      --color-on-accent: #ffffff;
+      --color-muted-ink: #315a69;
+      --font-body: system-ui, sans-serif;
+      --font-size-state: 0.875rem;
+      --font-weight-row: 650;
+      --space-page: 1rem;
+      --space-row: 0.75rem;
+      --space-title-after: 0 0.5rem;
+      --space-list-before: 1.5rem;
+      --space-state-padding: 0.2rem 0.5rem;
+      --line-height-body: 1.5;
+      font-family: var(--font-body);
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; padding: var(--space-page); }
+
+    main {
+      max-inline-size: 44rem;
+      margin-inline: auto;
+    }
+
+    h1 { margin-block: var(--space-title-after); }
+
+    p { line-height: var(--line-height-body); }
+
+    .task-list {
+      display: grid;
+      gap: var(--space-row);
+      margin-block-start: var(--space-list-before);
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-row);
+      min-block-size: 3.5rem;
+      padding: var(--space-row);
+      border: 2px solid var(--color-muted-ink);
+    }
+
+    .task-row:focus-within {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    .task-name {
+      flex: 1 1 12rem;
+      font-weight: var(--font-weight-row);
+    }
+
+    .task-state {
+      padding: var(--space-state-padding);
+      color: var(--color-on-accent);
+      background-color: var(--color-accent);
+      font-size: var(--font-size-state);
+    }
+
+    .task-row input:checked + .task-name + .task-state::after {
+      content: "Complete";
+    }
+
+    .task-state::after { content: "Open"; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>SDLC sample · Action queue · Lite</p>
+    <h1>Sample tasks</h1>
+    <p>Session facilitator: scan each task, then mark the completed item.</p>
+    <section class="task-list" aria-label="Sample task list" data-req="REQ-SAMPLE-001,REQ-SAMPLE-002" data-persona="session-facilitator">
+      <label class="task-row" data-req="REQ-SAMPLE-001,REQ-SAMPLE-002" data-persona="session-facilitator">
+        <input type="checkbox">
+        <span class="task-name">Prepare session notes</span>
+        <span class="task-state" aria-hidden="true"></span>
+      </label>
+      <label class="task-row" data-req="REQ-SAMPLE-001,REQ-SAMPLE-002" data-persona="session-facilitator">
+        <input type="checkbox">
+        <span class="task-name">Review open questions</span>
+        <span class="task-state" aria-hidden="true"></span>
+      </label>
+    </section>
+  </main>
+</body>
+</html>

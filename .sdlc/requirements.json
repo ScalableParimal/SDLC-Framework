@@ -963,5 +963,301 @@
       }
     ],
     "issue": 127
+  },
+  {
+    "id": "REQ-039",
+    "title": "Provide UX design and prototype workflow",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-039",
+    "acceptance": [
+      "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+      "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+      "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+      "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+              "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+              "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+              "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-039"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide UX design and prototype workflow"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 135
+  },
+  {
+    "id": "REQ-040",
+    "title": "Enforce the opt-in UX approval gate",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-040",
+    "acceptance": [
+      "The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2.",
+      "If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked.",
+      "With the gate enabled, tasks marked ui cannot start until UX approval. task add/update support --ui and --no-ui; enabling reports unmarked open code tasks without guessing, and status/validate warn about unresolved UI scope.",
+      "UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2.",
+              "If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked.",
+              "With the gate enabled, tasks marked ui cannot start until UX approval. task add/update support --ui and --no-ui; enabling reports unmarked open code tasks without guessing, and status/validate warn about unresolved UI scope.",
+              "UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-040"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Enforce the opt-in UX approval gate"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 136
+  },
+  {
+    "id": "REQ-041",
+    "title": "Validate and review approved UX design",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-041",
+    "acceptance": [
+      "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+      "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+      "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+              "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+              "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-041"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Validate and review approved UX design"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 137
+  },
+  {
+    "id": "REQ-042",
+    "title": "Apply Anti-AI-Slop design and design-system rules",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-011.md#REQ-042",
+    "acceptance": [
+      "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+      "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+      "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+      "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-011",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+              "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+              "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+              "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-011.md#REQ-042"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Apply Anti-AI-Slop design and design-system rules"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 138
+  },
+  {
+    "id": "REQ-043",
+    "title": "Offer optional UX best-practice catalogue",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-011.md#REQ-043",
+    "acceptance": [
+      "The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.",
+      "The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.",
+      "Changing adopted practices after UX approval requires UX gate re-request."
+    ],
+    "created_at": "2026-12-08T07:22:18+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-011",
+        "at": "2026-12-08T07:22:18+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.",
+              "The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.",
+              "Changing adopted practices after UX approval requires UX gate re-request."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-011.md#REQ-043"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Offer optional UX best-practice catalogue"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 139
   }
 ]

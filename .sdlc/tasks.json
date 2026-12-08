@@ -1825,5 +1825,189 @@
     "created_at": "2026-12-07T12:57:45+00:00",
     "updated_at": "2026-12-08T03:51:08+00:00",
     "issue": 134
+  },
+  {
+    "id": "T-083",
+    "title": "Add opt-in UX gate state, surfaces, levels and audited commands",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-040"
+    ],
+    "depends_on": [],
+    "milestone": "M22",
+    "estimate": "2d",
+    "evidence": [
+      "Tracker suite: 80 passed including 3 REQ-040 UX configuration cases; docs suite: 9 passed; validate: exit 0 with two legacy deployment warnings; git diff --check: exit 0; README, user-guide template, CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:39+00:00",
+    "updated_at": "2026-12-08T08:55:15+00:00",
+    "issue": 143
+  },
+  {
+    "id": "T-084",
+    "title": "Enforce UX timing and explicit UI task classification",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-040"
+    ],
+    "depends_on": [
+      "T-083"
+    ],
+    "milestone": "M22",
+    "estimate": "1.5d",
+    "evidence": [
+      "Tracker suite: 82 passed, including REQ-040 timing, artifact integrity, and UI classification/start checks; docs: 9 passed; validate: exit 0 with two legacy deployment warnings; git diff --check: exit 0; README, user-guide template, CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:40+00:00",
+    "updated_at": "2026-12-08T09:03:41+00:00",
+    "issue": 144
+  },
+  {
+    "id": "T-085",
+    "title": "Create UX brief, design directions, tokens and static prototype workflow",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-042"
+    ],
+    "depends_on": [],
+    "milestone": "M23",
+    "estimate": "2d",
+    "evidence": [
+      "Docs tests: 10 passed including REQ-039 no-build prototype link and token-reference checks; installer tests: 3 passed; validate: exit 0 with two legacy deployment warnings; git diff --check: exit 0. README, user-guide template, CHANGELOG updated. Visual, responsive and owner walkthrough evidence is deferred to T-090."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:40+00:00",
+    "updated_at": "2026-12-08T09:07:19+00:00",
+    "issue": 145
+  },
+  {
+    "id": "T-086",
+    "title": "Implement offline UX token, contrast and style/traceability checker",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-041"
+    ],
+    "depends_on": [
+      "T-085"
+    ],
+    "milestone": "M23",
+    "estimate": "2d",
+    "evidence": [
+      "Tracker suite: 83 passed including REQ-041 malformed JSON, contrasting colors on either side of 4.5:1, warning-only traceability and CSS findings; docs: 10 passed; validate and git diff --check: exit 0; README, user-guide template, CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:40+00:00",
+    "updated_at": "2026-12-08T09:12:49+00:00",
+    "issue": 146
+  },
+  {
+    "id": "T-087",
+    "title": "Add anti-slop checklist, practice catalogue and Lite/Standard templates",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-042",
+      "REQ-043"
+    ],
+    "depends_on": [
+      "T-085"
+    ],
+    "milestone": "M23",
+    "estimate": "1.5d",
+    "evidence": [
+      "Docs tests: 11 passed, including REQ-043 exact practice catalogue/defaults; inspected Lite/Standard scope and the owner walkthrough/checklist/evidence template; git diff --check: exit 0; README, user-guide template, CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:40+00:00",
+    "updated_at": "2026-12-08T09:17:56+00:00",
+    "issue": 147
+  },
+  {
+    "id": "T-088",
+    "title": "Integrate UX gate and design rules across lifecycle and user docs",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-040",
+      "REQ-041",
+      "REQ-042",
+      "REQ-043"
+    ],
+    "depends_on": [
+      "T-084",
+      "T-085",
+      "T-087"
+    ],
+    "milestone": "M24",
+    "estimate": "2d",
+    "evidence": [
+      "Docs tests: 11 passed; git diff --check: exit 0; inspected lifecycle, agent and user guidance for gate-off behavior and UX handoff. README, user-guide template and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:41+00:00",
+    "updated_at": "2026-12-08T09:23:12+00:00",
+    "issue": 148
+  },
+  {
+    "id": "T-089",
+    "title": "Test UX gate migration, commands and offline UX validation",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-040",
+      "REQ-041"
+    ],
+    "depends_on": [
+      "T-083",
+      "T-084",
+      "T-086"
+    ],
+    "milestone": "M24",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 177 passed, including REQ-040 legacy state and missing UX audit approval and REQ-041 AAA normal/large thresholds; validate and git diff --check: exit 0. Tests only, no user behavior or docs changes."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T08:23:41+00:00",
+    "updated_at": "2026-12-08T09:26:54+00:00",
+    "issue": 149
+  },
+  {
+    "id": "T-090",
+    "title": "Run CR-010/CR-011 T3 walkthrough and prepare release evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-039",
+      "REQ-040",
+      "REQ-041",
+      "REQ-042",
+      "REQ-043"
+    ],
+    "depends_on": [
+      "T-088",
+      "T-089"
+    ],
+    "milestone": "M24",
+    "estimate": "1.5d",
+    "evidence": [
+      "Local evidence: docs/test/test-report-CR-010-011.md; 177 tests passed; six independent synthetic sample checkpoints validated; gate-off marked UI task starts; noninteractive UX enable refused. Continuous owner Lite walkthrough and hosted governance CI still pending; not release-ready.",
+      "Full suite: python -m unittest discover -s sdlc/tools -> 180 passed; sample ux check -> 0 errors/0 warnings; validate exit 0 with legacy D-001/D-002 warnings; diff check passed. Owner chose B and accepted sample practice decisions/prototype; browser verified 1280/360 no overflow and checkbox mouse/keyboard state. Synthetic T3 flow to release passed in isolated test. Manual screen-reader/200% zoom and hosted governance CI remain pending; not G4-ready.",
+      "Owner reports sample acceptable at 200% zoom; manual screen-reader review remains pending. Documentation tests passed; fixture ux check reports 0 errors/0 warnings; tracker validate exits 0 with two legacy warnings; diff check passes."
+    ],
+    "notes": [
+      "2026-12-08T09:34:34+00:00 Reopened to complete continuous Lite UX walkthrough and evidence; awaiting owner review of sample design direction."
+    ],
+    "created_at": "2026-12-08T08:23:41+00:00",
+    "updated_at": "2026-12-08T10:01:14+00:00",
+    "issue": 150
   }
 ]

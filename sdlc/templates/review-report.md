@@ -7,6 +7,10 @@ Type: Code / Design / Release readiness ? Reviewer: AI (proposed) + <human>
 |---|---|---|---|---|
 
 ## Findings
+
+For UI scope: record the reviewed prototype/screens, requirement IDs, tokens and components,
+responsive breakpoints, accessibility results, Anti-AI-Slop findings and adopted-practice
+evidence. When UX is off, report these as applicable guidance, not a gate result.
 | # | Severity | Location | Finding | Suggested fix | Status |
 |---|---|---|---|---|---|
 

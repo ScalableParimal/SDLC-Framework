@@ -98,6 +98,7 @@ acceptance. See the
 | `/sdlc-start` | Resume, see status, or choose what to do |
 | `/sdlc-intake` | Analyse requirements, clarify them, and baseline them (G1) |
 | `/sdlc-design` | Design the architecture and record ADRs (G2) |
+| `/sdlc-ux` | Run the optional requirement-driven UX design and prototype workflow |
 | `/sdlc-plan` | Create the task backlog, milestones, risks and traceability (G3) |
 | `/sdlc-implement` | Develop the next task with tests and evidence |
 | `/sdlc-test` | Write the test plan, close gaps, run tests and write the report |
@@ -178,6 +179,41 @@ assignments are optional; `validate` reports tasks that reference an unknown mil
 Commit `.sdlc/` and `docs/requirements/baselines/` with your project changes so the audit
 log and reviewed copies remain available together. Older approvals are not retroactively
 converted into snapshots; the next G1 approval creates the first one.
+
+### Optional UX configuration
+
+UX is off by default. After G1, a product owner can opt in for named UI surfaces:
+
+```text
+python sdlc/tools/sdlc.py ux enable --surfaces web,mobile --by <name>
+python sdlc/tools/sdlc.py ux set-level --level lite --by <name>
+python sdlc/tools/sdlc.py ux disable --by <name>
+```
+
+The default level is Standard; pass `--level lite` to enable Lite instead. These commands
+require typed confirmation in an interactive terminal and are recorded in the audit history.
+Run `status` to see the level and surfaces while UX is enabled.
+Use [`/sdlc-ux`](sdlc/workflows/ux.md) to compare domain-specific design directions and
+create a clickable, responsive prototype in static HTML/CSS.
+The brief includes 16 optional practices with five defaults; the validation record captures
+the owner's walkthrough, Anti-AI-Slop results and evidence for adopted practices.
+Link planned UI work to the relevant prototype screens, implement using the approved tokens
+and components, and compare the result to that reference during review.
+
+With UX enabled, request UX approval after G2 and before requesting G3. Include the UX
+specification, design tokens, prototype entry page and UX validation record as `--artifact`
+arguments. The human approval command is `gate approve UX --by <name>`.
+Enabling UX after G3 does not revoke the existing G3 approval.
+
+Run `python sdlc/tools/sdlc.py ux check` offline in the project, or add
+`--root <prototype-project>` to check an isolated static fixture. Invalid tokens or failing
+declared WCAG contrast pairs block a UX request; missing traceability and hard-coded visual
+values are warnings. The checker does not replace a manual review of the rendered prototype.
+
+Use `task add --ui` or `task update <id> --ui` for UI work and `--no-ui` for non-UI work.
+While UX is enabled, open code tasks need explicit classification and marked UI work cannot
+start without UX approval for the current requirements baseline. When UX is off, these checks
+do not apply.
 
 ### GitHub Issues sync
 

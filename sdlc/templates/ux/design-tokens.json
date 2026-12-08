@@ -1,0 +1,15 @@
+{
+  "colors": {
+    "text": "#1A1A1A",
+    "surface": "#FFFFFF"
+  },
+  "fonts": {
+    "body": "system-ui, sans-serif"
+  },
+  "spacing": {
+    "content": "1rem"
+  },
+  "contrast": [
+    {"foreground": "text", "background": "surface", "text": "normal"}
+  ]
+}

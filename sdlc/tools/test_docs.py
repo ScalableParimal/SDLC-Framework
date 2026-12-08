@@ -1,9 +1,13 @@
 """REQ-012: the framework README command table must list every Copilot prompt file."""
 from __future__ import annotations
 
+import json
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +70,62 @@ class ReadmeCommandTableTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(missing_commands(root), ["/sdlc-security"])
+
+
+class UxPrototypeTests(unittest.TestCase):
+    def test_req_043_ux_brief_offers_the_owner_the_approved_practice_set(self):
+        brief = (ROOT / "sdlc" / "templates" / "ux-brief.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| P(\d+) \| [^|\n]+ \| (Default|Opt-in) \|", brief, re.MULTILINE)
+        self.assertEqual([int(index) for index, _ in rows], list(range(1, 17)))
+        self.assertEqual({int(index) for index, choice in rows if choice == "Default"},
+                         {1, 2, 7, 10, 14})
+
+    def test_req_039_sample_prototype_passes_local_ux_checks(self):
+        sys.path.insert(0, str(ROOT / "sdlc" / "tools"))
+        from ux_check import check_ux
+
+        errors, warnings = check_ux(ROOT / "docs" / "test" / "fixtures" / "ux-lite")
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_req_041_ux_check_accepts_fixture_root_without_tracker_state(self):
+        fixture = ROOT / "docs" / "test" / "fixtures" / "ux-lite"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "sdlc" / "tools" / "sdlc.py"),
+             "--root", str(fixture), "ux", "check"],
+            check=False, capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0 error(s), 0 warning(s)", result.stdout)
+
+    def test_req_039_starter_journey_links_work_without_a_server(self):
+        class PrototypeLinks(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids = set()
+                self.links = []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if "id" in attrs:
+                    self.ids.add(attrs["id"])
+                if tag in ("a", "link") and "href" in attrs:
+                    self.links.append(attrs["href"])
+
+        starter = ROOT / "sdlc" / "templates" / "ux"
+        parser = PrototypeLinks()
+        parser.feed((starter / "index.html").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(sum(url.startswith("#") for url in parser.links), 2)
+        for url in parser.links:
+            with self.subTest(url=url):
+                if url.startswith("#"):
+                    self.assertIn(url[1:], parser.ids)
+                else:
+                    self.assertTrue((starter / url).is_file())
+        tokens = json.loads((starter / "design-tokens.json").read_text(encoding="utf-8"))
+        for pair in tokens["contrast"]:
+            self.assertIn(pair["foreground"], tokens["colors"])
+            self.assertIn(pair["background"], tokens["colors"])
 
 
 class SrsDocumentGuidanceTests(unittest.TestCase):

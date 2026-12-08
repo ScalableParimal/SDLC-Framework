@@ -14,6 +14,10 @@ files under `.github/` only point here.
 
 ## Non-negotiable rules
 
+For UI work, offer [the opt-in UX workflow](sdlc/workflows/ux.md) after G1. Do not infer
+task scope or enable UX for the owner. If enabled, respect UX approval before a new G3
+request or starting marked UI tasks; when it is off, UX is guidance, not a blocker.
+
 1. **Human in the loop.** Ask, propose, then wait. Ask at most 3–5 questions per
    turn, numbered, each with a recommended default. Never invent answers to open questions;
    record them in `docs/requirements/open-questions.md`.

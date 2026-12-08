@@ -220,3 +220,82 @@ must preserve these limits.
 - The repo's one-week cadence, roles, and default definition of done are reused; no due dates
   or cost figures are inferred.
 - G4 and deployment remain separate human approval steps.
+
+## CR-010 / CR-011 G3 plan — opt-in UX design and prototype
+
+This addendum plans the approved requirements REQ-039–REQ-043 from CR-010 and CR-011,
+baselined together in BL-004, and the G2-approved architecture in
+[ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md). It requires a fresh G3 approval;
+previous G3 approval is not reused.
+
+### Summary and milestones
+
+- Eight tasks, T-083–T-090, across three milestones, M22–M24.
+- Provisional effort: 14.5 person-days over three one-week iterations; approval and review
+  wait time is excluded. No fixed dates are set.
+- Critical paths: T-083 → T-084 → T-088 → T-090, or
+  T-085 → T-087 → T-088 → T-090 (approximately 7 person-days).
+- Product owner/final approver: ScalableParimal. The AI assistant provides implementation,
+  testing, documentation and evidence after fresh G3 approval. Additional team capacity is
+  unknown.
+- Reuse the existing Python tracker, test harness, governance CI, repository scaffold and
+  documentation pipeline. No duplicate scaffold, CI workflow or walking-skeleton deployment
+  is needed; this is a framework/tooling change with no runtime service.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M22 — Opt-in UX gate and task classification | REQ-040 | 1 | T-083–T-084 | 3.5 days | Gate is off by default; surfaces/level and human decisions are recorded; G1/G2/G3 timing and UI task classification are enforced; existing projects remain compatible. |
+| M23 — UX prototype workflow and validation | REQ-039, REQ-041–REQ-043 | 2 | T-085–T-087 | 5.5 days | Lite/Standard workflow creates traceable design directions, tokens and static responsive prototype; local checker distinguishes errors from warnings; anti-slop and practice templates are present. |
+| M24 — UX lifecycle integration and release readiness | REQ-039–REQ-043 | 3 | T-088–T-090 | 5.5 days | Lifecycle guidance and user docs agree with tracker behavior; regression tests pass; T3 walkthrough and release evidence cover both opt-in and gate-off paths. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-083 — Add opt-in UX gate state, surfaces, levels and audited commands | change | REQ-040 | 2d | — | M22 |
+| T-084 — Enforce UX timing and explicit UI task classification | change | REQ-040 | 1.5d | T-083 | M22 |
+| T-085 — Create UX brief, design directions, tokens and static prototype workflow | change | REQ-039, REQ-042 | 2d | — | M23 |
+| T-086 — Implement offline UX token, contrast and style/traceability checker | change | REQ-041 | 2d | T-085 | M23 |
+| T-087 — Add anti-slop checklist, practice catalogue and Lite/Standard templates | doc | REQ-042, REQ-043 | 1.5d | T-085 | M23 |
+| T-088 — Integrate UX gate and design rules across lifecycle and user docs | doc | REQ-039–REQ-043 | 2d | T-084, T-085, T-087 | M24 |
+| T-089 — Test UX gate migration, commands and offline UX validation | test | REQ-040, REQ-041 | 2d | T-083, T-084, T-086 | M24 |
+| T-090 — Run CR-010/CR-011 T3 walkthrough and prepare release evidence | test | REQ-039–REQ-043 | 1.5d | T-088, T-089 | M24 |
+
+### Definition of done
+
+- Each acceptance criterion is verified by focused tests or documented inspection/walkthrough.
+- Projects without UX enabled retain existing behavior; projects opting in enforce the UX gate
+  at the approved timing and apply only owner-selected UI surfaces.
+- The default best-practice set, Anti-AI-Slop checklist, frontend stack alignment, responsive
+  behavior and WCAG contrast rules are represented in artifacts and tests.
+- Existing project data loads without new errors; tests, `validate`, documentation checks and
+  hosted CI results are recorded.
+- User-facing workflow changes update README, user guide and CHANGELOG, or explain why an
+  update is not applicable.
+- Every completed task has concrete evidence. No implementation starts before fresh G3 approval.
+- G4 and deployment remain separate human decisions and approvals.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-014 | The optional gate accidentally blocks projects that do not opt in | Medium | High | Implementer | Test gate-off behavior and migration of legacy tracker state; verify G3 and UI-task paths in both modes. |
+| R-015 | AI-generated directions still look generic or decorative | Medium | High | Product owner + implementer | Require requirement/persona/workflow rationale, established system tokens, Anti-AI-Slop checklist and owner walkthrough; do not treat automated checks as visual-quality proof. |
+| R-016 | Automated contrast/token checks create false confidence or miss accessibility needs | Medium | High | Implementer | Limit blocking automation to malformed tokens and measurable contrast; retain responsive, keyboard and screen-reader review evidence. |
+| R-017 | Existing open tasks have ambiguous frontend scope when UX is enabled | Medium | Medium | Product owner | Report unmarked tasks and require explicit owner classification; never infer or silently tag them. |
+| R-018 | Static prototype is mistaken for runtime or performance evidence | Low | Medium | Product owner | State static-prototype limits; verify implementation and performance separately where selected by the owner. |
+| R-019 | Effort or dates are interpreted as commitments | Medium | Medium | Product owner | Keep 14.5 person-days provisional, use approval-based one-week iterations, and set no calendar dates. |
+
+### Dependencies and assumptions
+
+- G1 BL-004 and the revised G2/ADR-008 are approved. This addendum requires a fresh G3
+  request and human approval; no prior G3 approval is reused.
+- UX is opt-in. When disabled, the UX process and tracker restrictions do not block G3 or
+  frontend task starts. When enabled, UI tasks require explicit classification and approved UX.
+- The frontend technology for each product is selected in its architecture ADR before UX
+  approval is requested; the framework prototype is static HTML/CSS and has no build step.
+- Schedule remains approval-based with three one-week iterations, the existing owner/assistant
+  roles and the standard definition of done. Costs, calendar dates and additional staffing are
+  not supplied.
+- Full intake-to-release T3 walkthrough evidence is required because the change adds an
+  optional lifecycle gate. Synthetic approvals are test fixtures only, never human decisions.

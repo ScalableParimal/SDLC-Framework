@@ -8,61 +8,62 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-009 REQ-038 added; review updated SRS and proposal for new G1 baseline. Architecture and ADR-004 include a CR-009 design proposal reserved for G2 review. Validate currently reports the new must-have requirement has no task; planning tasks are intentionally deferred until after G1.",
+      "summary": "Re-baseline SRS v1.1 with approved CR-010 and CR-011; add UX requirements REQ-039-REQ-043. UX gate remains opt-in; G1 after G1, UX approval after G2, plan/re-link implementation tasks only after G1. Architecture/ADR-008 prepared for later G2 re-approval.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/business/proposal.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-009.md",
+        "docs/requirements/changes/CR-010.md",
+        "docs/requirements/changes/CR-011.md",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "59815455023c20092c5b88c0543fb37cbe3c7d105907703baab2060ed8f22f76",
-        "docs/business/proposal.md": "79d74898ae52c3a10deaa87aaf38db76a9b0077c6a8b20ccf3605b4f6c38e7dc",
-        ".sdlc/requirements.json": "e66a800fb6ad716b5276c13573c23bb87bfa609d71232ad14bc44d343323ec3a",
-        "docs/requirements/changes/CR-009.md": "ec6ba7bd12615d4df2d721fdc37655f2714b5aecad9f8dde19aefef4edd3cff9",
-        ".sdlc/change_requests.json": "2556d82589b4a265a3206c45844bf1dd59528dd1b4f1a4c9a31f1e9585ce6e29"
+        "docs/requirements/srs.md": "0cb93a28d848458cdb0785787d5a80f0e1bb0bc1aac8a012687555fec186a2d5",
+        ".sdlc/requirements.json": "e1515c777cbe64acc6cf868d12597ccbc177ec22fae6605258cecc1706a2fde9",
+        "docs/requirements/changes/CR-010.md": "7493f7a1ceeab63a77cecc51e0d51bc913f4f93a09e13dc085161ce805fa5010",
+        "docs/requirements/changes/CR-011.md": "1a85526d908385fda4218ed3732dd1e651b3111cc93122ade963121613518a0c",
+        ".sdlc/change_requests.json": "dfab4ef5fa699d0d0f7452774a87bdf77fb142e22283ccec5f794f030fd8bd80"
       },
-      "requested_at": "2026-12-07T11:42:42+00:00",
+      "requested_at": "2026-12-08T07:41:54+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-07T11:43:27+00:00",
+      "decided_at": "2026-12-08T07:49:04+00:00",
       "note": "",
-      "baseline": "BL-003",
-      "manifest_sha256": "7da9e26482cfe1796d2b3e8db10bb6eea977c60eb7ee749f40191c688ef155b7",
+      "baseline": "BL-004",
+      "manifest_sha256": "8f6646e32e62a4c41e7273ba5cd221707976651d601f3e27d7fc771543bdbecb",
       "baselined_changes": [
-        "CR-009"
+        "CR-010",
+        "CR-011"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-009 REQ-038 design: required one-way GitHub sync checkpoints with explicit confirmation; local status and validation surface sync configuration and missing issue mappings.",
+      "summary": "G2 re-review for BL-004 / CR-010 and CR-011: opt-in UX gate, Lite/Standard static HTML prototype, design tokens, responsive/accessibility validation, explicit UI task classification and Anti-AI-Slop rules.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-004-github-project-management-sync.md"
+        "docs/adr/ADR-008-opt-in-ux-design-and-prototype.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "77bbe1bfdc433f92c35107d415a23fc4cbccf92fe7990966c0df63639df24d21",
-        "docs/adr/ADR-004-github-project-management-sync.md": "3d326d11bd2be29138be183172802179d2250235148bdf9950f3fe2303a01013"
+        "docs/design/architecture.md": "9b4bd6010a0315bc3481ef7a86a6200e241eb085db784dcf2fe4378c696dcb79",
+        "docs/adr/ADR-008-opt-in-ux-design-and-prototype.md": "d70b07c01728dc2cdeb23dce52dd4dbad8a144b81c072a5a2cab9f412b54f539"
       },
-      "requested_at": "2026-12-07T12:02:19+00:00",
+      "requested_at": "2026-12-08T08:07:54+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-07T12:49:55+00:00",
+      "decided_at": "2026-12-08T08:08:28+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "5 CR-009 tasks across 2 one-week iterations; 7.5 provisional person-days; G1 BL-003 and G2 approved; Project 5 sync completed.",
+      "summary": "8 tasks over 3 iterations",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "a9c6e5c83ede18a77bdb42561bb6a0bb7e0366edeb657508dd0eae1366e26b2a",
-        "docs/pm/traceability.md": "d1e4f9777c0c8c1f68445f4d5c28e93c085f974238f7bf319a1747e6e6153c2e"
+        "docs/plan/delivery-plan.md": "c674cfaead114ff512a4bacff0de9f78c84043f031848f0e7888fbc993cc9480",
+        "docs/pm/traceability.md": "c64fca50626f54a3a9087699446a28ce0c3dad0d1748a7b2699f86b565da2aa4"
       },
-      "requested_at": "2026-12-07T14:23:09+00:00",
+      "requested_at": "2026-12-08T08:48:48+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-07T14:23:32+00:00",
+      "decided_at": "2026-12-08T08:49:46+00:00",
       "note": ""
     },
     "G4": {

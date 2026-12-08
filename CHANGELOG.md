@@ -4,6 +4,19 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+- Add opt-in UX configuration after G1, with named UI surfaces, Lite and Standard levels,
+  and interactive, audited owner decisions (CR-010, REQ-040).
+- Require an artifact-backed UX approval before new G3 requests and UI-task starts only for
+  projects that opt in; add explicit `--ui` / `--no-ui` task classification (CR-010, REQ-040).
+- Add `/sdlc-ux`, design brief and specification templates, and a no-build prototype
+  structure example for developing product-specific design directions (CR-010/CR-011, REQ-039/042).
+- Add offline `ux check` for token validity, WCAG contrast, and prototype review warnings
+  (CR-010, REQ-041).
+- Add the P1-P16 practice catalogue, Lite and Standard scope guidance, and the
+  Anti-AI-Slop and owner walkthrough validation template (CR-011, REQ-042/043).
+- Integrate UX screen references, approved tokens and components, and accessibility
+  review into planning, implementation and review (CR-010/CR-011, REQ-039–043).
+
 ## 1.4.0 - Candidate (not released)
 
 ### Added

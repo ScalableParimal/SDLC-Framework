@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.0 · Source: `requirements/security-testing.md`
+Version: 1.1 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -11,18 +11,23 @@ Version: 1.0 · Source: `requirements/security-testing.md`
 | 0.8 | Submitted for G1 review | 2026-12-05 | ScalableParimal | Adds CR-007 requirements REQ-029–REQ-035; reorganizes requirements by subject area; removes approval status from the document header. |
 | 0.9 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-008 requirements REQ-036–REQ-037 for risk-based verification tiers and a reusable synthetic sample project. |
 | 1.0 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-009 requirement REQ-038 to require and detect GitHub Project synchronization. |
+| 1.1 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-010/CR-011 requirements REQ-039–REQ-043 for opt-in UX design, prototyping, approval and Anti-AI-Slop practices. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
 CR-007 requirements REQ-029–REQ-035 are baselined in BL-001, and CR-008 requirements
 REQ-036–REQ-037 are baselined in BL-002. This submitted revision includes CR-009 requirement
-REQ-038 in `change-pending` status; it becomes baselined only after G1 is approved.
+CR-007 requirements REQ-029–REQ-035 are baselined in BL-001, CR-008 requirements
+REQ-036–REQ-037 are baselined in BL-002, and CR-009 requirement REQ-038 is baselined in
+BL-003. This submitted revision includes CR-010/CR-011 requirements REQ-039–REQ-043 in
+`change-pending` status; they become baselined only after G1 is approved.
 
 ## 2. Purpose and business goals
 
-Add a reusable, interactive security-testing capability to help development teams find,
-triage, and report software security risks throughout the SDLC. The capability must provide
-useful automation without implying that automated scans prove software is secure.
+Add reusable, interactive SDLC capabilities to help development teams find, triage, and report
+software security risks, and optionally derive and validate user interfaces from approved
+requirements before implementation. The framework must provide useful automation without
+implying that automated scans prove software is secure.
 
 ## 3. References
 
@@ -36,6 +41,8 @@ useful automation without implying that automated scans prove software is secure
 - [CR-007](changes/CR-007.md)
 - [CR-008](changes/CR-008.md)
 - [CR-009](changes/CR-009.md)
+- [CR-010](changes/CR-010.md)
+- [CR-011](changes/CR-011.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -58,6 +65,8 @@ useful automation without implying that automated scans prove software is secure
   when the project chooses an enforcement policy.
 - Map findings to CWE and CVSS where available, and map applicable testing to OWASP ASVS and
   WSTG guidance. Describe process alignment to NIST SSDF without claiming certification.
+- Optional UX design, prototype and validation workflow for products with a UI; disabled by
+  default so projects that do not opt in retain the existing lifecycle.
 
 ### Out of scope
 
@@ -135,9 +144,21 @@ useful automation without implying that automated scans prove software is secure
 | REQ-036 | Assign a risk-based verification tier to each framework change | must | `docs/requirements/changes/CR-008.md` | The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in `sdlc/core/verification-tiers.md`. T1 applies to changes covered by automated tests and `validate` that do not change assistant instructions; evidence is unit, integration, documentation tests, `validate`, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. `change.md`, `test.md`, and `review.md` require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. `validate` warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs. |
 | REQ-037 | Provide a reusable sample project for targeted walkthroughs | should | `docs/requirements/changes/CR-008.md` | Given an empty directory outside any existing SDLC project, `sample create --dir <path> --phase <intake\|design\|plan\|implement\|test\|review>` creates a small synthetic project with a one-page requirement source, SRS, architecture, and delivery plan as needed for the phase, and tracker state at that phase. Fixture gate decisions are marked synthetic with approver `sample-fixture`; `status` and `validate` display them as synthetic, not human approvals. The command refuses a non-empty directory, a directory inside an existing SDLC project, and the framework repository itself, and never changes the calling project's tracker. The same command and phase produce identical files apart from timestamps. |
 
+### 6.6 UX design and UI prototype
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-039 | Provide UX design and prototype workflow | must | `docs/requirements/changes/CR-010.md` | Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief. Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR. Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions. Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level. |
+| REQ-040 | Enforce the opt-in UX approval gate | must | `docs/requirements/changes/CR-010.md` | The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2. If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked. With the gate enabled, tasks marked `ui` cannot start until UX approval. `task add`/`task update` support `--ui` and `--no-ui`; enabling reports unmarked open code tasks without guessing, and `status`/`validate` warn about unresolved UI scope. UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited. |
+| REQ-041 | Validate and review approved UX design | should | `docs/requirements/changes/CR-010.md` | `ux check` runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request. Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged. Planning links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist. |
+| REQ-042 | Apply Anti-AI-Slop design and design-system rules | must | `docs/requirements/changes/CR-011.md` | Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale. The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens. The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints. When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval. |
+| REQ-043 | Offer optional UX best-practice catalogue | should | `docs/requirements/changes/CR-011.md` | The UX brief offers P1–P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk. The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled. Changing adopted practices after UX approval requires UX gate re-request. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
-REQ-037 are included in this submitted revision and remain `change-pending` until G1 approval.
+REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
+and CR-011 requirements REQ-039 to REQ-043 are included in this submitted revision and remain
+`change-pending` until G1 approval.
 
 ### Retired requirement
 

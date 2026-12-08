@@ -1,5 +1,9 @@
 # Workflow: design (G2)
 
+For opted-in UI surfaces, coordinate with the [UX workflow](ux.md). Record the chosen
+frontend stack and design-system constraints in the architecture evidence. The brief
+may start after G1, but review the stack alignment before requesting UX after G2.
+
 Precondition: `python sdlc/tools/sdlc.py gate check G1` exits 0.
 
 1. **Constraints first.** Confirm with the user, offering recommended defaults:

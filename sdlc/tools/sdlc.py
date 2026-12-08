@@ -49,7 +49,8 @@ GATES = {
     "G3": ("Delivery plan", "/sdlc-plan"),
     "G4": ("Release readiness (tests + review)", "/sdlc-test then /sdlc-review"),
 }
-GATE_ORDER = list(GATES)
+GATE_ORDER = tuple(GATES)
+GATES["UX"] = ("UX design and prototype", "/sdlc-ux")
 
 # Entering a phase requires this gate to be approved.
 PHASE_GATE = {
@@ -216,11 +217,16 @@ class Store:
     def gate(self, gate_id: str) -> dict:
         gate_id = gate_id.upper()
         if gate_id not in GATES:
-            raise SdlcError(f"Unknown gate {gate_id}. Valid: {', '.join(GATE_ORDER)}")
+            raise SdlcError(f"Unknown gate {gate_id}. Valid: {', '.join(GATES)}")
+        if gate_id == "UX" and "ux" not in self.project:
+            raise SdlcError("The UX gate is off. The owner can enable it with `ux enable`.")
         return self.project["gates"][gate_id]
 
     def approved(self, gate_id: str) -> bool:
-        return self.project["gates"][gate_id]["status"] == "approved"
+        gate = self.project["gates"].get(gate_id, {})
+        return gate.get("status") == "approved" and (
+            gate_id != "UX" or gate.get("requirements_baseline") == self.project["gates"]["G1"].get("baseline")
+        )
 
     def find(self, items: list[dict], item_id: str, kind: str) -> dict:
         for item in items:
@@ -976,6 +982,101 @@ def gate_has_synthetic_decision(gate_id: str, gate: dict, events: list[dict]) ->
     )
 
 
+UX_LEVELS = ("lite", "standard")
+UX_REQUIRED_ARTIFACTS = {
+    "docs/ux/ux-spec.md",
+    "docs/ux/design-tokens.json",
+    "docs/ux/prototype/index.html",
+    "docs/ux/ux-validation.md",
+}
+
+
+def print_ux_check(root: Path) -> bool:
+    from ux_check import check_ux
+
+    errors, warnings = check_ux(root)
+    for message in errors:
+        print(f"ERROR   {message}")
+    for message in warnings:
+        print(f"WARNING {message}")
+    print(f"UX check: {len(errors)} error(s), {len(warnings)} warning(s).")
+    return not errors
+
+
+def report_ux_check(s: Store) -> bool:
+    return print_ux_check(s.root)
+
+
+def cmd_ux_check(args) -> int:
+    root = Path(args.root).resolve() if args.root else find_root(Path.cwd().resolve())
+    return 0 if print_ux_check(root) else 1
+
+
+def ux_unclassified_tasks(s: Store) -> list[str]:
+    return [
+        task["id"] for task in s.tasks
+        if task["type"] in CODE_TASK_TYPES and task["status"] not in ("done", "cancelled")
+        and "ui" not in task
+    ]
+
+
+def ux_classification_warning(s: Store) -> str | None:
+    if "ux" in s.project and (unclassified := ux_unclassified_tasks(s)):
+        return ("Unclassified UI scope: " + ", ".join(unclassified)
+                + ". Classify with `task update <id> --ui` or `--no-ui`.")
+    return None
+
+
+def ux_surfaces(value: str) -> list[str]:
+    surfaces = [surface.strip() for surface in value.split(",")]
+    if not all(surfaces):
+        raise SdlcError("Provide one or more non-empty UI surfaces with --surfaces.")
+    if len({surface.casefold() for surface in surfaces}) != len(surfaces):
+        raise SdlcError("UI surface names must be unique.")
+    return surfaces
+
+
+def cmd_ux_configure(args) -> int:
+    s = open_store(args)
+    current = s.project.get("ux")
+    action = args.action
+    by = args.by.strip()
+    if not by:
+        raise SdlcError("Provide the human decision maker's name with --by.")
+    if action == "enable":
+        require_requirements_approval(s, "enable the UX gate")
+        if current is not None:
+            raise SdlcError("The UX gate is already enabled. Use `ux set-level` to change its level.")
+        desired = {"surfaces": ux_surfaces(args.surfaces), "level": args.level}
+    else:
+        if current is None:
+            raise SdlcError("The UX gate is not enabled.")
+        desired = None
+        if action == "set-level":
+            if s.project["gates"]["UX"]["status"] in ("approved", "pending"):
+                raise SdlcError("Cannot change the UX level during or after UX approval.")
+            if current["level"] == args.level:
+                raise SdlcError(f"The UX level is already {args.level}.")
+            desired = {**current, "level": args.level}
+
+    if desired is not None:
+        print(f"UX surfaces: {', '.join(desired['surfaces'])}; level: {desired['level']}")
+    confirm_human({"enable": "ENABLE UX", "set-level": "CHANGE UX LEVEL", "disable": "DISABLE UX"}[action])
+    if desired is None:
+        del s.project["ux"]
+        del s.project["gates"]["UX"]
+    else:
+        s.project["ux"] = desired
+        if action == "enable":
+            s.project["gates"]["UX"] = {"status": "not-requested"}
+    s._save("project.json", s.project)
+    s.log(f"ux-{action}", by=by, configuration=desired)
+    print(f"UX gate: {'disabled' if desired is None else 'enabled (' + desired['level'] + ')'}")
+    if action == "enable" and (warning := ux_classification_warning(s)):
+        print(f"WARNING {warning}")
+    return 0
+
+
 def cmd_status(args) -> int:
     s = open_store(args)
     p = s.project
@@ -988,13 +1089,21 @@ def cmd_status(args) -> int:
     print(f"GitHub Project: {project_ref if project_ref is not None else 'not configured'}")
     print("Gates   :")
     events = s.history()
-    for gate_id in GATE_ORDER:
+    for gate_id in [*GATE_ORDER, *(["UX"] if "ux" in p else [])]:
         g = p["gates"][gate_id]
         if gate_has_synthetic_decision(gate_id, g, events):
             extra = f" (synthetic fixture decision, not a human approval; by {g.get('decided_by') or 'sample-fixture'})"
         else:
             extra = f" by {g['decided_by']} {g['decided_at']}" if g.get("decided_by") else ""
-        print(f"  {gate_id} {GATES[gate_id][0]:<36} {g['status']}{extra}")
+        status = g["status"]
+        if gate_id == "UX":
+            ux = p["ux"]
+            extra += f" ({ux['level']}; surfaces: {', '.join(ux['surfaces'])})"
+            if status == "approved" and not s.approved("UX"):
+                status = "stale (request UX for the current G1 baseline)"
+        print(f"  {gate_id} {GATES[gate_id][0]:<36} {status}{extra}")
+    if warning := ux_classification_warning(s):
+        print(f"WARNING {warning}")
 
     def counts(items, key):
         out: dict[str, int] = {}
@@ -1095,13 +1204,25 @@ def verify_cr_document(cr: dict, data: bytes) -> None:
         raise SdlcError(f"{cr['id']} document changed after approval. Submit a new change request.")
 
 
+def require_ux_for_g3(s: Store) -> None:
+    if "ux" in s.project and not s.approved("UX"):
+        raise SdlcError("UX must be approved for the current G1 baseline before G3.")
+
+
 def cmd_gate_request(args) -> int:
     s = open_store(args)
     gate_id = args.gate.upper()
     gate = s.gate(gate_id)
-    for earlier in GATE_ORDER[: GATE_ORDER.index(gate_id)]:
+    earlier_gates = ("G1", "G2") if gate_id == "UX" else GATE_ORDER[:GATE_ORDER.index(gate_id)]
+    for earlier in earlier_gates:
         if not s.approved(earlier):
             raise SdlcError(f"{earlier} must be approved before requesting {gate_id}.")
+    request_details = {}
+    if gate_id == "UX":
+        require_requirements_approval(s, "request UX")
+        request_details["requirements_baseline"] = s.gate("G1").get("baseline")
+    if gate_id == "G3":
+        require_ux_for_g3(s)
     if gate_id == "G1" and not [r for r in s.requirements if r["status"] != "removed"]:
         raise SdlcError("Register requirements (req add) before requesting G1.")
     if gate_id == "G3" and not s.tasks:
@@ -1113,6 +1234,17 @@ def cmd_gate_request(args) -> int:
     changes = changes_for_baseline(s) if gate_id == "G1" else []
     sources = [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)] if gate_id == "G1" else args.artifact
     artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
+    if gate_id == "UX":
+        if missing := UX_REQUIRED_ARTIFACTS.difference(artifacts):
+            raise SdlcError("UX request must include: " + ", ".join(sorted(missing)))
+        if not report_ux_check(s):
+            raise SdlcError("UX request blocked by errors reported by `ux check`.")
+        prototype = s.root / "docs" / "ux" / "prototype"
+        artifacts = list(dict.fromkeys([
+            *artifacts,
+            *(s.rel(str(path)) for path in sorted(prototype.rglob("*"))
+              if path.is_file() and path.suffix.lower() in (".html", ".css")),
+        ]))
     contents = {artifact: artifact_bytes(s, artifact) for artifact in artifacts}
     for cr in changes:
         verify_cr_document(cr, contents[cr["document"]])
@@ -1124,10 +1256,12 @@ def cmd_gate_request(args) -> int:
     hashes = {artifact: artifact_digest(data, artifact) for artifact, data in contents.items()}
     gate.clear()
     gate.update(
-        status="pending", summary=args.summary, artifacts=artifacts, artifact_hashes=hashes, requested_at=now()
+        status="pending", summary=args.summary, artifacts=artifacts, artifact_hashes=hashes,
+        requested_at=now(), **request_details,
     )
     s._save("project.json", s.project)
-    s.log("gate-request", gate=gate_id, artifacts=artifacts, artifact_hashes=hashes, summary=args.summary)
+    s.log("gate-request", gate=gate_id, artifacts=artifacts, artifact_hashes=hashes,
+          summary=args.summary, **request_details)
     print(f"{gate_id} requested. A human must review {', '.join(artifacts)} and run:")
     print(f"  python sdlc/tools/sdlc.py gate approve {gate_id} --by <name>   (or gate reject)")
     return 0
@@ -1155,7 +1289,16 @@ def _decide(args, decision: str) -> int:
     decided_at = now()
     baseline = {}
     changes = []
+    if gate_id == "UX":
+        baseline["requirements_baseline"] = gate.get("requirements_baseline")
     if decision == "approve":
+        if gate_id == "G3":
+            require_ux_for_g3(s)
+        if gate_id == "UX" and (
+            not s.approved("G1") or not s.approved("G2")
+            or gate.get("requirements_baseline") != s.gate("G1").get("baseline")
+        ):
+            raise SdlcError("UX must be requested again after G1 and G2 are approved for the current baseline.")
         contents = verify_gate_artifacts(s, gate_id, gate)
         if gate_id == "G1":
             if REQUIREMENTS_ARTIFACT not in contents or CR_ARTIFACT not in contents:
@@ -1205,6 +1348,8 @@ def cmd_gate_check(args) -> int:
     s = open_store(args)
     gate_id = args.gate.upper()
     status = s.gate(gate_id)["status"]
+    if gate_id == "UX" and status == "approved" and not s.approved("UX"):
+        status = "stale"
     print(f"{gate_id}: {status}")
     return 0 if status == "approved" else 1
 
@@ -2246,9 +2391,11 @@ def cmd_task_add(args) -> int:
         "created_at": now(),
         "updated_at": now(),
     }
+    ui_details = {"ui": args.ui} if args.ui is not None else {}
+    task.update(ui_details)
     s.tasks.append(task)
     s.save_all()
-    s.log("task-add", id=task["id"], title=args.title)
+    s.log("task-add", id=task["id"], title=args.title, **ui_details)
     print(f"Added {task['id']} [{args.type}] {args.title}")
     return 0
 
@@ -2258,6 +2405,8 @@ def cmd_task_update(args) -> int:
     if args.milestone or args.status in ("in-progress", "review", "done"):
         require_requirements_approval(s, "update task planning or work status")
     task = s.find(s.tasks, args.id, "task")
+    ui_details = {"ui": args.ui} if args.ui is not None else {}
+    task.update(ui_details)
     if args.milestone:
         task["milestone"] = s.find(s.milestones, args.milestone, "milestone")["id"]
     if args.evidence:
@@ -2276,6 +2425,11 @@ def cmd_task_update(args) -> int:
             if affected:
                 raise SdlcError(f"{task['id']} is paused until G1 baselines changes to {', '.join(affected)}.")
         if args.status == "in-progress":
+            if "ux" in s.project:
+                if task["type"] in CODE_TASK_TYPES and "ui" not in task:
+                    raise SdlcError(f"{task['id']} needs explicit UI classification (--ui or --no-ui).")
+                if task.get("ui") is True and not s.approved("UX"):
+                    raise SdlcError(f"{task['id']} requires UX approval for the current G1 baseline.")
             blocked_by = [
                 d for d in task.get("depends_on", [])
                 if s.find(s.tasks, d, "task")["status"] not in ("done", "cancelled")
@@ -2289,7 +2443,7 @@ def cmd_task_update(args) -> int:
     s.save_all()
     s.log(
         "task-update", id=task["id"], status=task["status"],
-        milestone=task.get("milestone"), evidence=args.evidence or [],
+        milestone=task.get("milestone"), evidence=args.evidence or [], **ui_details,
     )
     print(f"{task['id']} -> {task['status']}")
     return 0
@@ -3224,7 +3378,11 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     gate_id = PHASE_GATE.get(p["phase"])
     if gate_id and not s.approved(gate_id):
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")
-    for gid in GATE_ORDER:
+    if warning := ux_classification_warning(s):
+        warnings.append(warning)
+    if p["gates"].get("UX", {}).get("status") == "approved" and not s.approved("UX"):
+        warnings.append("UX approval is stale; request UX against the current G1 baseline.")
+    for gid in [*GATE_ORDER, *(["UX"] if "UX" in p["gates"] else [])]:
         g = p["gates"][gid]
         if g.get("synthetic") is True:
             warnings.append(f"{gid} is a synthetic sample-fixture decision, not a human approval.")
@@ -3389,6 +3547,24 @@ def audit_issues(s: Store) -> list[str]:
 
     events = s.history()
     errors = []
+    ux_events = [event for event in events if event["event"] in (
+        "ux-enable", "ux-set-level", "ux-disable",
+    )]
+    ux = s.project.get("ux")
+    if ux != (ux_events[-1].get("configuration") if ux_events else None):
+        errors.append("UX gate configuration does not match history.jsonl.")
+    if any(not str(event.get("by") or "").strip() for event in ux_events):
+        errors.append("UX configuration history has an unnamed decision maker.")
+    if ("ux" in s.project) != ("UX" in s.project["gates"]):
+        errors.append("UX gate state does not match its configuration.")
+    if "ux" in s.project:
+        if (
+            not isinstance(ux, dict) or ux.get("level") not in UX_LEVELS
+            or not isinstance(ux.get("surfaces"), list) or not ux["surfaces"]
+            or any(not isinstance(surface, str) or not surface.strip() for surface in ux["surfaces"])
+            or len({surface.casefold() for surface in ux["surfaces"]}) != len(ux["surfaces"])
+        ):
+            errors.append("UX gate configuration requires a valid level and unique non-empty surfaces.")
     synthetic_project = s.project.get("synthetic_fixture") is True
     sample_events = [
         event for event in events
@@ -3401,7 +3577,7 @@ def audit_issues(s: Store) -> list[str]:
     if sample_events and not synthetic_project:
         errors.append("Sample creation is recorded in history.jsonl but the project is not marked synthetic.")
 
-    for gid in GATE_ORDER:
+    for gid in [*GATE_ORDER, *(["UX"] if "UX" in s.project["gates"] else [])]:
         gate = s.project["gates"][gid]
         status = gate["status"]
         synthetic_event = gate_has_synthetic_decision(gid, gate, events)
@@ -3452,12 +3628,18 @@ def audit_issues(s: Store) -> list[str]:
             e["event"] == decision and e.get("gate") == gid and e.get("by") == gate.get("decided_by") and
             e.get("synthetic") is not True and
             all(e.get(key) == gate.get(key) for key in
-                ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes"))
+                ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes",
+                 "requirements_baseline"))
             for e in events[last_request + 1:]
         ):
             errors.append(f"{gid} is {status} but history.jsonl has no matching human decision (state edited by hand?).")
         elif events[last_request].get("artifact_hashes") != gate.get("artifact_hashes"):
             errors.append(f"{gid} artifact hashes do not match its request in history.jsonl.")
+        elif gid == "UX" and (
+            events[last_request].get("requirements_baseline") != gate.get("requirements_baseline")
+            or any(e["event"] == "ux-enable" for e in events[last_request + 1:])
+        ):
+            errors.append("UX decision does not match the request for the current configuration in history.jsonl.")
     requested_deploys = {e.get("id"): e for e in events if e["event"] == "deploy-request"}
     approved_deploys = {e.get("id"): e for e in events if e["event"] == "deploy-approve"}
     for d in s.project["deployments"]:
@@ -3678,6 +3860,23 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("status", help="Show phase, gates, counts and the next step")
     p.set_defaults(func=cmd_status)
 
+    ux = sub.add_parser("ux", help="Configure the optional UX design gate")
+    ux_commands = ux.add_subparsers(dest="action", required=True)
+    p = ux_commands.add_parser("check", help="Check UX tokens and prototype offline")
+    p.set_defaults(func=cmd_ux_check)
+    p = ux_commands.add_parser("enable", help="Enable UX for named UI surfaces (human only)")
+    p.add_argument("--surfaces", required=True, help="Comma-separated UI surfaces, e.g. web,mobile")
+    p.add_argument("--level", choices=UX_LEVELS, default="standard")
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_ux_configure)
+    p = ux_commands.add_parser("set-level", help="Change the UX level (human only)")
+    p.add_argument("--level", choices=UX_LEVELS, required=True)
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_ux_configure)
+    p = ux_commands.add_parser("disable", help="Disable UX (human only)")
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_ux_configure)
+
     p = sub.add_parser("phase", help="Move to a lifecycle phase (gate-checked)")
     p.add_argument("phase", choices=PHASES)
     p.set_defaults(func=cmd_phase)
@@ -3802,6 +4001,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--depends", action="append", help="Task id this depends on (repeatable)")
     p.add_argument("--milestone", help="Delivery milestone ID")
     p.add_argument("--estimate")
+    p.add_argument("--ui", action=argparse.BooleanOptionalAction, help="Classify as UI or non-UI work")
     p.set_defaults(func=cmd_task_add)
     p = task.add_parser("update")
     p.add_argument("id")
@@ -3809,6 +4009,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--milestone", help="Assign the task to a delivery milestone")
     p.add_argument("--evidence", action="append", help="Verification evidence, e.g. test command + result")
     p.add_argument("--note")
+    p.add_argument("--ui", action=argparse.BooleanOptionalAction, help="Classify as UI or non-UI work")
     p.set_defaults(func=cmd_task_update)
     p = task.add_parser("list")
     p.add_argument("--status", choices=TASK_STATUSES)

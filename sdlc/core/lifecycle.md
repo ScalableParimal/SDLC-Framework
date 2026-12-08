@@ -23,6 +23,9 @@ intake ─► requirements ─[G1]─► design ─[G2]─► planning ─[G3]�
 
 Cross-cutting workflows can run in any phase:
 
+- [`/sdlc-ux`](../workflows/ux.md): optional UX work starts after G1, with approval after G2.
+  If enabled, UX approval for the current baseline is required before a new G3 request and
+  before starting a task marked UI. Enabling after G3 does not revoke the approved G3.
 - `/sdlc-status`: project management, status report, risks and next steps; requirement provenance
   is available through `req report`.
 - `/sdlc-docs`: business documents such as the BRD, business case, user guide and stakeholder update.
@@ -39,6 +42,7 @@ Cross-cutting workflows can run in any phase:
 | Planning entries and work status transitions require G1 | `task add`, `milestone add`, and `task update` refuse |
 | G4 needs every task to be done or cancelled | `gate request` refuses |
 | Code tasks (feature/change/bug) start only after G3 | `task update --status in-progress` refuses |
+| Enabled UX requires explicit code-task classification and approval before starting UI work | `task add/update --ui` or `--no-ui`; `task update --status in-progress` checks scope and approval |
 | A task is done only with evidence | `task update --status done` refuses |
 | Deployments need G4 and a per-deployment human approval | `deploy request` / `deploy approve` |
 | New deployment requests record the latest approved requirement baseline; unresolved requirement changes are reported and legacy releases stay unlinked | `deploy request`, `deploy list`, `trace` |

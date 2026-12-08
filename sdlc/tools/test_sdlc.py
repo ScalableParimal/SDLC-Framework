@@ -2,6 +2,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -92,6 +93,265 @@ class TrackerCase(unittest.TestCase):
 
 
 class SdlcCliTest(TrackerCase):
+    def test_req_040_legacy_project_is_not_migrated_by_status_or_validate(self):
+        project = self.root / ".sdlc" / "project.json"
+        original = project.read_bytes()
+        self.assertEqual(self.run_cli("status"), 0)
+        self.assertNotIn("UX design and prototype", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(project.read_bytes(), original)
+
+    def test_req_040_validate_requires_matching_ux_gate_decision(self):
+        self.approve_planning_fixture()
+        self.approve("G2")
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web", "--by", "Pat",
+                                    typed="ENABLE UX"), 0)
+        self.assertEqual(self.run_cli(*self.ux_request_args()), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        store.project["gates"]["UX"].update(status="approved", decided_by="Pat")
+        store.save_all()
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("UX is approved but history.jsonl has no matching human decision", self.out)
+
+    def test_req_041_aaa_threshold_depends_on_declared_text_size(self):
+        self.ux_request_args()
+        token_file = self.root / "docs" / "ux" / "design-tokens.json"
+        tokens = json.loads(token_file.read_text(encoding="utf-8"))
+        tokens["contrast_target"] = "AAA"
+        tokens["colors"]["text"] = "#767676"
+        token_file.write_text(json.dumps(tokens), encoding="utf-8")
+        self.assertEqual(self.run_cli("ux", "check"), 1)
+        self.assertIn("WCAG AAA normal text requires 7:1", self.out)
+        tokens["contrast"][0]["text"] = "large"
+        token_file.write_text(json.dumps(tokens), encoding="utf-8")
+        self.assertEqual(self.run_cli("ux", "check"), 0, self.out)
+
+    def ux_request_args(self, *, omit=None):
+        files = ("ux-spec.md", "design-tokens.json", "prototype/index.html", "ux-validation.md")
+        args = ["gate", "request", "UX", "--summary", "Review UX"]
+        for name in files:
+            path = self.root / "docs" / "ux" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            example = Path(__file__).resolve().parents[1] / "templates" / "ux" / name
+            text = example.read_text(encoding="utf-8") if example.is_file() else "UX fixture evidence\n"
+            path.write_text(text, encoding="utf-8")
+            if name != omit:
+                args.extend(("--artifact", str(path)))
+        return args
+
+    def test_req_041_ux_check_errors_block_request_but_warnings_do_not(self):
+        self.approve_planning_fixture()
+        self.approve("G2")
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web", "--by", "Pat",
+                                    typed="ENABLE UX"), 0)
+        self.assertEqual(self.run_cli("ux", "check"), 1)
+        request = self.ux_request_args()
+        ux = self.root / "docs" / "ux"
+        token_file = ux / "design-tokens.json"
+        tokens = json.loads(token_file.read_text(encoding="utf-8"))
+        token_file.write_text("{", encoding="utf-8")
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("Cannot read design-tokens.json", self.out)
+        tokens["colors"]["text"] = "#777777"
+        token_file.write_text(json.dumps(tokens), encoding="utf-8")
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("requires 4.5:1", self.out)
+        tokens["colors"]["text"] = "#767676"
+        token_file.write_text(json.dumps(tokens), encoding="utf-8")
+        (ux / "prototype" / "index.html").write_text(
+            '<section id="screen" style="margin: 0 auto; padding: 10%; color: currentColor; '
+            'font-family: inherit; gap: 1rem">Example</section>',
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("ux", "check"), 0, self.out)
+        self.assertIn("#screen: missing requirement/persona traceability", self.out)
+        self.assertIn("hard-coded gap: 1rem", self.out)
+        self.assertIn("0 error(s), 2 warning(s)", self.out)
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+
+    def test_req_040_ux_blocks_new_g3_until_current_baseline_is_approved(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli("task", "add", "--type", "doc", "--title", "Guide"), 0)
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web", "--by", "Pat",
+                                    typed="ENABLE UX"), 0)
+        request = self.ux_request_args()
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("G2", self.err)
+        self.approve("G2")
+        g3_request = ("gate", "request", "G3", "--artifact", "docs/G2.md", "--summary", "Plan")
+        self.assertEqual(self.run_cli(*g3_request), 2)
+        self.assertIn("UX must be approved", self.err)
+        self.assertEqual(self.run_cli(*self.ux_request_args(omit="ux-validation.md")), 2)
+        self.assertIn("docs/ux/ux-validation.md", self.err)
+        css = self.root / "docs" / "ux" / "prototype" / "styles.css"
+        css.write_text("body {}\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli("gate", "approve", "UX", "--by", "Pat"), 2)
+        self.assertIn("interactive terminal", self.err)
+        css.write_text("main {}\n", encoding="utf-8")
+        self.assertEqual(self.human("gate", "approve", "UX", "--by", "Pat", typed="APPROVE UX"), 2)
+        self.assertIn("artifact changed", self.err)
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+        self.assertEqual(self.human("gate", "approve", "UX", "--by", "Pat", typed="APPROVE UX"), 0)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(self.run_cli(*g3_request), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(self.run_cli("gate", "check", "UX"), 1)
+        self.assertIn("stale", self.out)
+        self.assertEqual(self.run_cli(*g3_request), 2)
+
+    def test_req_040_ui_task_start_only_needs_ux_approval_when_opted_in(self):
+        self.approve_planning_fixture()
+        for title, flags in (("UI", ("--ui",)), ("Legacy", ()), ("API", ("--no-ui",))):
+            self.assertEqual(self.run_cli("task", "add", "--title", title, "--req", "REQ-001", *flags), 0)
+        self.approve("G2")
+        self.approve("G3")
+        start = ("task", "update", "T-001", "--status", "in-progress")
+        self.assertEqual(self.run_cli(*start), 0, self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "todo"), 0)
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web", "--by", "Pat",
+                                    typed="ENABLE UX"), 0)
+        self.assertIn("Unclassified UI scope: T-002", self.out)
+        self.assertEqual(self.run_cli("gate", "check", "G3"), 0)
+        self.assertEqual(self.run_cli("validate"), 0)
+        self.assertIn("Unclassified UI scope: T-002", self.out)
+        self.assertEqual(self.run_cli(*start), 2)
+        self.assertIn("requires UX approval", self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-002", "--status", "in-progress"), 2)
+        self.assertIn("explicit UI classification", self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-002", "--no-ui", "--status", "in-progress"), 0)
+        self.assertEqual(self.run_cli("task", "update", "T-003", "--status", "in-progress"), 0)
+        store = sdlc.Store(self.root).load_all()
+        self.assertIs(store.tasks[1]["ui"], False)
+        self.assertIs(store.history()[-2]["ui"], False)
+        self.assertEqual(self.run_cli(*self.ux_request_args()), 0, self.err)
+        self.assertEqual(self.human("gate", "approve", "UX", "--by", "Pat", typed="APPROVE UX"), 0)
+        self.assertEqual(self.run_cli(*start), 0, self.err)
+
+    def test_req_039_043_lite_sample_continuous_flow_uses_selected_direction(self):
+        repository = Path(__file__).resolve().parents[2]
+        source = repository / "sdlc" / "samples" / "requirements.md"
+        shutil.copyfile(source, self.root / "requirements" / "sample-requirements.md")
+        for req_id, title, acceptance in (
+            ("REQ-SAMPLE-001", "Show sample tasks and status", "Each task and its status are visible."),
+            ("REQ-SAMPLE-002", "Complete a sample task", "A task can be marked complete."),
+        ):
+            self.assertEqual(self.run_cli(
+                "req", "add", "--id", req_id, "--title", title,
+                "--source", "requirements/sample-requirements.md",
+                "--acceptance", acceptance,
+            ), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(self.run_cli("phase", "requirements"), 0, self.err)
+        self.assertEqual(self.human(
+            "ux", "enable", "--surfaces", "web", "--level", "lite", "--by", "Sample owner",
+            typed="ENABLE UX",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "feature", "--title", "Implement sample task list",
+            "--req", "REQ-SAMPLE-001", "--req", "REQ-SAMPLE-002", "--ui",
+        ), 0, self.err)
+        ux_fixture = repository / "docs" / "test" / "fixtures" / "ux-lite" / "docs" / "ux"
+        shutil.copytree(ux_fixture, self.root / "docs" / "ux")
+        self.assertEqual(self.run_cli("gate", "request", "UX", "--artifact",
+                                      "docs/ux/ux-spec.md", "--summary", "Review Lite sample UX"), 2)
+        self.assertIn("G2", self.err)
+        self.assertEqual(self.run_cli("phase", "design"), 0, self.err)
+        self.approve("G2")
+        self.assertEqual(self.run_cli("phase", "planning"), 0, self.err)
+        plan = self.root / "docs" / "plan" / "sample-plan.md"
+        plan.write_text("Lite sample UI linked to its approved requirements and prototype.\n",
+                        encoding="utf-8")
+        g3 = ("gate", "request", "G3", "--artifact", str(plan), "--summary", "Lite sample plan")
+        self.assertEqual(self.run_cli(*g3), 2)
+        self.assertIn("UX must be approved", self.err)
+        ux_artifacts = [
+            "docs/ux/ux-spec.md", "docs/ux/design-tokens.json",
+            "docs/ux/prototype/index.html", "docs/ux/ux-validation.md",
+            "docs/ux/ux-brief.md",
+        ]
+        ux_request = ["gate", "request", "UX", "--summary", "Lite sample direction B"]
+        for artifact in ux_artifacts:
+            ux_request.extend(("--artifact", artifact))
+        self.assertEqual(self.run_cli(*ux_request), 0, self.err)
+        self.assertEqual(self.human("gate", "approve", "UX", "--by", "Sample owner",
+                                    typed="APPROVE UX"), 0, self.err)
+        self.assertEqual(self.run_cli("gate", "check", "UX"), 0)
+        self.assertEqual(self.run_cli(*g3), 0, self.err)
+        self.assertEqual(self.human("gate", "approve", "G3", "--by", "Sample owner",
+                                    typed="APPROVE G3"), 0, self.err)
+        self.assertEqual(self.run_cli("phase", "implementation"), 0, self.err)
+        start = ("task", "update", "T-001", "--status", "in-progress")
+        self.assertEqual(self.run_cli(*start), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-001", "--status", "done",
+            "--evidence", "sample prototype checked against REQ-SAMPLE-001/002",
+        ), 0, self.err)
+        for phase in ("testing", "review"):
+            self.assertEqual(self.run_cli("phase", phase), 0, self.err)
+        g4 = self.root / "docs" / "test" / "sample-report.md"
+        g4.parent.mkdir(parents=True, exist_ok=True)
+        g4.write_text("Temporary integration-test evidence; decisions are not real approvals.\n",
+                      encoding="utf-8")
+        self.assertEqual(self.run_cli("gate", "request", "G4", "--artifact", str(g4),
+                                      "--summary", "Synthetic sample release readiness"), 0, self.err)
+        self.assertEqual(self.human("gate", "approve", "G4", "--by", "Test fixture",
+                                    typed="APPROVE G4"), 0, self.err)
+        self.assertEqual(self.run_cli("phase", "release"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(sdlc.Store(self.root).load_all().project["phase"], "release")
+
+    def test_req_040_ux_enable_requires_g1_surfaces_and_human_confirmation(self):
+        enable = ("ux", "enable", "--surfaces", "web", "--by", "Pat")
+        self.assertEqual(self.human(*enable, typed="ENABLE UX"), 2)
+        self.assertIn("G1", self.err)
+        self.approve_planning_fixture()
+        for surfaces in (" ", "web,", "Web,web"):
+            with self.subTest(surfaces=surfaces):
+                self.assertEqual(self.human("ux", "enable", "--surfaces", surfaces,
+                                            "--by", "Pat", typed="ENABLE UX"), 2)
+                self.assertIn("surface", self.err)
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli(*enable), 2)
+        self.assertIn("interactive terminal", self.err)
+        self.assertEqual(self.run_cli("status"), 0)
+        self.assertNotIn("UX design and prototype", self.out)
+
+    def test_req_040_ux_configuration_round_trip_is_audited(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web, mobile",
+                                    "--by", "Pat", typed="ENABLE UX"), 0, self.err)
+        self.assertEqual(self.run_cli("status"), 0)
+        self.assertIn("standard; surfaces: web, mobile", self.out)
+        level = ("ux", "set-level", "--level", "lite", "--by", "Pat")
+        self.assertEqual(self.human(*level, typed="WRONG"), 2)
+        self.assertEqual(self.human(*level, typed="CHANGE UX LEVEL"), 0, self.err)
+        self.assertEqual(self.run_cli("status"), 0)
+        self.assertIn("lite; surfaces: web, mobile", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        disable = ("ux", "disable", "--by", "Pat")
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli(*disable), 2)
+        self.assertEqual(self.human(*disable, typed="DISABLE UX"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        self.assertNotIn("ux", store.project)
+        self.assertNotIn("UX", store.project["gates"])
+        self.assertEqual([(e["event"], e["by"]) for e in store.history()
+                          if e["event"].startswith("ux-")],
+                         [("ux-enable", "Pat"), ("ux-set-level", "Pat"), ("ux-disable", "Pat")])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_040_validate_detects_ux_configuration_audit_mismatch(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.human("ux", "enable", "--surfaces", "web", "--by", "Pat",
+                                    typed="ENABLE UX"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        store.project["ux"]["level"] = "lite"
+        store.save_all()
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("UX gate configuration does not match history.jsonl", self.out)
+
     def test_init_detects_requirement_document(self):
         project = json.loads((self.root / ".sdlc" / "project.json").read_text())
         self.assertEqual(project["requirement_sources"], ["requirements/spec.md"])

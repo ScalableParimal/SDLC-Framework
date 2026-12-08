@@ -1,0 +1,19 @@
+:root {
+  --color-text: #1a1a1a;
+  --color-surface: #ffffff;
+  --font-body: system-ui, sans-serif;
+  --space-content: 1rem;
+}
+
+body {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-family: var(--font-body);
+  margin: 0;
+  padding: var(--space-content);
+}
+
+main {
+  max-inline-size: 65ch;
+  margin-inline: auto;
+}

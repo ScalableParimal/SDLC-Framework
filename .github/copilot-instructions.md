@@ -7,5 +7,5 @@ This repository uses the Agentic SDLC framework. Always follow [AGENTS.md](../AG
 - Separate proposed work from verified results ([evidence-policy.md](../sdlc/core/evidence-policy.md)).
 - Ask focused questions with recommended defaults, and wait for answers on decisions.
 
-Entry points: `/sdlc-start` (guided), or `/sdlc-intake`, `/sdlc-design`, `/sdlc-plan`, `/sdlc-implement`, `/sdlc-test`,
+Entry points: `/sdlc-start` (guided), or `/sdlc-intake`, `/sdlc-design`, `/sdlc-ux`, `/sdlc-plan`, `/sdlc-implement`, `/sdlc-test`,
 `/sdlc-review`, `/sdlc-deploy`, `/sdlc-change`, `/sdlc-fix`, `/sdlc-status`, `/sdlc-docs`, or the **SDLC** agent.

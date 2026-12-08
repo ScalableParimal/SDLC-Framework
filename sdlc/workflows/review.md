@@ -9,6 +9,12 @@ the assistant must not downgrade the tier on its own.
 
 ## Code review (any time)
 
+For enabled UX, compare implemented UI with approved prototype screens, tokens and
+components. Check the brief's breakpoints, keyboard/focus and contrast, the Anti-AI-Slop
+checklist and evidence for adopted practices. Record discrepancies and verification in
+the [review report](../templates/review-report.md). When UX is off, apply these rules as
+non-blocking UI review guidance, without asking for a UX gate decision.
+
 - Scope: the diff the user names, or `git diff` against the main branch.
 - Check:
   - correctness against the acceptance criteria

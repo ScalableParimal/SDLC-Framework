@@ -1,5 +1,11 @@
 # Workflow: planning (G3) — project management baseline
 
+If UX is enabled, verify `gate check UX` before requesting a new G3. Classify code
+tasks explicitly with `--ui` or `--no-ui`; ask the owner rather than inferring scope.
+For UI tasks, link the specific approved prototype screens in the delivery plan and
+trace them to their requirement IDs and UX acceptance criteria. With UX off, no UX
+approval is required.
+
 Preconditions: `gate check G1` and `gate check G2` both exit 0. If either is not approved,
 stop before drafting a plan or creating tasks or milestones.
 
