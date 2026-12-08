@@ -7,7 +7,7 @@ Reviewer: AI evidence preparation; human G4 decision pending.
 
 | CR | Required tier | Rationale | Evidence reviewed | Owner risk acceptance |
 |---|---|---|---|---|
-| CR-010 / CR-011 | T3 | Adds an optional lifecycle gate and changes G3 and UI-task start conditions. | Full suite (180 passed); `ux check` (0 errors, 0 warnings); `validate` (exit 0 with two legacy warnings); synthetic intake-to-release Lite walkthrough; owner-reviewed sample and manual screen-reader pass; hosted governance CI run [48036979356](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48036979356) passed on code commit `bdd520824a1671ffa96f313e6414003ad13abc4e`. | None recorded; no tier reduction. |
+| CR-010 / CR-011 | T3 | Adds an optional lifecycle gate and changes G3 and UI-task start conditions. | Full suite (180 passed); `ux check` (0 errors, 0 warnings); `validate` (exit 0 with two legacy warnings); synthetic intake-to-release Lite walkthrough; owner-reviewed sample and manual screen-reader pass; hosted governance CI run [48047899511](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48047899511) passed on review-package commit `5a1ef4c220508f53ee1984f71fd0d5fcbe13f892`. | None recorded; no tier reduction. |
 
 ## Findings
 

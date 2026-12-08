@@ -11,9 +11,9 @@ Requirements: REQ-039–REQ-043 | Baseline: BL-004 is latest; verify the baselin
 - A fresh G4 review and human approval for v1.5.0 are required. The stored G4 approval is for
   v1.4.0 and does not authorize this release.
 - Hosted governance CI must pass on the exact final reviewed commit. The existing run
-  [48036979356](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48036979356)
-  passed on code commit `bdd520824a1671ffa96f313e6414003ad13abc4e`; rerun it if the final
-  reviewed commit differs.
+  [48047899511](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48047899511)
+  passed on review-package commit `5a1ef4c220508f53ee1984f71fd0d5fcbe13f892`; rerun it if the
+  final reviewed release content changes.
 - The local test report records T3 evidence for CR-010/CR-011. Run the full suite, documentation
   tests, `validate`, traceability generation, and `git diff --check` on the final candidate.
 - BL-004 is the latest approved requirements baseline. Confirm the deployment request records

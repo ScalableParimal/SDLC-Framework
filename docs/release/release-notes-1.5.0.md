@@ -47,9 +47,9 @@ No separate BUG IDs are included in this candidate.
   tools and automated visual regression are not included.
 - `validate` continues to report legacy baseline-link warnings for D-001 and D-002.
 - Hosted governance CI passed in run
-  [48036979356](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48036979356)
-  on code commit `bdd520824a1671ffa96f313e6414003ad13abc4e`. Rerun CI on the exact final reviewed
-  commit before requesting G4.
+  [48047899511](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48047899511)
+  on review-package commit `5a1ef4c220508f53ee1984f71fd0d5fcbe13f892`. Rerun CI if the final
+  reviewed release content changes before requesting G4.
 - This is a GitHub Release only; it includes no runtime service deployment. Publication requires
   deployment approval and a separate explicit confirmation after the draft is reviewed.
 
