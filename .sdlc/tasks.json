@@ -1984,7 +1984,7 @@
     "id": "T-090",
     "title": "Run CR-010/CR-011 T3 walkthrough and prepare release evidence",
     "type": "test",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-039",
       "REQ-040",
@@ -2002,13 +2002,14 @@
       "Local evidence: docs/test/test-report-CR-010-011.md; 177 tests passed; six independent synthetic sample checkpoints validated; gate-off marked UI task starts; noninteractive UX enable refused. Continuous owner Lite walkthrough and hosted governance CI still pending; not release-ready.",
       "Full suite: python -m unittest discover -s sdlc/tools -> 180 passed; sample ux check -> 0 errors/0 warnings; validate exit 0 with legacy D-001/D-002 warnings; diff check passed. Owner chose B and accepted sample practice decisions/prototype; browser verified 1280/360 no overflow and checkbox mouse/keyboard state. Synthetic T3 flow to release passed in isolated test. Manual screen-reader/200% zoom and hosted governance CI remain pending; not G4-ready.",
       "Owner reports sample acceptable at 200% zoom; manual screen-reader review remains pending. Documentation tests passed; fixture ux check reports 0 errors/0 warnings; tracker validate exits 0 with two legacy warnings; diff check passes.",
-      "Hosted governance CI: `gh run view 48036979356 --json databaseId,name,event,status,conclusion,headSha,url` -> success; event workflow_dispatch tested commit bdd520824a1671ffa96f313e6414003ad13abc4e. Manual screen-reader review remains outstanding; T-090 stays in review."
+      "Hosted governance CI: `gh run view 48036979356 --json databaseId,name,event,status,conclusion,headSha,url` -> success; event workflow_dispatch tested commit bdd520824a1671ffa96f313e6414003ad13abc4e. Manual screen-reader review remains outstanding; T-090 stays in review.",
+      "Owner completed manual screen-reader review of docs/test/fixtures/ux-lite/docs/ux/prototype/index.html and reported pass; page title/heading, named checkboxes, checked state, and status changes were verified. Hosted governance CI passed on commit bdd5208. T-090 completion recorded; no G4 approval implied."
     ],
     "notes": [
       "2026-12-08T09:34:34+00:00 Reopened to complete continuous Lite UX walkthrough and evidence; awaiting owner review of sample design direction."
     ],
     "created_at": "2026-12-08T08:23:41+00:00",
-    "updated_at": "2026-12-08T10:14:16+00:00",
+    "updated_at": "2026-12-08T10:17:37+00:00",
     "issue": 150
   }
 ]
