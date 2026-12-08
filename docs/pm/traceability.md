@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-08T03:40:29+00:00 by `sdlc trace`.
+Generated 2026-12-08T03:54:00+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Generated 2026-12-08T03:40:29+00:00 by `sdlc trace`.
 | REQ-035 Organise requirements by subject area | should | baselined | T-062 (done), T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
-| REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done) | T-080 (done), T-082 (review) | no |
+| REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done) | T-080 (done), T-082 (done) | yes |
 
 ## Deployment baseline traceability
 

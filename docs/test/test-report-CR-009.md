@@ -1,6 +1,6 @@
 # Test report - Agentic SDLC Framework CR-009
 
-Date: 2026-12-08. Build: local CR-009 working tree; hosted CI pending.
+Date: 2026-12-08. CI-tested implementation commit: `463516e`; hosted governance CI passed.
 Environment: Windows, Python 3.14.7.
 
 ## Summary
@@ -17,7 +17,9 @@ reported separately for visibility; do not add the two totals.
   which predate recorded deployment baselines, remain.
 - `git diff --check` exited 0.
 - The final local traceability matrix maps REQ-038 to its implementation, test, and walkthrough
-  tasks. T-082 remains in review pending hosted governance CI on the reviewed commit.
+  tasks. The user accepted T-082, which is now marked done in the tracker.
+- Hosted governance CI run [47981625110](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47981625110)
+  completed successfully on commit `463516e131120ca637ebb6f3456637a3c76bf9ef`.
 
 ## T2 targeted walkthrough
 
@@ -57,9 +59,8 @@ The [test plan](test-plan.md) maps REQ-038 to the local status and validation te
 documentation tests, sync mapping persistence/dry-run purity tests, and T2 walkthrough. The
 [traceability matrix](../pm/traceability.md) is the authoritative task status view.
 
-## Exit criteria - local evidence complete; hosted CI outstanding
+## Exit criteria - verification evidence complete; task accepted
 
-All local automated tests, validation, diff checks, and both targeted walkthroughs completed.
-Hosted governance CI was not run during this local verification. Run it on the final reviewed
-commit before requesting G4 or publishing. This report is evidence only; it is not G4 approval
-and authorizes no release or deployment.
+Local automated tests, validation, diff checks, both targeted walkthroughs, and hosted governance
+CI completed successfully. The user accepted the evidence and T-082 is done. This report is
+evidence only; it is not G4 approval and authorizes no release or deployment.
