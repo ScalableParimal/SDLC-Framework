@@ -67,20 +67,25 @@
       "note": ""
     },
     "G4": {
-      "status": "approved",
-      "summary": "v1.4.0 release readiness: Go; hosted governance CI run 47993129888 succeeded on commit 8698527be513398f54973afa399c5bfb9c126b23",
+      "status": "pending",
+      "summary": "v1.5.0 release readiness: Go",
       "artifacts": [
-        "docs/review/review-1.4.0.md",
-        "docs/test/test-report-1.4.0.md"
+        "docs/review/review-1.5.0.md",
+        "docs/test/test-report-CR-010-011.md",
+        "docs/test/test-plan.md",
+        "docs/pm/traceability.md",
+        "docs/release/release-notes-1.5.0.md",
+        "docs/release/deployment-plan-1.5.0.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.4.0.md": "e6250c5684bac6855b86691bd722695917bd97f64b0773eca011bf92054e88a5",
-        "docs/test/test-report-1.4.0.md": "adf978275b6a89e41e76f19d9b8730d1471c1f16193b485d46a2930c931869d6"
+        "docs/review/review-1.5.0.md": "be4073de699b091bdda5f17f51b02e35bb671e76f9240d6adfb80214c2f7e9b2",
+        "docs/test/test-report-CR-010-011.md": "1599441f8921ac725369020d3a28efe4bab2fe7969bb68e47cefed1b2356bbf6",
+        "docs/test/test-plan.md": "046e6ae86ced88c97b434b1ca3428cbdee514fe991ef6e75cece50a56192742e",
+        "docs/pm/traceability.md": "effb25b544ab5772cae10e0019b4fd583a8167119b9dc76c13563d066c69a579",
+        "docs/release/release-notes-1.5.0.md": "b38aa086287e1ec91fa26f29f33d2281469702143ae6d722ca9838e51b843249",
+        "docs/release/deployment-plan-1.5.0.md": "78312a1258c56b3f57d1ea8cfe8ffd0e423d9c08091b363383ecb99cf1c4a1ad"
       },
-      "requested_at": "2026-12-08T05:18:49+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-08T05:20:12+00:00",
-      "note": ""
+      "requested_at": "2026-12-08T11:22:22+00:00"
     }
   },
   "deployments": [
