@@ -39,6 +39,15 @@ walkthroughs in isolated sample projects; the deploy walkthrough stops at the un
 G4 gate. See [test-report-CR-009.md](test-report-CR-009.md) for commands, results, and limits.
 Hosted governance CI remains outstanding until it can run on the final reviewed commit.
 
+For CR-010/011, REQ-039–REQ-043 use T3 because the changes add an optional lifecycle gate and
+change when G3 requests and UI work can start. Required evidence includes the full automated
+suite, offline UX checks, `validate`, hosted governance CI on the reviewed code commit, and an
+intake-to-release walkthrough in an isolated synthetic project. The sample must exercise the
+opt-in UX gate, its G2/G3 ordering, gate-off behavior, UI task classification, the selected
+Anti-AI-Slop practices, responsive behavior, and owner-led accessibility review. Synthetic
+confirmations in tests are never real approvals; the owner reviews the sample prototype and
+reports the manual accessibility result separately.
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -119,3 +128,8 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-036 | `test_req_036_*` in `test_sdlc.py`; `VerificationTierGuidanceTests` in `test_docs.py`; T2 sample workflow walkthrough | CLI integration, documentation, walkthrough | Yes; walkthrough recorded separately |
 | REQ-037 | `test_req_037_*` in `test_sdlc.py`: phase outputs, refusal cases, caller isolation, synthetic status/validation, and reproducibility | CLI integration | Yes |
 | REQ-038 | `test_req_038_*` in `test_sdlc.py`: Project status, offline unsynced-item warnings, sync-use triggers, and removed-requirement handling; `RequiredProjectSyncGuidanceTests` in `test_docs.py`: lifecycle checkpoints, pending-sync guidance, and readiness counts; `test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues` also verifies mapping persistence and dry-run purity | CLI integration and documentation | Yes |
+| REQ-039 | `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction`; `test_req_039_sample_prototype_passes_local_ux_checks`; `test_req_039_starter_journey_links_work_without_a_server` | Integration, documentation, owner walkthrough | Yes; see CR-010/011 report |
+| REQ-040 | `test_req_040_*` in `test_sdlc.py`: legacy compatibility, human-only enablement, audited configuration, G2/G3 ordering, and opt-in-only UI task blocking; `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction` | CLI integration and end-to-end | Yes |
+| REQ-041 | `test_req_041_*` in `test_sdlc.py`; `test_req_041_ux_check_accepts_fixture_root_without_tracker_state`; `test_req_039_sample_prototype_passes_local_ux_checks` | CLI integration and documentation | Yes; manual accessibility evidence is separate |
+| REQ-042 | `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction`; owner review of the sample brief, spec, prototype and validation checklist | End-to-end and owner walkthrough | Yes; see UX validation |
+| REQ-043 | `test_req_043_ux_brief_offers_the_owner_the_approved_practice_set`; `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction` | Documentation and end-to-end | Yes |

@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-08T09:30:14+00:00 by `sdlc trace`.
+Generated 2026-12-08T10:48:12+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -40,11 +40,11 @@ Generated 2026-12-08T09:30:14+00:00 by `sdlc trace`.
 | REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done) | T-080 (done), T-082 (done) | yes |
-| REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done) | T-090 (review) | no |
-| REQ-040 Enforce the opt-in UX approval gate | must | baselined | T-083 (done), T-084 (done), T-088 (done) | T-089 (done), T-090 (review) | no |
-| REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done) | T-089 (done), T-090 (review) | no |
-| REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done) | T-090 (review) | no |
-| REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (review) | no |
+| REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-040 Enforce the opt-in UX approval gate | must | baselined | T-083 (done), T-084 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
+| REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
+| REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (done) | yes |
 
 ## Deployment baseline traceability
 

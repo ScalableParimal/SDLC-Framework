@@ -4,6 +4,10 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+No changes recorded.
+
+## 1.5.0 - Candidate (not released)
+
 - Add opt-in UX configuration after G1, with named UI surfaces, Lite and Standard levels,
   and interactive, audited owner decisions (CR-010, REQ-040).
 - Require an artifact-backed UX approval before new G3 requests and UI-task starts only for
