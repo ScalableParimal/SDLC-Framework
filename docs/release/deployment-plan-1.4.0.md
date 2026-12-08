@@ -11,11 +11,11 @@ Requirements: REQ-038 | Baseline: BL-003 is latest; verify the baseline captured
   release method.
 - The tracker G4 approval is tied to v1.3.0 review artifacts. A fresh G4 review and human approval
   for v1.4.0 are required before requesting a deployment.
-- The current source commit is `916c10f5ddc6649fe7589c306a840b67f3f1d429`. The v1.4.0 review
-  artifacts are uncommitted; publish and run hosted governance CI on the exact final reviewed
-  commit before requesting G4.
-- Hosted governance CI passed on the current source commit (run 47982633824). Local v1.4.0
-  review checks and CR-009 T2 evidence are recorded in the associated reports.
+- Hosted governance CI run
+  [47992826081](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47992826081)
+  succeeded on review-package commit `9f1eb420cacfec73aa5c39899208a640b141b943`. Rerun CI on
+  the exact final reviewed commit if release artifacts change before requesting G4.
+- Local v1.4.0 review checks and CR-009 T2 evidence are recorded in the associated reports.
 - BL-003 is the latest approved requirements baseline. Confirm the deployment request records
   BL-003; do not infer or backdate a baseline.
 - Use the existing authenticated GitHub CLI session and verify its required permissions before

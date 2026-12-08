@@ -1,7 +1,8 @@
 # Test report - Agentic SDLC Framework v1.4.0
 
-Date: 2026-12-08. Review base commit: `916c10f5ddc6649fe7589c306a840b67f3f1d429`.
-Environment: Windows, Python 3.14.7.
+Date: 2026-12-08. Code test commit: `916c10f5ddc6649fe7589c306a840b67f3f1d429`;
+review-package commit: `9f1eb420cacfec73aa5c39899208a640b141b943`. Environment: Windows,
+Python 3.14.7.
 
 ## Summary
 
@@ -20,8 +21,8 @@ reported separately for visibility; do not add the two totals.
 - `python sdlc/tools/sdlc.py issues sync --dry-run` reported zero creates, updates, closes,
   reopens, or links; 134 issues were unchanged.
 - Hosted governance CI run
-  [47982633824](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47982633824)
-  succeeded on commit `916c10f5ddc6649fe7589c306a840b67f3f1d429`.
+  [47992826081](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/47992826081)
+  succeeded on the review-package commit `9f1eb420cacfec73aa5c39899208a640b141b943`.
 - CR-009 T2 implementation and deployment walkthroughs are recorded in
   [test-report-CR-009.md](test-report-CR-009.md). The user accepted T-082, now done.
 
@@ -39,10 +40,9 @@ The [traceability matrix](../pm/traceability.md) reports all listed requirements
 new v1.4.0 scope is REQ-038, whose focused test and workflow walkthrough evidence is detailed in
 [test-report-CR-009.md](test-report-CR-009.md).
 
-## Exit criteria - not yet met
+## Exit criteria - met; fresh G4 decision pending
 
 Local tests, validation, traceability, Project sync preview, and the approved CR-009 T2 evidence
-are complete. The hosted run above predates the new v1.4.0 release-review artifacts. Run hosted
-governance CI on the final committed review artifacts before requesting G4. The recorded G4
-approval applies to v1.3.0, not this v1.4.0 candidate. This report does not authorize a
-deployment or publication.
+are complete. Hosted governance CI passed on the committed v1.4.0 review package. The recorded
+G4 approval applies to v1.3.0, not this v1.4.0 candidate; a fresh human G4 decision is required.
+This report does not authorize a deployment or publication.
