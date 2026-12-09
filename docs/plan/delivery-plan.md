@@ -1,6 +1,6 @@
 # Delivery plan — CR-007 through CR-012
 
-Status: CR-007–CR-011 plans are complete; CR-012 G3 plan drafted, fresh approval pending
+Status: CR-007–CR-011 plans are complete; use tracker history for the CR-012 G3 approval state
 Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, and CR-012 REQ-044–REQ-045
 Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), and [CR-012](../requirements/changes/CR-012.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md)
 Schedule: Approval-based; no fixed calendar date
@@ -303,8 +303,8 @@ previous G3 approval is not reused.
 ## CR-012 G3 plan — product-specific Copilot instructions
 
 This addendum plans REQ-044 and REQ-045 from approved CR-012, baselined in BL-005, and the
-G2-approved design in [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md). It
-requires a fresh G3 request and human approval; the previous G3 approval is not reused.
+design in [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md). The current plan
+revision must be reviewed through G3; use the tracker for its approval state.
 
 ### Summary and milestones
 
@@ -364,8 +364,9 @@ requires a fresh G3 request and human approval; the previous G3 approval is not 
 
 ### Dependencies and assumptions
 
-- G1 BL-005 and the revised G2/ADR-009 are approved. This addendum requires a fresh G3 request
-  and human approval; the previous G3 approval is not reused.
+- G1, G2 and G3 approval states for this addendum are recorded by the tracker. Verify the
+  current state before starting planned work; approval of a prior plan revision does not
+  authorize this revision.
 - The existing approval-based schedule, one-week iterations, team roles and standard definition of
   done are reused. Calendar dates, cost and additional capacity are not supplied.
 - Product-specific instructions remain separate from framework-owned `.github/copilot-instructions.md`;

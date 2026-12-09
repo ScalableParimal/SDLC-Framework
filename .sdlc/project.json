@@ -39,34 +39,34 @@
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-012 design: separate project-owned Copilot instruction files grounded in approved requirements, architecture and ADRs; draft after G2 before G3; frontend scope is conditional on UX opt-in; verified commands only; installer-safe; freshness checks warn without blocking.",
+      "summary": "CR-012 G2 re-review: ADR-009 now defers current approval status to tracker history; design decision remains unchanged. Review the revised ADR and architecture before planning reapproval.",
       "artifacts": [
         "docs/design/architecture.md",
         "docs/adr/ADR-009-product-specific-copilot-instructions.md"
       ],
       "artifact_hashes": {
         "docs/design/architecture.md": "486156001ef10e97ab0db6eade342d0564a97d7e0735971772b75e5a6928884c",
-        "docs/adr/ADR-009-product-specific-copilot-instructions.md": "fd0fd3584a58c29f2f3140f81393b9c7cc853296943dae7d7e4e72ee754fbe0b"
+        "docs/adr/ADR-009-product-specific-copilot-instructions.md": "adc459fc1a8c2beb245e4e05666c281f862d8336e26a93769f613686724a05c8"
       },
-      "requested_at": "2026-12-08T14:59:52+00:00",
+      "requested_at": "2026-12-09T08:38:35+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-08T15:01:21+00:00",
+      "decided_at": "2026-12-09T08:40:24+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-012: six tasks across three one-week milestones, 9.5 provisional person-days, with a T2 walkthrough and warning-only validation. The plan follows approved G1 BL-005 and G2 ADR-009; the previous G3 approval is not reused.",
+      "summary": "CR-012 G3 re-review: six tasks T-091\u2013T-096 across M25\u2013M27; three one-week iterations; revised approval-status wording after fresh G2 approval.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "da9620f79e7cf36e94236b82fbdb16f52e0f5499d38b087855b4918ad35f7617",
-        "docs/pm/traceability.md": "1c5737f6a51382ecf0e6457c4364428a7f4e76a55d591aad6f2d0bf687a7fa78"
+        "docs/plan/delivery-plan.md": "fb892e28945698867c7e4a5dc84039bd6b2845c5a5d243164c0f8b164b285715",
+        "docs/pm/traceability.md": "a780c3256e3b8d9e971f61fac3de52db98fc9e84c8690b72dfb27f526f06999f"
       },
-      "requested_at": "2026-12-08T15:54:02+00:00",
+      "requested_at": "2026-12-09T08:42:46+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-08T15:54:58+00:00",
+      "decided_at": "2026-12-09T08:48:17+00:00",
       "note": ""
     },
     "G4": {

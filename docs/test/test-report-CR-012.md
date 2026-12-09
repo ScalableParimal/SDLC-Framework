@@ -12,7 +12,7 @@ without changing gate or approval rules.
 | `python sdlc/tools/sdlc.py validate` | Exit 0; existing D-001/D-002 legacy warnings and the expected missing product-instructions warning. |
 | `git diff --check` | Exit 0. |
 | Synthetic T2 walkthrough | Passed; details below. Temporary sample projects were cleaned up. |
-| Hosted governance CI | Passed: [SDLC governance run 48258852935](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48258852935) completed successfully on commit `ae8a09a551f5de6daa9b84abdd3076821555bebf`; tracker self-test, validation, and traceability summary passed. |
+| Hosted governance CI | Passed: [SDLC governance run 48260217677](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48260217677) completed successfully on commit `a0ed04833ed5c6833425bad022b3b85dcee61acf`; tracker self-test, validation, and traceability summary passed. This run covers the committed CR-012 implementation; rerun on the final v1.6.0 candidate commit after release artifacts are finalized. |
 
 ## T2 targeted walkthrough
 

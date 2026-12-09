@@ -4,6 +4,10 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+No changes recorded.
+
+## 1.6.0 - Candidate (not released)
+
 ### Added
 
 - Document the post-G2 workflow for creating project-owned Copilot instructions from approved
@@ -15,7 +19,9 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Add README examples for source-cited product rules, UX path-scoped instructions, and the
   non-blocking freshness warnings (CR-012, REQ-044/045).
 
-## 1.5.0 - Candidate (not released)
+## 1.5.0 - Published (2026-12-08)
+
+Publication outcome: [v1.5.0 release record](docs/release/release-outcome-1.5.0.md).
 
 - Add opt-in UX configuration after G1, with named UI surfaces, Lite and Standard levels,
   and interactive, audited owner decisions (CR-010, REQ-040).

@@ -1,6 +1,6 @@
 # ADR-009: Product-specific Copilot instructions
 
-Status: Proposed (G2 re-approval pending) · Date: 2026-12-08 · Requirements: REQ-044–REQ-045
+Decision status: Governed by G2 approval history in the SDLC tracker · Date: 2026-12-08 · Requirements: REQ-044–REQ-045
 
 ## Context
 
@@ -44,4 +44,5 @@ approved. Putting them in the framework-owned file would also make upgrades unsa
 - Product-owned files are safe from framework installer upgrades.
 - The instruction files summarize rather than replace the SRS, architecture or ADRs. Citations
   and freshness warnings help manage drift, but semantic consistency still requires human review.
-- This ADR requires G2 re-approval after the revised G1 baseline is approved.
+- Use the SDLC tracker gate history as the source for current G2 approval status. Any design
+  change to this ADR requires a new G2 review.
