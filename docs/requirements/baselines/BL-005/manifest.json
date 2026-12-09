@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "BL-005",
+  "approved_by": "ScalableParimal",
+  "approved_at": "2026-12-08T14:34:44+00:00",
+  "change_requests": [
+    {
+      "id": "CR-012",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-08T14:15:34+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "22a50d158352ee2552f28eaa7dfa918c67ca6182b85b386712341b664953a10a",
+      "bytes_sha256": "0900e6e25ed61820312ed08e54a2def2daca991e16584d8165437dede9d64792"
+    },
+    "docs/requirements/changes/CR-012.md": {
+      "sha256": "1edcc5dd8239050fee8cc96cacb6a9dd061edc836c091fd174edae8099e83b29",
+      "bytes_sha256": "697ee88f0ca3a363dbac1017b9be36563da55598f19819686ce863624e8a812a"
+    },
+    "docs/design/architecture.md": {
+      "sha256": "486156001ef10e97ab0db6eade342d0564a97d7e0735971772b75e5a6928884c",
+      "bytes_sha256": "ddc864b73282175ced17bf0ab5a1122e50210336a2598c637586d592ca620ea3"
+    },
+    "docs/adr/ADR-009-product-specific-copilot-instructions.md": {
+      "sha256": "fd0fd3584a58c29f2f3140f81393b9c7cc853296943dae7d7e4e72ee754fbe0b",
+      "bytes_sha256": "8dda1426adf6c7806dcf74e27c31f69b2c343d4afa09a12dd10bee96d7052ce0"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "d50587e24e44f698382776e44c3b4f66565fc0d593f4ee3dccb2c28f58125ef0",
+      "bytes_sha256": "70b50d1a142f56fa9dcf152e157cbc8abbc92a8e9e7ea13945ff23d5ad6b598e"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "373e98fec980dce7ead1d5c2e3a207113ec52e9489b668e6a348a980ed9e67ee",
+      "bytes_sha256": "9abd4f48acb2a983526383e41cdd33f69012346cd3a87a26d3c62af3a7b688e8"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "24cf66f5f96c9bd6ce602b8cdacd130c348cf6d1c74a98f146b0b434b196779b",
+      "bytes_sha256": "dc12fbb724556ee5c3a12e24466ea16d8e9468cc753ee0abe2cd97cb8035953f"
+    }
+  }
+}

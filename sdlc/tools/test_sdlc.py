@@ -2,6 +2,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -100,6 +101,89 @@ class SdlcCliTest(TrackerCase):
         self.assertNotIn("UX design and prototype", self.out)
         self.assertEqual(self.run_cli("validate"), 0, self.out)
         self.assertEqual(project.read_bytes(), original)
+
+    def test_req_045_missing_product_instructions_warn_only_after_g3_or_started_work(self):
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("product.instructions.md", self.out)
+
+        self.approve_planning_fixture()
+        self.assertEqual(
+            self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn(".github/instructions/product.instructions.md is missing", self.out)
+        self.assertNotIn("frontend.instructions.md", self.out)
+
+    def test_req_045_missing_product_instructions_warn_after_g3_approval(self):
+        self.approve_planning_fixture()
+        self.assertEqual(
+            self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.approve("G2")
+        self.approve("G3")
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn(".github/instructions/product.instructions.md is missing", self.out)
+
+    def test_req_045_stale_product_instructions_name_newest_approved_design_source(self):
+        instructions = self.root / ".github" / "instructions" / "product.instructions.md"
+        instructions.parent.mkdir(parents=True)
+        instructions.write_text("Product rules\n", encoding="utf-8")
+        adr = self.root / "docs" / "adr" / "ADR-001.md"
+        adr.parent.mkdir(parents=True, exist_ok=True)
+        adr.write_text("Status: Accepted\n\nDecision\n", encoding="utf-8")
+        os.utime(instructions, (1_700_000_000, 1_700_000_000))
+        os.utime(adr, (1_700_000_100, 1_700_000_100))
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("product.instructions.md is older than", self.out)
+        self.assertIn("docs/adr/ADR-001.md", self.out)
+
+        architecture = self.root / "docs" / "design" / "architecture.md"
+        architecture.parent.mkdir(parents=True, exist_ok=True)
+        architecture.write_text("Approved architecture\n", encoding="utf-8")
+        os.utime(architecture, (1_700_000_200, 1_700_000_200))
+        os.utime(instructions, (1_700_000_150, 1_700_000_150))
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("docs/design/architecture.md", self.out)
+        self.assertNotIn("docs/adr/ADR-001.md", self.out)
+
+    def test_req_045_frontend_instruction_checks_require_approved_ux(self):
+        self.approve_planning_fixture()
+        self.assertEqual(
+            self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertNotIn("frontend.instructions.md", self.out)
+
+        self.approve("G2")
+        self.assertEqual(
+            self.human("ux", "enable", "--surfaces", "web", "--by", "Pat", typed="ENABLE UX"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*self.ux_request_args()), 0, self.err)
+        self.assertEqual(
+            self.human("gate", "approve", "UX", "--by", "Pat", typed="APPROVE UX"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn(".github/instructions/frontend.instructions.md is missing", self.out)
+
+        frontend = self.root / ".github" / "instructions" / "frontend.instructions.md"
+        frontend.parent.mkdir(parents=True, exist_ok=True)
+        frontend.write_text("Frontend rules\n", encoding="utf-8")
+        ux_spec = self.root / "docs" / "ux" / "ux-spec.md"
+        os.utime(frontend, (1_700_000_000, 1_700_000_000))
+        os.utime(ux_spec, (1_700_000_100, 1_700_000_100))
+
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertIn("frontend.instructions.md is older than docs/ux/ux-spec.md", self.out)
 
     def test_req_040_validate_requires_matching_ux_gate_decision(self):
         self.approve_planning_fixture()

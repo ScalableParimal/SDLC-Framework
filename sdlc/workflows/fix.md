@@ -18,6 +18,10 @@
 3. **Root cause.** Explain the cause and where it lives. Propose the fix and its blast radius.
    Wait for an OK if the fix spans more than one component, or for any critical or high bug in production.
 4. **Fix.** Make the change. Run the new test, the related suite, and the linter, and quote the results.
+   If the root cause or an associated approved CR/ADR changes a stack or coding convention, update
+   `.github/instructions/product.instructions.md` from that approved decision. Update
+   `frontend.instructions.md` only when the change affects frontend rules for an enabled and
+   approved UX scope. Verify any command added to the instructions in the current session.
 5. **Close out.**
    - Record the evidence with `task update T-x --status review --evidence "..."`, then mark it done once the user accepts.
    - After tracker status changes, preview GitHub reconciliation with `issues sync --dry-run`.

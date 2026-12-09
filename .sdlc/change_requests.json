@@ -199,5 +199,24 @@
     "note": "",
     "document_hash": "1a85526d908385fda4218ed3732dd1e651b3111cc93122ade963121613518a0c",
     "baseline": "BL-004"
+  },
+  {
+    "id": "CR-012",
+    "title": "Product-specific Copilot instructions grounded in approved design",
+    "requester": "ScalableParimal",
+    "reason": "Copilot only auto-loads instruction files; approved stack, ADR and UX decisions are not applied to inline edits, PR review or coding-agent work outside SDLC workflows, causing convention drift.",
+    "requirements": [
+      "REQ-044",
+      "REQ-045"
+    ],
+    "document": "docs/requirements/changes/CR-012.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T13:38:50+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T14:15:34+00:00",
+    "note": "",
+    "document_hash": "1edcc5dd8239050fee8cc96cacb6a9dd061edc836c091fd174edae8099e83b29",
+    "baseline": "BL-005"
   }
 ]

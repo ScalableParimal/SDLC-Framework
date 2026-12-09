@@ -3334,6 +3334,142 @@ def srs_header_warnings(s: Store) -> list[str]:
     ]
 
 
+def file_change_time(root: Path, relative_path: str) -> float | None:
+    path = root / relative_path
+    if not path.is_file():
+        return None
+    try:
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--", relative_path],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if status.returncode == 0 and not status.stdout.strip():
+            tracked = subprocess.run(
+                ["git", "ls-files", "--error-unmatch", "--", relative_path],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if tracked.returncode == 0:
+                commit = subprocess.run(
+                    ["git", "log", "-1", "--format=%ct", "--", relative_path],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                value = commit.stdout.strip()
+                if commit.returncode == 0 and re.fullmatch(r"\d+", value):
+                    return float(value)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return None
+
+
+def accepted_adr_sources(s: Store, warnings: list[str]) -> list[str]:
+    sources = []
+    adr_dir = s.root / "docs" / "adr"
+    if adr_dir.is_dir():
+        for path in sorted(adr_dir.glob("*.md")):
+            relative_path = path.relative_to(s.root).as_posix()
+            try:
+                header = "\n".join(path.read_text(encoding="utf-8").splitlines()[:5])
+            except (OSError, UnicodeError) as exc:
+                warnings.append(
+                    f"Could not inspect {relative_path} to determine whether it is an accepted ADR: {exc}"
+                )
+                continue
+            if re.search(r"(?m)^Status:\s*Accepted\b", header, re.IGNORECASE):
+                sources.append(relative_path)
+    return sources
+
+
+def instruction_freshness_warnings(
+    s: Store,
+    instruction_path: str,
+    sources: list[str],
+    required: bool,
+) -> list[str]:
+    warnings = []
+    instruction = s.root / instruction_path
+    if not instruction.is_file():
+        if required:
+            warnings.append(
+                f"{instruction_path} is missing after G3 approval or started/completed work; "
+                "create it from approved sources."
+            )
+        return warnings
+    if not sources:
+        return warnings
+
+    instruction_time = file_change_time(s.root, instruction_path)
+    if instruction_time is None:
+        warnings.append(f"Could not determine the modification time of {instruction_path}.")
+        return warnings
+
+    source_times = []
+    for source in sources:
+        source_time = file_change_time(s.root, source)
+        if source_time is None:
+            warnings.append(f"Could not determine the modification time of freshness source {source}.")
+        else:
+            source_times.append((source_time, source))
+    if source_times:
+        newest_time, newest_source = max(source_times)
+        if instruction_time < newest_time:
+            warnings.append(
+                f"{instruction_path} is older than {newest_source}; review and update it from "
+                "the approved source."
+            )
+    return warnings
+
+
+def product_instruction_warnings(s: Store) -> list[str]:
+    warnings = []
+    implementation_started = s.approved("G3") or any(
+        task["status"] in ("in-progress", "done") for task in s.tasks
+    )
+    product_path = ".github/instructions/product.instructions.md"
+    product_file = s.root / product_path
+    sources = []
+    if product_file.is_file():
+        sources = accepted_adr_sources(s, warnings)
+        sources.extend(
+            relative_path
+            for relative_path in (
+                "docs/design/architecture.md",
+                "docs/architecture/architecture.md",
+            )
+            if (s.root / relative_path).is_file()
+        )
+    warnings.extend(
+        instruction_freshness_warnings(s, product_path, sources, implementation_started)
+    )
+
+    if s.project.get("ux") is not None and s.approved("UX"):
+        ux_spec = "docs/ux/ux-spec.md"
+        ux_sources = [ux_spec] if (s.root / ux_spec).is_file() else []
+        warnings.extend(
+            instruction_freshness_warnings(
+                s,
+                ".github/instructions/frontend.instructions.md",
+                ux_sources,
+                implementation_started,
+            )
+        )
+    return warnings
+
+
 def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -3448,6 +3584,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     warnings.extend(proposal_warnings(s))
     warnings.extend(verification_tier_warnings(s))
     warnings.extend(srs_header_warnings(s))
+    warnings.extend(product_instruction_warnings(s))
     for baseline_id, event in baseline_events(s).items():
         try:
             read_baseline(s, baseline_id, event)

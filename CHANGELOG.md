@@ -4,7 +4,16 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
-No changes recorded.
+### Added
+
+- Document the post-G2 workflow for creating project-owned Copilot instructions from approved
+  requirements, architecture and ADRs; keep UX-specific guidance conditional on UX approval
+  (CR-012, REQ-044).
+- Make `validate` warn, without blocking work, when product instructions are missing after G3/
+  implementation start or are older than accepted architecture/ADR sources; check frontend
+  instructions only for enabled and approved UX (CR-012, REQ-045).
+- Add README examples for source-cited product rules, UX path-scoped instructions, and the
+  non-blocking freshness warnings (CR-012, REQ-044/045).
 
 ## 1.5.0 - Candidate (not released)
 

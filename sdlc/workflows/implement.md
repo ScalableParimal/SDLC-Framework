@@ -21,6 +21,10 @@ principles as guidance for UI work, not as a start gate.
 4. Write the tests first or alongside the code. Name the tests or tag them with the REQ ID, for
    example `test_req_001_sign_in_success`.
 5. Implement following the architecture and ADRs. If you must deviate, stop and propose a new ADR.
+   Keep `.github/instructions/product.instructions.md` aligned with approved decisions. Add a
+   build, test, or lint command to its `Verified commands` section only after that exact command
+   succeeds in this session; record the command and result in the task evidence. Do not turn an
+   example or an unrun command into project guidance.
 6. **Verify.** Run the build, the linter, and the relevant tests. Fix any failures. Quote the
    commands and results.
 7. **Update user-facing docs.** If the task adds or changes something users see (a feature,

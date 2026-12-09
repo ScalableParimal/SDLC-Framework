@@ -38,3 +38,12 @@ Precondition: `python sdlc/tools/sdlc.py gate check G1` exits 0.
 
    The human approves with `gate approve G2 --by "<name>"`. Then run `phase planning` and continue
    with [plan.md](plan.md).
+7. **Product-specific Copilot instructions (REQ-044).** After G2 is approved and before requesting
+   G3, draft `.github/instructions/product.instructions.md` from
+   [`product-instructions.md`](../templates/product-instructions.md). Include only concise rules
+   grounded in the approved SRS, architecture, and ADRs; cite each rule's REQ, ADR, or architecture
+   section. Do not copy entire source documents or infer decisions. Record unresolved choices in
+   `docs/requirements/open-questions.md`. Keep the `Verified commands` section empty until a
+   command has succeeded and its exact invocation is recorded in task evidence. Ask the owner to
+   review the file and record that review in the G3 request evidence. Do not generate the file at
+   onboarding.

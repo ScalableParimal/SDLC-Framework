@@ -131,5 +131,26 @@
     "due_date": null,
     "created_at": "2026-12-08T08:23:39+00:00",
     "issue": 142
+  },
+  {
+    "id": "M25",
+    "title": "Grounded product instructions",
+    "due_date": null,
+    "created_at": "2026-12-08T15:31:50+00:00",
+    "issue": 153
+  },
+  {
+    "id": "M26",
+    "title": "Freshness validation and regression",
+    "due_date": null,
+    "created_at": "2026-12-08T15:31:50+00:00",
+    "issue": 154
+  },
+  {
+    "id": "M27",
+    "title": "Documentation and T2 readiness",
+    "due_date": null,
+    "created_at": "2026-12-08T15:31:50+00:00",
+    "issue": 155
   }
 ]

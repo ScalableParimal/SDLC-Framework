@@ -681,3 +681,38 @@ colour, font or spacing values are warnings for review; neutral CSS values are e
 When the gate is approved, planning links UI tasks to prototype screens, and implementation and
 review compare the UI with the approved system, tokens, responsive breakpoints and accessibility
 criteria. When the gate is off, these practices remain non-blocking guidance.
+
+## 17. CR-012: Product-specific Copilot instructions
+
+This design supports REQ-044 and REQ-045. Product-specific instructions are project-owned files
+under `.github/instructions/`, separate from the framework-owned `.github/copilot-instructions.md`.
+The installer manifest does not include that directory, so framework installs and upgrades
+preserve it, including with `--force`.
+
+### Generation and lifecycle
+
+After G2 approval and before the G3 request, the design workflow drafts
+`.github/instructions/product.instructions.md` from approved architecture, ADRs and requirements.
+Every rule cites an approved source; unresolved conventions become open questions, not invented
+defaults. The owner reviews the file and the review is recorded with G3 evidence. It is not created
+at onboarding, when the stack and architecture may not yet be selected. Build, test and lint
+commands are added only after a successful run is recorded during implementation.
+
+When UX is enabled and approved, the UX workflow may create
+`.github/instructions/frontend.instructions.md` scoped only to UI source paths. Its design-system,
+token, component, accessibility, responsive and Anti-AI-Slop rules derive from the approved UX
+specification. UX-disabled projects do not require this file. Approved changes to stack or coding
+conventions require the instructions to be updated alongside the ADR.
+
+### Validation and trade-offs
+
+`validate` warns (without changing its exit status or blocking work) if product instructions are
+missing after G3 approval or predate the latest architecture document or ADR. The corresponding
+frontend file is checked against the approved UX specification only when UX is enabled and
+approved. These checks use repository file history where available and file modification time as
+a fallback. They report the newer source to update from; they do not prove semantic consistency.
+
+The separate project-owned files avoid upgrade collisions and let Copilot apply UI rules only to
+the intended paths. They duplicate a concise subset of approved design decisions, so source
+citations and freshness warnings reduce, but cannot eliminate, drift. The warning-only behavior
+preserves the optional nature of UX and avoids adding a lifecycle gate.

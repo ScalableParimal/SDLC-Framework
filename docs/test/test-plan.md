@@ -48,6 +48,13 @@ Anti-AI-Slop practices, responsive behavior, and owner-led accessibility review.
 confirmations in tests are never real approvals; the owner reviews the sample prototype and
 reports the manual accessibility result separately.
 
+For CR-012, REQ-044 and REQ-045 use T2. Run the framework suite and `validate`, then use
+isolated synthetic projects to draft instructions after G2 and stop at the pending G3 request;
+exercise verified-command evidence, missing/stale warnings, and `install.py --force` preservation
+in a synthetic implementation fixture. Synthetic gate decisions are test data, never human
+approvals. See [test-report-CR-012.md](test-report-CR-012.md). Hosted governance CI must pass on
+the final reviewed commit; local results do not imply hosted CI.
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -133,3 +140,5 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-041 | `test_req_041_*` in `test_sdlc.py`; `test_req_041_ux_check_accepts_fixture_root_without_tracker_state`; `test_req_039_sample_prototype_passes_local_ux_checks` | CLI integration and documentation | Yes; manual accessibility evidence is separate |
 | REQ-042 | `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction`; owner review of the sample brief, spec, prototype and validation checklist | End-to-end and owner walkthrough | Yes; see UX validation |
 | REQ-043 | `test_req_043_ux_brief_offers_the_owner_the_approved_practice_set`; `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction` | Documentation and end-to-end | Yes |
+| REQ-044 | `test_req_044_*` in `test_install.py`; inspect post-G2 workflow and template; synthetic instruction-drafting walkthrough | Installation, documentation, walkthrough | Yes locally; hosted CI pending |
+| REQ-045 | `test_req_045_*` in `test_sdlc.py`; `validate`; synthetic missing/stale warning walkthrough | CLI integration, walkthrough | Yes locally; hosted CI pending |

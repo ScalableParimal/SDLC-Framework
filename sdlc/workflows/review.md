@@ -20,6 +20,9 @@ non-blocking UI review guidance, without asking for a UX gate decision.
   - correctness against the acceptance criteria
   - security (input validation, authentication, secrets, injection, dependency CVEs)
   - error handling
+  - when product instruction files exist, verify rules cite approved requirements, architecture
+    or ADRs and that `Verified commands` have successful task evidence; report unsupported or
+    stale guidance rather than treating it as approved
   - tests (present, meaningful, passing)
   - performance hot spots
   - consistency with the ADRs

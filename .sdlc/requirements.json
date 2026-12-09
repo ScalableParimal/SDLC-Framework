@@ -1259,5 +1259,141 @@
       }
     ],
     "issue": 139
+  },
+  {
+    "id": "REQ-044",
+    "title": "Generate product-specific Copilot instructions from approved design",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-012.md#REQ-044",
+    "acceptance": [
+      "After G2 and before G3, draft .github/instructions/product.instructions.md from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3.",
+      "Do not add build, test or lint commands until they have run successfully; when UX is enabled and approved, derive a path-scoped frontend.instructions.md from the approved UX specification.",
+      "Framework installation and upgrades never copy, overwrite or delete project files under .github/instructions/."
+    ],
+    "created_at": "2026-12-08T14:21:14+00:00",
+    "rationale": "Apply approved architecture, coding conventions and UX decisions consistently in Copilot sessions outside SDLC workflows, without inventing stack rules before G2.",
+    "verification": "inspection",
+    "area": "Product-specific Copilot instructions",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-012",
+        "at": "2026-12-08T14:21:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "After G2 and before G3, draft .github/instructions/product.instructions.md from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3.",
+              "Do not add build, test or lint commands until they have run successfully; when UX is enabled and approved, derive a path-scoped frontend.instructions.md from the approved UX specification.",
+              "Framework installation and upgrades never copy, overwrite or delete project files under .github/instructions/."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Product-specific Copilot instructions"
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Apply approved architecture, coding conventions and UX decisions consistently in Copilot sessions outside SDLC workflows, without inventing stack rules before G2."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-012.md#REQ-044"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate product-specific Copilot instructions from approved design"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 151
+  },
+  {
+    "id": "REQ-045",
+    "title": "Warn when product Copilot instructions are missing or stale",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-012.md#REQ-045",
+    "acceptance": [
+      "validate warns when product.instructions.md is missing after G3 is approved, or when it is older than the newest ADR or architecture document; before G3 it does not warn for absence.",
+      "Warnings identify the newer source, do not change validate's exit code, and do not block task starts, gates or deployments.",
+      "When UX is enabled and approved, the corresponding check applies to frontend.instructions.md relative to ux-spec.md."
+    ],
+    "created_at": "2026-12-08T14:21:14+00:00",
+    "rationale": "Make missing or outdated product-specific guidance visible without making it a lifecycle blocker.",
+    "verification": "test",
+    "area": "Product-specific Copilot instructions",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-012",
+        "at": "2026-12-08T14:21:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "validate warns when product.instructions.md is missing after G3 is approved, or when it is older than the newest ADR or architecture document; before G3 it does not warn for absence.",
+              "Warnings identify the newer source, do not change validate's exit code, and do not block task starts, gates or deployments.",
+              "When UX is enabled and approved, the corresponding check applies to frontend.instructions.md relative to ux-spec.md."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Product-specific Copilot instructions"
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make missing or outdated product-specific guidance visible without making it a lifecycle blocker."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-012.md#REQ-045"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Warn when product Copilot instructions are missing or stale"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 152
   }
 ]

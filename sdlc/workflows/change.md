@@ -35,6 +35,11 @@ Use this workflow for new features, or for changes to requirements that are alre
    - Do not put current approval or pending status in the SRS header. Record status at
      submission in revision history and use the tracker/baseline manifest for decisions.
    - Update `architecture.md` and add an ADR if the design changes.
+   - If the approved change alters the stack, architecture boundaries, or coding conventions,
+     include an update to `.github/instructions/product.instructions.md` in the delivery plan.
+     Apply it only from the approved baseline and G2 design; keep source citations current and do
+     not add commands that have not been verified. When an approved UX change alters frontend
+     rules, update `frontend.instructions.md` only for an enabled, approved UX scope.
    - Identify affected delivery, test, and proposal artifacts without starting implementation
      planning. If planning is needed, do it only after the updated G1 is approved.
    - A CR imported with `cr import` is historical traceability only; it never authorizes these

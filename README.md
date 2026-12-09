@@ -40,6 +40,9 @@ the GitHub CLI (`gh`) for Issues sync.
    `req add` and `req update` accept optional `--rationale` and `--verification`
    (`test`, `inspection`, `analysis`, or `demonstration`). `validate` flags vague wording in
    active requirement titles and acceptance criteria without blocking the workflow.
+   After G3 approval or when implementation starts, `validate` also warns if product Copilot
+   instructions are missing or older than accepted architecture/ADR sources. UX-specific
+   instruction checks run only when UX is enabled and approved.
 5. When asked, review the artifacts and approve the gate **in your own terminal**:
 
    ```
@@ -64,6 +67,37 @@ the GitHub CLI (`gh`) for Issues sync.
    into progress, review, or done.
 
 6. Repeat for design (G2), plan (G3), development and testing, review (G4), and deployment.
+   After G2, draft product-specific Copilot instructions from the approved architecture,
+   requirements and ADRs before requesting G3. Start from the
+   [product instructions template](sdlc/templates/product-instructions.md); review every rule
+   against its cited source. Add only commands that have been run successfully. If UX is enabled
+   and approved, add separate frontend instructions scoped to the approved UI paths.
+
+### Product instruction examples
+
+These are format examples, not framework defaults. Include a rule only when its approved source
+supports it. For instance, if the approved architecture defines an application-service layer:
+
+```markdown
+- Keep HTTP handlers focused on transport; delegate business operations to the application
+  service layer. (docs/design/architecture.md, "<approved section>")
+```
+
+Replace the example citation with a link to the exact approved section or ADR. Record unsupported
+choices as open questions rather than adopting the example rule.
+
+When UX is enabled and approved, use a separate file and replace the example glob with the actual
+UI paths in the approved UX specification:
+
+```markdown
+---
+applyTo: "src/<approved-ui-path>/**/*.tsx"
+---
+```
+
+`validate` reports missing or stale product instructions as warnings, not errors. For example,
+an outdated file is reported with the newer architecture or accepted ADR named as its freshness
+source. Frontend checks apply only while UX is enabled and approved.
 
 Run `python sdlc/tools/sdlc.py status` at any time to see where you are and what comes next.
 

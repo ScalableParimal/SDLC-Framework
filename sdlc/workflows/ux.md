@@ -33,4 +33,8 @@ Confirm the actual surfaces and level; Standard is the default.
    requesting UX with the four required artifacts and include the brief as evidence;
    the owner alone runs `gate approve UX`. If adopted practices change after approval,
    update the brief and validation record and re-request UX before using the changed design.
-   When enabled, finish approval before a new G3 request or starting UI implementation.
+   When enabled, finish approval before a new G3 request or starting UI implementation. After UX
+   is approved, create `.github/instructions/frontend.instructions.md` from the approved
+   `ux-spec.md`, using `applyTo` patterns limited to the approved UI source paths. Capture only
+   approved design-system, token, component, accessibility, responsive and Anti-AI-Slop rules.
+   When UX is disabled, do not require or generate this frontend-specific file.

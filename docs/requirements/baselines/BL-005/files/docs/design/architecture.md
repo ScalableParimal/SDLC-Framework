@@ -1,0 +1,718 @@
+# Architecture & design — Agentic SDLC Framework security capability
+
+Version: 0.4 · Status: Approved through CR-008; CR-009 update proposed (G2 re-approval pending) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007
+
+## 1. Overview and architectural style
+
+Add an opt-in security-testing layer to the existing Python tracker and GitHub Actions
+framework. Projects choose whether to enable it. A common runner invokes portable,
+category-specific scanner adapters, normalizes their outputs, creates a human-readable report,
+SARIF 2.1.0 and a CycloneDX SBOM where dependency inventory is available.
+
+The feature is off by default. Advisory mode does not block ordinary SDLC progression. Projects
+may opt into enforcement; a human can record a time-bounded risk decision through the terminal
+CLI to proceed past an accepted finding. No scan or report claims that software is secure.
+
+## 2. Context diagram
+
+```mermaid
+flowchart LR
+  dev[Developer / security reviewer] -->|explicit opt-in| cli[SDLC security CLI and workflow]
+  profile[Project security profile] --> cli
+  source[Source, lockfiles, IaC, container image] --> scanners[Scanner adapters]
+  cli --> scanners
+  target[Authorized non-production URL] -->|optional passive or approved active DAST| zap[OWASP ZAP]
+  cli -->|one-time explicit authorization| zap
+  scanners --> normalize[Finding normalizer and policy evaluator]
+  zap --> normalize
+  normalize --> report[Markdown report and SARIF]
+  normalize --> sbom[CycloneDX SBOM]
+  report --> artifact[Private local / CI artifacts]
+  sbom --> artifact
+  human[Human risk decision] -->|terminal CLI, explicit record| tracker[.sdlc tracker and audit history]
+  normalize --> tracker
+  artifact --> reviewer[Human review / G4]
+```
+
+## 3. Containers / components
+
+| Component | Responsibility | Proposed technology | Requirements |
+|---|---|---|---|
+| Project security profile | Opt-in, stack detection, scanner choices, advisory/enforcement mode, DAST scope | `security/security-profile.yml`; default `enabled: false`, `mode: advisory` | REQ-001, REQ-002, REQ-003, REQ-010 |
+| Security workflow entry point | Run scans only when explicitly selected; explain status and ask for review | `/sdlc-security`; `python sdlc/tools/security_ci.py` | REQ-001, REQ-010 |
+| SAST adapter | Scan source for code-level findings | Semgrep CE for Python/JS/TS; pluggable .NET provider; optional CodeQL only after terms/availability review | REQ-002, REQ-003, REQ-006 |
+| SCA / IaC / container adapter | Detect known vulnerable dependencies, IaC misconfiguration, and image risks | Trivy filesystem/image scanners with explicit scanner selection | REQ-002, REQ-005, REQ-006 |
+| Secret adapter | Scan current source and Git history with redaction | Gitleaks | REQ-002, REQ-008 |
+| DAST adapter | Scan only the configured non-production target | Pinned ZAP Docker image; passive baseline by default; active scan requires a target-bound typed authorization | REQ-004 |
+| Finding normalizer | Convert supported scanner formats to one finding model; calculate new vs baseline findings; map references | Python standard-library module; schema-versioned JSON internally | REQ-004, REQ-005, REQ-006, REQ-009, REQ-010 |
+| Report and SBOM generator | Produce human report, SARIF and dependency inventory | Markdown + SARIF 2.1.0; Trivy CycloneDX output | REQ-005, REQ-006, REQ-008, REQ-009 |
+| Policy and risk-decision CLI | Enforce optional profile, record accepted finding IDs and incomplete-scan acknowledgements | `security policy`, `security decision record`; interactive typed human confirmation | REQ-010 |
+| Private artifact publisher | Store scan evidence without committing it by default | Ignored local output; GitHub Actions artifacts following repo retention/access policy | REQ-005, REQ-008, NFR-003, NFR-004 |
+| G4 review integration | Summarize findings or an explicit not-run state for human release review | Existing review workflow; no automatic G4 block solely from advisory findings | REQ-001, REQ-009, REQ-010 |
+
+## 4. Data model
+
+| Record | Key fields | Storage |
+|---|---|---|
+| Security profile | enabled, mode, stack profile, selected scanners, DAST mode and authorized target policy | `security/security-profile.yml` |
+| Scan run | run ID, commit, start/end timestamps, status (`disabled`, `not_run`, `complete`, `findings`, `incomplete`), scope, scanner/ruleset/database versions, artifact paths | Generated report and tracker history via CLI |
+| Finding | stable tool/rule ID, fingerprint, source location or dependency, normalized/source severity, CWE/CVSS when available, safe title and remediation | Normalized scan output; source snippets and scanner messages are omitted |
+| ASVS coverage | standard, control ID, status (`verified`, `failed`, `not_tested`, `not_applicable`), evidence references, reviewer, rationale | Explicit JSON evidence input and Markdown/SARIF reports |
+| Risk decision | finding IDs or incomplete check, decision, owner, approver, rationale, compensating control, recorded time, expiry | `.sdlc` state through CLI only; append-only history event |
+| SBOM | CycloneDX document, project/component identity, dependency inventory, generation tool/version, commit | Private scan artifact |
+
+Raw secret values are never stored. A risk decision does not change a finding to fixed and does
+not convert an incomplete scan into a successful scan.
+
+The manual coverage input is JSON with `schema_version: 1` and a `controls` array. Each entry
+contains exactly `standard`, `control_id`, `status`, `evidence`, `reviewer`, and `rationale`;
+`standard` is `ASVS-v5-L2` or `WSTG`. `verified` and `failed` entries require evidence,
+reviewer, and rationale; `not_applicable` requires reviewer and rationale. Missing evidence
+creates `not_tested` coverage summaries for both standards. A scanner result never changes a
+coverage status.
+
+## 5. Interfaces / API outline
+
+### Project configuration
+
+```yaml
+security:
+  enabled: false
+  mode: advisory
+  stacks: auto
+  scanners:
+    sast: semgrep-ce
+    sca_iac_container: trivy
+    secrets: gitleaks
+    dast: zap
+  dast:
+    enabled: false
+    mode: passive
+    environment: non-production
+    target: null
+```
+
+Active DAST must require a target explicitly configured as non-production plus a typed human
+authorization command bound to that target. Configuration alone is not authorization.
+
+### Security commands and Copilot workflow
+
+```text
+python sdlc/tools/security_ci.py --root . --profile security/security-profile.yml --preflight
+python sdlc/tools/security_ci.py --root . --profile security/security-profile.yml \
+  --output security-output --opt-in
+python sdlc/tools/sdlc.py security policy check --profile security/security-profile.yml \
+  --report security-output/report.sarif
+python sdlc/tools/sdlc.py security decision record \
+  --profile security/security-profile.yml --report security-output/report.sarif \
+  --finding <id> --owner <name> --rationale "<reason>" \
+  --mitigation "<control>" --expires YYYY-MM-DD --by "<name>"
+python sdlc/tools/sdlc.py security decision acknowledge-incomplete \
+  --profile security/security-profile.yml --report security-output/report.sarif \
+  --owner <name> --rationale "<reason>" --by "<name>"
+```
+
+Use `/sdlc-security` for the interactive Copilot workflow and [security/README.md](../../security/README.md)
+for setup and operating instructions. The scan command requires both `--opt-in` and
+`security.enabled: true`; otherwise it does not run scanners. Findings in advisory mode do not
+fail the SDLC workflow. In enforcement mode, a human may record a finding-specific, expiring
+decision in the interactive CLI. Risk decisions are accepted only when the profile is enabled
+in enforcement mode, the finding is present in the supplied SARIF, and its severity is High or
+Critical. Critical decisions may last at most 30 days; High decisions at most 90 days. Findings
+remain visible with the decision rationale and expiry. Incomplete scanner execution stays
+incomplete; a separate human acknowledgement is bound to the run ID and SHA-256 of the exact
+report and does not convert it to passed. Decisions are stored in
+`.sdlc/security-decisions.json` and matched to typed human events in `.sdlc/history.jsonl`;
+`sdlc validate` detects missing or altered records. Enforcement evaluates every High/Critical
+finding in the supplied report; this CLI does not yet compare reports against a separate baseline.
+
+### CI and outputs
+
+The normalizer accepts Semgrep JSON, Trivy JSON, and redacted Gitleaks SARIF. It preserves
+scanner/rule identifiers, derives opaque stable fingerprints, and retains locations, source
+severity, and available CWE/CVSS or remediation data while omitting source snippets and scanner
+result messages. ZAP traditional JSON is a sensitive transient input: its request evidence and
+query values must not be copied to Markdown/SARIF or uploaded as a raw artifact. Semgrep
+`ERROR`/`WARNING`/`INFO` are presented as High/Medium/Low normalized severities, with the
+original severity retained; Gitleaks SARIF levels use the same presentation mapping. Unknown
+severity remains `unknown`. A scan-level error or unsuccessful invocation makes the combined
+report `incomplete`, even when findings were emitted.
+
+Markdown and SARIF reports record commit, time, scope, tool/ruleset/database versions, coverage
+gaps, and CycloneDX artifact paths. Trivy's vulnerability database is time-varying; when its
+version is unavailable, the report explicitly says it was not recorded. CycloneDX output is
+checked for its format, specification version, and component structure before being retained.
+Only explicit manual evidence can produce a control-level `verified`, `failed`, or
+`not_applicable` status; absent and unlisted controls remain `not_tested`.
+
+- Keep the security workflow separate from the ordinary build/test workflow.
+- Do not run scans on every product by default. Project owners may enable it in the profile or
+  invoke the workflow manually.
+- The GitHub security workflow is `workflow_dispatch`-only, requires a separate boolean opt-in,
+  and runs only when `security.enabled` is also true. It has read-only repository permissions,
+  does not add a required check, uploads only normalized reports and validated SBOMs as workflow
+  artifacts using repository/organization retention defaults, and limits the public summary to
+  status and finding counts. Raw scanner output is kept in a temporary directory and discarded.
+- The CI runner executes passive ZAP baseline scans only when DAST is enabled in the profile with
+  an explicit non-production target. Active DAST is not run in CI because it cannot obtain the
+  required typed human authorization; the report remains incomplete rather than implying success.
+- In advisory mode, scanner findings and execution failures are surfaced as report states and
+  warnings, not silent success or automatic lifecycle blocks. The CI step is soft-fail in this
+  mode while preserving its warning and incomplete status in the run summary and artifacts.
+- In enforcement mode, High/Critical findings in the supplied report fail the security check
+  unless a valid recorded decision covers them. Invalid/expired decisions do not suppress a finding.
+- Scanner execution failures remain incomplete even when acknowledged. In advisory mode they
+  do not block unrelated work; in enforcement mode a separately recorded human
+  `acknowledge-incomplete` decision is required to continue, and the report retains the gap.
+- Upload SARIF, Markdown, and SBOM privately as CI artifacts. The public job summary only shows
+  status and counts. Use repository/organization retention settings.
+- `docs/review` and G4 summaries reference the run ID/report without copying sensitive finding
+  details into public-facing artifacts.
+
+## 6. Non-functional design
+
+| NFR | Approach | Verification |
+|---|---|---|
+| NFR-001 Reproducibility | Record commit, scan time, scanner and rule/database versions, and profile | Report schema tests using fixture scan outputs |
+| NFR-002 Safe operation | DAST off by default; exact authorized non-production target and typed approval for active mode | Negative tests prove missing/mismatched authorization invokes no DAST |
+| NFR-003 Privacy | Full secret redaction, restricted CI artifact access, no generated reports committed by default | Seeded-secret tests inspect logs and all generated files |
+| NFR-004 Interoperability | Validate SARIF 2.1.0 and CycloneDX output against published schemas | Schema-validation tests in CI |
+| NFR-005 Honest reporting | Separate disabled, complete, findings, incomplete, not-tested and not-applicable states | Fixture tests cover each state and ensure none is mislabeled passed |
+
+## 7. Security (authorization, secrets, threats + mitigations)
+
+| Threat | Mitigation |
+|---|---|
+| DAST used against an unauthorized or production system | DAST opt-in; non-production target allowlist; active mode requires separate typed CLI authorization; no target inferred from repository URLs |
+| A scanner emits a discovered credential into SARIF or logs | Gitleaks full redaction; normalize and redact before output; seeded-secret tests; do not upload raw scanner output unless verified safe |
+| Malformed scanner output injects content into Markdown/SARIF | Parse as data, escape Markdown/HTML fields, validate schemas, do not execute report content |
+| Optional mode falsely appears secure | Disabled and incomplete states are explicit; no "clean" result without completed checks; ASVS controls not automatically passed |
+| Risk exception hides a permanent vulnerability | Finding-specific decision, owner, rationale, mitigation, expiry (Critical 30 days / High 90 days), audit log; expired decisions stop suppressing |
+| Tool or vulnerability database is stale or compromised | Pin tool versions/actions; record database versions; update through reviewed dependency changes; report stale/unavailable data |
+| Sensitive report leaks through public workflows or commits | Private CI artifacts, repository retention, no detailed findings in public summaries, ignored local output |
+
+## 8. Deployment view (environments, hosting, CI/CD)
+
+- Run locally with explicitly installed scanner CLIs or pinned containers.
+- For GitHub Actions, use a separate manually invoked or explicitly enabled workflow. Do not
+  make it a required check for new adopters.
+- Use pinned action/container versions and read-only workflow permissions except where SARIF
+  upload specifically requires additional repository permissions.
+- Restrict artifacts to repository collaborators and follow repository/organization retention.
+- DAST targets are test/staging only. Production is excluded from this design.
+
+## 9. Test strategy outline
+
+- Unit tests for profile validation, stack detection, normalization, severity mapping,
+  new-vs-existing fingerprinting, exception expiry, and nonblocking advisory behavior.
+- Fixture tests for Semgrep, Trivy, Gitleaks, and ZAP output. Do not use real credentials or
+  run active probes against external systems.
+- Integration tests with local fixture projects for Python, JavaScript/TypeScript, and .NET;
+  assert unsupported scanner coverage is reported rather than silently passed.
+- Safety tests: disabled means no scanner subprocess; DAST without a matching authorization
+  means no target request; active DAST requires a separate human confirmation.
+- Report tests: SARIF and CycloneDX schema validation, Markdown escaping, redaction, and
+  `not tested`/`incomplete` status preservation.
+- Policy tests: advisory findings do not block; enforcement fails only for configured
+  thresholds; valid human decisions permit continuation without hiding the finding.
+
+## 11. CR-004: GitHub project management view
+
+CR-004 adds a tracker-backed project management view to the existing framework. The tracker
+remains authoritative for task status, completion evidence and lifecycle gates; GitHub Issues
+and Projects v2 are a read-oriented PM surface populated by one-way reconciliation.
+
+### Context and integration
+
+```mermaid
+flowchart LR
+  pm[Project manager] -->|view and filter| issues[GitHub Issues]
+  pm -->|track status and hierarchy| project[GitHub Project v2]
+  user[Developer / AI workflow] -->|tracker CLI| tracker[.sdlc project and requirements state]
+  tracker -->|dry-run or approved sync via gh| sync[Issues sync adapter]
+  sync -->|issues, labels, milestones, sub-issues| issues
+  sync -->|items and field values| project
+  issues -->|no status import| sync
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology | Requirements |
+|---|---|---|---|
+| Milestone tracker | Store stable milestone IDs, title, optional due date; assign tasks; validate references and report status counts | Existing Python CLI and `.sdlc` JSON state | REQ-014 |
+| Issue hierarchy reconciler | Upsert milestone Epic, requirement Feature, and tracker task issues; preserve identities and parent/child links | Existing `issues sync`, `gh` CLI, GraphQL sub-issue mutations; stable body markers | REQ-015, REQ-018 |
+| Label and milestone adapter | Apply one `type:` label, derived `priority:` labels, `sdlc`; mirror tracker milestones | GitHub Issues labels and milestone endpoints | REQ-016 |
+| Project v2 adapter | Add issues to a Project and update Status, Tracker Type, Priority, Milestone, Estimate and Requirement | GitHub GraphQL API through `gh api graphql` | REQ-017, REQ-018 |
+| Dry-run planner | Read GitHub state and print all proposed mutations without changing GitHub or tracker state | Existing `--dry-run` option, expanded action model | REQ-018 |
+| Simulated GitHub integration tests | Verify identity matching, idempotency, mappings, auth errors, partial failure reporting and dry-run purity | Python `unittest` with simulated `gh` | REQ-015–REQ-018 |
+
+### Data model additions
+
+| Record | Key fields | Storage |
+|---|---|---|
+| Milestone | `id`, `title`, optional `due_date` | `.sdlc/milestones.json` |
+| Task assignment | optional `milestone` ID | Existing `.sdlc/tasks.json` task record |
+| Project sync configuration | optional owner and Project number; no credential material | `.sdlc/project.json`, changed only through tracker CLI |
+| GitHub entity mapping | stable SDLC marker to GitHub issue number / node ID; task number stays in existing task record | Tracker state and issue body markers; Project item IDs resolved from GitHub |
+
+### Interface and mapping outline
+
+```text
+python sdlc/tools/sdlc.py milestone add --id M6 --title "..." [--due YYYY-MM-DD]
+python sdlc/tools/sdlc.py milestone list
+python sdlc/tools/sdlc.py task add ... [--milestone M6]
+python sdlc/tools/sdlc.py task update T-001 --milestone M6
+python sdlc/tools/sdlc.py issues project set OWNER/NUMBER
+python sdlc/tools/sdlc.py issues sync [--project OWNER/NUMBER] [--dry-run]
+```
+
+The explicit Project option overrides the optional saved default. The sync constructs three
+issue levels: tracker milestone → Epic; active requirement → Feature; task → corresponding
+task-type issue. A task with requirements is parented under its first Feature; a task without
+requirements is parented under its assigned Epic. A Feature is parented under the Epic for the
+milestone of its earliest assigned task. Entities without enough assignment data remain
+unparented. Body markers are `<!-- sdlc:M-... -->`, `<!-- sdlc:REQ-... -->` and
+`<!-- sdlc:T-... -->`.
+
+Tracker task types `feature` and `change` map to `type:task`; `bug`, `test`, `doc`, `chore`,
+and `deploy` map to matching type labels. Feature and Epic statuses roll up from descendant
+tasks: no assigned tasks means Todo; all terminal tasks with at least one done task means Done;
+otherwise precedence is Blocked, In progress, In review, then Todo. Cancelled tasks map to a
+distinct Project status `Cancelled` and closed issue state. Parent issues close when derived Done
+and reopen when their derived status becomes non-Done.
+
+The adapter ensures custom single-select fields for Status, Tracker Type and Priority and text
+fields for Milestone, Estimate and Requirement. It preserves estimate strings (for example `1h`)
+and lists all linked requirement IDs in the Requirement field. GitHub reserves the custom field
+name `Type`, so tracker classifications use `Tracker Type`. When the board has incompatible
+built-in Milestone or Estimate fields, the adapter preserves them and uses `Tracker Milestone`
+or `Tracker Estimate` instead. Other existing incompatible fields cause a clear error; they are
+not silently replaced. Project status values map from `todo`,
+`in-progress`, `review`, `blocked`, and `done` to `Todo`, `In progress`, `In review`, `Blocked`,
+and `Done`; tracker `cancelled` maps to `Cancelled`.
+
+GitHub native issue types are not assumed: this repo is personal-account-owned. Type is
+represented by labels (`type:epic`, `type:feature`, `type:task`, `type:bug`, `type:test`,
+`type:doc`, `type:chore`, `type:deploy`). The single task priority label is derived from its
+linked requirement(s). GitHub milestones mirror tracker milestones; Features and tasks are
+assigned, while an Epic represents its milestone.
+
+### Security and operational safeguards
+
+- Use the user's existing authenticated `gh` session; never read, log or persist token values.
+- Project v2 updates require the `project` token scope. On a missing scope, show
+  `gh auth refresh -s project` and fail the Project operation rather than claiming success.
+- Dry run is read-only, including no tracker issue-number updates and no label, milestone,
+  sub-issue, Project, field or option creation.
+- GitHub changes never flow back to tracker status. The tracker continues to enforce evidence
+  for `done`; the PM board does not require opening evidence files or the traceability matrix.
+- Existing task issues are reconciled via their saved issue number or stable marker, avoiding
+  duplicates. Stale legacy type labels are removed during a real sync.
+- GitHub writes against a real repository/project need an approved dry run and explicit user OK.
+
+### Test strategy and design risks
+
+Use simulated `gh` fixtures for the full create/update/reopen/close path, previously synced flat
+task issues, stable markers, duplicate avoidance, type/priority and status mappings, parent links,
+Project-item upserts, field discovery/creation, missing auth scope, API failures and strict
+dry-run purity. Keep existing security scanner tests unchanged.
+
+GitHub Project v2 field and option IDs are server-assigned and must be discovered at runtime.
+Sub-issues support one parent; multi-requirement tasks therefore use the first linked
+requirement for the parent and list every requirement in the body and board field. The first
+real-repository test is a separate, user-approved operation; simulated tests do not establish
+live API compatibility.
+
+## 10. Risks and open issues
+
+- Semgrep CE's C# profile is community-supported and limited to C# 7.0/single-function
+  analysis. An adequate modern-.NET SAST provider must be selected or the report must call out
+  the coverage gap.
+- ASVS Level 2 has controls that cannot be verified by automated scanners. The first release
+  needs an evidence-based manual coverage input and must report untested controls.
+- Exact scanner versions, advisory sources, false-positive confirmation rules, and report
+  artifact settings must be validated during implementation.
+- GitHub Actions artifact access and retention depend on repository/organization settings.
+- A human override is an explicit risk decision, not a security pass; the report must retain
+  the finding and its expiry.
+
+## 12. CR-005: Requirement lifecycle governance
+
+This design extends the existing Python standard-library tracker and its Markdown workflows.
+The tracker remains authoritative; the SRS and other documents remain human-readable sources.
+No new agent, external requirements service, database, or runtime dependency is introduced.
+The design covers REQ-019–REQ-026 and REQ-028; REQ-027 is retained as removed and superseded
+under CR-006.
+
+### Context and lifecycle
+
+```mermaid
+flowchart LR
+  notes[Raw requirement notes] --> intake[Existing SDLC intake workflow]
+  intake --> questions[Gap analysis and open questions]
+  questions --> srs[Draft SRS and tracker register]
+  srs -->|human G1 approval| gate[Hash verification and baseline snapshot]
+  gate --> proposal[Preliminary project proposal]
+  gate --> design[Design G2]
+  design --> plan[Delivery plan G3]
+  baseline[Approved baseline] --> cr[CR register and impact analysis]
+  cr -->|human CR approval before edits| changes[Requirement and document updates]
+  changes -->|G1 re-approval| gate
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Requirements elicitation | Read source notes without editing them; check purpose, scope, stakeholders, functions, quality attributes, interfaces, data, constraints, assumptions, and verification; assess necessity, ambiguity, completeness, singularity, feasibility, verifiability, correctness, and conformance; ask focused clarification questions; record cited analysis and unresolved gaps | Existing `/sdlc-intake`; `docs/requirements/requirements-analysis.md`; updated workflow and SRS/open-question templates | REQ-019 |
+| Requirement register | Store acceptance criteria, optional rationale and verification method, and revision history | Existing Python CLI; `.sdlc/requirements.json` | REQ-020, REQ-025 |
+| G1 integrity and baseline service | Hash reviewed artifacts, check hashes at approval, copy exact reviewed artifacts and register into a numbered snapshot, validate snapshot integrity | Existing Python CLI; gate state in `.sdlc/project.json`; snapshots in `docs/requirements/baselines/BL-<n>/` | REQ-023, REQ-028 |
+| Change-request service | Register CRs, compute affected items, record human approval/rejection, and link authorized requirement edits to the CR | Existing Python CLI; `.sdlc/change_requests.json`; Markdown CR documents | REQ-024, REQ-025, REQ-028 |
+| Planning/work guard | Block task/milestone creation before G1, block work until G3, and pause work linked to change-pending requirements | Existing task and milestone commands in `sdlc.py` | REQ-022 |
+| Proposal workflow | Draft a proposal from the approved SRS, with estimates explicitly marked when unknown; refresh after G2/G3 | Existing `/sdlc-docs` workflow; `docs/business/proposal.md` and a proposal template | REQ-021 |
+| Requirement quality and consistency validator | Warn on vague language and detect proposal references to unknown/removed requirements or missing must-have coverage | Existing `sdlc validate` and Python `unittest` | REQ-020, REQ-021, REQ-026 |
+| Documentation governance | Keep README, changelog, prompt command table, and documentation checks current | Existing README and `test_docs.py`; extend existing workflows | REQ-011, REQ-012, REQ-013, REQ-026 |
+| Human approval/audit | Require a non-blank `--by` name and interactive typed confirmation; retain decisions in the append-only audit log | Existing CLI approval pattern; `.sdlc/history.jsonl` | REQ-023, REQ-024, REQ-028 |
+
+### Data model
+
+| Record | Key fields | Storage and compatibility |
+|---|---|---|
+| Requirement | `id`, title, type, priority, status, source, acceptance, optional `rationale`, optional `verification`, revision, field-change history | `.sdlc/requirements.json`; missing optional fields and revision data in existing projects default to legacy revision 1 |
+| Gate request | Status, artifact paths, request summary/time, SHA-256 per artifact, decision and approver | Existing `.sdlc/project.json`; prior approved gates without hashes remain valid and are reported as legacy/unbound |
+| Approved baseline | Baseline ID, approval/approver/time, CR IDs, artifact and requirements-register hashes, exact snapshot copies | `docs/requirements/baselines/BL-<n>/`; manifest does not hash itself |
+| Change request | Stable CR ID, title, requester, reason, affected requirement IDs, document path, status, approver, decision time | `.sdlc/change_requests.json`; initialized as an empty list when absent |
+| Audit event | CR decision; old/new values for each changed requirement field; G1 and deployment decisions | Append-only `.sdlc/history.jsonl`; existing event shapes remain readable |
+| Proposal | Source baseline, status, scope/REQ traceability, proposed solution, deliverables, schedule/effort/cost inputs, risks | `docs/business/proposal.md`; unknown estimates are `[Input needed]`, not invented |
+
+### Integrity and change-control behavior
+
+- Hash UTF-8 artifact text after normalizing CRLF and CR to LF, with SHA-256. Resolve paths
+  under the repository root and reject missing, escaping, or unsafe artifact paths. Store the
+  request-time digest alongside each path. For G1, automatically include the requirements
+  register and CR register in addition to the user-requested documents so the reviewed state is
+  complete.
+- `gate approve G1` checks all current artifact hashes before prompting and again after the
+  human confirmation. If any file changed, it leaves G1 pending, reports the changed artifact,
+  and requires a fresh G1 request. It does not rewrite a reviewed artifact.
+- On successful G1 approval, copy the exact reviewed artifacts and a copy of
+  `.sdlc/requirements.json` and `.sdlc/change_requests.json` into a new `BL-<n>` directory.
+  The manifest records approval identity/time, source paths, SHA-256 digests, and approved CRs.
+  `validate` detects a missing, modified, or hash-mismatched snapshot. Git history provides the
+  repository-level audit trail; snapshots are tamper-evident, not protected by filesystem
+  permissions.
+- The SRS template contains a static document-control approvals section explaining that current
+  approval names/times are held in the baseline manifest and audit history. Do not append
+  approval metadata to the reviewed SRS after G1.
+- Legacy G1 approvals without hashes remain valid and produce a warning, not a migration error.
+  New approvals must have a non-blank name and audit event.
+- After a G1 baseline exists, `cr add` records a proposed CR; `cr impact` lists affected
+  requirements, linked tasks by status, matching tests/ADRs/documents, and deployments.
+  `cr approve` or `cr reject` requires an interactive human and a named approver. A rejected
+  CR cannot authorize requirement changes.
+- `req add` and `req update` require `--cr CR-xxx` after the first baseline. The CR must be
+  approved and cover the affected requirement ID. Accepted changes are marked
+  `change-pending`; approval of the next G1 baselines them and closes the approved CRs.
+- `task add` and `milestone add` require G1. Work statuses `in-progress`, `review`, and `done`
+  require G1; code work also requires G3. A task linked to any change-pending requirement cannot
+  enter or complete work until G1 is approved again.
+- Requirement edits append field-level old/new values, CR ID, revision, and time to the
+  requirement history and `history.jsonl`. Acceptance criteria support explicit replacement as
+  well as append, so approved requirement changes do not leave contradictory criteria.
+- The requirement-analysis record cites source notes and tracks the completeness checklist,
+  questions, accepted answers, and assumptions; raw source notes remain untouched. The SRS
+  template includes per-requirement rationale and verification method plus a traceability section.
+  Requirement `verification` values are limited to `test`, `inspection`, `analysis`, and
+  `demonstration`; these attributes do not replace measurable acceptance criteria.
+
+### Interfaces, validation and verification
+
+```text
+python sdlc/tools/sdlc.py cr add --title "..." --requester "..." --reason "..." --req REQ-028
+python sdlc/tools/sdlc.py cr impact CR-001
+python sdlc/tools/sdlc.py cr approve CR-001 --by "Approver Name"
+python sdlc/tools/sdlc.py req update REQ-028 --cr CR-001 --replace-acceptance "..." \
+  --rationale "..." --verification test
+python sdlc/tools/sdlc.py baseline list
+python sdlc/tools/sdlc.py baseline show BL-001
+python sdlc/tools/sdlc.py baseline diff BL-001 BL-002
+```
+
+`validate` checks snapshot hashes, approval/audit consistency, required CR authorization,
+requirement quality warnings, proposal-to-register consistency, and must-have task coverage
+after G3. Quality-language checks are warnings; they do not replace stakeholder review or
+automatically reject a requirement. Proposal validation checks that referenced REQ IDs exist
+and are active and that every active must-have requirement is covered.
+
+Test the tracker with temporary projects and fixture documents: pre-G1 planning refusal; task
+work on a changed requirement; altered/missing artifacts before G1 approval; CR approval and
+rejection audit; old/new requirement history; baseline list/show/diff and tamper detection;
+proposal consistency; vague-term warnings; and v1.1.0 migration without new errors. Run the
+existing standard-library unit suite and documentation tests, then the governance workflow.
+
+### Design risks
+
+- `--by` is an auditable name, not cryptographic identity. GitHub protected branches and
+  environment reviewers remain the identity control for hosted workflows; no local approver
+  register is introduced.
+- CR impact search is reference-based and can miss indirect impact; the report must identify
+  itself as a candidate impact list for human review.
+- Snapshot integrity detects edits but cannot prevent a repository administrator from rewriting
+  Git history. Keep normal code review and protected-branch controls.
+- Exact file hashes make line-ending normalization and clear re-request errors essential across
+  Windows and Linux.
+
+## 13. CR-007: Requirement history, release baselines and approved SRS editions
+
+This design extends the existing Python standard-library tracker and Markdown workflow. The
+tracker remains authoritative; reports and approved editions are deterministic generated
+artifacts. No external requirements service, database, or runtime dependency is introduced.
+The decisions below are proposed for G2 and trace to REQ-029–REQ-035 and [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md).
+
+### Context and lifecycle
+
+```mermaid
+flowchart LR
+  source[Initial requirement notes] --> srs[Working area-grouped SRS]
+  srs -->|human G1| baseline[Immutable baseline BL-n]
+  baseline --> edition[Generated approved SRS edition]
+  baseline --> report[Requirements history report]
+  baseline --> cr[Approved CRs and requirement revisions]
+  cr -->|human G1 re-approval| baseline
+  baseline -->|baseline ID recorded at deploy request| release[Deployment record and release]
+  registry[Requirement register with optional area] --> srs
+  registry --> edition
+  history[Audit history and deployment records] --> report
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Deployment baseline capture | Bind a new deployment record to the latest approved G1 baseline; report pending requirement/CR work and preserve legacy null baseline values | Existing Python CLI; deployment data in `.sdlc/project.json`; audit in `.sdlc/history.jsonl` | REQ-029 |
+| Requirement history report | Render initial and subsequent baselines, included CRs and requirement changes, historical imports, deployment links, and current register from read-only tracker inputs | Existing Python CLI; deterministic Markdown at `docs/requirements/requirements-history.md` | REQ-030 |
+| Approved SRS edition generator | Combine baseline metadata, revision history, the exact snapshotted SRS, and the snapshotted register appendix without modifying a source or snapshot | Existing Python CLI; generated `docs/requirements/approved/SRS-BL-<n>.md` | REQ-031 |
+| SRS document-control validation | Keep mutable approval state out of the working SRS header; validate and direct users to tracker status and manifests | Existing `validate`; SRS template and intake/change workflows | REQ-032 |
+| Readable baseline comparison | Keep existing JSON diff as default; render register changes and unified diffs of changed snapshot artifacts when Markdown is requested | Existing baseline diff command and Python standard library `difflib` | REQ-033 |
+| Historical CR importer | Import existing CR documents as `historical`, record their source/document hash and supplied historical context, and deny edit/baseline authority | Existing Python CLI; `.sdlc/change_requests.json` and append-only `.sdlc/history.jsonl` | REQ-034 |
+| Requirement area | Store an optional user-assigned subject area on a requirement and filter/group reports and SRS tables; absent values render as `General` | Optional `area` in `.sdlc/requirements.json`; `req add`, `req update`, and `req list` | REQ-035 |
+
+### Data model and compatibility
+
+| Record | CR-007 addition | Compatibility |
+|---|---|---|
+| Deployment | Optional approved `baseline_id` captured on request and repeated in audit | Existing deployments without the field remain readable and display no linked baseline; never infer or backdate one |
+| Requirement | Optional `area` string | Existing register rows remain valid and appear under `General` until explicitly assigned |
+| Historical CR | Status `historical`, document hash, requester, supplied historical decision date, linked requirement IDs, optional Git commit, and audit provenance that approval occurred outside the tracker | Does not count as a current approval, authorize `req add/update`, or enter a G1 manifest's approved-CR list |
+| Approved edition | Generated output based only on an integrity-verified baseline manifest and snapshot | Generation is repeatable; the source snapshot and working SRS are read-only |
+| History report | Generated output based on baseline snapshots, CR register, revision history, deployment records, and audit events | Read-only and deterministic; imported history is explicitly distinguished from tracker-approved decisions |
+
+The user selected optional explicit areas rather than inferred classifications. Applying areas to
+requirements that predate REQ-035 is deferred to a separate, approved CR; until then those
+requirements remain in `General`. For this repository, CR-001–CR-006 are imported only after
+the feature is implemented and its import plan is shown to the user. No historical approval is
+fabricated, and releases v1.1.0 and v1.2.0 remain unlinked to a baseline.
+
+### Interfaces and behavior
+
+```text
+python sdlc/tools/sdlc.py deploy request --env <environment> --version <version> --plan <path>
+python sdlc/tools/sdlc.py req report [--out docs/requirements/requirements-history.md]
+python sdlc/tools/sdlc.py baseline edition BL-001
+python sdlc/tools/sdlc.py baseline diff BL-001 BL-002 --format md
+python sdlc/tools/sdlc.py cr import CR-001 --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>]
+python sdlc/tools/sdlc.py req add --title "..." --area "Security testing" ...
+python sdlc/tools/sdlc.py req update REQ-xxx --cr CR-xxx --area "Security testing"
+python sdlc/tools/sdlc.py req list --area "Security testing"
+```
+
+- Deployment request reads the latest approved baseline from tracker state and stores the ID
+  with the deployment; it never creates or approves a baseline.
+- Reports and editions fail explicitly on inconsistent or tampered snapshots. Existing report
+  destinations are updated only by the explicit generation command; validation reports drift
+  without silently rewriting files.
+- The Markdown baseline diff adds unified content diffs for snapshotted text artifacts and
+  field-level register changes; JSON remains the default for automation compatibility.
+- The importer requires an existing CR Markdown document, refuses an already registered ID,
+  stores the document digest, and labels provenance as external/historical. Historical records
+  cannot satisfy change authorization or be included as approved changes in a new baseline.
+- `area` is optional, validated as non-blank when provided, and treated as ordinary requirement
+  data subject to the same approved-CR authorization and revision-history behavior as other
+  requirement fields.
+
+### Security, verification and design risks
+
+- The tracker and content-bound baselines remain the source of truth; reports and editions are
+  generated from repository files and local state without sending requirement content to a
+  third-party service.
+- Generated editions expose baseline approval metadata already present in the manifest; they
+  do not imply that the current working SRS or a historical import was approved by the tracker.
+- Tests use temporary repositories to verify deployment linkage, legacy null-baseline behavior,
+  deterministic report/edition output, snapshot tamper handling, artifact diffs, historical CR
+  non-authority, and optional area filtering/grouping. Existing CLI and documentation tests
+  remain required.
+- Main risks are source-history gaps for old releases, inconsistent or incomplete imported CR
+  metadata, and generated-file drift. The design addresses these by preserving null baseline
+  links, labelling imported records historical, hashing source documents, and validating
+  generated outputs without silently overwriting them.
+
+## 14. CR-008: Risk-based verification and synthetic sample projects
+
+This design extends the existing Python tracker and Markdown workflow. It introduces no runtime
+service or third-party dependency. Verification tiers are owner-reviewed evidence guidance;
+they do not replace G1–G4 or deployment approvals. The decisions below are proposed for G2 and
+trace to REQ-036–REQ-037 and [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md).
+
+### Verification policy
+
+| Tier | Selection rule | Required evidence |
+|---|---|---|
+| T1 Automated | Changes do not alter assistant-facing instructions and are covered by automated tests and `validate` | Unit, integration and documentation tests, `validate`, and hosted CI |
+| T2 Targeted walkthrough | Changes edit assistant-facing instructions, prompts, agent or workflow files | T1 evidence plus a walkthrough of the affected workflows on a sample project, stopping at the first gate after the changed step |
+| T3 Full walkthrough | A phase or gate is added, removed or reordered; approval semantics change; or the owner elects the tier | T1 evidence plus an intake-to-release walkthrough |
+
+The CR, test-plan, and review-report templates record the proposed tier, rationale, and evidence.
+Change, test, and review workflows require a tier proposal. The owner remains the decision-maker;
+any request to use a tier below its rule needs explicit, recorded owner risk acceptance. Tier
+selection never changes gate authority or the evidence policy.
+
+### Sample project command and isolation
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Sample project generator | Create a small synthetic project with state and documents suitable for a requested workflow phase | Existing Python CLI, `sample create --dir <path> --phase <phase>`; fixtures under `sdlc/samples/` | REQ-037 |
+| Synthetic gate state | Make fixture-only gate decisions visible as synthetic and distinguishable from human approvals | Fixture project's `.sdlc` state; `status` and `validate` output | REQ-037 |
+
+The generator is constrained to an empty destination outside the framework repository and every
+existing SDLC project. It writes the fixture into that destination only and never modifies the
+calling project's tracker. Generated decisions use the explicit `synthetic` marker and
+`sample-fixture` approver label; they are test data, not identity claims or approvals. `status`
+and `validate` must preserve the marker in their output, so copied or inspected fixture state is
+not mistaken for a human decision.
+
+The phase selector is limited to intake, design, plan, implement, test, and review. Documents
+and tracker phase are populated only as far as needed to exercise the requested workflow. The
+fixture does not imply G4 or deployment approval. The same fixture and phase yield the same
+content apart from timestamps.
+
+### Verification and risks
+
+- Automated tests cover each supported phase, empty-directory and isolation constraints,
+  refusal cases, caller-tracker immutability, deterministic content, and synthetic labeling.
+- A user walkthrough must stop at the phase's next applicable gate; the fixture's synthetic
+  state cannot satisfy a real project's approval requirements.
+- The main risk is confusion between synthetic and real approvals. Explicit state labeling,
+  isolated destinations, and output checks in `status` and `validate` mitigate that risk.
+- Path validation must resolve the destination before writing and reject any location inside
+  the framework repository or an existing SDLC project.
+
+## 15. CR-009: Required GitHub Project synchronization
+
+The CR-009 change extends the existing tracker-to-GitHub integration without changing its
+one-way authority model or adding network access to local validation. The design is proposed
+for G2 and traces to REQ-038 and the addendum to
+[ADR-004](../adr/ADR-004-github-project-management-sync.md).
+
+### Workflow integration
+
+When a Project target is configured or tracker records already have GitHub issue numbers, the
+plan, implement, change, fix, test, review and deploy workflows require a synchronization step
+after tracker mutations. The assistant runs `issues sync --dry-run`, presents the planned
+actions, and writes to GitHub only after explicit user confirmation. A declined write is
+recorded as pending. Before a G4 request or deployment request, the dry-run summary is part of
+readiness evidence; planned creates, updates, closes, reopens or links remain outstanding.
+
+### Local status and validation
+
+| Component | Responsibility | Data / behavior | Requirement |
+|---|---|---|---|
+| Project target display | Show the saved target or that GitHub Project is not configured | Local `.sdlc/project.json` state; `status` output | REQ-038 |
+| Sync completeness validation | Warn with the IDs of milestones, active requirements and tasks without issue mappings when sync has been used | Local tracker files only; no GitHub request and no gate block | REQ-038 |
+| Workflow sync checkpoint | Require preview, explicit confirmation, and pending-sync recording after tracker changes and before G4/deployment requests | Existing `issues sync --dry-run` and tracker CLI | REQ-038 |
+
+This design deliberately does not compare the tracker against live GitHub from `validate`.
+Network-backed reconciliation remains the explicit `issues sync --dry-run` operation. Real
+GitHub writes continue to require a preview and user confirmation.
+
+## 16. CR-010 / CR-011: Opt-in UX design and prototype
+
+This proposed design adds a product-level UX workflow for projects with a user interface.
+It is disabled by default; projects that do not opt in retain the existing G1 → G2 → G3
+flow and no UX-specific task is blocked. The design supports REQ-039 to REQ-043 and is
+captured in [ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md).
+
+### Workflow and artifacts
+
+After G1, an owner may enable the UX gate for one or more UI surfaces and choose Lite or
+Standard. The UX brief and design directions may start after G1. UX approval cannot be
+requested until G2 is approved, so the prototype uses the front-end technology selected in
+the architecture ADRs. If enabled before G3, the UX gate must be approved before G3; enabling
+it after G3 does not reopen G3.
+
+The workflow produces:
+
+| Artifact | Location | Purpose |
+|---|---|---|
+| UX brief and specification | `docs/ux/ux-spec.md` | Domain, personas, workflows, objectives, accessibility, breakpoints, selected frontend stack, UI states and screen-to-requirement mapping |
+| Design decision | `docs/adr/ADR-<n>-*.md` | Owner-selected or combined design direction |
+| Design tokens | `docs/ux/design-tokens.json` | Approved reusable visual values and system reference |
+| Static prototype | `docs/ux/prototype/` | Clickable HTML/CSS for the selected journeys, responsive and without a build step |
+| UX validation record | `docs/ux/ux-validation.md` | Owner walkthrough, anti-slop checklist, and evidence for adopted practices |
+
+Lite requires two distinct design directions and prototypes for key journeys. Standard
+requires at least three directions and covers all screens in scope. Standard is the default.
+Both levels use the default best-practice set P1, P2, P7, P10 and P14 from REQ-043; other
+practices are selected by the owner.
+
+### Tracker state and enforcement
+
+The tracker stores whether UX is enabled, the UI surfaces, the chosen level and UX approval
+evidence. UI tasks carry an explicit `ui` boolean (`task add/update --ui` or `--no-ui`).
+Enabling the gate reports existing open code tasks without a UI decision; the owner marks them,
+and the tracker does not infer their scope. With the gate enabled, an unapproved UX gate blocks
+`ui` tasks from starting. With the gate disabled, UX does not block tasks or G3. Gate enable,
+disable, approval and level changes are auditable human decisions.
+
+### Validation and implementation handoff
+
+`ux check` runs locally without network access. Missing or malformed tokens and WCAG contrast
+failures are errors that prevent UX gate request. Missing screen traceability and hard-coded
+colour, font or spacing values are warnings for review; neutral CSS values are excluded.
+When the gate is approved, planning links UI tasks to prototype screens, and implementation and
+review compare the UI with the approved system, tokens, responsive breakpoints and accessibility
+criteria. When the gate is off, these practices remain non-blocking guidance.
+
+## 17. CR-012: Product-specific Copilot instructions
+
+This design supports REQ-044 and REQ-045. Product-specific instructions are project-owned files
+under `.github/instructions/`, separate from the framework-owned `.github/copilot-instructions.md`.
+The installer manifest does not include that directory, so framework installs and upgrades
+preserve it, including with `--force`.
+
+### Generation and lifecycle
+
+After G2 approval and before the G3 request, the design workflow drafts
+`.github/instructions/product.instructions.md` from approved architecture, ADRs and requirements.
+Every rule cites an approved source; unresolved conventions become open questions, not invented
+defaults. The owner reviews the file and the review is recorded with G3 evidence. It is not created
+at onboarding, when the stack and architecture may not yet be selected. Build, test and lint
+commands are added only after a successful run is recorded during implementation.
+
+When UX is enabled and approved, the UX workflow may create
+`.github/instructions/frontend.instructions.md` scoped only to UI source paths. Its design-system,
+token, component, accessibility, responsive and Anti-AI-Slop rules derive from the approved UX
+specification. UX-disabled projects do not require this file. Approved changes to stack or coding
+conventions require the instructions to be updated alongside the ADR.
+
+### Validation and trade-offs
+
+`validate` warns (without changing its exit status or blocking work) if product instructions are
+missing after G3 approval or predate the latest architecture document or ADR. The corresponding
+frontend file is checked against the approved UX specification only when UX is enabled and
+approved. These checks use repository file history where available and file modification time as
+a fallback. They report the newer source to update from; they do not prove semantic consistency.
+
+The separate project-owned files avoid upgrade collisions and let Copilot apply UI rules only to
+the intended paths. They duplicate a concise subset of approved design decisions, so source
+citations and freshness warnings reduce, but cannot eliminate, drift. The warning-only behavior
+preserves the optional nature of UX and avoids adding a lifecycle gate.

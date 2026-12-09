@@ -2011,5 +2011,135 @@
     "created_at": "2026-12-08T08:23:41+00:00",
     "updated_at": "2026-12-08T10:17:37+00:00",
     "issue": 150
+  },
+  {
+    "id": "T-091",
+    "title": "Create product-specific instruction template with source traceability",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-044"
+    ],
+    "depends_on": [],
+    "milestone": "M25",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-08: python -m unittest discover -s sdlc/tools -p test_install.py: 4 passed, including installation of the REQ-044 template without creating active instructions. validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Docs: template added; README, user guide and changelog updates are tracked in T-095 because no workflow uses the template yet."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:50+00:00",
+    "updated_at": "2026-12-08T16:00:18+00:00",
+    "issue": 156
+  },
+  {
+    "id": "T-092",
+    "title": "Integrate instruction generation and maintenance into SDLC workflows",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-044"
+    ],
+    "depends_on": [
+      "T-091"
+    ],
+    "milestone": "M25",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-09: python -m unittest discover -s sdlc/tools -p test_docs.py: 13 passed. validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Docs: updated README Quick start and CHANGELOG Unreleased; updated design, implement, UX, change, fix and review workflows."
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:51+00:00",
+    "updated_at": "2026-12-09T04:55:11+00:00",
+    "issue": 157
+  },
+  {
+    "id": "T-093",
+    "title": "Add warning-only missing and stale instruction checks",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-045"
+    ],
+    "depends_on": [
+      "T-091"
+    ],
+    "milestone": "M26",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 91 passed; python sdlc/tools/sdlc.py validate: exit 0 with existing D-001/D-002 legacy warnings and the expected missing product-instructions warning; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:51+00:00",
+    "updated_at": "2026-12-09T05:08:56+00:00",
+    "issue": 158
+  },
+  {
+    "id": "T-094",
+    "title": "Test instruction warnings and installer upgrade preservation",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-044",
+      "REQ-045"
+    ],
+    "depends_on": [
+      "T-092",
+      "T-093"
+    ],
+    "milestone": "M26",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_install.py: 5 passed; python -m unittest discover -s sdlc/tools -p test_sdlc.py: 91 passed; python sdlc/tools/sdlc.py validate: exit 0 with expected legacy and missing-instructions warnings; git diff --check: clean; docs: not needed (test-only change)"
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:51+00:00",
+    "updated_at": "2026-12-09T06:03:34+00:00",
+    "issue": 159
+  },
+  {
+    "id": "T-095",
+    "title": "Update user documentation and CR-012 examples",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-044",
+      "REQ-045"
+    ],
+    "depends_on": [
+      "T-092",
+      "T-094"
+    ],
+    "milestone": "M27",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 13 passed; python sdlc/tools/sdlc.py validate: exit 0 with expected legacy and missing-instructions warnings; git diff --check: clean; README and CHANGELOG updated with CR-012 examples; no standalone framework user guide exists"
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:52+00:00",
+    "updated_at": "2026-12-09T07:20:07+00:00",
+    "issue": 160
+  },
+  {
+    "id": "T-096",
+    "title": "Run CR-012 T2 walkthrough and final readiness checks",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-044",
+      "REQ-045"
+    ],
+    "depends_on": [
+      "T-094",
+      "T-095"
+    ],
+    "milestone": "M27",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 186 passed, 0 failures, 0 skipped; python sdlc/tools/sdlc.py validate: exit 0 with expected legacy and missing-instructions warnings; synthetic CR-012 T2 walkthrough: PASS (post-G2 draft stopped at pending G3; implementation missing/stale warnings; verified command recorded with T-001 evidence; --force preserved product instructions); git diff --check: clean; test plan and CR-012 report updated; hosted governance CI pending on final reviewed commit"
+    ],
+    "notes": [],
+    "created_at": "2026-12-08T15:31:52+00:00",
+    "updated_at": "2026-12-09T07:39:22+00:00",
+    "issue": 161
   }
 ]

@@ -54,6 +54,32 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(list(self.target.rglob("__pycache__")))
         self.assertIn("requirements/spec.md", (self.target / ".sdlc" / "project.json").read_text())
 
+    def test_req_044_installs_template_without_activating_product_instructions(self):
+        self.assertEqual(self.run_install(), 0, self.out)
+        self.assertTrue((self.target / "sdlc/templates/product-instructions.md").is_file())
+        self.assertFalse((self.target / ".github/instructions").exists())
+
+    def test_req_044_force_upgrade_preserves_product_instructions(self):
+        self.assertEqual(self.run_install(), 0, self.out)
+        instructions = self.target / ".github" / "instructions"
+        instructions.mkdir(parents=True)
+        product = instructions / "product.instructions.md"
+        frontend = instructions / "frontend.instructions.md"
+        product.write_text("Project-owned product rules\n", encoding="utf-8")
+        frontend.write_text("Project-owned frontend rules\n", encoding="utf-8")
+
+        template = self.target / "sdlc" / "templates" / "product-instructions.md"
+        template.write_text("Outdated framework template\n", encoding="utf-8")
+        self.assertEqual(self.run_install("--force"), 0, self.out)
+
+        self.assertIn("updated  sdlc/templates/product-instructions.md", self.out)
+        self.assertEqual(product.read_text(encoding="utf-8"), "Project-owned product rules\n")
+        self.assertEqual(frontend.read_text(encoding="utf-8"), "Project-owned frontend rules\n")
+        self.assertEqual(
+            template.read_bytes(),
+            (install.SOURCE / "sdlc" / "templates" / "product-instructions.md").read_bytes(),
+        )
+
     def test_rerun_preserves_local_edits_unless_forced(self):
         self.assertEqual(self.run_install(), 0, self.out)
         (self.target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")

@@ -1,8 +1,8 @@
-# Delivery plan — CR-007 through CR-009
+# Delivery plan — CR-007 through CR-012
 
-Status: CR-007/CR-008 G3 approved and complete; CR-009 G3 approved, implementation in progress
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, and CR-009 REQ-038
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), and [CR-009](../requirements/changes/CR-009.md), based on approved baselines [BL-001](../requirements/baselines/BL-001/manifest.json), [BL-002](../requirements/baselines/BL-002/manifest.json), and [BL-003](../requirements/baselines/BL-003/manifest.json), with [ADR-006](../adr/ADR-006-requirement-history-and-approved-editions.md), [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md), and [ADR-004](../adr/ADR-004-github-project-management-sync.md)
+Status: CR-007–CR-011 plans are complete; CR-012 G3 plan drafted, fresh approval pending
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, and CR-012 REQ-044–REQ-045
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), and [CR-012](../requirements/changes/CR-012.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -299,3 +299,79 @@ previous G3 approval is not reused.
   not supplied.
 - Full intake-to-release T3 walkthrough evidence is required because the change adds an
   optional lifecycle gate. Synthetic approvals are test fixtures only, never human decisions.
+
+## CR-012 G3 plan — product-specific Copilot instructions
+
+This addendum plans REQ-044 and REQ-045 from approved CR-012, baselined in BL-005, and the
+G2-approved design in [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md). It
+requires a fresh G3 request and human approval; the previous G3 approval is not reused.
+
+### Summary and milestones
+
+- Six tasks, T-091–T-096, across three milestones, M25–M27.
+- Provisional effort: 9.5 person-days across three one-week iterations, excluding approval and
+  review wait time. No fixed dates or cost are assumed.
+- Critical path: T-091 → T-093 → T-094 → T-095 → T-096 (approximately 8 person-days).
+- Product owner/final approver: ScalableParimal. The AI assistant supports implementation,
+  testing, documentation and evidence only after fresh G3 approval. No additional parallel
+  staffing is assumed.
+- Reuse the existing Python test harness, governance CI, tracker and documentation pipeline.
+  This framework/tooling change has no runtime service, so no new scaffold, CI workflow or
+  walking-skeleton deployment is planned.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M25 — Grounded product instructions | REQ-044 | 1 | T-091–T-092 | 3 days | A concise template and workflow guidance create product-owned instructions after G2, cite approved sources, preserve unanswered choices as open questions and protect installer ownership boundaries. |
+| M26 — Freshness validation and regression | REQ-044–REQ-045 | 2 | T-093–T-094 | 4 days | Missing/stale instruction checks warn only, UX-specific checks apply only when enabled and approved, tests cover timing and installer upgrade preservation. |
+| M27 — Documentation and T2 readiness | REQ-044–REQ-045 | 3 | T-095–T-096 | 2.5 days | User documentation and examples are current; a synthetic targeted walkthrough, validation, traceability and final readiness evidence are recorded. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-091 — Create product-specific instruction template with source traceability | doc | REQ-044 | 1.5d | — | M25 |
+| T-092 — Integrate instruction generation and maintenance into SDLC workflows | doc | REQ-044 | 1.5d | T-091 | M25 |
+| T-093 — Add warning-only missing and stale instruction checks | change | REQ-045 | 2d | T-091 | M26 |
+| T-094 — Test instruction warnings and installer upgrade preservation | test | REQ-044, REQ-045 | 2d | T-092, T-093 | M26 |
+| T-095 — Update user documentation and CR-012 examples | doc | REQ-044, REQ-045 | 1d | T-092, T-094 | M27 |
+| T-096 — Run CR-012 T2 walkthrough and final readiness checks | test | REQ-044, REQ-045 | 1.5d | T-094, T-095 | M27 |
+
+### Definition of done
+
+- Product instructions are generated only after G2 and before G3, with each rule grounded in an
+  approved requirement, architecture decision or ADR; unsupported conventions remain questions.
+- Verified build, test and lint commands are included only after a successful run. UX instructions
+  are required only when UX is enabled and approved, and are scoped to UI source paths.
+- Installer tests prove `--force` upgrades do not overwrite or delete project-owned instructions.
+- Missing/stale checks name their source, remain warnings, keep `validate`'s exit code unchanged,
+  and never block task starts, gates or deployments.
+- Existing projects preserve behavior until the applicable G3 state; tests cover missing files,
+  stale files, UX-disabled behavior and UX-enabled behavior.
+- Focused tests, documentation checks, `validate`, T2 walkthrough and hosted CI evidence are
+  recorded. README, user guide and CHANGELOG are updated or justified.
+- No implementation task starts before fresh G3 approval. G4 and deployment remain separate
+  human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-020 | Generated instructions invent unsupported conventions or duplicate too much design text | Medium | High | Product owner + implementer | Require a citation for every rule, cap file length, and turn unsupported choices into open questions. |
+| R-021 | File timestamps or commit history cause stale-check false positives or misses | Medium | Medium | Implementer | Prefer repository commit times, use modification time only as fallback, name the source, and keep the result warning-only. |
+| R-022 | Framework upgrades overwrite or delete product-owned instruction files | Low | High | Implementer | Keep `.github/instructions/` outside the installer manifest and test a forced upgrade with existing product files. |
+| R-023 | Frontend instructions apply outside the approved UI scope or are required when UX is off | Medium | High | Product owner + implementer | Generate them only after UX approval, scope `applyTo` to confirmed UI paths, and test the UX-off path. |
+| R-024 | Unverified build/test commands are copied into generated guidance | Medium | Medium | Implementer | Keep the commands section empty until a successful command is recorded in task evidence. |
+
+### Dependencies and assumptions
+
+- G1 BL-005 and the revised G2/ADR-009 are approved. This addendum requires a fresh G3 request
+  and human approval; the previous G3 approval is not reused.
+- The existing approval-based schedule, one-week iterations, team roles and standard definition of
+  done are reused. Calendar dates, cost and additional capacity are not supplied.
+- Product-specific instructions remain separate from framework-owned `.github/copilot-instructions.md`;
+  framework installation and upgrades do not manage `.github/instructions/`.
+- UX remains optional. A frontend instruction file is generated only when UX is enabled and
+  approved; warning-only validation does not make UX or the instruction files a new gate.
+- The change edits assistant-facing workflows, so the planned verification tier is T2. Evidence
+  includes focused tests, `validate`, hosted CI and a targeted synthetic walkthrough that stops
+  before a gate; fixture decisions are not human approvals.

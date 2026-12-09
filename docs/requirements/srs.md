@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.1 · Source: `requirements/security-testing.md`
+Version: 1.2 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -12,15 +12,15 @@ Version: 1.1 · Source: `requirements/security-testing.md`
 | 0.9 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-008 requirements REQ-036–REQ-037 for risk-based verification tiers and a reusable synthetic sample project. |
 | 1.0 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-009 requirement REQ-038 to require and detect GitHub Project synchronization. |
 | 1.1 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-010/CR-011 requirements REQ-039–REQ-043 for opt-in UX design, prototyping, approval and Anti-AI-Slop practices. |
+| 1.2 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-012 requirements REQ-044–REQ-045 for product-specific Copilot instructions grounded in approved design. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
-CR-007 requirements REQ-029–REQ-035 are baselined in BL-001, and CR-008 requirements
-REQ-036–REQ-037 are baselined in BL-002. This submitted revision includes CR-009 requirement
-CR-007 requirements REQ-029–REQ-035 are baselined in BL-001, CR-008 requirements
-REQ-036–REQ-037 are baselined in BL-002, and CR-009 requirement REQ-038 is baselined in
-BL-003. This submitted revision includes CR-010/CR-011 requirements REQ-039–REQ-043 in
-`change-pending` status; they become baselined only after G1 is approved.
+CR-007 requirements REQ-029–REQ-035 are baselined in BL-001; CR-008 requirements
+REQ-036–REQ-037 are baselined in BL-002; CR-009 requirement REQ-038 is baselined in BL-003;
+and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. This submitted
+revision includes CR-012 requirements REQ-044–REQ-045 in `change-pending` status; they become
+baselined only after G1 is approved.
 
 ## 2. Purpose and business goals
 
@@ -43,6 +43,7 @@ implying that automated scans prove software is secure.
 - [CR-009](changes/CR-009.md)
 - [CR-010](changes/CR-010.md)
 - [CR-011](changes/CR-011.md)
+- [CR-012](changes/CR-012.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -67,6 +68,8 @@ implying that automated scans prove software is secure.
   WSTG guidance. Describe process alignment to NIST SSDF without claiming certification.
 - Optional UX design, prototype and validation workflow for products with a UI; disabled by
   default so projects that do not opt in retain the existing lifecycle.
+- Product-specific Copilot instruction files derived from approved architecture, requirements
+  and (when enabled) UX design, kept separate from framework-owned instructions.
 
 ### Out of scope
 
@@ -154,11 +157,19 @@ implying that automated scans prove software is secure.
 | REQ-042 | Apply Anti-AI-Slop design and design-system rules | must | `docs/requirements/changes/CR-011.md` | Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale. The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens. The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints. When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval. |
 | REQ-043 | Offer optional UX best-practice catalogue | should | `docs/requirements/changes/CR-011.md` | The UX brief offers P1–P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk. The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled. Changing adopted practices after UX approval requires UX gate re-request. |
 
+### 6.7 Product-specific Copilot instructions
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-044 | Generate product-specific Copilot instructions from approved design | should | `docs/requirements/changes/CR-012.md` | After G2 and before G3, draft `.github/instructions/product.instructions.md` from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3. Do not add build, test or lint commands until they have run successfully. When UX is enabled and approved, derive a path-scoped `frontend.instructions.md` from the approved UX specification. Framework installation and upgrades never copy, overwrite or delete project files under `.github/instructions/`. |
+| REQ-045 | Warn when product Copilot instructions are missing or stale | should | `docs/requirements/changes/CR-012.md` | `validate` warns when `product.instructions.md` is missing after G3 is approved, or older than the newest ADR or architecture document; before G3 it does not warn for absence. Warnings identify the newer source, do not change the exit code, and do not block task starts, gates or deployments. When UX is enabled and approved, the corresponding check applies to `frontend.instructions.md` relative to `ux-spec.md`. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
 and CR-011 requirements REQ-039 to REQ-043 are included in this submitted revision and remain
-`change-pending` until G1 approval.
+baselined in BL-004. The CR-012 requirements REQ-044 to REQ-045 are included in this submitted
+revision and remain `change-pending` until G1 approval.
 
 ### Retired requirement
 
