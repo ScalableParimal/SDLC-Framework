@@ -12,7 +12,7 @@ without changing gate or approval rules.
 | `python sdlc/tools/sdlc.py validate` | Exit 0; existing D-001/D-002 legacy warnings and the expected missing product-instructions warning. |
 | `git diff --check` | Exit 0. |
 | Synthetic T2 walkthrough | Passed; details below. Temporary sample projects were cleaned up. |
-| Hosted governance CI | Pending. Current changes are uncommitted, so no hosted run covers this reviewed worktree. Run CI on the final reviewed commit before G4. |
+| Hosted governance CI | Passed: [SDLC governance run 48258852935](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48258852935) completed successfully on commit `ae8a09a551f5de6daa9b84abdd3076821555bebf`; tracker self-test, validation, and traceability summary passed. |
 
 ## T2 targeted walkthrough
 
@@ -54,8 +54,7 @@ The [test plan](test-plan.md) maps REQ-044 and REQ-045 to the focused installer 
 `validate`, and this walkthrough. The [traceability matrix](../pm/traceability.md) is the
 authoritative task-status view.
 
-## Exit criteria - local verification complete; hosted CI pending
+## Exit criteria - local and hosted verification complete
 
-Automated tests, validation, the T2 walkthrough, and diff checks passed locally. Hosted governance
-CI remains required on the final reviewed commit; this report is evidence only and is not G4
-approval or deployment authorization.
+Automated tests, validation, the T2 walkthrough, diff checks, and hosted governance CI passed.
+This report is evidence only and is not G4 approval or deployment authorization.

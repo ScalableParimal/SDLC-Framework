@@ -2123,7 +2123,7 @@
     "id": "T-096",
     "title": "Run CR-012 T2 walkthrough and final readiness checks",
     "type": "test",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-044",
       "REQ-045"
@@ -2135,11 +2135,12 @@
     "milestone": "M27",
     "estimate": "1.5d",
     "evidence": [
-      "python -m unittest discover -s sdlc/tools: 186 passed, 0 failures, 0 skipped; python sdlc/tools/sdlc.py validate: exit 0 with expected legacy and missing-instructions warnings; synthetic CR-012 T2 walkthrough: PASS (post-G2 draft stopped at pending G3; implementation missing/stale warnings; verified command recorded with T-001 evidence; --force preserved product instructions); git diff --check: clean; test plan and CR-012 report updated; hosted governance CI pending on final reviewed commit"
+      "python -m unittest discover -s sdlc/tools: 186 passed, 0 failures, 0 skipped; python sdlc/tools/sdlc.py validate: exit 0 with expected legacy and missing-instructions warnings; synthetic CR-012 T2 walkthrough: PASS (post-G2 draft stopped at pending G3; implementation missing/stale warnings; verified command recorded with T-001 evidence; --force preserved product instructions); git diff --check: clean; test plan and CR-012 report updated; hosted governance CI pending on final reviewed commit",
+      "2026-12-09: hosted SDLC governance CI run 48258852935 succeeded on commit ae8a09a551f5de6daa9b84abdd3076821555bebf; tracker self-test, validate, and traceability summary passed. This supersedes the pending-CI note above."
     ],
     "notes": [],
     "created_at": "2026-12-08T15:31:52+00:00",
-    "updated_at": "2026-12-09T07:39:22+00:00",
+    "updated_at": "2026-12-09T08:17:24+00:00",
     "issue": 161
   }
 ]

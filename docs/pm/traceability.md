@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-09T07:42:22+00:00 by `sdlc trace`.
+Generated 2026-12-09T08:17:24+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -45,8 +45,8 @@ Generated 2026-12-09T07:42:22+00:00 by `sdlc trace`.
 | REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
 | REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done) | T-090 (done) | yes |
 | REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (done) | yes |
-| REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done) | T-094 (done), T-096 (review) | no |
-| REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done) | T-094 (done), T-096 (review) | no |
+| REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
 
 ## Deployment baseline traceability
 
