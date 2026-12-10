@@ -3,35 +3,36 @@
 Date: 2026-12-10. Scope: REQ-049–REQ-052, BL-007 and tasks T-106–T-115.
 Reviewer: AI evidence preparation; owner decision pending.
 
-The candidate changes are uncommitted at `199180493fbaa2a7ea16fb298b48a27f7c95efca`.
-The current release version is not confirmed. v1.7.0 was already published and is not the
-CR-014 release.
+The implementation candidate is commit `16ab10df87bcb00a4d2b54cf363a32537bf497a4`,
+pushed to `release/R1.0-candidate`. The owner selected v1.8.0 for CR-014. v1.7.0 was already
+published and is not the CR-014 release.
 
 ## Verification tier evidence
 
 | CR | Required tier | Rationale | Evidence reviewed | Owner risk acceptance (if any) |
 |---|---|---|---|---|
-| CR-014 | T3 | Gate reuse and approval semantics change for brownfield workflows. | [Test report](../test/test-report-CR-014.md): 216 local tests, synthetic T3 flow, validation and traceability; hosted CI on the CR-014 candidate is outstanding. | None; no tier reduction. |
+| CR-014 | T3 | Gate reuse and approval semantics change for brownfield workflows. | [Test report](../test/test-report-CR-014.md): 216 local tests, synthetic T3 flow, validation, traceability, and hosted run 48539098810 passed on the exact implementation commit. | None; no tier reduction. |
 
 ## Findings
 
 | # | Severity | Location | Finding | Suggested fix | Status |
 |---|---|---|---|---|---|
-| 1 | High | Candidate commit / hosted governance CI | No hosted governance run verifies the uncommitted CR-014 changes. The latest successful run, 48493085053, is on the already-published v1.7.0 commit, not this candidate. | After owner authorization, commit and publish the reviewed candidate; verify hosted CI succeeds on that exact commit SHA. | Open |
-| 2 | Medium | Release metadata and changelog | v1.7.0 is published; CR-014 remains under Unreleased and no next release version, notes, or deployment/rollback plan has been confirmed. | Owner to confirm a release version (recommended: v1.8.0); then prepare and review the corresponding release notes and plan. | Open |
+| 1 | High | Candidate commit / hosted governance CI | Hosted governance CI initially had not run on the CR-014 candidate. | Run CI on the pushed candidate and verify its `headSha` matches the reviewed implementation commit. | Closed — run 48539098810 succeeded on `16ab10df87bcb00a4d2b54cf363a32537bf497a4`. |
+| 2 | Medium | Release metadata and changelog | v1.7.0 is published; CR-014 needs a versioned candidate section and release artifacts. | Owner selected v1.8.0; prepare the matching release notes and deployment/rollback plan. | Closed — v1.8.0 candidate notes and plan drafted. |
+| 3 | High | Candidate commit / hosted governance CI | The v1.8.0 release artifacts and final readiness evidence were drafted after run 48539098810; they are not included in the CI-verified commit. | After owner authorization, commit and push the complete release bundle, then run governance CI and verify the exact `headSha`. | Open |
 
 This readiness pass did not repeat task-level code reviews or constitute a source-level security
-certification. No new code finding was evident from the release evidence; the open High finding
-above is an evidence blocker. The tracker CLI does not expose a bug-list command, so the
-completeness of any external defect backlog was not independently verified.
+certification. No Critical/High code finding was evident from the release evidence. The tracker
+CLI does not expose a bug-list command, so the completeness of any external defect backlog was
+not independently verified.
 
 ## Release checklist
 
 - [x] All CR-014 must requirements have local mapped tests and appear covered in traceability.
-- [ ] Test exit criteria met: hosted governance CI on the reviewed candidate is outstanding.
-- [ ] No open Critical/High defects or findings; the hosted-CI evidence blocker remains open.
-- [ ] Docs and CR-014 changelog entries are present; the next release version is not assigned.
-- [ ] Deployment and rollback plan for the CR-014 release is not yet prepared.
+- [x] Test exit criteria met for the implementation candidate; the final release bundle still needs hosted CI.
+- [ ] No open Critical/High finding; the final-bundle CI evidence blocker remains open.
+- [x] README and v1.8.0 changelog candidate section are present.
+- [x] Deployment and rollback plan for the CR-014 release is drafted.
 - [x] GitHub Project dry run is clean: 0 created, updated, closed, reopened or linked items; 193 unchanged.
 
 The existing G4 approval predates CR-014 and applies to the earlier v1.7.0 release only. It
@@ -39,9 +40,8 @@ cannot be reused. No fresh G4 request or deployment request has been made.
 
 ## Recommendation: **No-go**
 
-Local verification is positive, but the approved T3 evidence is incomplete without hosted CI
-on the reviewed CR-014 commit. The release version and release/deployment artifacts also need
-owner confirmation and preparation. Recommended next steps: confirm the candidate version
-(v1.8.0 is suggested), authorize commit/publish so CI can run on the exact candidate, then
-complete a fresh review before asking whether to request G4. This review does not itself
-request or approve G4 and does not authorize deployment.
+Local verification, the T3 walkthrough, and hosted CI on the implementation commit are complete.
+However, the final v1.8.0 release-artifact bundle is not in the CI-verified commit. Release
+readiness remains No-go until the owner authorizes publishing that bundle and hosted governance
+CI passes on its exact commit. The existing G4 approval predates CR-014 and is not reused. This
+review does not request or approve G4 and does not authorize deployment.

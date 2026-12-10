@@ -4,6 +4,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+## 1.8.0 - Candidate (not released)
+
 - Add read-only `cr impact` gate recommendations based on approved evidence and assessed
   risks. Unknown or affected gates are listed for re-review (CR-014, REQ-049).
 - Require the revised SRS for incremental brownfield G1 snapshots (CR-014, REQ-050).
