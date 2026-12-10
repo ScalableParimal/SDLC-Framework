@@ -18,3 +18,9 @@
 ## Requirement ? test mapping
 | REQ | Test cases | Level | Automated? |
 |---|---|---|---|
+
+## Existing product suites
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Covered cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+
+Unmapped requirements or tasks:

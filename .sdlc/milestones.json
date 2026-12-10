@@ -173,5 +173,26 @@
     "due_date": null,
     "created_at": "2026-12-09T11:45:08+00:00",
     "issue": 176
+  },
+  {
+    "id": "M31",
+    "title": "Change impact and incremental requirements",
+    "due_date": null,
+    "created_at": "2026-12-10T09:58:22+00:00",
+    "issue": 181
+  },
+  {
+    "id": "M32",
+    "title": "Configured verification and authorization",
+    "due_date": null,
+    "created_at": "2026-12-10T09:58:22+00:00",
+    "issue": 182
+  },
+  {
+    "id": "M33",
+    "title": "Integration, documentation, and release readiness",
+    "due_date": null,
+    "created_at": "2026-12-10T09:58:23+00:00",
+    "issue": 183
   }
 ]

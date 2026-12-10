@@ -21,6 +21,9 @@ Use this workflow for new features, or for changes to requirements that are alre
 
    Start with `cr impact CR-xxx`. Treat reference matches as candidates, check for indirect
    impacts, and present options, effort, and risks in the CR.
+   Classify by what is affected, not by diff size. Record unresolved impact in the open
+   questions and treat it as affected until resolved. Include applicable existing test
+   suites and their proposed requirement/task mappings in the impact assessment.
 3. **Decision.** Pause before edits. In their terminal, the stakeholder runs
    `python sdlc/tools/sdlc.py cr approve CR-xxx --by "<name>"` or
    `python sdlc/tools/sdlc.py cr reject CR-xxx --by "<name>" --note "<why>"`.
@@ -28,6 +31,12 @@ Use this workflow for new features, or for changes to requirements that are alre
    when applying changes. Read the decision and approver from the tracker. The owner reviews
    the proposed verification tier and any risk acceptance as part of the CR decision.
 4. **Update the baseline:**
+   - For brownfield projects, after the CR is approved and before writing implementation
+     code, use `cr impact CR-xxx --rationale "<artifact and risk assessment>"` with
+     `--gate-impact G1|G2|G3 unchanged|affected|unknown` once for each assessed gate.
+     Preserve the rationale and report in the delivery evidence, not in the signed CR.
+     A reuse recommendation is not an approval; recheck affected artifacts and risks
+     after the requirements, design and planning updates.
    - Use `req add --id REQ-xxx --cr CR-xxx` or `req update REQ-xxx --cr CR-xxx` with the
      actual changes, then update the SRS. Use `--status removed` for retirement and
      `--replace-acceptance` to replace acceptance criteria. Use `--area "<area>"` to set or
@@ -48,9 +57,11 @@ Use this workflow for new features, or for changes to requirements that are alre
      `issues sync --dry-run` after tracker changes and show the full preview. Run `issues sync`
      only after explicit user confirmation. If declined, record the sync as pending. Reconcile
      the approved G1 status change the same way after the gate is approved.
-5. **Re-approve.** Request G1 again with the revised SRS and related evidence. The tracker
+5. **Re-approve.** If requirements changed, request G1 again with the revised SRS and related evidence. The tracker
    includes the registers and fully applied CR documents. Partially applied CRs prevent
-   re-baselining. Linked tasks pause until the CR is baselined. After G1, re-request any affected
-   G2/G3 gates in order and create or adjust the new plan. The human approves each gate.
+   re-baselining. Linked tasks pause until the CR is baselined. Re-request affected
+   G1/G2/G3 gates in order, updating only affected artifacts and waiting for each required
+   human approval. Leave unaffected approvals unchanged only when reviewed hashes and
+   relevant risks match. Keep G4 and deployment decisions separate and human-only.
 6. Continue with [implement.md](implement.md) for the new tasks. Re-run [test.md](test.md) and
    [review.md](review.md) before the next release.

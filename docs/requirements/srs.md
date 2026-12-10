@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.2 · Source: `requirements/security-testing.md`
+Version: 1.4 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -14,21 +14,25 @@ Version: 1.2 · Source: `requirements/security-testing.md`
 | 1.1 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-010/CR-011 requirements REQ-039–REQ-043 for opt-in UX design, prototyping, approval and Anti-AI-Slop practices. |
 | 1.2 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-012 requirements REQ-044–REQ-045 for product-specific Copilot instructions grounded in approved design. |
 | 1.3 | Submitted for G1 review | 2026-12-09 | ScalableParimal | Adds CR-013 requirements REQ-046–REQ-048 for adopting existing product repositories, grounded codebase discovery and merge-safe installation. |
+| 1.4 | Submitted for G1 review | 2026-12-10 | ScalableParimal | Adds CR-014 requirements REQ-049–REQ-052 for impact-based brownfield changes, incremental requirements, existing-test evidence and configured verification commands. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
 CR-007 requirements REQ-029–REQ-035 are baselined in BL-001; CR-008 requirements
 REQ-036–REQ-037 are baselined in BL-002; CR-009 requirement REQ-038 is baselined in BL-003;
-and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. This submitted
-revision includes CR-012 requirements REQ-044–REQ-045 and CR-013 requirements REQ-046–REQ-048
-in `change-pending` status; they become baselined only after G1 is approved.
+and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. CR-012 requirements
+REQ-044–REQ-045 are baselined in BL-005, and CR-013 requirements REQ-046–REQ-048 are baselined
+in BL-006. This submitted revision includes CR-014 requirements REQ-049–REQ-052 in
+`change-pending` status; they become baselined only after G1 is approved.
 
 ## 2. Purpose and business goals
 
 Add reusable, interactive SDLC capabilities to help development teams find, triage, and report
 software security risks, and optionally derive and validate user interfaces from approved
 requirements before implementation. The framework must provide useful automation without
-implying that automated scans prove software is secure.
+implying that automated scans prove software is secure. For existing products, it also supports
+proportionate change and defect workflows, incremental requirement baselines, and evidence from
+owner-authorized existing verification commands.
 
 ## 3. References
 
@@ -46,6 +50,7 @@ implying that automated scans prove software is secure.
 - [CR-011](changes/CR-011.md)
 - [CR-012](changes/CR-012.md)
 - [CR-013](changes/CR-013.md)
+- [CR-014](changes/CR-014.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -74,6 +79,8 @@ implying that automated scans prove software is secure.
   and (when enabled) UX design, kept separate from framework-owned instructions.
 - Safe adoption of the framework on existing product repositories, including evidence-based
   discovery and approved recording of the existing-code baseline without modifying product files.
+- Impact-based change and defect workflows for adopted products, incremental requirement
+  baselines, mapping of existing tests to requirements, and owner-configured verification commands.
 
 ### Out of scope
 
@@ -176,13 +183,22 @@ implying that automated scans prove software is secure.
 | REQ-047 | Discover the existing codebase and draft grounded instructions | must | `docs/requirements/changes/CR-013.md` | `current-state.md` records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions. Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit. `product.instructions.md` is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1. Discovery does not change product files. |
 | REQ-048 | Install safely into repositories with existing instruction files and folders | must | `docs/requirements/changes/CR-013.md` | When `AGENTS.md` or `.github/copilot-instructions.md` exists, the installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent. Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, `trace` and `validate`, and default to `docs/` and `requirements/`. `install.py --adopt --dry-run` reports added, merged, skipped files and collisions without writing. Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting. |
 
+### 6.9 Brownfield change workflows and verification
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-049 | Right-size brownfield change and fix workflows | must | `docs/requirements/changes/CR-014.md` | Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort and risks; record unresolved impacts as open questions. Classify scope from affected requirements, architecture/design, operational impact and risk rather than diff size, and record the rationale. Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history. G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them. |
+| REQ-050 | Evolve brownfield requirements incrementally | must | `docs/requirements/changes/CR-014.md` | After the first G1, requirement edits require an approved change request that explicitly covers each edited requirement; edits without that authorization are rejected. A change updates only affected requirement records and their corresponding SRS entries; it does not require rewriting unaffected requirements or product source documents. Record field-level revisions against the authorizing CR; mark changed requirements pending until G1 approval, then capture the submitted SRS and register in a new immutable baseline and mark included requirements baselined. Request G1 again after requirement changes, and keep linked work paused until the changed requirements are baselined. |
+| REQ-051 | Use existing product tests as change evidence | must | `docs/requirements/changes/CR-014.md` | During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files. Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization. Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed. Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly. |
+| REQ-052 | Configure product-specific verification commands | must | `docs/requirements/changes/CR-014.md` | Allow owners to define named, structured entries for applicable build, test and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them. Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command. Record the selected command, execution context and result, and distinguish configured or proposed commands from commands successfully run in the current session. Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
-and CR-011 requirements REQ-039 to REQ-043 are included in this submitted revision and remain
-baselined in BL-004. The CR-012 requirements REQ-044 to REQ-045 are included in this submitted
-revision and remain `change-pending` until G1 approval. The CR-013 requirements REQ-046 to
-REQ-048 are included in this submitted revision and remain `change-pending` until G1 approval.
+and CR-011 requirements REQ-039 to REQ-043 are baselined in BL-004. The CR-012 requirements
+REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to REQ-048 are
+baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are included in this submitted
+revision and remain `change-pending` until G1 approval.
 
 ### Retired requirement
 
@@ -256,7 +272,10 @@ questions.
   lifecycle change and readiness points, and to identify unsynced tracker items.
 - [CR-013](changes/CR-013.md) adds REQ-046 to REQ-048 for brownfield adoption, codebase discovery
   grounded in repository evidence, and merge-safe installation with configurable documentation
-  paths. These requirements remain `change-pending` until G1 approval.
+  paths; these requirements are baselined in BL-006.
+- [CR-014](changes/CR-014.md) adds REQ-049 to REQ-052 for impact-based brownfield changes,
+  incremental requirement baselines, existing-test evidence, and named verification commands.
+  These requirements remain `change-pending` until G1 approval.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).

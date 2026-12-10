@@ -1592,5 +1592,285 @@
       }
     ],
     "issue": 164
+  },
+  {
+    "id": "REQ-049",
+    "title": "Right-size brownfield change and fix workflows",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-014.md",
+    "acceptance": [
+      "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+      "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+      "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+      "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them."
+    ],
+    "created_at": "2026-12-10T09:11:49+00:00",
+    "rationale": "Enable proportionate, auditable changes and fixes in adopted products without bypassing reviews for affected requirements, design, plans, or releases.",
+    "verification": "demonstration",
+    "area": "Brownfield lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-014",
+        "at": "2026-12-10T09:11:49+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Enable proportionate, auditable changes and fixes in adopted products without bypassing reviews for affected requirements, design, plans, or releases."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-014.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Right-size brownfield change and fix workflows"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "demonstration"
+          }
+        }
+      }
+    ],
+    "issue": 177
+  },
+  {
+    "id": "REQ-050",
+    "title": "Evolve brownfield requirements incrementally",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-014.md",
+    "acceptance": [
+      "After the first G1, requirement edits require an approved change request that explicitly covers each edited requirement; edits without that authorization are rejected.",
+      "A change updates only affected requirement records and their corresponding SRS entries; it does not require rewriting unaffected requirements or product source documents.",
+      "Record field-level revisions against the authorizing CR; mark changed requirements pending until G1 approval, then capture the submitted SRS and register in a new immutable baseline and mark included requirements baselined.",
+      "Request G1 again after requirement changes, and keep linked work paused until the changed requirements are baselined."
+    ],
+    "created_at": "2026-12-10T09:11:49+00:00",
+    "rationale": "Maintain traceable approved requirements for existing products without requiring a complete SRS rewrite for every change.",
+    "verification": "test",
+    "area": "Brownfield lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-014",
+        "at": "2026-12-10T09:11:49+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "After the first G1, requirement edits require an approved change request that explicitly covers each edited requirement; edits without that authorization are rejected.",
+              "A change updates only affected requirement records and their corresponding SRS entries; it does not require rewriting unaffected requirements or product source documents.",
+              "Record field-level revisions against the authorizing CR; mark changed requirements pending until G1 approval, then capture the submitted SRS and register in a new immutable baseline and mark included requirements baselined.",
+              "Request G1 again after requirement changes, and keep linked work paused until the changed requirements are baselined."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Maintain traceable approved requirements for existing products without requiring a complete SRS rewrite for every change."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-014.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Evolve brownfield requirements incrementally"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 178
+  },
+  {
+    "id": "REQ-051",
+    "title": "Use existing product tests as change evidence",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-014.md",
+    "acceptance": [
+      "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+      "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+      "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+      "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly."
+    ],
+    "created_at": "2026-12-10T09:11:49+00:00",
+    "rationale": "Allow adopted products to reuse their existing verification suites while preserving requirement traceability and honest evidence.",
+    "verification": "test",
+    "area": "Brownfield lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-014",
+        "at": "2026-12-10T09:11:49+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Allow adopted products to reuse their existing verification suites while preserving requirement traceability and honest evidence."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-014.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Use existing product tests as change evidence"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 179
+  },
+  {
+    "id": "REQ-052",
+    "title": "Configure product-specific verification commands",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-014.md",
+    "acceptance": [
+      "Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.",
+      "Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command.",
+      "Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.",
+      "Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent."
+    ],
+    "created_at": "2026-12-10T09:11:49+00:00",
+    "rationale": "Let project owners define applicable verification commands for adopted products and use them consistently in plans and evidence reports.",
+    "verification": "test",
+    "area": "Brownfield lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-014",
+        "at": "2026-12-10T09:11:49+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.",
+              "Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command.",
+              "Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.",
+              "Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Let project owners define applicable verification commands for adopted products and use them consistently in plans and evidence reports."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-014.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Configure product-specific verification commands"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 180
   }
 ]

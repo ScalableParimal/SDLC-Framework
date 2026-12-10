@@ -153,3 +153,50 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-046 | `test_req_046_*` in `test_sdlc.py` and `test_install.py`; `test_req_046_047_048_brownfield_t3_adopt_to_release` | CLI integration, installation, T3 walkthrough | Yes; test-harness decisions only |
 | REQ-047 | `test_req_046_047_048_brownfield_t3_adopt_to_release`; inspect the current-state and adoption workflows | CLI integration, documentation, T3 walkthrough | Yes; test-harness decisions only |
 | REQ-048 | `test_req_048_*` in `test_sdlc.py` and `test_install.py`; `test_req_046_047_048_brownfield_t3_adopt_to_release` | CLI integration, installation, T3 walkthrough | Yes; test-harness decisions only |
+| REQ-049 | `test_req_049_assessment_*`; `test_req_049_req_050_gate_reuse_rejects_tampered_baseline_snapshot`; synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
+| REQ-050 | `test_req_050_incremental_brownfield_baseline_requires_and_preserves_revised_srs`; existing post-G1 authorization/revision tests; synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
+| REQ-051 | `test_req_051_authorization_is_exact_session_local_and_fresh_for_effects`; runner consent, evidence and timeout tests; synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
+| REQ-052 | `test_req_052_registry_*`, runner platform/timeout tests and synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
+
+## CR-014 test scope and existing-suite mapping (T3)
+
+CR-014 covers REQ-049–REQ-052. T3 is required because the change affects gate reuse and
+approval semantics. Automated tests use temporary tracker roots and synthetic product
+fixtures; simulated approvals are test data, not real project decisions. The full T3
+change-to-release test covers approved-change impact, G1 re-baselining, existing-suite
+discovery, explicitly configured command execution, task evidence and the human G4 boundary.
+
+### Test levels, environment, and data
+
+- Unit and CLI integration: focused `test_sdlc.py` cases exercise impact assessment,
+  requirement revision and baseline integrity, registry validation, consent, and runner
+  outcomes in disposable tracker roots.
+- End-to-end: `test_req_049_050_051_052_synthetic_change_to_release` drives a synthetic
+  product through change approval, G1, test registration and execution, task evidence,
+  G4 enforcement and validation.
+- Non-functional: runner tests check shell-free execution, repository-contained working
+  directories, timeouts, redacted result evidence, and refusal to launch Windows batch files.
+  Accessibility and performance testing are not applicable to this CLI change.
+- Environment: Windows; standard-library `unittest`; Python version is recorded in the
+  test report. Fixtures are generated under temporary directories and contain no product
+  or customer data.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Covered cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-049–REQ-052 | T-106–T-108, T-110–T-113, T-115 | Impact and snapshot integrity; incremental G1; registry validation; authorization; shell-free runner outcomes; synthetic T3 flow. No live product repository or deployment. | `python -m unittest discover -s sdlc/tools`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-049–REQ-052 | T-113–T-115 | Workflow, template, README and instruction guidance. | Included in full unittest discovery; Windows |
+
+Unmapped requirements or tasks: none for CR-014. No real product command was configured or
+run in the repository; the runner was exercised only with isolated test commands. The
+synthetic product fixture has one test and is not evidence of compatibility with an external
+adopted product.
+
+## CR-014 entry and exit criteria
+
+- Entry: approved G1 BL-007, G2, G3, and all implementation tasks complete.
+- Exit: all four must requirements have passing mapped tests; the synthetic T3 walkthrough
+  passes; no open Critical/High defects remain; `validate` exits 0; docs and changelog are
+  current; and hosted governance CI passes on the reviewed commit.
+- The existing owner-approved criteria apply: 100% of active must requirements mapped, no
+  separate numeric code-coverage threshold, and all failures/skips/unrun evidence reported.
+- Local fixture results do not replace hosted CI or human G4 approval.

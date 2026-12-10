@@ -17,6 +17,10 @@
    failure as evidence. If it cannot be reproduced, say so and ask for more information. Do not guess-fix.
 3. **Root cause.** Explain the cause and where it lives. Propose the fix and its blast radius.
    Wait for an OK if the fix spans more than one component, or for any critical or high bug in production.
+   For a brownfield fix, record affected requirements, design/ADRs, plan/tasks, existing
+   tests, environments, effort and risks. If approved artifacts or risks change or their
+   impact is uncertain, follow [change.md](change.md) before coding. Reuse only approvals
+   whose reviewed hashes and relevant risks remain unchanged; size alone does not justify reuse.
 4. **Fix.** Make the change. Run the new test, the related suite, and the linter, and quote the results.
    If the root cause or an associated approved CR/ADR changes a stack or coding convention, update
    `.github/instructions/product.instructions.md` from that approved decision. Update

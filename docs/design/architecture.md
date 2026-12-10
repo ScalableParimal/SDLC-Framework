@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.4 · Status: Approved through CR-008; CR-009 update proposed (G2 re-approval pending) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007
+Version: 0.5 · Status: CR-014 G2 re-approval pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011
 
 ## 1. Overview and architectural style
 
@@ -847,3 +847,128 @@ remains unchanged.
 - Main risks are undocumented conventions and existing instruction-file conflicts. Cited
   findings, owner review, fail-closed marker handling and a complete dry-run report reduce these
   risks without claiming discovery is complete.
+
+## 19. CR-014: Impact-based changes and verification commands
+
+This additive design supports REQ-049 to REQ-052. It preserves human gate authority and the
+existing lifecycle; it does not add Phase 3 integrations. The decisions are proposed for G2
+re-approval and recorded in [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md).
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Owner] -->|approved CR| impact[Impact and risk assessment]
+  impact --> classify[Classify changed requirements, design, plan and risk]
+  classify --> reuse[Verify unchanged gate artifacts and risks]
+  reuse --> gates[Re-request affected gates in G1 to G2 to G3 order]
+  gates --> plan[Approved delivery plan and tasks]
+  plan --> tests[Mapped existing tests and configured commands]
+  tests --> g4[Human G4 release review]
+  g4 --> deploy[Human approval per deployment]
+```
+
+The workflow begins with an approved CR and records affected requirements, design/ADRs,
+tasks/tests, environments, effort and risks. An unknown impact is treated as affected, not
+silently assumed unchanged. Requirement edits use the approved CR, update only affected
+requirements, and return through G1 for an immutable baseline. Planning changes wait until G1
+and affected G2 approvals are complete. Existing product test suites remain in place and are
+mapped to the requirements and tasks they verify.
+
+### Gate-reuse decision rules
+
+| Gate | Re-request when | Reuse only when |
+|---|---|---|
+| G1 | Requirements, acceptance criteria, SRS or requirement-register state changes | Reviewed G1 artifacts and requirement risk remain unchanged |
+| G2 | Architecture, ADRs, interfaces, security assumptions, or command execution/configuration design changes | Reviewed architecture and ADR artifacts and relevant risks remain unchanged |
+| G3 | Approved plan, task scope, dependencies, milestones, estimates, or schedule evidence changes | Reviewed planning artifacts and delivery risks remain unchanged |
+
+For each gate, verify the approved artifact hashes and assess relevant risk before reuse. If
+evidence or impact is uncertain, re-request that gate. Re-request affected gates in G1, G2, G3
+order; do not revoke or rewrite an unaffected approval. G4 release readiness and per-deployment
+approval remain explicit human decisions for each release/deployment. A proportionate workflow
+never skips them.
+
+### Existing-test mapping
+
+The change/fix workflow inventories existing test suites and maps them to requirement IDs and
+tasks. It leaves product test files in their existing locations. Test evidence records the exact
+selected command and execution result, including failures and skips; unrun or unsupported suites
+remain proposed or not verified. A test result supports only the requirements mapped to that
+suite, and incomplete coverage is reported explicitly.
+
+### Verification-command registry and interface
+
+Owners configure commands in `.sdlc/verification-commands.json` through the SDLC CLI; assistants
+do not edit the registry JSON directly. The versioned registry contains named build, test, or
+lint commands, per-platform argument arrays, a repository-relative working directory, timeout,
+environment-variable names, and declared side effects. A representative entry is:
+
+```json
+{
+  "version": 1,
+  "commands": [
+    {
+      "name": "unit-tests",
+      "kind": "test",
+      "cwd": ".",
+      "timeout_seconds": 600,
+      "platforms": {
+        "windows": {"argv": ["python", "-m", "unittest", "discover", "-s", "tests"]},
+        "linux": {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests"]}
+      },
+      "environment": [],
+      "effects": []
+    }
+  ]
+}
+```
+
+The CLI provides command add/list/remove and explicit `verify run <name>` behavior. Entries
+require a unique name, a non-empty argument array for each supported platform, a repository-
+contained working directory, a timeout from 1 to 3600 seconds, and an `effects` array using
+`repository-write`, `external-write`, `network`, `credentials`, or `unknown`. An empty effects
+array declares no known side effects; missing or uncertain effects are treated as `unknown`.
+The CLI supplies a 600-second timeout when adding an entry without an explicit value. There is
+no shell interpretation or fallback to another platform's arguments. Configuration validation
+reports malformed entries as errors before selection or execution.
+
+### Authorization, evidence and security
+
+Running a command is always initiated by an explicit user request; configuration or a previous
+authorization never triggers automatic execution. First-run authorization is bound to a
+fingerprint of the entry's argv, platform, working directory, timeout, environment-variable names
+and effects, plus the repository, for the current session; a changed entry or a new session
+requires authorization again. Commands declared as writing data, using a network, or requiring
+credentials—and commands with unknown effects—require fresh scope authorization for each run.
+
+The runner invokes the selected argument array without a shell, from a validated repository-
+relative working directory, and enforces the configured timeout. Environment configuration stores
+variable names only, never their values. Evidence records the command/configuration fingerprint,
+working directory, platform, duration, exit code and a concise redacted result. Raw stdout/stderr
+and secret values are not retained by default. Exit code zero is required for a passed result;
+timeouts, failures, skips and unrun commands remain distinct outcomes.
+
+### Components and requirements
+
+| Component | Responsibility | Data / interface | Requirements |
+|---|---|---|---|
+| Impact and gate evaluator | Classify scope by requirement/design/plan and risk; verify hashes before reuse; route affected gates in order | `/sdlc-change`, `/sdlc-fix`, tracker gate and CR history | REQ-049 |
+| Incremental baseline workflow | Apply approved requirement edits and create a new G1 snapshot without rewriting unaffected SRS content | `req add/update --cr`, SRS, `.sdlc/requirements.json`, `baseline` | REQ-050 |
+| Existing-test mapper | Connect discovered suites and results to requirements/tasks without moving product files | Change/fix and test workflows, test reports | REQ-051 |
+| Verification-command registry | Validate and manage named structured commands through the CLI | `.sdlc/verification-commands.json` | REQ-052 |
+| Authorized command runner | Require session-bound first-run consent and fresh scope consent for side-effectful/unknown commands; run without a shell and record redacted evidence | `verify run`, test/task evidence | REQ-051, REQ-052 |
+
+### Verification strategy and design risks
+
+T3 applies because gate reuse changes approval semantics. Tests cover impact-to-gate routing,
+artifact-hash reuse and invalidation, incremental baselines, command schema validation,
+repository-contained working directories, platform selection, timeout and authorization
+boundaries, redacted evidence, and no-shell execution. A synthetic intake-to-release walkthrough
+must exercise small and larger change paths, existing-test mapping, command execution and human
+gates. Synthetic decisions remain test data and cannot approve a real project.
+
+The main risk is misclassification of a change or an undeclared command side effect. Unknown
+impact escalates to a gate re-request; unknown command effects require fresh per-run scope
+authorization. Configuration validation, explicit consent, bounded timeouts and evidence that
+distinguishes proposed from executed commands mitigate these risks.

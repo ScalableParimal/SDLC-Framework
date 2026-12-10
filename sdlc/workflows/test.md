@@ -12,7 +12,12 @@
    - environments and test data
    - entry and exit criteria
    - a mapping of each REQ ID to test cases
+   - for changes and fixes, applicable existing suites, their repository paths, proposed
+     commands, and the exact requirement and tracker task IDs each suite can verify
 
+   Use repository evidence and `cr impact` candidate tests where applicable. Confirm
+   coverage from test cases, not file-name or reference matches alone. Leave product test
+   files in place and record unmapped requirements or tasks as gaps.
    Confirm the exit criteria with the user. The default is that all *must* acceptance tests pass,
    there are no open critical or high defects, and coverage is at least the agreed threshold.
 3. **Gap analysis.** Find every requirement without a test (`trace`). Propose test tasks
@@ -20,11 +25,17 @@
    If sync is configured or issue mappings exist, preview these tracker changes with
    `issues sync --dry-run`, show the full plan, and run `issues sync` only after explicit user
    confirmation. If declined, record the sync as pending.
-4. **Execute.** Run the full automated suite and any agreed non-functional checks. For manual
-   tests, give the user step-by-step scripts and record their results.
+4. **Execute.** For product commands, present the exact arguments, directory, platform,
+   and effects. Run only at the owner's explicit request and with the applicable current
+   session authorization. For a configured command, use `verify run <name>` in the
+   owner's terminal; the CLI shows the configuration before prompting. Never run a
+   discovered command automatically. For manual tests, give the user step-by-step
+   scripts and record their results.
 5. **Report.** Write `docs/test/test-report-<version>.md` from
    [`templates/test-report.md`](../templates/test-report.md). Use real counts and list every failure,
-   skip, and defect. For each failure, ask whether to open a defect through [fix.md](fix.md).
+   skip, and defect. Report unrun and unsupported suites separately; do not claim they
+   passed. Credit results only to mapped cases and record partial coverage when cases
+   fail or are skipped. For each failure, ask whether to open a defect through [fix.md](fix.md).
 6. Update the evidence on test tasks. Regenerate `docs/pm/traceability.md`. After tracker
    changes, run `issues sync --dry-run` and show the preview; run `issues sync` only after
    explicit user confirmation. If declined, record the sync as pending.

@@ -2365,5 +2365,274 @@
     "created_at": "2026-12-09T11:37:18+00:00",
     "updated_at": "2026-12-10T06:24:16+00:00",
     "issue": 175
+  },
+  {
+    "id": "T-106",
+    "title": "Implement change impact assessment and affected-gate reuse",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-049"
+    ],
+    "depends_on": [],
+    "milestone": "M31",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 100 passed including REQ-049; python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; git diff --check: clean; sdlc validate: exit 0, legacy D-001/D-002 baseline warnings only. README and CHANGELOG document the read-only gate assessment."
+    ],
+    "notes": [
+      "2026-12-10T10:41:59+00:00 Start-status GitHub Project sync deferred by owner; sync remains pending.",
+      "2026-12-10T10:45:43+00:00 Owner accepted T-106; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:29+00:00",
+    "updated_at": "2026-12-10T10:45:43+00:00",
+    "ui": false,
+    "issue": 184
+  },
+  {
+    "id": "T-107",
+    "title": "Enforce incremental requirement edits, revisions, and G1 recapture",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-050"
+    ],
+    "depends_on": [
+      "T-106"
+    ],
+    "milestone": "M31",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_050 -k req_024 -k req_049 -k brownfield: 14 passed; test_docs.py: 14 passed; git diff --check clean; validate exit 0 with D-001/D-002 warnings. README and CHANGELOG updated."
+    ],
+    "notes": [
+      "2026-12-10T10:49:24+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T10:49:57+00:00 Owner accepted T-107; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:30+00:00",
+    "updated_at": "2026-12-10T10:49:57+00:00",
+    "ui": false,
+    "issue": 185
+  },
+  {
+    "id": "T-108",
+    "title": "Test change impact, gate reuse, and incremental G1 integrity",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-050"
+    ],
+    "depends_on": [
+      "T-106",
+      "T-107"
+    ],
+    "milestone": "M31",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_049 -k req_050 -k req_022 -k req_024 -k req_025 -k brownfield: 16 passed; git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. Test-only change; no user docs change needed."
+    ],
+    "notes": [
+      "2026-12-10T10:52:01+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T10:52:38+00:00 Owner accepted T-108; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:30+00:00",
+    "updated_at": "2026-12-10T10:52:38+00:00",
+    "ui": false,
+    "issue": 186
+  },
+  {
+    "id": "T-109",
+    "title": "Add CLI-managed verification command registry and validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-052"
+    ],
+    "depends_on": [],
+    "milestone": "M32",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_052: 2 passed; test_docs.py: 14 passed; git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. README and CHANGELOG document the registry. No configured command executed."
+    ],
+    "notes": [
+      "2026-12-10T10:55:37+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T10:57:41+00:00 Owner accepted T-109; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:30+00:00",
+    "updated_at": "2026-12-10T10:57:41+00:00",
+    "ui": false,
+    "issue": 187
+  },
+  {
+    "id": "T-110",
+    "title": "Enforce session-bound command and fresh scope authorization",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-052"
+    ],
+    "depends_on": [
+      "T-109"
+    ],
+    "milestone": "M32",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_051 -k req_052: 4 passed; git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. Internal authorization helper; user-facing documentation accompanies verify run in T-111."
+    ],
+    "notes": [
+      "2026-12-10T11:00:43+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:01:37+00:00 Owner accepted T-110; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:30+00:00",
+    "updated_at": "2026-12-10T11:01:37+00:00",
+    "ui": false,
+    "issue": 188
+  },
+  {
+    "id": "T-111",
+    "title": "Run authorized argv commands with bounded timeouts and redacted evidence",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-052"
+    ],
+    "depends_on": [
+      "T-109",
+      "T-110"
+    ],
+    "milestone": "M32",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_051 -k req_052: 5 passed incl. isolated Python fixture; test_docs.py: 14 passed; git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. README and CHANGELOG updated."
+    ],
+    "notes": [
+      "2026-12-10T11:02:41+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:03:37+00:00 Owner accepted T-111; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:31+00:00",
+    "updated_at": "2026-12-10T11:03:37+00:00",
+    "ui": false,
+    "issue": 189
+  },
+  {
+    "id": "T-112",
+    "title": "Test registry validation, authorization, execution, timeout, and redaction",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-052"
+    ],
+    "depends_on": [
+      "T-109",
+      "T-110",
+      "T-111"
+    ],
+    "milestone": "M32",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py -k req_051 -k req_052: 6 passed incl literal argv, nonzero exit, timeout and unsupported platform; git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. Test-only; no user docs changes needed."
+    ],
+    "notes": [
+      "2026-12-10T11:04:41+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:05:19+00:00 Owner accepted T-112; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:31+00:00",
+    "updated_at": "2026-12-10T11:05:19+00:00",
+    "ui": false,
+    "issue": 190
+  },
+  {
+    "id": "T-113",
+    "title": "Map existing test suites to requirements and planned tasks",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-051"
+    ],
+    "depends_on": [
+      "T-106",
+      "T-109"
+    ],
+    "milestone": "M33",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; git diff --check clean; validate exit 0 with legacy warnings. Workflow and templates map existing suites to REQ and task IDs, distinguish unrun, unsupported and partial evidence, and leave product tests in place. README and CHANGELOG updated."
+    ],
+    "notes": [
+      "2026-12-10T11:06:55+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:07:31+00:00 Owner accepted T-113; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:31+00:00",
+    "updated_at": "2026-12-10T11:07:31+00:00",
+    "ui": false,
+    "issue": 191
+  },
+  {
+    "id": "T-114",
+    "title": "Update change workflows, templates, user docs, and product instructions",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-050",
+      "REQ-051",
+      "REQ-052"
+    ],
+    "depends_on": [
+      "T-106",
+      "T-107",
+      "T-109",
+      "T-110",
+      "T-111",
+      "T-113"
+    ],
+    "milestone": "M33",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; git diff --check clean; validate exit 0 with legacy warnings. Updated change/fix workflows, impact templates, lifecycle rules, README and product guidance; CR-014 CHANGELOG entries in place."
+    ],
+    "notes": [
+      "2026-12-10T11:08:51+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:09:27+00:00 Owner accepted T-114; Project sync deferred."
+    ],
+    "created_at": "2026-12-10T10:01:31+00:00",
+    "updated_at": "2026-12-10T11:09:27+00:00",
+    "ui": false,
+    "issue": 192
+  },
+  {
+    "id": "T-115",
+    "title": "Run CR-014 T3 walkthrough and prepare G4 readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-050",
+      "REQ-051",
+      "REQ-052"
+    ],
+    "depends_on": [
+      "T-108",
+      "T-112",
+      "T-113",
+      "T-114"
+    ],
+    "milestone": "M33",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools: 216 passed, including isolated synthetic change-to-release and brownfield adopt-to-release fixtures. git diff --check clean; validate exit 0 with legacy D-001/D-002 warnings. Hosted governance CI on the reviewed commit remains required before G4; no real gate or deployment was approved by the fixtures."
+    ],
+    "notes": [
+      "2026-12-10T11:11:41+00:00 Owner deferred Project sync; pending.",
+      "2026-12-10T11:14:26+00:00 Owner accepted final implementation task."
+    ],
+    "created_at": "2026-12-10T10:01:32+00:00",
+    "updated_at": "2026-12-10T11:14:26+00:00",
+    "ui": false,
+    "issue": 193
   }
 ]

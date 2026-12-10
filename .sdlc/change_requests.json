@@ -238,5 +238,26 @@
     "note": "",
     "document_hash": "ed6a5fcf628ee6033a936e8524507c1fcc6e726409d731b20e2e18698cdccbaa",
     "baseline": "BL-006"
+  },
+  {
+    "id": "CR-014",
+    "title": "Brownfield Phase 2: change-sized workflows and verification",
+    "requester": "ScalableParimal",
+    "reason": "Enable existing product repositories to use right-sized lifecycle gates, gradual requirements, existing product tests, and configurable verification commands for improvements and fixes.",
+    "requirements": [
+      "REQ-049",
+      "REQ-050",
+      "REQ-051",
+      "REQ-052"
+    ],
+    "document": "docs/requirements/changes/CR-014.md",
+    "status": "baselined",
+    "created_at": "2026-12-10T07:52:04+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-10T09:07:52+00:00",
+    "note": "",
+    "document_hash": "1ee761073b54a1a90639883bba3357531693f974d47c3008a809d12a52c6c1a4",
+    "baseline": "BL-007"
   }
 ]

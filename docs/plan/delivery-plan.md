@@ -1,8 +1,8 @@
-# Delivery plan — CR-007 through CR-012
+# Delivery plan — CR-007 through CR-014
 
-Status: CR-007–CR-011 plans are complete; use tracker history for the CR-012 G3 approval state
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, and CR-012 REQ-044–REQ-045
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), and [CR-012](../requirements/changes/CR-012.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md)
+Status: CR-007–CR-013 plans are complete; CR-014 is prepared for a fresh G3 request. Use tracker history for approval state.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, and CR-014 REQ-049–REQ-052
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), and [CR-014](../requirements/changes/CR-014.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -465,3 +465,91 @@ decision.
 - T3 is required because adoption adds a lifecycle entry path and changes the G1 artifact set.
   The walkthrough covers adopt-to-release on a synthetic existing-code sample; synthetic
   decisions cannot approve this project's gates.
+
+## CR-014 G3 plan — brownfield changes and verification
+
+This addendum plans REQ-049 to REQ-052 from approved CR-014, baselined in BL-007, and the G2
+design in [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md) and
+[architecture.md](../design/architecture.md), section 19. This plan needs a fresh G3 approval;
+the previous G3 approval does not authorize implementation.
+
+### Summary and milestones
+
+- Ten tasks, T-106–T-115, across three one-week iterations and milestones M31–M33.
+- Provisional effort: 13.5 person-days, excluding approval and review wait time. Schedule is
+  approval-based; no fixed dates or cost are assumed.
+- Critical path: T-109 → T-110 → T-111 → T-112 → T-114 → T-115 (approximately 8.5 person-days).
+- Product owner/final approver: ScalableParimal. The AI assistant supports implementation,
+  testing, documentation and evidence only after fresh G3 approval. Additional capacity is
+  unknown; estimates are not staffing or date commitments.
+- Reuse the existing Python test harness, governance CI, tracker and documentation pipeline.
+  This framework/tooling change adds no runtime service, so no new scaffold, CI workflow or
+  walking-skeleton deployment is planned. All tasks are non-UI; the optional UX gate is off.
+- The authorized Project sync completed after retrying a partial sync; a follow-up dry run showed
+  zero pending changes.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M31 — Change impact and incremental requirements | REQ-049–REQ-050 | 1 | T-106–T-108 | 4 days | Change/fix impact and gate reuse are explicit; incremental requirement changes preserve field-level history and create a fresh G1 baseline; focused regressions pass. |
+| M32 — Configured verification and authorization | REQ-051–REQ-052 | 2 | T-109–T-112 | 5 days | CLI-managed command entries validate; user-initiated execution follows the approved authorization, timeout, no-shell and redacted-evidence rules; focused tests pass. |
+| M33 — Integration, documentation, and release readiness | REQ-049–REQ-052 | 3 | T-113–T-115 | 4.5 days | Existing test suites map to requirements/tasks; workflows and user documentation are current; CR-014 T3 walkthrough and G4 readiness evidence are complete. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-106 — Implement change impact assessment and affected-gate reuse | change | REQ-049 | 1d | — | M31 |
+| T-107 — Enforce incremental requirement edits, revisions, and G1 recapture | change | REQ-050 | 1.5d | T-106 | M31 |
+| T-108 — Test change impact, gate reuse, and incremental G1 integrity | test | REQ-049–REQ-050 | 1.5d | T-106, T-107 | M31 |
+| T-109 — Add CLI-managed verification command registry and validation | change | REQ-052 | 1d | — | M32 |
+| T-110 — Enforce session-bound command and fresh scope authorization | change | REQ-051–REQ-052 | 1.5d | T-109 | M32 |
+| T-111 — Run authorized argv commands with bounded timeouts and redacted evidence | change | REQ-051–REQ-052 | 1d | T-109, T-110 | M32 |
+| T-112 — Test registry validation, authorization, execution, timeout, and redaction | test | REQ-051–REQ-052 | 1.5d | T-109–T-111 | M32 |
+| T-113 — Map existing test suites to requirements and planned tasks | change | REQ-051 | 1d | T-106, T-109 | M33 |
+| T-114 — Update change workflows, templates, user docs, and product instructions | doc | REQ-049–REQ-052 | 1.5d | T-106, T-107, T-109–T-111, T-113 | M33 |
+| T-115 — Run CR-014 T3 walkthrough and prepare G4 readiness evidence | test | REQ-049–REQ-052 | 2d | T-108, T-112–T-114 | M33 |
+
+### Definition of done
+
+- REQ-049–REQ-052 acceptance criteria are verified with focused tests and evidence mapped to
+  the requirements and tasks. Existing product test files are not moved or rewritten.
+- Change impact is recorded from affected requirements, design, plan, operational impact and
+  risks—not diff size. Gate reuse is allowed only when approved artifacts and relevant risks
+  are unchanged; uncertain impact is treated as affected. G4 and deployment remain human decisions.
+- Requirement edits are authorized by an approved CR, limited to its scope, recorded as
+  field-level revisions, and baselined through a new G1 approval before linked work proceeds.
+- Named verification commands are CLI-managed structured argv entries with repository-contained
+  working directories and timeouts from 1 to 3600 seconds. Commands are never run automatically
+  or through a shell; first-run authorization is session-bound to the command/configuration and
+  repository, and side-effectful or unknown commands require fresh scope authorization.
+- Verification evidence distinguishes proposed, unrun, skipped, unsupported, failed and
+  successful tests. It records concise redacted results without retaining raw output or secret
+  environment values by default.
+- Focused tests, `python sdlc/tools/sdlc.py validate`, existing governance CI and the T3 walkthrough
+  are recorded. README, user guide and CHANGELOG describe the changes or evidence why updates are
+  unnecessary; each completed task has concrete verification evidence.
+- No implementation task starts before fresh G3 approval. G4 and deployment remain separate
+  human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-030 | Impact analysis incorrectly reuses a gate whose evidence or risk changed | Medium | High | Product owner + implementer | Record affected artifacts and risks; treat uncertain impact as affected; test gate ordering and approval-hash integrity. |
+| R-031 | Incremental edits omit history or alter requirements outside the approved CR | Medium | High | Implementer | Enforce CR scope, field-level revisions and immutable G1 snapshots; test both permitted and rejected edits. |
+| R-032 | Invalid command configuration causes unsafe execution or escapes the repository | Medium | High | Implementer | Validate argument arrays, platform variants, working-directory containment and timeout bounds; invoke without a shell. |
+| R-033 | Authorization becomes stale or too broad for a side-effectful command | Medium | High | Product owner + implementer | Bind authorization to the exact configuration and repository for one session; require fresh scope authorization for write, network, credential or unknown effects. |
+| R-034 | Command evidence leaks sensitive output or overstates test coverage | Low | High | Implementer | Redact concise results, omit raw output and secret values by default, map tests to requirements, and report skips/unrun/failures distinctly. |
+
+### Dependencies and assumptions
+
+- G1 BL-007 and G2 are approved for CR-014. A fresh G3 request and human approval are required
+  before implementation.
+- The owner reviewed and approved the refreshed product-specific instructions and retained the
+  prior planning assumptions: three one-week iterations, approval-based scheduling, the standard
+  definition of done and the existing team roles. Calendar dates, cost and additional capacity
+  remain unknown.
+- The existing Python test harness, governance CI and docs pipeline are reused. No new runtime,
+  cloud deployment or UI work is proposed.
+- The user-authorized GitHub Project sync for M31–M33 and T-106–T-115 completed; the final dry run
+  reported zero pending changes.

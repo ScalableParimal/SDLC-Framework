@@ -20,6 +20,10 @@ List each affected or planned requirement ID and the proposed addition, edit, or
 | Deployed environments | |
 | Effort / schedule / risk | |
 
+Record unresolved impacts in the open questions and treat them as affected. For each of G1,
+G2 and G3, note the relevant artifacts, the impact/risk rationale and the proposed decision
+to reuse or request review. Keep post-approval evidence outside this document.
+
 ## Options
 
 Describe the recommended option and what should happen if the change is deferred.

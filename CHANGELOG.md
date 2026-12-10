@@ -4,7 +4,17 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
-## 1.7.0 - Candidate (not released)
+- Add read-only `cr impact` gate recommendations based on approved evidence and assessed
+  risks. Unknown or affected gates are listed for re-review (CR-014, REQ-049).
+- Require the revised SRS for incremental brownfield G1 snapshots (CR-014, REQ-050).
+- Add a CLI-managed registry for platform-specific verification commands, with explicit
+  validation and no execution on registration (CR-014, REQ-052).
+- Run registered commands only after interactive, configuration-bound consent and
+  record redacted pass, failure or timeout evidence (CR-014, REQ-051/052).
+- Map existing test suites to requirements and tasks without relocating product
+  tests; report unsupported and unrun suites separately (CR-014, REQ-051).
+
+## 1.7.0 - Published (2026-12-10)
 
 ### Added
 

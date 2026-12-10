@@ -240,6 +240,41 @@ for a human-approved change covering that requirement. Use `req update --replace
 to replace criteria rather than appending to them.
 Linked work pauses until G1 baselines the approved CR. A G1 snapshot preserves both registers
 and the reviewed documents for included changes.
+For incremental brownfield changes, include the revised SRS explicitly in the next G1
+request (`--artifact docs/requirements/srs.md`, or the path under the configured docs
+root). Only G1 approval can move an edited active requirement back to `baselined`.
+
+For an approved change, extend the read-only `cr impact` report with an artifact and
+risk assessment, for example:
+
+```text
+python sdlc/tools/sdlc.py cr impact CR-001 --gate-impact G1 unchanged --gate-impact G2 unchanged --gate-impact G3 affected --rationale "No requirement or design impact; delivery plan changes."
+```
+
+Use `unchanged`, `affected`, or `unknown` for G1–G3. Omitted impacts are unknown.
+The report checks reviewed evidence before recommending reuse and lists gates to
+request in order. It does not change approvals or replace human G4 or deployment review.
+The [change workflow](sdlc/workflows/change.md) and [fix workflow](sdlc/workflows/fix.md)
+explain when to reassess gates and how to handle unknown impact.
+
+Use `verify add`, `verify list`, and `verify remove` to manage named build, test,
+and lint commands. Each `--argv PLATFORM JSON` specifies a platform-specific JSON
+array, with one element per argument. Configuration does not run commands. Use
+`--cwd` for an existing repository-relative directory, `--timeout` for 1–3600 seconds
+(default 600), and `--env` for variable names only. Undeclared effects are `unknown`;
+use `--effect` to declare known effects or `--no-effects` to declare none.
+Run `verify add --help` for the CLI syntax.
+To run a configured command, use `verify run NAME` in an interactive terminal.
+Review the displayed arguments, repository, working directory and effects before
+confirming. A separate invocation asks again. The runner does not use a shell;
+on Windows select an `.exe` or `.com`, not a batch file. It passes `PATH`,
+`SYSTEMROOT` when present, and only explicitly listed extra environment variables.
+The result records a fingerprint, platform, directory, duration and exit code;
+subprocess output is discarded. A failure or timeout does not count as a pass.
+For changes and fixes, map existing suites to the requirement and task IDs they
+verify in the [test plan template](sdlc/templates/test-plan.md), without moving
+product test files. Report partial coverage, skipped, unsupported and unrun cases
+separately in the [test report template](sdlc/templates/test-report.md).
 
 Requirements may have an optional subject area, set with `req add --area "Security"` or
 `req update REQ-001 --area "Security"`. Use `req list --area security` to filter by area

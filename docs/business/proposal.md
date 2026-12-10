@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-007–CR-010/CR-011 baselined; revised G2/G3 approval pending; tracker is the source of truth |
-| Version | 0.9 |
-| Date | 2026-12-08 |
-| Source baseline | BL-004; CR-010/CR-011 requirements REQ-039–REQ-043 baselined |
+| Status | CR-014 approved; revised G1 and affected G2/G3 review pending; tracker is the source of truth |
+| Version | 1.0 |
+| Date | 2026-12-10 |
+| Source baseline | BL-006; CR-014 approved for requirements and design re-baselining |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -35,6 +35,11 @@ existing code as a G1-approved starting baseline, grounds product instructions i
 codebase discovery, and makes installation merge-safe for existing instruction files and
 configurable documentation paths. It adds no new approval gate and does not modify existing
 product files.
+
+CR-014 extends brownfield adoption with impact-based change and fix workflows, incremental
+requirement baselines, mapped existing-test evidence, and named, structured verification
+commands. The approved scope preserves unchanged approvals, reopens affected gates in order,
+and retains human G4 and deployment decisions. Phase 3 integrations remain out of scope.
 
 ## 2. Business need and objectives
 
@@ -67,6 +72,8 @@ Success means:
 - Existing product teams can adopt the framework without a complete up-front SRS or changes to
   their source structure; existing-code facts and conventions are documented with repository
   evidence and reviewed through G1.
+- Brownfield teams can route scoped changes proportionately, incrementally baseline changed
+  requirements, and use existing tests and owner-authorized verification commands as evidence.
 
 ## 3. Scope
 
@@ -96,17 +103,21 @@ Success means:
   adoption entry path and G1 existing-code baseline, evidence-based current-state discovery,
   merge-safe framework instructions, configurable documentation paths, and optional GitHub
   workflow installation.
+- Implement CR-014 after its revised G1 and affected G2/G3 approvals: provide impact-based
+  change/fix sizing, incremental requirement baselines, existing-test mapping, and named
+  verification command configuration. Phase 3 integrations are excluded.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
 Traceability for CR-009: REQ-038.
 Traceability for CR-010/CR-011: REQ-039 to REQ-043 (proposed pending G1).
-Traceability for CR-013: REQ-046 to REQ-048 (proposed pending G1).
+Traceability for CR-013: REQ-046 to REQ-048 (baselined in BL-006).
+Traceability for CR-014: REQ-049 to REQ-052 (approved CR; pending G1 baseline).
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
 REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, REQ-042, REQ-046, REQ-047, and
-REQ-048. Should-priority
+REQ-048, REQ-049, REQ-050, REQ-051, and REQ-052. Should-priority
 requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
 See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
@@ -179,14 +190,16 @@ Actions. No additional runtime dependency is proposed.
     design-system rules for products that choose to enable it.
 12. A brownfield adoption workflow, existing-code baseline, evidence-based discovery and
     merge-safe installation, with no modification to product source files.
+13. Impact-based brownfield change/fix workflows, incremental requirements, existing-test
+    evidence, and owner-configured verification commands.
 
 ## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | Future release after CR-009 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
+| Target release | Future release after CR-014 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
 | Schedule and target dates | Three one-week iterations; approval-based, no fixed calendar date |
-| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks. All are provisional and exclude approval/review wait time. |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks. CR-014 effort is TBD pending design and planning. Estimates are provisional and exclude approval/review wait time. |
 | Team and roles | Product owner/final approver: ScalableParimal; AI assistant supports implementation, tests, documentation and evidence after G3; additional capacity unknown |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
@@ -212,6 +225,7 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 | Tracker changes are not published to GitHub | Project boards and issue reports become stale | Require a dry-run and explicit confirmation in lifecycle workflows, and warn about missing issue numbers when sync is configured |
 | Discovery guesses at undocumented product conventions | Generated guidance could contradict the codebase | Require source paths for findings, mark unobserved facts as open questions, and have the owner review the adoption artifacts at G1 |
 | Installer integration changes existing instruction content | Product guidance could be lost or altered | Replace only marker-delimited framework content; test idempotency, outside-marker preservation, and dry-run behavior |
+| Configured verification commands have side effects or vary by platform | Tests may alter data or produce inconsistent evidence | Use named validated entries, disclose execution context, require owner authorization before first execution, and define platform/time-limit safeguards in design |
 
 ## 8. Assumptions and dependencies
 
@@ -228,9 +242,11 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 - Costs, target dates, rates, and budget have not been supplied.
 - The prior v1.1.0 and v1.2.0 releases remain unlinked to a requirement baseline because none
   was recorded at release time.
-- CR-013 REQ-046 to REQ-048 are proposed for brownfield adoption and remain `change-pending`
-  until the updated SRS and adoption evidence receive G1 approval. Phase 1 does not include
-  Azure DevOps integration, right-sized gates, or multi-developer tracker state.
+- CR-013 REQ-046 to REQ-048 are baselined in BL-006. Phase 1 does not include Azure DevOps
+  integration or multi-developer tracker state.
+- CR-014 is approved for requirements and design re-baselining. Its REQ-049 to REQ-052 remain
+  `change-pending` until G1 approval; impact thresholds, gate-to-artifact mapping, and command
+  execution details remain for G2 design.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -240,5 +256,6 @@ G1, G2, and G3 are approved for CR-007. Implementation proceeds under the approv
 tracker task evidence; this proposal does not authorize a release or deployment. Proposal sign-off
 is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
 revised G3 plan are approved. Current CR-009 gate decisions and task progress are recorded in the
-tracker. CR-013 remains subject to its updated G1 and affected G2/G3 reviews; this proposal does
-not authorize a release or deployment.
+tracker. CR-013 requirements are baselined in BL-006 and its release was published as v1.7.0.
+CR-014 is approved, while its revised G1 and affected G2/G3 reviews remain pending; this proposal
+does not authorize a release or deployment.

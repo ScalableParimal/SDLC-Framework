@@ -13,11 +13,13 @@ import datetime as _dt
 import difflib
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 STATE_DIR = ".sdlc"
@@ -31,6 +33,9 @@ SRS_ARTIFACT = "docs/requirements/srs.md"
 CR_FILENAME = "change_requests.json"
 CR_ARTIFACT = f"{STATE_DIR}/{CR_FILENAME}"
 CR_DOCS_DIR = "docs/requirements/changes"
+VERIFICATION_FILENAME = "verification-commands.json"
+VERIFICATION_PLATFORMS = ("windows", "linux", "darwin")
+VERIFICATION_EFFECTS = ("repository-write", "external-write", "network", "credentials", "unknown")
 
 PHASES = [
     "intake",
@@ -1372,6 +1377,10 @@ def cmd_gate_request(args) -> int:
     changes = changes_for_baseline(s) if gate_id == "G1" else []
     sources = [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)] if gate_id == "G1" else args.artifact
     artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
+    if changes and s.project.get("mode") == "brownfield":
+        srs = s.docs_relative("requirements", "srs.md")
+        if srs not in artifacts:
+            raise SdlcError(f"Include the revised SRS with --artifact {srs} before requesting G1.")
     if gate_id == "UX":
         required_ux_artifacts = {s.rel(artifact) for artifact in UX_REQUIRED_ARTIFACTS}
         if missing := required_ux_artifacts.difference(artifacts):
@@ -2065,6 +2074,82 @@ def cmd_cr_list(args) -> int:
     return 0
 
 
+def reuse_gate_evidence(s: Store, gate_id: str, events: list[dict]) -> None:
+    gate = s.gate(gate_id)
+    if gate["status"] != "approved" or gate.get("synthetic"):
+        raise SdlcError(f"{gate_id} has no current human approval.")
+    gate_events = [event for event in events if event.get("gate") == gate_id
+                   and event["event"] in ("gate-request", "gate-approve", "gate-reject")]
+    hashes = gate.get("artifact_hashes")
+    if len(gate_events) < 2 or (
+        gate_events[-2]["event"] != "gate-request" or gate_events[-2].get("artifact_hashes") != hashes
+        or gate_events[-1]["event"] != "gate-approve" or gate_events[-1].get("synthetic")
+        or not gate.get("decided_by") or gate_events[-1].get("by") != gate["decided_by"]
+        or gate_events[-1]["at"] != gate.get("decided_at") or gate_events[-1].get("artifact_hashes") != hashes
+    ):
+        raise SdlcError(f"{gate_id} approval does not match its request and human decision history.")
+    if gate_id != "G1":
+        verify_gate_artifacts(s, gate_id, gate)
+        return
+    baseline = gate.get("baseline")
+    event = gate_events[-1]
+    if not baseline or baseline != event.get("baseline") or gate.get("manifest_sha256") != event.get("manifest_sha256"):
+        raise SdlcError("G1 approval has no matching immutable baseline.")
+    manifest, requirements = load_baseline(s, baseline)
+    if {path: entry["sha256"] for path, entry in manifest["artifacts"].items()} != hashes:
+        raise SdlcError("G1 baseline artifact hashes do not match the approval.")
+    # G1 approval promotes reviewed requirements and closes CRs in the live registers.
+    approved_requirements = [
+        dict(req, status="baselined") if req["status"] in ("draft", "change-pending") else req
+        for req in requirements
+    ]
+    if approved_requirements != s.requirements:
+        raise SdlcError("G1 live requirements differ from the approved baseline.")
+    for path, digest in hashes.items():
+        # The CR log evolves; its reviewed copy was verified above and the CR under review is verified separately.
+        if path not in (REQUIREMENTS_ARTIFACT, CR_ARTIFACT) and artifact_digest(artifact_bytes(s, path), path) != digest:
+            raise SdlcError(f"G1 artifact changed: {path}.")
+
+
+def assess_change_gates(s: Store, cr: dict, assessments: list[list[str]], rationale: str) -> dict:
+    if not rationale.strip():
+        raise SdlcError("Provide a non-blank --rationale for the impact and risk assessment.")
+    declared = dict(assessments)
+    if len(declared) != len(assessments):
+        raise SdlcError("Provide at most one --gate-impact assessment per gate.")
+    gate_ids = ("G1", "G2", "G3")
+    if set(declared).difference(gate_ids):
+        raise SdlcError("--gate-impact applies only to G1, G2 and G3.")
+    for gate_id, impact in declared.items():
+        if impact not in ("unchanged", "affected", "unknown"):
+            raise SdlcError(f"Invalid {gate_id} impact: use unchanged, affected, or unknown.")
+    events = s.history()
+    if cr["status"] not in ("approved", "baselined"):
+        raise SdlcError("Gate assessment requires a human-approved change request.")
+    if issues := cr_audit_issues(cr, events):
+        raise SdlcError(issues[0])
+    verify_cr_document(cr, artifact_bytes(s, cr["document"]))
+
+    decisions = {}
+    for gate_id in gate_ids:
+        impact = declared.get(gate_id, "unknown")
+        if impact != "unchanged":
+            decisions[gate_id] = {"decision": "request", "reason": f"Impact or relevant risk is {impact}."}
+            continue
+        try:
+            reuse_gate_evidence(s, gate_id, events)
+        except SdlcError as exc:
+            decisions[gate_id] = {"decision": "request", "reason": str(exc)}
+        else:
+            decisions[gate_id] = {"decision": "reuse", "reason": "Reviewed evidence and relevant risks unchanged."}
+    return {
+        "rationale": rationale.strip(),
+        "gates": decisions,
+        "request_order": [gate for gate, result in decisions.items() if result["decision"] == "request"],
+        "release": "G4 and each deployment still require separate human approval.",
+    }
+
+
 def cmd_cr_impact(args) -> int:
     s = open_store(args)
     cr = s.find(s.change_requests, args.id, "change request")
@@ -2098,7 +2183,7 @@ def cmd_cr_impact(args) -> int:
             group = adrs if name.startswith(f"{s.docs_relative('adr')}/") else tests if path in test_paths else docs
             group.append(name)
     known = {r["id"]: r for r in s.requirements}
-    print(json.dumps({
+    report = {
         "change_request": cr["id"],
         "requirements": {rid: known.get(rid, {"status": "not-registered"}) for rid in sorted(ids)},
         "tasks_by_status": {status: [t["id"] for t in s.tasks if t["status"] == status
@@ -2108,7 +2193,12 @@ def cmd_cr_impact(args) -> int:
         "candidate_documents": docs,
         "unreadable_candidates": unreadable,
         "deployments_to_review": s.project["deployments"],
-    }, indent=2))
+    }
+    if args.rationale is not None:
+        report["gate_assessment"] = assess_change_gates(s, cr, args.gate_impact, args.rationale)
+    elif args.gate_impact:
+        raise SdlcError("--gate-impact requires --rationale.")
+    print(json.dumps(report, indent=2))
     return 0
 
 
@@ -4004,9 +4094,201 @@ def audit_issues(s: Store) -> list[str]:
     return errors
 
 
+def verification_registry_path(s: Store) -> Path:
+    path = s.dir / VERIFICATION_FILENAME
+    if path.is_symlink() or path.resolve() != path:
+        raise SdlcError(f"{VERIFICATION_FILENAME} must not redirect to another path.")
+    return path
+
+
+def verification_cwd(s: Store, value: object) -> str:
+    relative = "." if value == "." else validate_repo_relative_path(s.root, value, "verification cwd")
+    if not (s.root / relative).is_dir():
+        raise SdlcError(f"Verification cwd is not a directory: {relative}")
+    return relative
+
+
+def verification_entry(s: Store, entry: object) -> dict:
+    if not isinstance(entry, dict) or set(entry).difference(
+        ("name", "kind", "cwd", "timeout_seconds", "platforms", "environment", "effects")
+    ):
+        raise SdlcError("Each verification command must be an object with supported fields.")
+    name = entry.get("name")
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+        raise SdlcError("Verification command names must use lowercase letters, digits, hyphens or underscores.")
+    if entry.get("kind") not in ("build", "test", "lint"):
+        raise SdlcError(f"{name}: verification kind must be build, test or lint.")
+    timeout = entry.get("timeout_seconds")
+    if type(timeout) is not int or not 1 <= timeout <= 3600:
+        raise SdlcError(f"{name}: timeout must be an integer from 1 to 3600 seconds.")
+    platforms = entry.get("platforms")
+    if not isinstance(platforms, dict) or not platforms or set(platforms).difference(VERIFICATION_PLATFORMS):
+        raise SdlcError(f"{name}: provide argv for one or more of {', '.join(VERIFICATION_PLATFORMS)}.")
+    for platform, variant in platforms.items():
+        argv = variant.get("argv") if isinstance(variant, dict) and set(variant) == {"argv"} else None
+        if (not isinstance(argv, list) or not argv
+                or any(not isinstance(arg, str) or "\0" in arg for arg in argv)
+                or not argv[0].strip()):
+            raise SdlcError(f"{name}: {platform} argv must be a non-empty array of strings with an executable.")
+    environment = entry.get("environment")
+    if not isinstance(environment, list) or any(
+        not isinstance(var, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var) for var in environment
+    ):
+        raise SdlcError(f"{name}: environment must be an array of variable names, not values.")
+    effects = entry.get("effects", ["unknown"])
+    if not isinstance(effects, list) or any(effect not in VERIFICATION_EFFECTS for effect in effects):
+        raise SdlcError(f"{name}: effects must be an array drawn from {', '.join(VERIFICATION_EFFECTS)}.")
+    return {**entry, "cwd": verification_cwd(s, entry.get("cwd")), "effects": effects}
+
+
+def load_verification_commands(s: Store) -> list[dict]:
+    path = verification_registry_path(s)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read {VERIFICATION_FILENAME}: {exc}") from exc
+    if (not isinstance(data, dict) or set(data) != {"version", "commands"}
+            or type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["commands"], list)):
+        raise SdlcError(f"{VERIFICATION_FILENAME} must contain version 1 and a commands array.")
+    entries = [verification_entry(s, raw) for raw in data["commands"]]
+    if len({entry["name"] for entry in entries}) != len(entries):
+        raise SdlcError("Verification command names must be unique.")
+    return entries
+
+
+def select_verification_command(s: Store, name: str) -> dict:
+    entry = next((entry for entry in load_verification_commands(s) if entry["name"] == name), None)
+    if entry is None:
+        raise SdlcError(f"Unknown verification command: {name}")
+    platform = "windows" if sys.platform == "win32" else sys.platform
+    variant = entry["platforms"].get(platform)
+    if variant is None:
+        raise SdlcError(f"{name}: no verification command configured for {platform}.")
+    config = {
+        "repository": str(s.root),
+        "name": name,
+        "kind": entry["kind"],
+        "argv": variant["argv"],
+        "platform": platform,
+        "cwd": entry["cwd"],
+        "resolved_cwd": str((s.root / entry["cwd"]).resolve()),
+        "timeout_seconds": entry["timeout_seconds"],
+        "environment": entry["environment"],
+        "effects": entry["effects"],
+    }
+    fingerprint = hashlib.sha256(json.dumps(config, sort_keys=True).encode("utf-8")).hexdigest()
+    return {**config, "fingerprint": fingerprint}
+
+
+def authorize_verification_command(s: Store, name: str, authorized: set[str]) -> dict:
+    command = select_verification_command(s, name)
+    fingerprint = command["fingerprint"]
+    if fingerprint not in authorized or command["effects"]:
+        print(json.dumps(command, indent=2))
+        if command["effects"]:
+            print("Fresh authorization is required for the displayed effects and scope.")
+        confirm_human(f"RUN {name} {fingerprint}")
+        if select_verification_command(s, name) != command:
+            raise SdlcError("Verification configuration changed during authorization; review it again.")
+        authorized.add(fingerprint)
+    return command
+
+
+def cmd_verification_run(args) -> int:
+    s = open_store(args)
+    command = authorize_verification_command(s, args.name, set())
+    cwd = Path(command["resolved_cwd"])
+    if cwd != cwd.resolve() or not cwd.is_relative_to(s.root):
+        raise SdlcError("Verification working directory changed after authorization.")
+    environment = {
+        key: os.environ[key] for key in ("PATH", "SYSTEMROOT", *command["environment"])
+        if key in os.environ
+    }
+    argv = command["argv"]
+    executable = argv[0]
+    if command["platform"] == "windows":
+        # Windows can dispatch batch files through a shell even when shell=False.
+        path = Path(executable)
+        if path.drive or path.parent != Path(".") or executable.startswith((".", "\\")):
+            executable = str((cwd / path).resolve())
+        else:
+            executable = shutil.which(executable, path=environment.get("PATH", os.defpath)) or ""
+        if not executable or Path(executable).suffix.lower() not in (".exe", ".com"):
+            raise SdlcError("On Windows, verification requires a native executable (.exe or .com), not a batch file.")
+    started = time.monotonic()
+    exit_code = None
+    try:
+        completed = subprocess.run(
+            argv, executable=executable, cwd=cwd, env=environment, shell=False, check=False,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=command["timeout_seconds"],
+        )
+        exit_code = completed.returncode
+        result = "passed" if exit_code == 0 else "failed"
+    except subprocess.TimeoutExpired:
+        result = "timed-out"
+    except OSError as exc:
+        result = "launch-failed"
+        print(f"Cannot start verification command (OS error {exc.errno}). Check the executable and cwd.",
+              file=sys.stderr)
+    evidence = {
+        key: command[key] for key in ("name", "fingerprint", "cwd", "platform")
+    }
+    evidence.update(result=result, exit_code=exit_code, duration_ms=round((time.monotonic() - started) * 1000))
+    s.log("verification-run", **evidence)
+    print(json.dumps(evidence, indent=2))
+    return 0 if result == "passed" else 1
+
+
+def cmd_verification_registry(args) -> int:
+    s = open_store(args)
+    entries = load_verification_commands(s)
+    if args.action == "list":
+        print(json.dumps({"version": 1, "commands": entries}, indent=2))
+        return 0
+    if args.action == "add":
+        platforms = {}
+        for platform, encoded in args.argv:
+            if platform in platforms:
+                raise SdlcError(f"Duplicate verification platform: {platform}")
+            try:
+                platforms[platform] = {"argv": json.loads(encoded)}
+            except ValueError as exc:
+                raise SdlcError(f"{platform} argv must be a JSON array of strings.") from exc
+        if any(entry["name"] == args.name for entry in entries):
+            raise SdlcError(f"Verification command already exists: {args.name}")
+        entries.append(verification_entry(s, {
+            "name": args.name, "kind": args.kind, "cwd": args.cwd, "timeout_seconds": args.timeout,
+            "platforms": platforms, "environment": args.env,
+            "effects": [] if args.no_effects else args.effect or ["unknown"],
+        }))
+    else:
+        entry = next((entry for entry in entries if entry["name"] == args.name), None)
+        if entry is None:
+            raise SdlcError(f"Unknown verification command: {args.name}")
+        entries.remove(entry)
+    try:
+        # An exclusively created staging file avoids following a pre-existing temporary-file link.
+        with tempfile.TemporaryDirectory(dir=s.dir) as staging:
+            pending = Path(staging) / VERIFICATION_FILENAME
+            pending.write_text(json.dumps({"version": 1, "commands": entries}, indent=2) + "\n", encoding="utf-8")
+            pending.replace(verification_registry_path(s))
+    except OSError as exc:
+        raise SdlcError(f"Cannot update {VERIFICATION_FILENAME}: {exc}") from exc
+    print(f"Verification command {args.name}: {args.action} complete.")
+    return 0
+
+
 def cmd_validate(args) -> int:
     s = open_store(args)
     errors, warnings = find_issues(s)
+    try:
+        load_verification_commands(s)
+    except SdlcError as exc:
+        errors.append(str(exc))
     for e in errors:
         print(f"ERROR   {e}")
     for w in warnings:
@@ -4262,6 +4544,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_cr_list)
     p = cr.add_parser("impact")
     p.add_argument("id")
+    p.add_argument("--gate-impact", action="append", nargs=2, metavar=("GATE", "IMPACT"), default=[],
+                   help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable)")
+    p.add_argument("--rationale", help="Document the artifact and risk assessment for this approved change")
     p.set_defaults(func=cmd_cr_impact)
     for action in ("approve", "reject"):
         p = cr.add_parser(action, help="Human only; interactive confirmation required")
@@ -4391,6 +4676,28 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("trace", help="Requirement -> task -> test traceability matrix")
     p.add_argument("--out", help="Write markdown to this path (relative to project root)")
     p.set_defaults(func=cmd_trace)
+
+    verify = sub.add_parser("verify", help="Manage product verification commands").add_subparsers(
+        dest="action", required=True
+    )
+    p = verify.add_parser("add", help="Register a command without executing it")
+    p.add_argument("name")
+    p.add_argument("--kind", choices=("build", "test", "lint"), required=True)
+    p.add_argument("--argv", nargs=2, metavar=("PLATFORM", "JSON"), action="append", required=True)
+    p.add_argument("--cwd", default=".")
+    p.add_argument("--timeout", type=int, default=600)
+    p.add_argument("--env", action="append", default=[], metavar="NAME")
+    effects = p.add_mutually_exclusive_group()
+    effects.add_argument("--effect", choices=VERIFICATION_EFFECTS, action="append")
+    effects.add_argument("--no-effects", action="store_true", help="Declare no known side effects")
+    p.set_defaults(func=cmd_verification_registry)
+    verify.add_parser("list").set_defaults(func=cmd_verification_registry)
+    p = verify.add_parser("remove")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_verification_registry)
+    p = verify.add_parser("run", help="Review, authorize, and run a configured command interactively")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_verification_run)
 
     p = sub.add_parser("validate", help="Check state consistency; exit 1 on errors")
     p.set_defaults(func=cmd_validate)

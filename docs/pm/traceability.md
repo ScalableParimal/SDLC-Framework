@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-10T07:05:37+00:00 by `sdlc trace`.
+Generated 2026-12-10T11:39:39+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -50,6 +50,10 @@ Generated 2026-12-10T07:05:37+00:00 by `sdlc trace`.
 | REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | baselined | T-097 (done), T-099 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-047 Discover the existing codebase and draft grounded instructions | must | baselined | T-099 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-048 Install safely into repositories with existing instruction files and folders | must | baselined | T-097 (done), T-098 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
+| REQ-049 Right-size brownfield change and fix workflows | must | baselined | T-106 (done), T-114 (done) | T-108 (done), T-115 (done) | yes |
+| REQ-050 Evolve brownfield requirements incrementally | must | baselined | T-107 (done), T-114 (done) | T-108 (done), T-115 (done) | yes |
+| REQ-051 Use existing product tests as change evidence | must | baselined | T-110 (done), T-111 (done), T-113 (done), T-114 (done) | T-112 (done), T-115 (done) | yes |
+| REQ-052 Configure product-specific verification commands | must | baselined | T-109 (done), T-110 (done), T-111 (done), T-114 (done) | T-112 (done), T-115 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -61,3 +65,4 @@ Generated 2026-12-10T07:05:37+00:00 by `sdlc trace`.
 | D-004 | succeeded | github-release | 1.4.0 | BL-003 |
 | D-005 | succeeded | github-release | 1.5.0 | BL-004 |
 | D-006 | succeeded | github-release | 1.6.0 | BL-005 |
+| D-007 | succeeded | github-release | 1.7.0 | BL-006 |

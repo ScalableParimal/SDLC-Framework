@@ -66,11 +66,14 @@ Cross-cutting workflows can run in any phase:
 
 1. `/sdlc-change` registers the request and identifies the impacts. A stakeholder approves the
    proposed change in the tracker before requirements or impacted documents are edited.
-2. The AI applies the authorized requirement changes and updates the affected documentation.
-   G1 is always re-requested. Approved changes that are only partly applied cannot be baselined.
+2. The AI applies authorized requirement changes and updates only the affected documentation.
+   Re-request G1 when requirements change. Approved requirement changes that are only partly
+   applied cannot be baselined.
 3. G1 approval saves the reviewed SRS, CR evidence, and exact register copies in a new
    snapshot. Live requirements advance to `baselined` (retired requirements remain `removed`),
-   and the included CRs close. Re-request G2 and G3 when design or plan changes require them.
+   and the included CRs close. Re-request affected gates in G1–G3 order. For brownfield changes,
+   reuse a gate only when its reviewed artifacts and relevant risks are unchanged; treat unknown
+   impact as affected. G4 and deployment retain separate human decisions.
 
 ## Project layout
 

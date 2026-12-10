@@ -1562,6 +1562,49 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Changed scope", "--cr", cr), 2)
         self.assertIn("document changed after approval", self.err)
 
+    def test_req_050_incremental_brownfield_baseline_requires_and_preserves_revised_srs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            run = lambda *argv: self.run_cli_at(root, *argv)
+            self.assertEqual(run("init", "--name", "Existing Product", "--adopt",
+                                 "--docs-dir", "product-docs"), 0, self.err)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+            for title in ("Affected", "Unchanged"):
+                self.assertEqual(run("req", "add", "--title", title, "--priority", "should"), 0, self.err)
+            srs = root / "product-docs" / "requirements" / "srs.md"
+            srs.write_text("REQ-001 Affected\nREQ-002 Unchanged\n", encoding="utf-8")
+            git_commit = self.git_commit_all(root)
+            request = ("gate", "request", "G1", "--summary", "Requirements")
+            self.assertEqual(run(*request, "--artifact", str(srs)), 0, self.err)
+            self.assertEqual(self.human_at(root, "gate", "approve", "G1", "--by", "Pat",
+                                           typed="APPROVE G1"), 0, self.err)
+            self.assertEqual(run("cr", "add", "--title", "Revise", "--requester", "Pat",
+                                 "--reason", "Update scope", "--req", "REQ-001"), 0, self.err)
+            store = sdlc.Store(root).load_all()
+            unaffected = store.requirements[1]
+            cr_path = root / store.change_requests[0]["document"]
+            cr_path.parent.mkdir(exist_ok=True)
+            cr_path.write_text("Revise REQ-001 only.", encoding="utf-8")
+            self.assertEqual(self.human_at(root, "cr", "approve", "CR-001", "--by", "Pat",
+                                           typed="APPROVE CR-001"), 0, self.err)
+            self.assertEqual(run("req", "update", "REQ-001", "--cr", "CR-001",
+                                 "--title", "Revised"), 0, self.err)
+            self.assertEqual(sdlc.Store(root).load_all().requirements[0]["status"], "change-pending")
+            srs.write_text("REQ-001 Revised\nREQ-002 Unchanged\n", encoding="utf-8")
+            self.git_commit_all(root)
+            self.assertEqual(run(*request, "--artifact", str(cr_path)), 2)
+            self.assertIn("--artifact product-docs/requirements/srs.md", self.err)
+            self.assertEqual(sdlc.Store(root).load_all().gate("G1")["existing_code_commit"], git_commit)
+            self.assertEqual(run(*request, "--artifact", str(srs)), 0, self.err)
+            submitted = srs.read_bytes()
+            self.assertEqual(self.human_at(root, "gate", "approve", "G1", "--by", "Pat",
+                                           typed="APPROVE G1"), 0, self.err)
+            store = sdlc.Store(root).load_all()
+            self.assertEqual(store.requirements[0]["status"], "baselined")
+            self.assertEqual(store.requirements[1], unaffected)
+            snapshot = root / "product-docs" / "requirements" / "baselines" / "BL-002" / "files"
+            self.assertEqual((snapshot / srs.relative_to(root)).read_bytes(), submitted)
+
     def test_req_022_req_024_apply_changes_before_baselining_and_resume_linked_work(self):
         for title in ("Login", "Export", "Unrelated"):
             self.run_cli("req", "add", "--title", title, "--acceptance", "Acceptance evidence is recorded")
@@ -1754,6 +1797,229 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(impact["candidate_tests"], ["tests/test_login.py"])
         self.assertEqual(impact["candidate_adrs"], ["docs/adr/ADR-001.md"])
         self.assertEqual(impact["candidate_documents"], ["docs/design/architecture.md"])
+
+    def test_req_049_assessment_reuses_only_unchanged_evidence_and_keeps_order(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli("task", "add", "--type", "doc", "--title", "Document delivery"), 0)
+        self.approve("G2")
+        self.approve("G3")
+        cr_id = self.approve_change("REQ-001")
+        flags = ("cr", "impact", cr_id, "--rationale", "Reviewed scope and risks with the owner.")
+        all_unchanged = (*flags, "--gate-impact", "G1", "unchanged", "--gate-impact", "G2", "unchanged",
+                         "--gate-impact", "G3", "unchanged")
+        self.assertEqual(self.run_cli(*all_unchanged), 0, self.err)
+        self.assertEqual(json.loads(self.out)["gate_assessment"]["request_order"], [])
+
+        (self.root / "docs" / "G2.md").write_text("new architecture\n", encoding="utf-8")
+        state = self.root / ".sdlc"
+        before = {path.name: path.read_bytes() for path in state.iterdir() if path.is_file()}
+        self.assertEqual(self.run_cli(*flags, "--gate-impact", "G3", "affected",
+                                      "--gate-impact", "G2", "unchanged"), 0, self.err)
+        assessment = json.loads(self.out)["gate_assessment"]
+        self.assertEqual(assessment["request_order"], ["G1", "G2", "G3"])
+        self.assertIn("unknown", assessment["gates"]["G1"]["reason"])
+        self.assertIn("artifact changed", assessment["gates"]["G2"]["reason"])
+        self.assertIn("G4", assessment["release"])
+        self.assertEqual(before, {path.name: path.read_bytes() for path in state.iterdir() if path.is_file()})
+
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--cr", cr_id, "--title", "New scope"),
+                         0, self.err)
+        self.assertEqual(self.run_cli(*all_unchanged), 0, self.err)
+        self.assertIn("live requirements differ", json.loads(self.out)["gate_assessment"]["gates"]["G1"]["reason"])
+
+    def test_req_049_assessment_rejects_unapproved_change_and_invalid_gate(self):
+        self.assertEqual(self.run_cli("cr", "add", "--title", "Proposed", "--requester", "Pat",
+                                      "--reason", "Change policy", "--req", "REQ-001"), 0, self.err)
+        args = ("cr", "impact", "CR-001", "--rationale", "Reviewed the risks.")
+        self.assertEqual(self.run_cli(*args), 2)
+        self.assertIn("human-approved", self.err)
+        self.assertEqual(self.run_cli(*args, "--gate-impact", "G4", "unchanged"), 2)
+        self.assertIn("only to G1, G2 and G3", self.err)
+
+    def test_req_049_req_050_gate_reuse_rejects_tampered_baseline_snapshot(self):
+        self.approve_planning_fixture()
+        cr_id = self.approve_change("REQ-001")
+        args = ("cr", "impact", cr_id, "--gate-impact", "G1", "unchanged",
+                "--rationale", "No requirements or risk changes identified.")
+        self.assertEqual(self.run_cli(*args), 0, self.err)
+        decision = json.loads(self.out)["gate_assessment"]["gates"]["G1"]
+        self.assertEqual(decision["decision"], "reuse")
+
+        snapshot = self.root / "docs" / "requirements" / "baselines" / "BL-001" / "files" / "docs" / "G1.md"
+        snapshot.write_text("Changed snapshot\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(*args), 0, self.err)
+        decision = json.loads(self.out)["gate_assessment"]["gates"]["G1"]
+        self.assertEqual(decision["decision"], "request")
+        self.assertIn("snapshot file changed", decision["reason"])
+
+    def test_req_052_registry_round_trip_is_platform_specific_and_does_not_execute(self):
+        registry = self.root / ".sdlc" / "verification-commands.json"
+        self.assertEqual(self.run_cli("verify", "list"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["commands"], [])
+        self.assertFalse(registry.exists())
+        flags = ("verify", "add", "unit-tests", "--kind", "test",
+                 "--argv", "windows", '["python","missing script.py"]',
+                 "--argv", "linux", '["python3","different script.py"]', "--env", "TEST_MODE")
+        with mock.patch.object(sdlc.subprocess, "run") as run:
+            self.assertEqual(self.run_cli(*flags), 0, self.err)
+            self.assertEqual(self.run_cli("verify", "list"), 0, self.err)
+            run.assert_not_called()
+        saved = json.loads(self.out)["commands"][0]
+        self.assertEqual(saved["timeout_seconds"], 600)
+        self.assertEqual(saved["effects"], ["unknown"])
+        self.assertEqual(saved["platforms"]["windows"]["argv"], ["python", "missing script.py"])
+        self.assertEqual(saved["environment"], ["TEST_MODE"])
+        before = registry.read_bytes()
+        self.assertEqual(self.run_cli(*flags), 2)
+        self.assertEqual(registry.read_bytes(), before)
+        self.assertEqual(self.run_cli("verify", "remove", "unit-tests"), 0, self.err)
+        self.assertEqual(json.loads(registry.read_bytes())["commands"], [])
+
+    def test_req_052_rejects_invalid_entries_without_overwriting_registry(self):
+        registry = self.root / ".sdlc" / "verification-commands.json"
+        base = ("verify", "add", "unit-tests", "--kind", "test")
+        for flags, expected in [
+            (("--argv", "linux", "[]"), "non-empty array"),
+            (("--argv", "linux", '["python"]', "--timeout", "3601"), "1 to 3600"),
+            (("--argv", "linux", '["python"]', "--cwd", ".."), "parent traversal"),
+            (("--argv", "linux", '["python"]', "--env", "SECRET=value"), "names, not values"),
+        ]:
+            with self.subTest(flags=flags):
+                self.assertEqual(self.run_cli(*base, *flags), 2)
+                self.assertIn(expected, self.err)
+                self.assertFalse(registry.exists())
+        malformed = b'{"version":1,"commands":[{"name":"bad"}]}\n'
+        registry.write_bytes(malformed)
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("bad: verification kind", self.out)
+        self.assertEqual(self.run_cli(*base, "--argv", "linux", '["python"]'), 2)
+        self.assertEqual(registry.read_bytes(), malformed)
+
+    def test_req_051_authorization_is_exact_session_local_and_fresh_for_effects(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        base = ("verify", "add", "unit-tests", "--kind", "test", "--argv", platform, '["python"]')
+        self.assertEqual(self.run_cli(*base, "--no-effects"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        authorized: set[str] = set()
+        with mock.patch.object(sdlc, "confirm_human") as consent, redirect_stdout(io.StringIO()):
+            first = sdlc.authorize_verification_command(store, "unit-tests", authorized)
+            consent.assert_called_once_with(f"RUN unit-tests {first['fingerprint']}")
+            sdlc.authorize_verification_command(store, "unit-tests", authorized)
+            self.assertEqual(consent.call_count, 1)
+            sdlc.authorize_verification_command(store, "unit-tests", set())
+            self.assertEqual(consent.call_count, 2)
+            self.assertEqual(self.run_cli("verify", "remove", "unit-tests"), 0, self.err)
+            self.assertEqual(self.run_cli(*base), 0, self.err)
+            second = sdlc.authorize_verification_command(store, "unit-tests", authorized)
+            self.assertNotEqual(first["fingerprint"], second["fingerprint"])
+            sdlc.authorize_verification_command(store, "unit-tests", authorized)
+            self.assertEqual(consent.call_count, 4)
+
+    def test_req_052_configuration_change_during_prompt_invalidates_authorization(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        base = ("verify", "add", "unit-tests", "--kind", "test", "--argv", platform, '["python"]')
+        self.assertEqual(self.run_cli(*base), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        authorized: set[str] = set()
+
+        def change_config(_expected):
+            self.assertEqual(self.run_cli("verify", "remove", "unit-tests"), 0, self.err)
+            self.assertEqual(self.run_cli(*base, "--timeout", "1"), 0, self.err)
+
+        with mock.patch.object(sdlc, "confirm_human", side_effect=change_config), redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(sdlc.SdlcError, "changed during authorization"):
+                sdlc.authorize_verification_command(store, "unit-tests", authorized)
+        self.assertEqual(authorized, set())
+
+    def test_req_052_runner_requires_interactive_consent_and_records_only_safe_evidence(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        marker = "FIXTURE_STDOUT_NOT_EVIDENCE"
+        script = f"import sys; print({marker!r}); print({marker!r}, file=sys.stderr)"
+        self.assertEqual(self.run_cli("verify", "add", "fixture", "--kind", "test", "--argv", platform,
+                                      json.dumps([sys.executable, "-c", script]), "--no-effects"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        fingerprint = sdlc.select_verification_command(store, "fixture")["fingerprint"]
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli("verify", "run", "fixture"), 2)
+        self.assertFalse(any(e["event"] == "verification-run" for e in store.history()))
+        self.assertEqual(self.human("verify", "run", "fixture", typed=f"RUN fixture {fingerprint}"), 0, self.err)
+        evidence = store.history()[-1]
+        self.assertEqual((evidence["event"], evidence["result"], evidence["exit_code"]),
+                         ("verification-run", "passed", 0))
+        self.assertEqual(evidence["fingerprint"], fingerprint)
+        self.assertNotIn(marker, json.dumps(evidence))
+
+    def test_req_052_runner_distinguishes_failure_timeout_and_unsupported_platform(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        other = "linux" if platform == "windows" else "windows"
+        token = "literal with spaces & symbols"
+        fixtures = (
+            ("literal", platform, f"import sys; sys.exit(0 if sys.argv[1] == {token!r} else 7)", 10, 0, "passed", 0),
+            ("failure", platform, "raise SystemExit(7)", 10, 1, "failed", 7),
+            ("timeout", platform, "import time; time.sleep(5)", 1, 1, "timed-out", None),
+        )
+        store = sdlc.Store(self.root).load_all()
+        for name, target, script, timeout, code, result, exit_code in fixtures:
+            with self.subTest(name=name):
+                self.assertEqual(self.run_cli("verify", "add", name, "--kind", "test", "--argv", target,
+                                              json.dumps([sys.executable, "-c", script, token]),
+                                              "--timeout", str(timeout)), 0, self.err)
+                fingerprint = sdlc.select_verification_command(store, name)["fingerprint"]
+                self.assertEqual(self.human("verify", "run", name, typed=f"RUN {name} {fingerprint}"),
+                                 code, self.err)
+                entry = store.history()[-1]
+                self.assertEqual((entry["result"], entry["exit_code"]), (result, exit_code))
+
+        self.assertEqual(self.run_cli("verify", "add", "unsupported", "--kind", "test", "--argv", other,
+                                      json.dumps([sys.executable])), 0, self.err)
+        before = store.history()
+        with mock.patch.object(sdlc, "confirm_human") as consent:
+            self.assertEqual(self.run_cli("verify", "run", "unsupported"), 2)
+            consent.assert_not_called()
+        self.assertIn(f"no verification command configured for {platform}", self.err)
+        self.assertEqual(store.history(), before)
+
+    def test_req_049_050_051_052_synthetic_change_to_release(self):
+        # All decisions here are simulated in a disposable fixture.
+        (self.root / "tests").mkdir()
+        suite = self.root / "tests" / "test_product.py"
+        product_test = b"import unittest\n\nclass ProductTest(unittest.TestCase):\n    def test_req_001(self):\n        self.assertEqual(len('stock'), 5)\n"
+        suite.write_bytes(product_test)
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli("task", "add", "--type", "test", "--title", "Verify product",
+                                      "--req", "REQ-001"), 0, self.err)
+        self.approve("G2")
+        self.approve("G3")
+        cr = self.approve_change("REQ-001")
+        impact = ("cr", "impact", cr, "--gate-impact", "G1", "affected",
+                  "--gate-impact", "G2", "unchanged", "--gate-impact", "G3", "unchanged",
+                  "--rationale", "Fixture requirements change; design and plan are unchanged.")
+        self.assertEqual(self.run_cli(*impact), 0, self.err)
+        report = json.loads(self.out)
+        self.assertEqual(report["gate_assessment"]["request_order"], ["G1"])
+        self.assertEqual(report["candidate_tests"], ["tests/test_product.py"])
+        self.assertEqual(report["tasks_by_status"]["todo"], ["T-001"])
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--cr", cr,
+                                      "--acceptance", "Product keeps the stock indicator"), 0, self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 2)
+        self.assertIn("paused until G1", self.err)
+        self.approve("G1")
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0, self.err)
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        argv = [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"]
+        self.assertEqual(self.run_cli("verify", "add", "product", "--kind", "test", "--argv", platform,
+                                      json.dumps(argv), "--no-effects"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        digest = sdlc.select_verification_command(store, "product")["fingerprint"]
+        self.assertEqual(self.human("verify", "run", "product", typed=f"RUN product {digest}"), 0, self.err)
+        self.assertEqual(store.history()[-1]["result"], "passed")
+        self.assertEqual(suite.read_bytes(), product_test)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "done", "--evidence",
+                                      f"REQ-001: tests/test_product.py; passed; fingerprint {digest}"), 0, self.err)
+        self.assertEqual(self.run_cli("phase", "release"), 2)
+        self.approve("G4")
+        self.assertEqual(self.run_cli("phase", "release"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_036_validate_requires_tier_section_for_new_change_requests(self):
         self.assertEqual(
