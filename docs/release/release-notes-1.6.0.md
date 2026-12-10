@@ -1,6 +1,6 @@
 # Release notes - v1.6.0 (2026-12-09)
 
-Status: Candidate; fresh G4 review and deployment approval pending
+Status: Published 2026-12-09 — [GitHub Release](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.6.0)
 Requirement baseline: BL-005 is the latest approved baseline; verify the baseline captured
 on the deployment record
 
@@ -51,5 +51,4 @@ No separate BUG IDs are included in this candidate.
 - No runtime service or database migration is included.
 - Framework upgrades do not manage or overwrite files under `.github/instructions/`.
 - UX remains optional; frontend instructions are relevant only when UX is enabled and approved.
-- These candidate notes do not authorize a G4 approval, deployment request, tag, draft creation,
-  or publication.
+- This published release record does not authorize a deployment for any later version.

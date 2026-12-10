@@ -4,6 +4,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+## 1.7.0 - Candidate (not released)
+
 ### Added
 
 - Add safe adopt-mode installer preflight with marker-managed instruction merges, configurable
@@ -28,7 +30,9 @@ Notable changes to the Agentic SDLC Framework are recorded here.
   section, so a rerun is byte-identical even when the framework checkout uses different line
   endings (CR-013, REQ-048).
 
-## 1.6.0 - Candidate (not released)
+## 1.6.0 - Published (2026-12-09)
+
+Publication outcome: [GitHub Release](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.6.0).
 
 ### Added
 

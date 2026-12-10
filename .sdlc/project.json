@@ -72,7 +72,7 @@
       "note": ""
     },
     "G4": {
-      "status": "pending",
+      "status": "approved",
       "summary": "CR-013 brownfield adoption release readiness: Go",
       "artifacts": [
         "docs/review/review-CR-013.md",
@@ -82,7 +82,10 @@
         "docs/review/review-CR-013.md": "077756ba6aca7482b5a3ae30c6d99f493e0d3e4645c0e205e329a6e86b6423ba",
         "docs/test/test-report-CR-013.md": "e6993d686ef6f981d4b5c16a7bbe7250089630bd4ccb705db73a500c9a6503a2"
       },
-      "requested_at": "2026-12-10T06:54:06+00:00"
+      "requested_at": "2026-12-10T06:54:06+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-10T06:58:14+00:00",
+      "note": ""
     }
   },
   "deployments": [
