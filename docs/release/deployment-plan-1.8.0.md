@@ -1,9 +1,18 @@
 # Publication plan - v1.8.0 GitHub Release draft
 
-Status: G4 and deployment approved; publication requires separate confirmation
+Status: Published 2026-12-10
 Deployment ID: D-008 | Window: No service outage or maintenance window | Owner: ScalableParimal
 
 Requirements: REQ-049–REQ-052 | Baseline: BL-007
+
+## Verified publication outcome
+
+- D-008 succeeded; GitHub Release: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.8.0
+- Tag `v1.8.0` resolves to approved commit `d60eca1669c83e56d7c31b52466acd1034f93346`.
+- GitHub reports `isDraft=false`; hosted governance CI run
+  [48545499525](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48545499525)
+  succeeded on the same commit.
+- This is a GitHub Release only; no runtime service was deployed.
 
 ## Prerequisites (access, configuration, migrations, feature flags)
 

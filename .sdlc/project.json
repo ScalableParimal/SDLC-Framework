@@ -184,10 +184,12 @@
       "version": "1.8.0",
       "plan": "docs/release/deployment-plan-1.8.0.md",
       "baseline_id": "BL-007",
-      "status": "approved",
+      "status": "succeeded",
       "requested_at": "2026-12-10T12:20:10+00:00",
       "approved_by": "ScalableParimal",
-      "approved_at": "2026-12-10T12:21:21+00:00"
+      "approved_at": "2026-12-10T12:21:21+00:00",
+      "evidence": "Published 2026-12-10T12:28:09Z: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.8.0; tag v1.8.0 resolves to d60eca1669c83e56d7c31b52466acd1034f93346; GitHub isDraft=false; governance CI run 48545499525 succeeded on the same SHA; GitHub Release only, no runtime deployment.",
+      "finished_at": "2026-12-10T12:28:35+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"

@@ -829,3 +829,4 @@
 {"at": "2026-12-10T12:19:36+00:00", "event": "phase", "old": "implementation", "new": "release"}
 {"at": "2026-12-10T12:20:10+00:00", "event": "deploy-request", "id": "D-008", "env": "github-release", "version": "1.8.0", "plan": "docs/release/deployment-plan-1.8.0.md", "baseline_id": "BL-007", "status": "requested", "requested_at": "2026-12-10T12:20:10+00:00"}
 {"at": "2026-12-10T12:21:21+00:00", "event": "deploy-approve", "id": "D-008", "by": "ScalableParimal"}
+{"at": "2026-12-10T12:28:35+00:00", "event": "deploy-record", "id": "D-008", "result": "succeeded", "evidence": "Published 2026-12-10T12:28:09Z: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.8.0; tag v1.8.0 resolves to d60eca1669c83e56d7c31b52466acd1034f93346; GitHub isDraft=false; governance CI run 48545499525 succeeded on the same SHA; GitHub Release only, no runtime deployment."}

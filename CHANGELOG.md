@@ -4,7 +4,7 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
-## 1.8.0 - Candidate (not released)
+## 1.8.0 - Published (2026-12-10)
 
 - Add read-only `cr impact` gate recommendations based on approved evidence and assessed
   risks. Unknown or affected gates are listed for re-review (CR-014, REQ-049).
