@@ -1,10 +1,10 @@
 # CR-014 test report — Brownfield Phase 2
 
 Date: 2026-12-10. Scope: REQ-049–REQ-052, baseline BL-007, tasks T-106–T-115.
-Required tier: **T3**. Candidate implementation commit: `16ab10df87bcb00a4d2b54cf363a32537bf497a4`
-(pushed to `release/R1.0-candidate`). Environment: Windows, Python 3.14.7.
-The v1.8.0 release notes, deployment plan and final readiness updates were drafted after this
-CI run and are not included in that implementation commit; no code or tracker state changed.
+Required tier: **T3**. Final candidate commit: `7164936d883092bc810b3c7f8d6db22ad0f24cc5`
+(pushed to `release/R1.0-candidate`). Environment: Windows, Python 3.14.7. Framework tests
+passed on the source tree committed as `16ab10d`; the final release bundle adds documentation
+only and passed hosted governance CI on `7164936`.
 
 ## Summary
 
@@ -17,7 +17,7 @@ CI run and are not included in that implementation commit; no code or tracker st
 | Traceability | — | — | 0 | — | `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`: wrote report |
 | Diff whitespace | — | — | 0 | — | `git diff --check`: clean |
 | GitHub Project preview | — | — | 0 | — | `python sdlc/tools/sdlc.py issues sync --dry-run`: created, updated, closed, reopened and linked all 0; 193 unchanged |
-| Hosted governance CI | — | — | 0 | — | [Run 48539098810](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48539098810): success on exact candidate commit `16ab10df87bcb00a4d2b54cf363a32537bf497a4`; includes tracker self-test, validation and traceability. Non-blocking Node.js 20 deprecation annotation. |
+| Hosted governance CI | — | — | 0 | — | [Run 48541624318](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48541624318): success on exact final candidate commit `7164936d883092bc810b3c7f8d6db22ad0f24cc5`; includes tracker self-test, validation and traceability. Non-blocking Node.js 20 deprecation annotation. |
 
 The focused walkthrough and documentation suite are included in the full framework suite;
 their counts are not additive. No local test failures or skips occurred.
@@ -57,12 +57,11 @@ and test tasks. No CR-014 requirement or task is unmapped.
 ## Exit criteria — **met**
 
 Local mapped tests, the synthetic T3 walkthrough, traceability, validation, whitespace checks,
-and hosted governance CI on the exact implementation commit passed. The candidate release
+and hosted governance CI on the exact final candidate commit passed. The candidate release
 version is v1.8.0. No Critical/High code finding was recorded in the CR-014 readiness pass; the
 tracker cannot independently enumerate an external defect backlog. No Linux/macOS or real
-external product command was run. The v1.8.0 release-artifact bundle was drafted after the CI
-run and needs a final hosted run on its committed candidate. The published v1.7.0 release and
-its earlier G4 approval do not constitute CR-014 evidence or approval.
+external product command was run. The published v1.7.0 release and its earlier G4 approval do
+not constitute CR-014 evidence or approval.
 
 This report records test evidence only. It does not request or approve G4 and does not
 authorize deployment.
