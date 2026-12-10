@@ -15,8 +15,14 @@ Do not enable it without the owner's choice or block the normal lifecycle when i
    2. Ask for the project name. Suggest one based on the document.
    3. Run `python sdlc/tools/sdlc.py init --name "<name>"`. It auto-detects files in `requirements/`.
    4. Continue with [intake.md](intake.md).
-3. **If a project exists:** show a 5-line summary covering the phase, the gates, open tasks,
-   pending approvals, and the **Next** recommendation. Then offer this menu and wait for a choice:
+3. **If a project exists:** show a summary covering the phase, mode, gates, open tasks,
+   pending approvals, and the **Next** recommendation.
+   - If the mode is `brownfield` and the initial G1 has not been approved, do not show the normal
+     menu yet. If G1 is pending, tell the owner the exact human approval command from **Next** and
+     stop; never run it. Otherwise load and follow [adopt.md](adopt.md) to prepare the adoption
+     report and initial G1 package.
+   - If the mode is `greenfield` (including legacy projects with no stored mode), or the
+     brownfield project's initial G1 is approved, offer the menu below and wait for a choice:
 
 ```
 What would you like to do?

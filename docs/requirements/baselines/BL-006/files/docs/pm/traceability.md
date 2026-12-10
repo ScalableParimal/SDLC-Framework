@@ -1,0 +1,63 @@
+# Traceability matrix - Agentic SDLC Framework
+
+Generated 2026-12-09T11:04:02+00:00 by `sdlc trace`.
+
+| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
+|---|---|---|---|---|---|
+| REQ-001 Provide guided security testing workflow | must | baselined | T-001 (cancelled), T-009 (cancelled), T-010 (cancelled), T-015 (done), T-023 (done), T-024 (done) | T-011 (cancelled), T-014 (cancelled), T-025 (done), T-028 (done) | yes |
+| REQ-002 Run applicable security scanners | must | baselined | T-002 (cancelled), T-003 (cancelled), T-004 (cancelled), T-005 (cancelled), T-016 (done), T-017 (done), T-018 (done), T-019 (done) | T-012 (cancelled), T-026 (done) | yes |
+| REQ-003 Support initial project stacks | must | baselined | T-002 (cancelled), T-003 (cancelled), T-007 (cancelled), T-016 (done), T-017 (done) | T-013 (cancelled) | yes |
+| REQ-004 Limit DAST to authorized non-production targets | must | baselined | T-004 (cancelled), T-006 (cancelled), T-009 (cancelled), T-020 (done), T-021 (done), T-023 (done) | T-012 (cancelled), T-027 (done) | yes |
+| REQ-005 Produce security reports and SBOM | must | baselined | T-004 (cancelled), T-006 (cancelled), T-018 (done), T-020 (done), T-023 (done) | T-012 (cancelled), T-026 (done) | yes |
+| REQ-006 Report standards coverage and provenance | must | baselined | T-003 (cancelled), T-006 (cancelled), T-010 (cancelled), T-017 (done), T-018 (done), T-020 (done), T-024 (done) | T-012 (cancelled), T-026 (done) | yes |
+| REQ-008 Protect security data | must | baselined | T-005 (cancelled), T-009 (cancelled), T-019 (done), T-023 (done) | T-012 (cancelled), T-026 (done) | yes |
+| REQ-009 Report scan limitations honestly | must | baselined | T-006 (cancelled), T-010 (cancelled), T-020 (done), T-024 (done) | T-012 (cancelled), T-014 (cancelled), T-026 (done), T-028 (done) | yes |
+| REQ-010 Make security testing opt-in and advisory by default | must | baselined | T-001 (cancelled), T-008 (cancelled), T-009 (cancelled), T-015 (done), T-022 (done), T-023 (done) | T-011 (cancelled), T-013 (cancelled), T-014 (cancelled), T-025 (done), T-027 (done), T-028 (done) | yes |
+| REQ-011 Keep the framework user guide complete | must | baselined | T-029 (done) | - | yes |
+| REQ-012 Detect user-guide drift automatically | must | baselined | - | T-030 (done) | yes |
+| REQ-013 Include docs in the definition of done | must | baselined | T-031 (done) | - | yes |
+| REQ-014 Track delivery milestones in the tracker | must | baselined | T-032 (done) | - | yes |
+| REQ-015 Create an Epic, Feature and Task issue hierarchy on GitHub | must | baselined | T-033 (done), T-034 (done) | T-038 (done) | yes |
+| REQ-016 Apply standard type and priority labels and GitHub milestones | must | baselined | T-035 (done) | T-038 (done) | yes |
+| REQ-017 Sync issues to a GitHub Project board | must | baselined | T-036 (done), T-037 (done), T-041 (done), T-042 (done), T-043 (done), T-044 (done), T-046 (done) | T-038 (done) | yes |
+| REQ-018 Keep project management sync safe, one-way and documented | must | baselined | T-035 (done), T-039 (done), T-045 (done) | T-038 (done), T-040 (done) | yes |
+| REQ-019 Generate an IEEE 29148-aligned SRS from incomplete notes | must | baselined | T-048 (done), T-049 (done), T-059 (done) | T-060 (done) | yes |
+| REQ-020 Check requirement quality | should | baselined | T-050 (done) | T-060 (done) | yes |
+| REQ-021 Generate a Project Proposal consistent with the SRS | should | baselined | T-051 (done), T-059 (done) | T-060 (done) | yes |
+| REQ-022 Block planning and work until requirements are approved | must | baselined | T-054 (done), T-057 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-023 Bind approvals to reviewed content and keep approved baselines | must | baselined | T-052 (done), T-053 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-024 Approve changes before they are applied | must | baselined | T-055 (done), T-056 (done), T-057 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-025 Keep requirement revision history | must | baselined | T-056 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done) | T-047 (done), T-058 (done), T-060 (done) | yes |
+| REQ-028 Record the named approver without changing approved artifacts | must | baselined | T-053 (done), T-055 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-029 Link each release to its approved requirement baseline | must | baselined | T-061 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-030 Generate a requirements history report | must | baselined | T-066 (done), T-069 (done), T-071 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-031 Generate an approved SRS edition from a baseline | must | baselined | T-065 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-032 Keep approval status out of the working SRS | should | baselined | T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-033 Show readable baseline differences | should | baselined | T-064 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-034 Import change history from before the CR registry existed | must | baselined | T-063 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-035 Organise requirements by subject area | should | baselined | T-062 (done), T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
+| REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done) | T-076 (done) | yes |
+| REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
+| REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done) | T-080 (done), T-082 (done) | yes |
+| REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-040 Enforce the opt-in UX approval gate | must | baselined | T-083 (done), T-084 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
+| REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
+| REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | change-pending | - | - | no |
+| REQ-047 Discover the existing codebase and draft grounded instructions | must | change-pending | - | - | no |
+| REQ-048 Install safely into repositories with existing instruction files and folders | must | change-pending | - | - | no |
+
+## Deployment baseline traceability
+
+| Deployment | Status | Environment | Version | Requirement baseline |
+|---|---|---|---|---|
+| D-001 | succeeded | github-release | 1.1.0 | not recorded (legacy) |
+| D-002 | succeeded | github-release | 1.2.0 | not recorded (legacy) |
+| D-003 | succeeded | github-release | 1.3.0 | BL-002 |
+| D-004 | succeeded | github-release | 1.4.0 | BL-003 |
+| D-005 | succeeded | github-release | 1.5.0 | BL-004 |
+| D-006 | succeeded | github-release | 1.6.0 | BL-005 |

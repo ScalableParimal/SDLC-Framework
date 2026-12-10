@@ -104,8 +104,8 @@ class PrototypePage(HTMLParser):
             self.embedded_css.append(data)
 
 
-def check_ux(root: Path) -> tuple[list[str], list[str]]:
-    ux = root / "docs" / "ux"
+def check_ux(root: Path, docs_root: Path | None = None) -> tuple[list[str], list[str]]:
+    ux = (docs_root or root / "docs") / "ux"
     try:
         errors = token_errors(json.loads((ux / "design-tokens.json").read_text(encoding="utf-8")))
     except (OSError, ValueError) as exc:

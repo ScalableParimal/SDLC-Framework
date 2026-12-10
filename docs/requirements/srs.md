@@ -13,14 +13,15 @@ Version: 1.2 · Source: `requirements/security-testing.md`
 | 1.0 | Submitted for G1 review | 2026-12-07 | ScalableParimal | Adds CR-009 requirement REQ-038 to require and detect GitHub Project synchronization. |
 | 1.1 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-010/CR-011 requirements REQ-039–REQ-043 for opt-in UX design, prototyping, approval and Anti-AI-Slop practices. |
 | 1.2 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-012 requirements REQ-044–REQ-045 for product-specific Copilot instructions grounded in approved design. |
+| 1.3 | Submitted for G1 review | 2026-12-09 | ScalableParimal | Adds CR-013 requirements REQ-046–REQ-048 for adopting existing product repositories, grounded codebase discovery and merge-safe installation. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
 CR-007 requirements REQ-029–REQ-035 are baselined in BL-001; CR-008 requirements
 REQ-036–REQ-037 are baselined in BL-002; CR-009 requirement REQ-038 is baselined in BL-003;
 and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. This submitted
-revision includes CR-012 requirements REQ-044–REQ-045 in `change-pending` status; they become
-baselined only after G1 is approved.
+revision includes CR-012 requirements REQ-044–REQ-045 and CR-013 requirements REQ-046–REQ-048
+in `change-pending` status; they become baselined only after G1 is approved.
 
 ## 2. Purpose and business goals
 
@@ -44,6 +45,7 @@ implying that automated scans prove software is secure.
 - [CR-010](changes/CR-010.md)
 - [CR-011](changes/CR-011.md)
 - [CR-012](changes/CR-012.md)
+- [CR-013](changes/CR-013.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -70,6 +72,8 @@ implying that automated scans prove software is secure.
   default so projects that do not opt in retain the existing lifecycle.
 - Product-specific Copilot instruction files derived from approved architecture, requirements
   and (when enabled) UX design, kept separate from framework-owned instructions.
+- Safe adoption of the framework on existing product repositories, including evidence-based
+  discovery and approved recording of the existing-code baseline without modifying product files.
 
 ### Out of scope
 
@@ -164,12 +168,21 @@ implying that automated scans prove software is secure.
 | REQ-044 | Generate product-specific Copilot instructions from approved design | should | `docs/requirements/changes/CR-012.md` | After G2 and before G3, draft `.github/instructions/product.instructions.md` from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3. Do not add build, test or lint commands until they have run successfully. When UX is enabled and approved, derive a path-scoped `frontend.instructions.md` from the approved UX specification. Framework installation and upgrades never copy, overwrite or delete project files under `.github/instructions/`. |
 | REQ-045 | Warn when product Copilot instructions are missing or stale | should | `docs/requirements/changes/CR-012.md` | `validate` warns when `product.instructions.md` is missing after G3 is approved, or older than the newest ADR or architecture document; before G3 it does not warn for absence. Warnings identify the newer source, do not change the exit code, and do not block task starts, gates or deployments. When UX is enabled and approved, the corresponding check applies to `frontend.instructions.md` relative to `ux-spec.md`. |
 
+### 6.8 Brownfield adoption
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-046 | Adopt an existing product repository with an approved existing-code baseline | must | `docs/requirements/changes/CR-013.md` | `install.py --adopt` and `sdlc init --adopt` initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield. The adopt workflow guides discovery, an owner-reviewed current-state summary and an initial requirements register containing only owner-confirmed capabilities. G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it. The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing. Adoption does not move, rename, reformat or delete product files and adds only framework paths. |
+| REQ-047 | Discover the existing codebase and draft grounded instructions | must | `docs/requirements/changes/CR-013.md` | `current-state.md` records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions. Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit. `product.instructions.md` is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1. Discovery does not change product files. |
+| REQ-048 | Install safely into repositories with existing instruction files and folders | must | `docs/requirements/changes/CR-013.md` | When `AGENTS.md` or `.github/copilot-instructions.md` exists, the installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent. Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, `trace` and `validate`, and default to `docs/` and `requirements/`. `install.py --adopt --dry-run` reports added, merged, skipped files and collisions without writing. Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
 and CR-011 requirements REQ-039 to REQ-043 are included in this submitted revision and remain
 baselined in BL-004. The CR-012 requirements REQ-044 to REQ-045 are included in this submitted
-revision and remain `change-pending` until G1 approval.
+revision and remain `change-pending` until G1 approval. The CR-013 requirements REQ-046 to
+REQ-048 are included in this submitted revision and remain `change-pending` until G1 approval.
 
 ### Retired requirement
 
@@ -241,6 +254,9 @@ questions.
   BL-002.
 - [CR-009](changes/CR-009.md) adds REQ-038 to require safe GitHub Project synchronization at
   lifecycle change and readiness points, and to identify unsynced tracker items.
+- [CR-013](changes/CR-013.md) adds REQ-046 to REQ-048 for brownfield adoption, codebase discovery
+  grounded in repository evidence, and merge-safe installation with configurable documentation
+  paths. These requirements remain `change-pending` until G1 approval.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).

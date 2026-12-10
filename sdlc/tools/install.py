@@ -3,7 +3,7 @@
 
     python sdlc/tools/install.py <target-dir> [--requirements spec.md] [--name "Project"] [--git-init]
 
-Only framework-owned files are copied. Your docs/, .sdlc/ state and requirement documents are
+Only framework files are copied. Your docs/, .sdlc/ state and requirement documents are
 never touched. Existing files that differ are skipped unless --force is given.
 Standard library only.
 """
@@ -14,9 +14,16 @@ import filecmp
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SOURCE = Path(__file__).resolve().parents[2]
+DEFAULT_DOCS_ROOT = "docs"
+DEFAULT_REQUIREMENTS_ROOT = "requirements"
+MARKER_BEGIN = "<!-- sdlc-framework:begin -->"
+MARKER_END = "<!-- sdlc-framework:end -->"
+MANAGED_INSTRUCTIONS = {"AGENTS.md", ".github/copilot-instructions.md"}
 
 # Framework-owned files and folders, relative to the repository root.
 MANIFEST = [
@@ -41,6 +48,19 @@ GITIGNORE_LINES = [
 SKIP_PARTS = {"__pycache__"}
 
 
+class InstallerError(Exception):
+    """A safe, actionable installer preflight failure."""
+
+
+@dataclass
+class InstallPlan:
+    result: dict[str, list[str]]
+    writes: list[tuple[str, Path, Path, bytes | None]]
+    requirement_copies: list[tuple[str, str, Path, Path]]
+    gitignore_content: bytes | None
+    gitignore_status: str
+
+
 def framework_files() -> list[Path]:
     files: list[Path] = []
     for entry in MANIFEST:
@@ -57,38 +77,289 @@ def framework_files() -> list[Path]:
     return files
 
 
-def merge_gitignore(target: Path, dry: bool) -> str:
+def validate_relative_path(root: Path, value: str, label: str) -> str:
+    if not value.strip():
+        raise InstallerError(f"{label} must be a non-empty repository-relative path.")
+    relative = Path(value)
+    if relative.is_absolute() or relative.drive or not relative.parts or any(
+        part == ".." for part in relative.parts
+    ):
+        raise InstallerError(f"{label} must be relative and must not contain parent traversal.")
+    if not (root / relative).resolve().is_relative_to(root.resolve()):
+        raise InstallerError(f"{label} must resolve inside the target repository.")
+    return relative.as_posix()
+
+
+def target_path(root: Path, relative: str) -> Path:
+    path = root / relative
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise InstallerError(f"Target path resolves outside the repository: {relative}")
+    return path
+
+
+def validate_directory_destination(root: Path, relative: str) -> None:
+    path = target_path(root, relative)
+    if path.exists() and not path.is_dir():
+        raise InstallerError(f"configured path is not a directory: {relative}")
+    current = root
+    for part in Path(relative).parts:
+        current = current / part
+        if current.exists() and not current.is_dir():
+            raise InstallerError(
+                f"configured path has a non-directory parent: {current.relative_to(root).as_posix()}"
+            )
+
+
+def destination_conflict(root: Path, relative: str) -> str | None:
+    path = target_path(root, relative)
+    if path.is_symlink():
+        return "destination is a symbolic link"
+    if path.exists() and not path.is_file():
+        return "destination is not a regular file"
+    parent = root
+    for part in Path(relative).parts[:-1]:
+        parent = parent / part
+        if parent.exists() and not parent.is_dir():
+            return f"parent path is not a directory: {parent.relative_to(root).as_posix()}"
+    return None
+
+
+def managed_instruction_content(path: str, existing: bytes, framework: bytes) -> bytes:
+    try:
+        current_text = existing.decode("utf-8")
+        framework_text = framework.decode("utf-8").rstrip("\r\n").replace("\r\n", "\n")
+    except UnicodeError as exc:
+        raise InstallerError(f"{path} and its framework source must be UTF-8.") from exc
+
+    begin_count = current_text.count(MARKER_BEGIN)
+    end_count = current_text.count(MARKER_END)
+    if begin_count == 0 and end_count == 0:
+        newline = "\r\n" if "\r\n" in current_text else "\n"
+        section = framework_text.replace("\n", newline)
+        content = f"{MARKER_BEGIN}{newline}{section}{newline}{MARKER_END}{newline}"
+        if existing == framework:
+            return content.encode("utf-8")
+        separator = "" if not current_text else newline * (1 if current_text.endswith(("\n", "\r")) else 2)
+        return existing + separator.encode("utf-8") + content.encode("utf-8")
+    if begin_count != 1 or end_count != 1:
+        raise InstallerError(f"{path} has missing or duplicate framework markers.")
+
+    begin = current_text.index(MARKER_BEGIN)
+    end = current_text.index(MARKER_END)
+    if begin >= end:
+        raise InstallerError(f"{path} has reversed framework markers.")
+    begin_line_start = current_text.rfind("\n", 0, begin) + 1
+    begin_line_end = current_text.find("\n", begin)
+    end_line_start = current_text.rfind("\n", 0, end) + 1
+    end_line_end = current_text.find("\n", end)
+    begin_line = current_text[begin_line_start:begin_line_end if begin_line_end >= 0 else len(current_text)]
+    end_line = current_text[end_line_start:end_line_end if end_line_end >= 0 else len(current_text)]
+    if begin_line.strip() != MARKER_BEGIN or end_line.strip() != MARKER_END:
+        raise InstallerError(f"{path} framework markers must each be on a separate line.")
+    # Line endings follow the product-owned text outside the markers, never the framework source.
+    outside = current_text[:begin_line_start] + current_text[end_line_start:]
+    newline = "\r\n" if "\r\n" in outside else "\n"
+    content = (
+        current_text[:begin_line_end + 1]
+        + framework_text.replace("\n", newline)
+        + newline
+        + current_text[end_line_start:]
+    )
+    return content.encode("utf-8")
+
+
+def merged_gitignore(target: Path) -> tuple[bytes | None, str]:
     path = target / ".gitignore"
-    existing = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    if path.is_symlink():
+        raise InstallerError(".gitignore is a symbolic link; refusing to modify it.")
+    if path.exists() and not path.is_file():
+        raise InstallerError(".gitignore exists but is not a regular file.")
+    try:
+        text = path.read_bytes().decode("utf-8") if path.exists() else ""
+    except (OSError, UnicodeError) as exc:
+        raise InstallerError(f"Cannot read .gitignore as UTF-8: {exc}") from exc
+    existing = text.splitlines()
     missing = [line for line in GITIGNORE_LINES if line not in existing]
     if not missing:
-        return "unchanged"
-    if not dry:
-        text = "\n".join(existing + ([""] if existing else []) + ["# Agentic SDLC framework", *missing]) + "\n"
-        path.write_text(text, encoding="utf-8")
-    return f"added {len(missing)} line(s)"
+        return None, "unchanged"
+    # Append only; existing bytes and line endings stay untouched.
+    newline = "\r\n" if "\r\n" in text else "\n"
+    prefix = text if not text or text.endswith(("\n", "\r")) else text + newline
+    addition = newline.join(([""] if text else []) + ["# Agentic SDLC framework", *missing]) + newline
+    return (prefix + addition).encode("utf-8"), f"added {len(missing)} line(s)"
 
 
-def install(target: Path, force: bool = False, dry: bool = False) -> dict[str, list[str]]:
-    result: dict[str, list[str]] = {"added": [], "updated": [], "unchanged": [], "skipped": []}
-    for src in framework_files():
-        rel = src.relative_to(SOURCE)
-        dst = target / rel
-        if not dst.exists():
-            kind = "added"
-        elif filecmp.cmp(src, dst, shallow=False):
-            result["unchanged"].append(rel.as_posix())
+def plan_install(
+    target: Path,
+    force: bool = False,
+    adopt: bool = False,
+    exclude_github_workflows: bool = False,
+    requirements: tuple[Path, ...] = (),
+    requirements_dir: str = DEFAULT_REQUIREMENTS_ROOT,
+) -> InstallPlan:
+    result = {
+        "added": [],
+        "updated": [],
+        "merged": [],
+        "unchanged": [],
+        "skipped": [],
+        "collisions": [],
+        "excluded": [],
+    }
+    writes: list[tuple[str, Path, Path, bytes | None]] = []
+    requirement_copies: list[tuple[str, str, Path, Path]] = []
+    planned_destinations: set[str] = set()
+
+    def collision(relative: str, reason: str) -> None:
+        result["collisions"].append(f"{relative}: {reason}")
+        result["skipped"].append(relative)
+
+    for source in framework_files():
+        source_relative = source.relative_to(SOURCE).as_posix()
+        if exclude_github_workflows and source_relative.startswith(".github/workflows/"):
+            result["excluded"].append(source_relative)
             continue
-        elif force:
-            kind = "updated"
+        source_path = Path(source_relative)
+        if source_path.parts[0] == DEFAULT_REQUIREMENTS_ROOT:
+            destination_relative = (Path(requirements_dir) / Path(*source_path.parts[1:])).as_posix()
         else:
-            result["skipped"].append(rel.as_posix())
+            destination_relative = source_relative
+        if destination_relative in planned_destinations:
+            collision(destination_relative, "multiple framework files target the same path")
             continue
-        result[kind].append(rel.as_posix())
-        if not dry:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-    return result
+        planned_destinations.add(destination_relative)
+        conflict = destination_conflict(target, destination_relative)
+        if conflict:
+            collision(destination_relative, conflict)
+            continue
+
+        destination = target_path(target, destination_relative)
+        source_is_managed = source_relative in MANAGED_INSTRUCTIONS
+        if adopt and source_is_managed and destination.exists():
+            try:
+                previous = destination.read_bytes()
+                framework = source.read_bytes()
+            except OSError as exc:
+                raise InstallerError(f"Cannot preflight {destination_relative}: {exc}") from exc
+            content = managed_instruction_content(destination_relative, previous, framework)
+            if content == previous:
+                result["unchanged"].append(destination_relative)
+            else:
+                result["merged"].append(destination_relative)
+                writes.append(("write", source, destination, content))
+            continue
+
+        if not destination.exists():
+            if adopt and source_is_managed:
+                try:
+                    content = managed_instruction_content(
+                        destination_relative, b"", source.read_bytes()
+                    )
+                except OSError as exc:
+                    raise InstallerError(f"Cannot read framework source {source_relative}: {exc}") from exc
+                writes.append(("write", source, destination, content))
+            else:
+                writes.append(("copy", source, destination, None))
+            result["added"].append(destination_relative)
+        elif filecmp.cmp(source, destination, shallow=False):
+            result["unchanged"].append(destination_relative)
+        elif force:
+            result["updated"].append(destination_relative)
+            writes.append(("copy", source, destination, None))
+        else:
+            collision(destination_relative, "destination differs from the framework file")
+
+    for document in requirements:
+        destination_relative = (Path(requirements_dir) / document.name).as_posix()
+        if destination_relative in planned_destinations:
+            requirement_copies.append(("collision", destination_relative, document, target))
+            result["collisions"].append(
+                f"{destination_relative}: another planned file has the same destination"
+            )
+            result["skipped"].append(destination_relative)
+            continue
+        planned_destinations.add(destination_relative)
+        conflict = destination_conflict(target, destination_relative)
+        if conflict:
+            requirement_copies.append(("collision", destination_relative, document, target))
+            result["collisions"].append(f"{destination_relative}: {conflict}")
+            result["skipped"].append(destination_relative)
+            continue
+        destination = target_path(target, destination_relative)
+        if destination.exists() and not filecmp.cmp(document, destination, shallow=False):
+            requirement_copies.append(("collision", destination_relative, document, target))
+            result["collisions"].append(
+                f"{destination_relative}: an existing file has different contents"
+            )
+            result["skipped"].append(destination_relative)
+        else:
+            requirement_copies.append(("copy", destination_relative, document, destination))
+
+    gitignore_content, gitignore_status = merged_gitignore(target)
+    return InstallPlan(result, writes, requirement_copies, gitignore_content, gitignore_status)
+
+
+def apply_plan(target: Path, plan: InstallPlan) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    for action, source, destination, content in plan.writes:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if action == "write":
+            destination.write_bytes(content or b"")
+        else:
+            shutil.copy2(source, destination)
+    for action, _, source, destination in plan.requirement_copies:
+        if action == "copy":
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+    if plan.gitignore_content is not None:
+        (target / ".gitignore").write_bytes(plan.gitignore_content)
+
+
+def install(
+    target: Path,
+    force: bool = False,
+    dry: bool = False,
+    adopt: bool = False,
+    exclude_github_workflows: bool = False,
+    requirements: tuple[Path, ...] = (),
+    requirements_dir: str = DEFAULT_REQUIREMENTS_ROOT,
+) -> dict[str, list[str]]:
+    target = target.resolve()
+    if target == SOURCE:
+        raise InstallerError("target is the framework source itself.")
+    requirements_dir = validate_relative_path(target, requirements_dir, "requirements directory")
+    plan = plan_install(
+        target, force, adopt, exclude_github_workflows, requirements, requirements_dir
+    )
+    if not dry:
+        apply_plan(target, plan)
+    return plan.result
+
+
+def github_remote(url: str) -> bool:
+    if url.lower().startswith(("git@github.com:", "github.com:")):
+        return True
+    return urlsplit(url).hostname == "github.com"
+
+
+def hosting_note(target: Path) -> str:
+    try:
+        remotes = subprocess.run(
+            ["git", "remote", "-v"],
+            cwd=target,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "Hosting: unknown (could not inspect Git remotes)."
+    urls = [parts[1] for line in remotes.stdout.splitlines() if len(parts := line.split()) >= 2]
+    if remotes.returncode != 0 or not urls:
+        return "Hosting: unknown (no Git remote could be determined)."
+    if any(github_remote(url) for url in urls):
+        return "Hosting: GitHub remote detected."
+    return "Hosting: not GitHub (configured remotes do not use github.com)."
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -97,63 +368,124 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="Overwrite framework files that differ (upgrade)")
     parser.add_argument("--dry-run", action="store_true", help="Show what would change")
     parser.add_argument("--requirements", action="append", default=[],
-                        help="Requirement document to copy into requirements/ (repeatable)")
+                        help="Requirement document to copy into the requirements directory (repeatable)")
     parser.add_argument("--name", help="Also initialize the SDLC project with this name")
     parser.add_argument("--git-init", action="store_true", help="Run 'git init -b main' if the target is not a git repo")
+    parser.add_argument("--adopt", action="store_true", help="Merge framework instructions into an existing product repo")
+    parser.add_argument("--docs-dir", default=DEFAULT_DOCS_ROOT, help="Repository-relative documentation root")
+    parser.add_argument("--requirements-dir", default=DEFAULT_REQUIREMENTS_ROOT,
+                        help="Repository-relative requirements root")
+    parser.add_argument(
+        "--exclude-github-workflows",
+        action="store_true",
+        help="In adopt mode, do not install GitHub Actions workflow files",
+    )
     args = parser.parse_args(argv)
 
     target = Path(args.target).resolve()
     if target == SOURCE:
         print("error: target is the framework source itself", file=sys.stderr)
         return 2
-    docs = [Path(r).resolve() for r in args.requirements]
-    for doc in docs:
-        if not doc.is_file():
-            print(f"error: requirement document not found: {doc}", file=sys.stderr)
+    if target.exists() and not target.is_dir():
+        print(f"error: target is not a directory: {target}", file=sys.stderr)
+        return 2
+    if args.exclude_github_workflows and not args.adopt:
+        print("error: --exclude-github-workflows requires --adopt", file=sys.stderr)
+        return 2
+    try:
+        docs_dir = validate_relative_path(target, args.docs_dir, "documentation directory")
+        requirements_dir = validate_relative_path(target, args.requirements_dir, "requirements directory")
+    except InstallerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    documents = [Path(requirement).resolve() for requirement in args.requirements]
+    for document in documents:
+        if not document.is_file():
+            print(f"error: requirement document not found: {document}", file=sys.stderr)
             return 2
     if (target / ".sdlc" / "project.json").exists() and args.name:
         print("error: target already has an SDLC project; omit --name", file=sys.stderr)
         return 2
+    for directory in (docs_dir, requirements_dir):
+        try:
+            validate_directory_destination(target, directory)
+        except InstallerError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
 
-    prefix = "[dry-run] " if args.dry_run else ""
-    if not args.dry_run:
-        target.mkdir(parents=True, exist_ok=True)
-    result = install(target, force=args.force, dry=args.dry_run)
-    for kind in ("added", "updated", "skipped"):
-        for rel in result[kind]:
-            note = "  (differs; rerun with --force to overwrite)" if kind == "skipped" else ""
-            print(f"{prefix}{kind:<8} {rel}{note}")
-    print(f"{prefix}.gitignore: {merge_gitignore(target, args.dry_run) if target.exists() else 'would be created'}")
-
-    for doc in docs:
-        dst = target / "requirements" / doc.name
-        if dst.exists() and not filecmp.cmp(doc, dst, shallow=False):
-            print(f"{prefix}skipped  requirements/{doc.name}  (a different file with this name exists)")
-            continue
-        print(f"{prefix}copied   requirements/{doc.name}")
+    try:
+        plan = plan_install(
+            target,
+            force=args.force,
+            adopt=args.adopt,
+            exclude_github_workflows=args.exclude_github_workflows,
+            requirements=tuple(documents),
+            requirements_dir=requirements_dir,
+        )
         if not args.dry_run:
-            shutil.copy2(doc, dst)
+            apply_plan(target, plan)
+    except (InstallerError, OSError, UnicodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
+    result = plan.result
+    prefix = "[dry-run] " if args.dry_run else ""
+    for kind in ("added", "updated", "merged", "skipped"):
+        for relative in result[kind]:
+            note = "  (differs; rerun with --force to overwrite)" if kind == "skipped" else ""
+            print(f"{prefix}{kind:<8} {relative}{note}")
+    for relative in result["excluded"]:
+        print(f"{prefix}excluded {relative} (--exclude-github-workflows)")
+    for collision in result["collisions"]:
+        if args.adopt:
+            print(f"{prefix}collision {collision}")
+    for action, destination, _, _ in plan.requirement_copies:
+        if action == "collision":
+            print(f"{prefix}skipped  {destination}  (path collision)")
+        else:
+            print(f"{prefix}copied   {destination}")
+    print(f"{prefix}.gitignore: {plan.gitignore_status}")
+    if args.adopt:
+        print(hosting_note(target))
     if args.dry_run:
         print("Dry run: nothing was written.")
         return 0
 
     if args.git_init and not (target / ".git").exists():
-        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=target, check=True)
+        try:
+            initialized = subprocess.run(
+                ["git", "init", "-q", "-b", "main"], cwd=target, check=False
+            )
+        except OSError as exc:
+            print(f"error: cannot initialize Git repository: {exc}", file=sys.stderr)
+            return 2
+        if initialized.returncode != 0:
+            print("error: git init failed.", file=sys.stderr)
+            return initialized.returncode
         print("git      initialized (branch main)")
 
     if args.name:
-        code = subprocess.run(
-            [sys.executable, "sdlc/tools/sdlc.py", "init", "--name", args.name], cwd=target
-        ).returncode
-        if code != 0:
-            return code
+        command = [
+            sys.executable, "sdlc/tools/sdlc.py", "init", "--name", args.name,
+            "--docs-dir", docs_dir, "--requirements-dir", requirements_dir,
+        ]
+        if args.adopt:
+            command.append("--adopt")
+        initialized = subprocess.run(command, cwd=target, check=False)
+        if initialized.returncode != 0:
+            return initialized.returncode
 
-    counts = ", ".join(f"{k}={len(v)}" for k, v in result.items())
+    counts = ", ".join(
+        f"{kind}={len(result[kind])}"
+        for kind in ("added", "updated", "merged", "unchanged", "skipped", "collisions")
+    )
     print(f"\nInstalled Agentic SDLC framework into {target} ({counts}).")
-    print("Next: open the folder in VS Code, put your requirement document in requirements/ "
-          "(if not done) and run /sdlc-start in Copilot Chat.")
-    return 1 if result["skipped"] else 0
+    print(
+        "Next: open the folder in VS Code, put your requirement document in "
+        f"{requirements_dir}/ (if not done) and run /sdlc-start in Copilot Chat."
+    )
+    return 1 if result["skipped"] or result["collisions"] else 0
 
 
 if __name__ == "__main__":

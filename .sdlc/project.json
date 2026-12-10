@@ -1,72 +1,74 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-012 adds REQ-044/045 for product-specific Copilot instructions derived from approved design, with warning-only freshness validation. Requirements, architecture, ADR-009, and generated traceability are ready for G1 review; GitHub Project mappings are synchronized.",
+      "summary": "CR-013 Phase 1 brownfield adoption: approve REQ-046\u2013REQ-048, the existing-code G1 baseline path, evidence-based discovery, and merge-safe installation.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/changes/CR-012.md",
-        "docs/design/architecture.md",
-        "docs/adr/ADR-009-product-specific-copilot-instructions.md",
+        "docs/business/proposal.md",
         "docs/pm/traceability.md",
+        "docs/requirements/requirements-history.md",
         ".sdlc/requirements.json",
+        "docs/requirements/changes/CR-013.md",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "22a50d158352ee2552f28eaa7dfa918c67ca6182b85b386712341b664953a10a",
-        "docs/requirements/changes/CR-012.md": "1edcc5dd8239050fee8cc96cacb6a9dd061edc836c091fd174edae8099e83b29",
-        "docs/design/architecture.md": "486156001ef10e97ab0db6eade342d0564a97d7e0735971772b75e5a6928884c",
-        "docs/adr/ADR-009-product-specific-copilot-instructions.md": "fd0fd3584a58c29f2f3140f81393b9c7cc853296943dae7d7e4e72ee754fbe0b",
-        "docs/pm/traceability.md": "d50587e24e44f698382776e44c3b4f66565fc0d593f4ee3dccb2c28f58125ef0",
-        ".sdlc/requirements.json": "373e98fec980dce7ead1d5c2e3a207113ec52e9489b668e6a348a980ed9e67ee",
-        ".sdlc/change_requests.json": "24cf66f5f96c9bd6ce602b8cdacd130c348cf6d1c74a98f146b0b434b196779b"
+        "docs/requirements/srs.md": "3430f7574887a13fad0008f6d40e0930651c3a88e3c03141ca397d86cd7e9a61",
+        "docs/business/proposal.md": "c141c786ddd999fbb418a2d039816477b954a2b34fdd5f12e258371bede9d456",
+        "docs/pm/traceability.md": "e3a991291f45a5e3205fee759ed2a8335558874c23e12deb92b08a9f6c5d9e8d",
+        "docs/requirements/requirements-history.md": "1b67fa62de4be08779655265832ebc0886fb9774c55c7a9b2cd95acea85a1dca",
+        ".sdlc/requirements.json": "b1761b0db04d55e11d7fbe9ab259e3e28211cb639d84e120c55ef4a00c216f37",
+        "docs/requirements/changes/CR-013.md": "ed6a5fcf628ee6033a936e8524507c1fcc6e726409d731b20e2e18698cdccbaa",
+        ".sdlc/change_requests.json": "9c6c2bdfa67f5c8a8b4b4664b8822cf9a831de80f7aa8cc70260e8d42b035144"
       },
-      "requested_at": "2026-12-08T14:33:38+00:00",
+      "requested_at": "2026-12-09T11:10:07+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-08T14:34:44+00:00",
+      "decided_at": "2026-12-09T11:14:14+00:00",
       "note": "",
-      "baseline": "BL-005",
-      "manifest_sha256": "53c22bba429217e81e0a1fe8de8d70f7d3da81ac4e1b21f31cc7bd64d09f6ec0",
+      "baseline": "BL-006",
+      "manifest_sha256": "5cf83eb5553c6c4dcc68b4e3e542f2fa2d6fa80e48d4e6196e90ad9703eced10",
       "baselined_changes": [
-        "CR-012"
+        "CR-013"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-012 G2 re-review: ADR-009 now defers current approval status to tracker history; design decision remains unchanged. Review the revised ADR and architecture before planning reapproval.",
+      "summary": "Brownfield adoption design: explicit mode, clean-commit G1 baseline, evidence-based discovery, safe instruction merging and contained configurable paths.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-009-product-specific-copilot-instructions.md"
+        "docs/adr/ADR-010-brownfield-adoption.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "486156001ef10e97ab0db6eade342d0564a97d7e0735971772b75e5a6928884c",
-        "docs/adr/ADR-009-product-specific-copilot-instructions.md": "adc459fc1a8c2beb245e4e05666c281f862d8336e26a93769f613686724a05c8"
+        "docs/design/architecture.md": "a32bc9438bf4018c115aa5c56c5b7856aee5d87395ac55fcc4ba4ae133b6c682",
+        "docs/adr/ADR-010-brownfield-adoption.md": "2817dce81562c6f9bca3b97941cd620dc0859fbb81fbd0542d9807c5c736ffc4"
       },
-      "requested_at": "2026-12-09T08:38:35+00:00",
+      "requested_at": "2026-12-09T11:30:55+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-09T08:40:24+00:00",
+      "decided_at": "2026-12-09T11:32:02+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-012 G3 re-review: six tasks T-091\u2013T-096 across M25\u2013M27; three one-week iterations; revised approval-status wording after fresh G2 approval.",
+      "summary": "CR-013: 9 tasks across 3 one-week iterations; 11.5 provisional person-days; existing harness/CI reused; T3 walkthrough and safe pilot validation.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md"
+        "docs/pm/traceability.md",
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "fb892e28945698867c7e4a5dc84039bd6b2845c5a5d243164c0f8b164b285715",
-        "docs/pm/traceability.md": "a780c3256e3b8d9e971f61fac3de52db98fc9e84c8690b72dfb27f526f06999f"
+        "docs/plan/delivery-plan.md": "079377a7cf7d7c5fecb6eba617e5b296de56cacaf33816b06b027b7b2c9deceb",
+        "docs/pm/traceability.md": "1ba4aaddc82d6b81e362e55cbc16eb311d7a4cb06a864d2372668480be214189",
+        ".github/instructions/product.instructions.md": "991f31d7bcc293e09aefd8a7efa1528c95a3983faa7f236c18bc1f96874e0c32"
       },
-      "requested_at": "2026-12-09T08:42:46+00:00",
+      "requested_at": "2026-12-09T11:53:12+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-09T08:48:17+00:00",
+      "decided_at": "2026-12-09T11:54:49+00:00",
       "note": ""
     },
     "G4": {

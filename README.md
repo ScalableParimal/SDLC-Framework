@@ -28,8 +28,9 @@ the GitHub CLI (`gh`) for Issues sync.
    ```
 
    Only framework files are copied. Running it again is safe: files you changed are skipped
-   unless you pass `--force`, which upgrades them. Use `--dry-run` to preview. Your `docs/`,
-   `.sdlc/` and requirement documents are never touched.
+   unless you pass `--force`, which upgrades them. Use `--dry-run` to preview. The installer
+   does not alter existing `docs/`, `.sdlc/` or requirement documents unless you explicitly
+   request requirement copies or project initialization.
 2. (Without the installer: copy the framework files and put your document in [requirements/](requirements/).)
 3. Open the repo in VS Code. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
 4. Start with discussion notes or a requirements document. Intake uses the
@@ -72,6 +73,55 @@ the GitHub CLI (`gh`) for Issues sync.
    [product instructions template](sdlc/templates/product-instructions.md); review every rule
    against its cited source. Add only commands that have been run successfully. If UX is enabled
    and approved, add separate frontend instructions scoped to the approved UI paths.
+
+### Adopt an existing product repository
+
+Adoption adds framework-managed files without moving, renaming, reformatting or deleting
+product files. Start with a read-only preview:
+
+```
+python sdlc/tools/install.py C:\path\to\product --adopt --name "My Product" --docs-dir product-docs --requirements-dir specs --exclude-github-workflows --dry-run
+```
+
+Review the listed additions, merges and collisions. Remove `--dry-run` to apply the installation.
+In adopt mode, the installer appends framework guidance to `AGENTS.md` and
+`.github/copilot-instructions.md`, or replaces only the content between its framework markers on
+later runs. Product guidance outside those markers is preserved; malformed markers stop preflight
+before installer writes. `--docs-dir` and `--requirements-dir` set repository-relative roots that
+must remain inside the repository. `--exclude-github-workflows` leaves GitHub Actions workflow
+files untouched, and the installer reports whether a GitHub remote was detected or could not be
+determined. GitHub Project sync remains optional.
+
+When you apply the install command with `--name`, the installer also initializes the tracker in
+brownfield mode using the configured roots. If you apply without `--name`, initialize it separately
+from the product repository root:
+
+```
+python sdlc/tools/sdlc.py init --name "My Product" --adopt --docs-dir product-docs --requirements-dir specs
+python sdlc/tools/sdlc.py status
+```
+
+Run `status` after either path. The tracker records `brownfield` mode. Before initial G1 approval,
+`status` routes you to the
+[adoption workflow](sdlc/workflows/adopt.md); existing projects without an explicit mode remain
+greenfield. That workflow guides you to:
+
+1. Draft `<configured docs root>/architecture/current-state.md` from the
+   [current-state template](sdlc/templates/current-state.md), citing repository evidence and
+   recording unknowns as open questions. Discovery is read-only; candidate build, test and lint
+   commands stay proposed until explicitly authorized and run.
+2. Present the report for owner review. Only after it is accepted, draft product-specific
+   instructions from the accepted evidence and present them for review. Register only capabilities
+   the owner confirms; an initially empty requirements register is valid.
+3. Commit the reviewed adoption artifacts so the worktree is clean, then request G1 through the
+   normal workflow. The tracker records the existing-code commit SHA in the G1 baseline. G1
+   approval remains a human decision; adoption does not add a gate.
+
+The normal G1–G4 and deployment-approval process then applies to future work. The no-production-code
+before G3 rule applies to changes made after adoption, not to source code at the recorded baseline.
+For a synthetic end-to-end example, follow the
+[brownfield adoption walkthrough](sdlc/samples/brownfield/WALKTHROUGH.md) in a temporary directory
+outside the framework repository and any existing product repo.
 
 ### Product instruction examples
 
@@ -168,7 +218,7 @@ evidence, not a security certification.
 ```
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated walkthrough fixture
-python sdlc/tools/sdlc.py status                            # phase, GitHub Project, gates, counts, next step
+python sdlc/tools/sdlc.py status                            # mode, phase, GitHub Project, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
 python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestones and status counts

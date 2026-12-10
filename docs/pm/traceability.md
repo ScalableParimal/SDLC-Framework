@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-09T08:41:45+00:00 by `sdlc trace`.
+Generated 2026-12-10T06:24:28+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -47,6 +47,9 @@ Generated 2026-12-09T08:41:45+00:00 by `sdlc trace`.
 | REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (done) | yes |
 | REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
 | REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | baselined | T-097 (done), T-099 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
+| REQ-047 Discover the existing codebase and draft grounded instructions | must | baselined | T-099 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
+| REQ-048 Install safely into repositories with existing instruction files and folders | must | baselined | T-097 (done), T-098 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -57,3 +60,4 @@ Generated 2026-12-09T08:41:45+00:00 by `sdlc trace`.
 | D-003 | succeeded | github-release | 1.3.0 | BL-002 |
 | D-004 | succeeded | github-release | 1.4.0 | BL-003 |
 | D-005 | succeeded | github-release | 1.5.0 | BL-004 |
+| D-006 | succeeded | github-release | 1.6.0 | BL-005 |

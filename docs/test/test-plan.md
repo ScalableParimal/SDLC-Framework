@@ -55,6 +55,14 @@ in a synthetic implementation fixture. Synthetic gate decisions are test data, n
 approvals. See [test-report-CR-012.md](test-report-CR-012.md). Hosted governance CI must pass on
 the final reviewed commit; local results do not imply hosted CI.
 
+For CR-013, REQ-046–REQ-048 require T3 because brownfield adoption changes the lifecycle entry
+path and G1 artifact set. Run the full suite and `validate`, then exercise a synthetic Stockroom
+repository from adoption through release in an isolated test harness. The fixture verifies the
+existing-code SHA and source preservation; its simulated gate confirmations are test data, not
+human approvals. The real pilot is dry-run only; full adoption is confined to the previously
+validated disposable clone. Hosted governance CI must pass on the final reviewed commit and is
+not implied by local results. See [test-report-CR-013.md](test-report-CR-013.md).
+
 ## Test levels
 
 | Level | Tools | Owner | Runs in |
@@ -142,3 +150,6 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-043 | `test_req_043_ux_brief_offers_the_owner_the_approved_practice_set`; `test_req_039_043_lite_sample_continuous_flow_uses_selected_direction` | Documentation and end-to-end | Yes |
 | REQ-044 | `test_req_044_*` in `test_install.py`; inspect post-G2 workflow and template; synthetic instruction-drafting walkthrough | Installation, documentation, walkthrough | Yes; hosted governance CI run 48260217677 passed on commit `a0ed04833ed5c6833425bad022b3b85dcee61acf` |
 | REQ-045 | `test_req_045_*` in `test_sdlc.py`; `validate`; synthetic missing/stale warning walkthrough | CLI integration, walkthrough | Yes; hosted governance CI run 48260217677 passed on commit `a0ed04833ed5c6833425bad022b3b85dcee61acf` |
+| REQ-046 | `test_req_046_*` in `test_sdlc.py` and `test_install.py`; `test_req_046_047_048_brownfield_t3_adopt_to_release` | CLI integration, installation, T3 walkthrough | Yes; test-harness decisions only |
+| REQ-047 | `test_req_046_047_048_brownfield_t3_adopt_to_release`; inspect the current-state and adoption workflows | CLI integration, documentation, T3 walkthrough | Yes; test-harness decisions only |
+| REQ-048 | `test_req_048_*` in `test_sdlc.py` and `test_install.py`; `test_req_046_047_048_brownfield_t3_adopt_to_release` | CLI integration, installation, T3 walkthrough | Yes; test-harness decisions only |

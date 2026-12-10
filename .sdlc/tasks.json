@@ -2142,5 +2142,228 @@
     "created_at": "2026-12-08T15:31:52+00:00",
     "updated_at": "2026-12-09T08:17:24+00:00",
     "issue": 161
+  },
+  {
+    "id": "T-097",
+    "title": "Add brownfield tracker mode, configurable paths and G1 commit capture",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-048"
+    ],
+    "depends_on": [],
+    "milestone": "M28",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 191 passed; python sdlc/tools/sdlc.py validate: exit 0, two pre-existing D-001/D-002 baseline warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/ux_check.py sdlc/tools/test_sdlc.py: exit 0; git diff --check: exit 0; README and CHANGELOG updated.",
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 191 passed; python sdlc/tools/sdlc.py validate: exit 0, two pre-existing D-001/D-002 baseline warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/ux_check.py sdlc/tools/test_sdlc.py: exit 0; git diff --check: exit 0; README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:17+00:00",
+    "updated_at": "2026-12-09T12:13:09+00:00",
+    "issue": 167
+  },
+  {
+    "id": "T-098",
+    "title": "Add safe adopt installer with marker merge and dry-run preflight",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-097"
+    ],
+    "milestone": "M28",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 196 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); python -m py_compile sdlc/tools/install.py sdlc/tools/test_install.py: exit 0; git diff --check: clean; README and CHANGELOG updated.",
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 196 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); python -m py_compile sdlc/tools/install.py sdlc/tools/test_install.py: exit 0; git diff --check: clean; README and CHANGELOG updated; owner review accepted."
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:17+00:00",
+    "updated_at": "2026-12-09T12:52:25+00:00",
+    "issue": 168
+  },
+  {
+    "id": "T-099",
+    "title": "Add evidence-based current-state template and adoption workflow",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047"
+    ],
+    "depends_on": [
+      "T-097"
+    ],
+    "milestone": "M28",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_docs.py -v: 13 passed; python -m unittest discover -s sdlc/tools -p test_install.py -v: 10 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); git diff --check: clean; adoption template and workflow added; README/CHANGELOG consolidation deferred to T-104 per approved plan.",
+      "python -m unittest discover -s sdlc/tools -p test_docs.py -v: 13 passed; python -m unittest discover -s sdlc/tools -p test_install.py -v: 10 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); git diff --check: clean; owner review accepted; README/CHANGELOG consolidation deferred to T-104 per approved plan."
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:17+00:00",
+    "updated_at": "2026-12-09T13:19:23+00:00",
+    "issue": 169
+  },
+  {
+    "id": "T-100",
+    "title": "Route brownfield projects through status and start workflows",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-097",
+      "T-099"
+    ],
+    "milestone": "M28",
+    "estimate": "0.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 198 passed; python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py sdlc/tools/test_docs.py: exit 0; git diff --check: clean; README and CHANGELOG updated.",
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 198 passed; python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 baseline warnings); python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py sdlc/tools/test_docs.py: exit 0; git diff --check: clean; owner review accepted."
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:17+00:00",
+    "updated_at": "2026-12-10T01:12:46+00:00",
+    "issue": 170
+  },
+  {
+    "id": "T-101",
+    "title": "Test brownfield state, path containment, baseline capture and installer safety",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-097",
+      "T-098",
+      "T-099",
+      "T-100"
+    ],
+    "milestone": "M29",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_*.py: 201 passed; test_install 13 passed (new REQ-046 product-file preservation, REQ-048 unsafe installer paths, REQ-048 GitHub/non-GitHub hosting); validate exit 0 (2 legacy D-001/D-002 warnings); git diff --check clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:17+00:00",
+    "updated_at": "2026-12-10T04:11:20+00:00",
+    "issue": 171
+  },
+  {
+    "id": "T-102",
+    "title": "Create synthetic brownfield sample for adoption walkthrough",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-099",
+      "T-101"
+    ],
+    "milestone": "M29",
+    "estimate": "1d",
+    "evidence": [
+      "Synthetic Stockroom fixture + WALKTHROUGH.md under sdlc/samples/brownfield; fixed installer .gitignore CRLF normalization (REQ-046e) found by the sample. python -m unittest discover -s sdlc/tools -p test_*.py: 203 passed; test_install 15 passed (sample end-to-end adopt + gitignore byte/line-ending test); validate exit 0 (2 legacy warnings); py_compile and git diff --check clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:18+00:00",
+    "updated_at": "2026-12-10T04:57:19+00:00",
+    "issue": 172
+  },
+  {
+    "id": "T-103",
+    "title": "Validate pilot install dry-run and disposable-clone adoption",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-098",
+      "T-099",
+      "T-101"
+    ],
+    "milestone": "M30",
+    "estimate": "1.5d",
+    "evidence": [
+      "Private pilot repository (identity withheld, R-029): install.py --adopt --dry-run exit 0, added=121 merged=1, non-GitHub hosting reported; file snapshot, HEAD and git status unchanged (no write). Disposable clone: --adopt --exclude-github-workflows exit 0; only 2 tracked files changed, additions only (instructions 14+/0-, .gitignore 6+/0-), 0 deletions, HEAD unchanged; status Mode brownfield routes to adopt.md; validate OK. Pilot found non-idempotent marker merge with mixed line endings; fixed in install.py + test; fresh-clone rerun byte-identical (merged=0). Read-only discovery draft kept outside repo; clone deleted. Full suite 204 passed; validate exit 0 (2 legacy warnings); py_compile and diff --check clean."
+    ],
+    "notes": [
+      "2026-12-09T11:45:08+00:00 Iteration 3: pilot dry-run and disposable-clone validation."
+    ],
+    "created_at": "2026-12-09T11:37:18+00:00",
+    "updated_at": "2026-12-10T05:37:32+00:00",
+    "issue": 173
+  },
+  {
+    "id": "T-104",
+    "title": "Update adoption documentation, examples and changelog",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-098",
+      "T-099",
+      "T-100"
+    ],
+    "milestone": "M29",
+    "estimate": "1d",
+    "evidence": [
+      "Docs: README adoption guide and brownfield sample walkthrough updated; CHANGELOG updated (CR-013 REQ-046-048). python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; python -m unittest discover -s sdlc/tools -p test_*.py: 204 passed; python sdlc/tools/sdlc.py validate: exit 0 with existing D-001/D-002 warnings; git diff --check and documentation whitespace scan: clean.",
+      "Owner accepted T-104 review. README adoption guide, PowerShell synthetic walkthrough, and CHANGELOG updated for CR-013 REQ-046-048. python -m unittest discover -s sdlc/tools -p test_docs.py: 14 passed; python -m unittest discover -s sdlc/tools -p test_*.py: 204 passed; python sdlc/tools/sdlc.py validate: exit 0 with existing D-001/D-002 warnings; git diff --check and documentation whitespace scan: clean."
+    ],
+    "notes": [],
+    "created_at": "2026-12-09T11:37:18+00:00",
+    "updated_at": "2026-12-10T05:56:42+00:00",
+    "issue": 174
+  },
+  {
+    "id": "T-105",
+    "title": "Complete T3 adoption walkthrough and G4 readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "depends_on": [
+      "T-101",
+      "T-102",
+      "T-103",
+      "T-104"
+    ],
+    "milestone": "M30",
+    "estimate": "1.5d",
+    "evidence": [
+      "T3 Stockroom adopt-to-release fixture completed; simulated gates are test data only. Focused walkthrough: 1 passed; docs tests: 14 passed; full suite: 205 passed; validate: exit 0 with legacy D-001/D-002 warnings; traceability regenerated; diff whitespace clean. Test report and No-go readiness review record hosted governance CI pending on a reviewed commit, M28 Project rollup discrepancy, and no new G4/deployment approval.",
+      "Owner accepted T-105 evidence and No-go readiness review. Focused T3 Stockroom adoption-to-release test: 1 passed; docs tests: 14 passed; full suite: 205 passed; validate: exit 0 with legacy D-001/D-002 warnings; traceability regenerated; diff whitespace clean. Hosted governance CI on reviewed commit remains pending; M28 Project rollup discrepancy remains open; no G4/deployment approval.",
+      "Owner accepted T-105 evidence and No-go readiness review. Focused T3 Stockroom adoption-to-release test: 1 passed; docs tests: 14 passed; full suite: 205 passed; validate: exit 0 with legacy D-001/D-002 warnings; traceability regenerated; diff whitespace clean. Hosted governance CI on reviewed commit remains pending; completion sync preview now projects M28, REQ-046 and T-105 as Done; no G4/deployment approval."
+    ],
+    "notes": [
+      "2026-12-09T11:45:09+00:00 Iteration 3: final T3 walkthrough and G4 readiness evidence."
+    ],
+    "created_at": "2026-12-09T11:37:18+00:00",
+    "updated_at": "2026-12-10T06:24:16+00:00",
+    "issue": 175
   }
 ]

@@ -4,7 +4,29 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
-No changes recorded.
+### Added
+
+- Add safe adopt-mode installer preflight with marker-managed instruction merges, configurable
+  docs/requirements roots, optional GitHub workflow exclusion, and dry-run reporting
+  (CR-013, REQ-048).
+- Add brownfield tracker initialization with configurable documentation and requirements roots;
+  require a clean Git worktree to capture the existing-code commit for G1 (CR-013, REQ-046/048).
+- Report project mode and route brownfield projects preparing their initial G1 through the
+  adoption workflow, while preserving the pending human-approval step and legacy greenfield
+  behavior (CR-013, REQ-046/048).
+- Add a synthetic brownfield sample product and adoption walkthrough under
+  `sdlc/samples/brownfield/`, with a regression test that adopts it end to end (CR-013, REQ-046–048).
+- Document the complete existing-repository adoption flow, including safe install preview,
+  brownfield initialization, evidence-based discovery, owner review and the existing-code G1
+  baseline; link the synthetic walkthrough (CR-013, REQ-046–048).
+
+### Fixed
+
+- Installer `.gitignore` merges now append only and preserve existing bytes and CRLF line
+  endings instead of normalizing product-owned lines (CR-013, REQ-046).
+- Marker-managed instruction merges now use the product file's line endings for the framework
+  section, so a rerun is byte-identical even when the framework checkout uses different line
+  endings (CR-013, REQ-048).
 
 ## 1.6.0 - Candidate (not released)
 

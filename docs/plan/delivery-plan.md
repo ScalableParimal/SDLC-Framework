@@ -376,3 +376,92 @@ revision must be reviewed through G3; use the tracker for its approval state.
 - The change edits assistant-facing workflows, so the planned verification tier is T2. Evidence
   includes focused tests, `validate`, hosted CI and a targeted synthetic walkthrough that stops
   before a gate; fixture decisions are not human approvals.
+
+## CR-013 G3 plan — brownfield adoption
+
+This addendum plans REQ-046 to REQ-048 from approved CR-013, baselined in BL-006, and the design
+in [ADR-010](../adr/ADR-010-brownfield-adoption.md) and
+[architecture.md](../design/architecture.md). Use tracker history for this plan revision's G3
+decision.
+
+### Summary and milestones
+
+- Nine tasks, T-097–T-105, across three one-week iterations and milestones M28–M30.
+- Provisional effort: 11.5 person-days, excluding approval and review wait time. Schedule is
+  approval-based; no fixed dates or cost are assumed.
+- Critical path: T-097 → T-099 → T-100 → T-101 → T-102 → T-105 (approximately 7.5 person-days).
+- Product owner/final approver: ScalableParimal. The AI assistant supports implementation,
+  testing, documentation and evidence only after fresh G3 approval. Additional capacity is
+  unknown; estimates are not staffing or date commitments.
+- Reuse the existing Python test harness, governance CI, tracker and documentation pipeline.
+  This framework/tooling change has no runtime service, so no new scaffold, CI workflow or
+  walking-skeleton deployment is planned.
+- The approved backlog was reconciled to GitHub Project 5 after a dry run and explicit
+  confirmation. A follow-up dry run reported zero pending changes.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M28 — Brownfield adoption and safe installation | REQ-046–REQ-048 | 1 | T-097–T-100 | 5 days | Brownfield state, contained configurable paths, clean-commit baseline capture, safe installer merge, evidence-based discovery and workflow routing are implemented. |
+| M29 — Brownfield verification, pilot and readiness | REQ-046–REQ-048 | 2 | T-101, T-102, T-104 | 3.5 days | Tracker and installer regressions pass; the synthetic adoption scenario and user documentation are ready. |
+| M30 — Pilot validation and T3 readiness | REQ-046–REQ-048 | 3 | T-103, T-105 | 3 days | Pilot dry-run and disposable-clone adoption are evidenced; the synthetic T3 walkthrough and final G4 readiness evidence are complete. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-097 — Add brownfield tracker mode, configurable paths and G1 commit capture | change | REQ-046, REQ-048 | 1.5d | — | M28 |
+| T-098 — Add safe adopt installer with marker merge and dry-run preflight | change | REQ-048 | 1.5d | T-097 | M28 |
+| T-099 — Add evidence-based current-state template and adoption workflow | doc | REQ-046, REQ-047 | 1.5d | T-097 | M28 |
+| T-100 — Route brownfield projects through status and start workflows | change | REQ-046, REQ-048 | 0.5d | T-097, T-099 | M28 |
+| T-101 — Test brownfield state, path containment, baseline capture and installer safety | test | REQ-046–REQ-048 | 1.5d | T-097–T-100 | M29 |
+| T-102 — Create synthetic brownfield sample for adoption walkthrough | test | REQ-046–REQ-048 | 1d | T-099, T-101 | M29 |
+| T-103 — Validate pilot install dry-run and disposable-clone adoption | test | REQ-046–REQ-048 | 1.5d | T-098, T-099, T-101 | M30 |
+| T-104 — Update adoption documentation, examples and changelog | doc | REQ-046–REQ-048 | 1d | T-098–T-100 | M29 |
+| T-105 — Complete T3 adoption walkthrough and G4 readiness evidence | test | REQ-046–REQ-048 | 1.5d | T-101–T-104 | M30 |
+
+### Definition of done
+
+- REQ-046–REQ-048 acceptance criteria are verified with focused tests, inspection or recorded
+  demonstrations. Existing greenfield projects remain backward compatible.
+- Brownfield adoption preserves product source paths and contents. Path escapes are rejected;
+  malformed instruction markers fail before any installer writes; dry-run is read-only.
+- G1 baseline capture records the exact clean-tree commit SHA. Dirty or non-Git repositories
+  fail explicitly without the assistant committing, stashing or discarding user changes.
+- Discovery statements cite repository paths, unobserved facts remain open questions, and
+  proposed commands are not described as verified until run successfully with evidence.
+- The real pilot is limited to `install.py --adopt --dry-run`. Full adoption is performed only
+  on a disposable clone; no write or commit to the real pilot is authorized by this plan.
+- Focused tracker, installer and documentation tests, `validate`, hosted governance CI and the
+  T3 adopt-to-release walkthrough are recorded. Synthetic fixture decisions are labelled and
+  never treated as human approvals.
+- README, user guide and CHANGELOG describe the feature or document why an update is not needed.
+  Each completed task has concrete verification evidence.
+- No implementation task starts before fresh G3 approval. G4 and deployment remain separate
+  human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-025 | Configurable paths are applied inconsistently across tracker commands | Medium | High | Implementer | Centralize path resolution; test `trace`, `validate`, reports and requirement commands against custom roots and defaults. |
+| R-026 | Installer merge damages product-owned instructions or partially writes on invalid markers | Low | High | Implementer | Preflight every target before writes; fail closed on malformed/duplicate markers; test idempotency and byte-preservation outside markers. |
+| R-027 | The existing-code baseline includes uncommitted work or records the wrong commit | Medium | High | Product owner + implementer | Require a clean Git worktree at G1 request, capture one immutable SHA, and bind it to the request and baseline manifest. |
+| R-028 | Discovery infers conventions that are not supported by repository evidence | Medium | High | Product owner | Cite every finding, mark unknowns as open questions, and review the current-state report and generated instructions before G1. |
+| R-029 | Pilot evidence exposes private product information or changes the real repository | Low | High | Product owner + implementer | Keep pilot identity and source details out of this public repository; run only a dry-run on the real pilot and use a disposable clone for adoption. |
+
+### Dependencies and assumptions
+
+- G1 BL-006 and G2 are approved for CR-013. This plan requires a fresh G3 request and human
+  approval; previous G3 approval does not authorize implementation.
+- The user selected three one-week iterations, approval-based scheduling, the standard definition
+  of done, and the existing team roles. Calendar dates, cost and additional capacity are unknown.
+- Phase 1 excludes Azure DevOps integration, right-sized gates, gradual requirements, and
+  multi-developer tracker state; those require later change requests.
+- The existing Python test harness and governance CI are reused. No new runtime or cloud
+  deployment is required.
+- Pilot validation follows the CR-013 authorization: real-repository dry-run only, with full
+  adoption isolated to a disposable clone. Any future write to the real pilot requires separate
+  explicit approval.
+- T3 is required because adoption adds a lifecycle entry path and changes the G1 artifact set.
+  The walkthrough covers adopt-to-release on a synthetic existing-code sample; synthetic
+  decisions cannot approve this project's gates.

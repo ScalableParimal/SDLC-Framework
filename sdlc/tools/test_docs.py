@@ -72,6 +72,16 @@ class ReadmeCommandTableTests(unittest.TestCase):
             self.assertEqual(missing_commands(root), ["/sdlc-security"])
 
 
+class BrownfieldStartWorkflowTests(unittest.TestCase):
+    def test_req_046_start_routes_brownfield_initial_g1_before_normal_menu(self):
+        workflow = (ROOT / "sdlc" / "workflows" / "start.md").read_text(encoding="utf-8")
+        self.assertIn("mode is `brownfield`", workflow)
+        self.assertIn("initial G1 has not been approved", workflow)
+        self.assertIn("[adopt.md](adopt.md)", workflow)
+        self.assertIn("If G1 is pending", workflow)
+        self.assertIn("never run it", workflow)
+
+
 class UxPrototypeTests(unittest.TestCase):
     def test_req_043_ux_brief_offers_the_owner_the_approved_practice_set(self):
         brief = (ROOT / "sdlc" / "templates" / "ux-brief.md").read_text(encoding="utf-8")

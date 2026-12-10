@@ -1,0 +1,5 @@
+[project]
+name = "stockroom"
+version = "0.3.0"
+description = "Synthetic inventory library for the brownfield adoption sample"
+requires-python = ">=3.10"

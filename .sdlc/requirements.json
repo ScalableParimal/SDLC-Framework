@@ -1395,5 +1395,202 @@
       }
     ],
     "issue": 152
+  },
+  {
+    "id": "REQ-046",
+    "title": "Adopt an existing product repository with an approved existing-code baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.",
+      "The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.",
+      "G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.",
+      "The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.",
+      "Adoption does not move, rename, reformat, or delete product files and adds only framework paths."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Enable framework-guided improvements and fixes on an existing codebase without treating existing code as new unapproved work or changing its structure.",
+    "verification": "demonstration",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.",
+              "The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.",
+              "G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.",
+              "The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.",
+              "Adoption does not move, rename, reformat, or delete product files and adds only framework paths."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Enable framework-guided improvements and fixes on an existing codebase without treating existing code as new unapproved work or changing its structure."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Adopt an existing product repository with an approved existing-code baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "demonstration"
+          }
+        }
+      }
+    ],
+    "issue": 162
+  },
+  {
+    "id": "REQ-047",
+    "title": "Discover the existing codebase and draft grounded instructions",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.",
+      "Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.",
+      "product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.",
+      "Discovery does not change product files."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Ground assistant guidance and adoption decisions in observable repository evidence rather than assumptions.",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.",
+              "Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.",
+              "product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.",
+              "Discovery does not change product files."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Ground assistant guidance and adoption decisions in observable repository evidence rather than assumptions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Discover the existing codebase and draft grounded instructions"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 163
+  },
+  {
+    "id": "REQ-048",
+    "title": "Install safely into repositories with existing instruction files and folders",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.",
+      "Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.",
+      "install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.",
+      "Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Ensure framework instructions are loaded without overwriting product-owned instructions or colliding with existing documentation paths.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.",
+              "Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.",
+              "install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.",
+              "Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Ensure framework instructions are loaded without overwriting product-owned instructions or colliding with existing documentation paths."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Install safely into repositories with existing instruction files and folders"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 164
   }
 ]

@@ -21,6 +21,8 @@ import tempfile
 from pathlib import Path
 
 STATE_DIR = ".sdlc"
+DEFAULT_DOCS_ROOT = "docs"
+DEFAULT_REQUIREMENTS_ROOT = "requirements"
 BASELINE_DIR = "docs/requirements/baselines"
 APPROVED_EDITION_DIR = "docs/requirements/approved"
 REQUIREMENTS_HISTORY_REPORT = "docs/requirements/requirements-history.md"
@@ -157,10 +159,22 @@ def confirm_human(expected: str) -> None:
         raise SdlcError("Confirmation text did not match; nothing was changed.")
 
 
+def validate_repo_relative_path(root: Path, value: object, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise SdlcError(f"Configured {label} must be a non-empty repository-relative path.")
+    path = Path(value)
+    if path.is_absolute() or path.drive or not path.parts or any(part == ".." for part in path.parts):
+        raise SdlcError(f"Configured {label} must be relative and must not contain parent traversal.")
+    resolved = (root / path).resolve()
+    if not resolved.is_relative_to(root.resolve()):
+        raise SdlcError(f"Configured {label} must resolve inside the project.")
+    return path.as_posix()
+
+
 class Store:
     def __init__(self, root: Path):
-        self.root = root
-        self.dir = root / STATE_DIR
+        self.root = root.resolve()
+        self.dir = self.root / STATE_DIR
 
     def _load(self, name: str):
         return json.loads((self.dir / name).read_text(encoding="utf-8"))
@@ -173,6 +187,10 @@ class Store:
 
     def load_all(self):
         self.project = self._load("project.json")
+        if self.project.get("mode") not in (None, "greenfield", "brownfield"):
+            raise SdlcError(f"Unknown project mode {self.project.get('mode')!r}.")
+        self.configured_root("docs")
+        self.configured_root("requirements")
         self.requirements = self._load("requirements.json")
         self.tasks = self._load("tasks.json")
         try:
@@ -186,6 +204,46 @@ class Store:
             else []
         )
         return self
+
+    def configured_root(self, name: str) -> Path:
+        defaults = {
+            "docs": DEFAULT_DOCS_ROOT,
+            "requirements": DEFAULT_REQUIREMENTS_ROOT,
+        }
+        if name not in defaults:
+            raise SdlcError(f"Unknown configured project path {name!r}.")
+        paths = self.project.get("paths", {})
+        if not isinstance(paths, dict):
+            raise SdlcError("Project paths must be an object.")
+        raw = paths.get(name, defaults[name])
+        relative = validate_repo_relative_path(self.root, raw, f"{name} path")
+        return Path(relative)
+
+    def map_project_path(self, path: Path) -> Path:
+        if path.is_absolute():
+            return path
+        docs_root = self.configured_root("docs")
+        requirements_root = self.configured_root("requirements")
+        if path_is_within(path, docs_root) or path_is_within(path, requirements_root):
+            return path
+        if path.parts and path.parts[0] == DEFAULT_DOCS_ROOT:
+            return docs_root.joinpath(*path.parts[1:])
+        if path.parts and path.parts[0] == DEFAULT_REQUIREMENTS_ROOT:
+            return requirements_root.joinpath(*path.parts[1:])
+        return path
+
+    def project_path(self, relative: str | Path) -> Path:
+        path = self.map_project_path(Path(relative))
+        target = path if path.is_absolute() else self.root / path
+        if not target.resolve().is_relative_to(self.root.resolve()):
+            raise SdlcError(f"Path must resolve inside the project: {relative}")
+        return target
+
+    def docs_relative(self, *parts: str) -> str:
+        return (self.configured_root("docs").joinpath(*parts)).as_posix()
+
+    def requirements_relative(self, *parts: str) -> str:
+        return (self.configured_root("requirements").joinpath(*parts)).as_posix()
 
     def save_all(self) -> None:
         self._save("project.json", self.project)
@@ -206,7 +264,7 @@ class Store:
     def rel(self, path_str: str) -> str:
         path = Path(path_str)
         if not path.is_absolute():
-            path = self.root / path
+            path = self.root / self.map_project_path(path)
         if not path.exists():
             raise SdlcError(f"File not found: {path_str}")
         try:
@@ -792,20 +850,30 @@ def cmd_init(args) -> int:
     store = Store(root)
     if (store.dir / "project.json").exists():
         raise SdlcError(f"Already initialized: {store.dir}")
+    paths = {
+        "docs": validate_repo_relative_path(root, args.docs_dir, "docs path"),
+        "requirements": validate_repo_relative_path(root, args.requirements_dir, "requirements path"),
+    }
+    store.project = {"paths": paths}
     for d in DOC_DIRS:
-        (root / d).mkdir(parents=True, exist_ok=True)
+        if d == DEFAULT_REQUIREMENTS_ROOT:
+            target = root / store.requirements_relative()
+        else:
+            suffix = Path(d).relative_to(DEFAULT_DOCS_ROOT)
+            target = root / store.docs_relative(*suffix.parts)
+        target.mkdir(parents=True, exist_ok=True)
 
     sources = list(args.requirements or [])
     if not sources:
         sources = [
             p.relative_to(root).as_posix()
-            for p in sorted((root / "requirements").iterdir())
+            for p in sorted((root / store.requirements_relative()).iterdir())
             if p.is_file() and p.name.lower() not in {"readme.md", ".gitkeep"}
         ]
     store.dir.mkdir(parents=True, exist_ok=True)
     sources = [store.rel(s) for s in sources]
 
-    store.project = {
+    store.project.update({
         "name": args.name,
         "created_at": now(),
         "phase": "intake",
@@ -813,7 +881,9 @@ def cmd_init(args) -> int:
         "requirement_sources": sources,
         "gates": {g: {"status": "not-requested"} for g in GATE_ORDER},
         "deployments": [],
-    }
+    })
+    if args.adopt:
+        store.project["mode"] = "brownfield"
     store.requirements = []
     store.tasks = []
     store.milestones = []
@@ -824,7 +894,10 @@ def cmd_init(args) -> int:
     if sources:
         print("Requirement sources: " + ", ".join(sources))
     else:
-        print("No requirement document found yet. Put it in requirements/ and run /sdlc-intake.")
+        print(
+            "No requirement document found yet. Put it in "
+            f"{paths['requirements']}/ and run /sdlc-intake."
+        )
     return 0
 
 
@@ -945,6 +1018,14 @@ def cmd_sample_create(args) -> int:
 
 def next_step(store: Store) -> str:
     p = store.project
+    g1 = p["gates"]["G1"]
+    if p.get("mode") == "brownfield" and g1.get("status") != "pending":
+        has_g1_approval = any(
+            event["event"] == "gate-approve" and event.get("gate") == "G1"
+            for event in store.history()
+        )
+        if not store.approved("G1") and not has_g1_approval:
+            return "Follow sdlc/workflows/adopt.md to prepare the initial G1 adoption baseline."
     for gate_id in ["G1", "G2", "G3"]:
         gate = p["gates"][gate_id]
         title, prompt = GATES[gate_id]
@@ -991,10 +1072,10 @@ UX_REQUIRED_ARTIFACTS = {
 }
 
 
-def print_ux_check(root: Path) -> bool:
+def print_ux_check(root: Path, docs_root: Path | None = None) -> bool:
     from ux_check import check_ux
 
-    errors, warnings = check_ux(root)
+    errors, warnings = check_ux(root, docs_root)
     for message in errors:
         print(f"ERROR   {message}")
     for message in warnings:
@@ -1004,12 +1085,14 @@ def print_ux_check(root: Path) -> bool:
 
 
 def report_ux_check(s: Store) -> bool:
-    return print_ux_check(s.root)
+    return print_ux_check(s.root, s.project_path("docs"))
 
 
 def cmd_ux_check(args) -> int:
     root = Path(args.root).resolve() if args.root else find_root(Path.cwd().resolve())
-    return 0 if print_ux_check(root) else 1
+    project_file = root / STATE_DIR / "project.json"
+    docs_root = Store(root).load_all().project_path("docs") if project_file.is_file() else root / "docs"
+    return 0 if print_ux_check(root, docs_root) else 1
 
 
 def ux_unclassified_tasks(s: Store) -> list[str]:
@@ -1084,6 +1167,7 @@ def cmd_status(args) -> int:
     suffix = " (synthetic sample fixture)" if synthetic_project else ""
     print(f"Project : {p['name']}{suffix}")
     print(f"Phase   : {p['phase']}")
+    print(f"Mode    : {p.get('mode', 'greenfield')}")
     print(f"Sources : {', '.join(p['requirement_sources']) or '(none)'}")
     project_ref = p.get("github_project")
     print(f"GitHub Project: {project_ref if project_ref is not None else 'not configured'}")
@@ -1139,9 +1223,13 @@ def cmd_phase(args) -> int:
 # ---------------------------------------------------------------------- gates
 
 def artifact_bytes(s: Store, artifact: str) -> bytes:
-    if s.rel(artifact) != artifact:
+    requested = Path(artifact)
+    if not requested.is_absolute():
+        requested = s.map_project_path(requested)
+    relative = s.rel(artifact)
+    if requested.as_posix() != relative:
         raise SdlcError(f"Artifact no longer resolves to its reviewed path: {artifact}")
-    path = s.root / artifact
+    path = s.root / relative
     if not path.is_file():
         raise SdlcError(f"Artifact must be a regular file: {artifact}")
     try:
@@ -1209,6 +1297,54 @@ def require_ux_for_g3(s: Store) -> None:
         raise SdlcError("UX must be approved for the current G1 baseline before G3.")
 
 
+def capture_existing_code_commit(s: Store) -> str:
+    try:
+        repository = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=s.root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SdlcError(f"Cannot identify the Git repository for the brownfield baseline: {exc}") from exc
+    if repository.returncode != 0:
+        raise SdlcError("Brownfield G1 requires a Git repository with an existing commit.")
+    if Path(repository.stdout.strip()).resolve() != s.root.resolve():
+        raise SdlcError("Brownfield G1 must be requested from the Git repository root.")
+    try:
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=s.root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SdlcError(f"Cannot verify the Git worktree for the brownfield baseline: {exc}") from exc
+    if status.returncode != 0:
+        raise SdlcError("Cannot verify the Git worktree for the brownfield baseline.")
+    if status.stdout.strip():
+        raise SdlcError("Brownfield G1 requires a clean Git worktree; commit or resolve changes first.")
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD"],
+            cwd=s.root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SdlcError(f"Cannot capture the Git commit for the brownfield baseline: {exc}") from exc
+    commit = head.stdout.strip().lower()
+    if head.returncode != 0 or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit):
+        raise SdlcError("Brownfield G1 requires an existing Git commit to record as the baseline.")
+    return commit
+
+
 def cmd_gate_request(args) -> int:
     s = open_store(args)
     gate_id = args.gate.upper()
@@ -1231,15 +1367,18 @@ def cmd_gate_request(args) -> int:
         open_tasks = [t["id"] for t in s.tasks if t["status"] not in ("done", "cancelled")]
         if open_tasks:
             raise SdlcError("All tasks must be done or cancelled before G4. Open: " + ", ".join(open_tasks))
+    if gate_id == "G1" and s.project.get("mode") == "brownfield":
+        request_details["existing_code_commit"] = capture_existing_code_commit(s)
     changes = changes_for_baseline(s) if gate_id == "G1" else []
     sources = [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)] if gate_id == "G1" else args.artifact
     artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
     if gate_id == "UX":
-        if missing := UX_REQUIRED_ARTIFACTS.difference(artifacts):
+        required_ux_artifacts = {s.rel(artifact) for artifact in UX_REQUIRED_ARTIFACTS}
+        if missing := required_ux_artifacts.difference(artifacts):
             raise SdlcError("UX request must include: " + ", ".join(sorted(missing)))
         if not report_ux_check(s):
             raise SdlcError("UX request blocked by errors reported by `ux check`.")
-        prototype = s.root / "docs" / "ux" / "prototype"
+        prototype = s.project_path("docs/ux/prototype")
         artifacts = list(dict.fromkeys([
             *artifacts,
             *(s.rel(str(path)) for path in sorted(prototype.rglob("*"))
@@ -1301,6 +1440,11 @@ def _decide(args, decision: str) -> int:
             raise SdlcError("UX must be requested again after G1 and G2 are approved for the current baseline.")
         contents = verify_gate_artifacts(s, gate_id, gate)
         if gate_id == "G1":
+            if s.project.get("mode") == "brownfield" and not re.fullmatch(
+                r"(?:[0-9a-f]{40}|[0-9a-f]{64})",
+                gate.get("existing_code_commit", ""),
+            ):
+                raise SdlcError("Brownfield G1 request has no valid existing-code commit SHA. Request G1 again.")
             if REQUIREMENTS_ARTIFACT not in contents or CR_ARTIFACT not in contents:
                 raise SdlcError("G1 request does not include the requirements and CR registers. Request G1 again.")
             if json.loads(contents[REQUIREMENTS_ARTIFACT]) != s.requirements:
@@ -1374,9 +1518,10 @@ def latest_baseline_id(s: Store) -> str | None:
 
 
 def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str, at: str, changes: list[dict]) -> dict:
-    directory = s.root / BASELINE_DIR
+    baseline_dir = s.docs_relative("requirements", "baselines")
+    directory = s.root / baseline_dir
     if directory.resolve() != directory:
-        raise SdlcError(f"Baseline directory must not redirect to another path: {BASELINE_DIR}")
+        raise SdlcError(f"Baseline directory must not redirect to another path: {baseline_dir}")
     baseline_id = next_id([{"id": key} for key in baseline_events(s)], "BL")
     target = directory / baseline_id
     manifest = {
@@ -1390,6 +1535,8 @@ def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str,
             for path, data in contents.items()
         },
     }
+    if existing_code_commit := gate.get("existing_code_commit"):
+        manifest["existing_code_commit"] = existing_code_commit
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     try:
         directory.mkdir(parents=True, exist_ok=True)
@@ -1410,12 +1557,18 @@ def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str,
             snapshot.rename(target)
     except OSError as exc:
         raise SdlcError(f"Cannot create baseline {baseline_id}: {exc}") from exc
-    return {"baseline": baseline_id, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
-            "baselined_changes": [cr["id"] for cr in changes]}
+    result = {
+        "baseline": baseline_id,
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "baselined_changes": [cr["id"] for cr in changes],
+    }
+    if existing_code_commit := gate.get("existing_code_commit"):
+        result["existing_code_commit"] = existing_code_commit
+    return result
 
 
 def read_baseline(s: Store, baseline_id: str, event: dict) -> tuple[dict, list[dict]]:
-    prefix = f"{BASELINE_DIR}/{baseline_id}"
+    prefix = f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}"
     raw_manifest = artifact_bytes(s, f"{prefix}/manifest.json")
     if hashlib.sha256(raw_manifest).hexdigest() != event.get("manifest_sha256"):
         raise SdlcError(f"{baseline_id} manifest does not match the approval in history.jsonl.")
@@ -1437,7 +1590,10 @@ def cmd_baseline_list(args) -> int:
     events = baseline_events(s)
     for baseline_id, event in events.items():
         manifest, _ = read_baseline(s, baseline_id, event)
-        print(f"{baseline_id} approved by {manifest['approved_by']} {manifest['approved_at']}")
+        details = f"{baseline_id} approved by {manifest['approved_by']} {manifest['approved_at']}"
+        if existing_code_commit := manifest.get("existing_code_commit"):
+            details += f" (existing code commit {existing_code_commit})"
+        print(details)
     if not events:
         print("No approved baseline snapshots.")
     return 0
@@ -1491,7 +1647,9 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
             break
         manifest, _ = read_baseline(s, baseline_id, event)
         manifest_crs = manifest.get("change_requests", [])
-        cr_registry_path = f"{BASELINE_DIR}/{baseline_id}/files/{CR_ARTIFACT}"
+        cr_registry_path = (
+            f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
+        )
         snapshot_crs = {}
         if CR_ARTIFACT in manifest.get("artifacts", {}):
             snapshot_crs = {
@@ -1542,20 +1700,21 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
     return rows
 
 
-def approved_edition_path(baseline_id: str) -> str:
+def approved_edition_path(s: Store, baseline_id: str) -> str:
     baseline_id = baseline_id.upper()
     baseline_number(baseline_id)
-    return f"{APPROVED_EDITION_DIR}/SRS-{baseline_id}.md"
+    return s.docs_relative("requirements", "approved", f"SRS-{baseline_id}.md")
 
 
 def approved_edition_content(s: Store, baseline_id: str) -> str:
     manifest, requirements = load_baseline(s, baseline_id)
     baseline_id = manifest["id"]
     event = baseline_events(s)[baseline_id]
-    if SRS_ARTIFACT not in manifest["artifacts"]:
-        raise SdlcError(f"{baseline_id} does not contain a snapshot of {SRS_ARTIFACT}.")
+    srs_artifact = s.docs_relative("requirements", "srs.md")
+    if srs_artifact not in manifest["artifacts"]:
+        raise SdlcError(f"{baseline_id} does not contain a snapshot of {srs_artifact}.")
     srs_snapshot = artifact_bytes(
-        s, f"{BASELINE_DIR}/{baseline_id}/files/{SRS_ARTIFACT}"
+        s, f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{srs_artifact}"
     ).decode("utf-8")
     manifest_hash = event.get("manifest_sha256")
     if not manifest_hash:
@@ -1572,6 +1731,10 @@ def approved_edition_content(s: Store, baseline_id: str) -> str:
         f"| Baseline ID | {markdown_table_cell(baseline_id)} |",
         f"| Approved by | {markdown_table_cell(manifest['approved_by'])} |",
         f"| Approval time | {markdown_table_cell(manifest['approved_at'])} |",
+        *(
+            [f"| Existing code commit | `{manifest['existing_code_commit']}` |"]
+            if manifest.get("existing_code_commit") else []
+        ),
         f"| Manifest SHA-256 | `{manifest_hash}` |",
         f"| Included change requests | {markdown_table_cell(', '.join(included_crs) if included_crs else 'None')} |",
         "",
@@ -1633,8 +1796,8 @@ def approved_edition_content(s: Store, baseline_id: str) -> str:
 def cmd_baseline_edition(args) -> int:
     s = open_store(args)
     manifest, _ = load_baseline(s, args.id)
-    relative = approved_edition_path(manifest["id"])
-    target = s.root / relative
+    relative = approved_edition_path(s, manifest["id"])
+    target = s.project_path(relative)
     current = s.root
     for part in Path(relative).parts:
         current = current / part
@@ -1652,8 +1815,8 @@ def cmd_baseline_edition(args) -> int:
 
 
 def approved_edition_drift_warning(s: Store, baseline_id: str) -> str | None:
-    relative = approved_edition_path(baseline_id)
-    target = s.root / relative
+    relative = approved_edition_path(s, baseline_id)
+    target = s.project_path(relative)
     if not target.exists() and not target.is_symlink():
         return None
     try:
@@ -1724,11 +1887,15 @@ def baseline_diff_markdown(
     changed_artifacts = 0
     for source in sorted(old_artifacts.keys() | new_artifacts.keys()):
         old_content = (
-            artifact_bytes(s, f"{BASELINE_DIR}/{old_id}/files/{source}").decode("utf-8")
+            artifact_bytes(
+                s, f"{s.docs_relative('requirements', 'baselines')}/{old_id}/files/{source}"
+            ).decode("utf-8")
             if source in old_artifacts else ""
         )
         new_content = (
-            artifact_bytes(s, f"{BASELINE_DIR}/{new_id}/files/{source}").decode("utf-8")
+            artifact_bytes(
+                s, f"{s.docs_relative('requirements', 'baselines')}/{new_id}/files/{source}"
+            ).decode("utf-8")
             if source in new_artifacts else ""
         )
         old_text = old_content.replace("\r\n", "\n").replace("\r", "\n")
@@ -1775,12 +1942,13 @@ def cmd_cr_add(args) -> int:
     for rid in requirements:
         if not re.fullmatch(r"REQ-[0-9]{3,}", rid):
             raise SdlcError(f"Invalid requirement ID {rid!r}; use REQ-xxx.")
-    reserved = [{"id": match[0].upper()} for path in (s.root / CR_DOCS_DIR).glob("*.md")
+    cr_docs_dir = s.docs_relative("requirements", "changes")
+    reserved = [{"id": match[0].upper()} for path in (s.root / cr_docs_dir).glob("*.md")
                 if (match := re.match(r"CR-[0-9]+(?=-|\.md$)", path.name, re.IGNORECASE))]
     cr_id = next_id(s.change_requests + reserved, "CR")
     cr = {
         "id": cr_id, "title": title, "requester": requester, "reason": reason,
-        "requirements": requirements, "document": f"{CR_DOCS_DIR}/{cr_id}.md",
+        "requirements": requirements, "document": f"{cr_docs_dir}/{cr_id}.md",
         "status": "proposed", "created_at": now(), "verification_tier_required": True,
     }
     s.change_requests.append(cr)
@@ -1820,14 +1988,15 @@ def cmd_cr_import(args) -> int:
         raise SdlcError("--commit must be a 7- to 40-character hexadecimal Git commit SHA.")
 
     document_pattern = re.compile(re.escape(cr_id) + r"(?:-|\.md$)", re.IGNORECASE)
+    cr_docs_dir = s.docs_relative("requirements", "changes")
     documents = sorted(
-        path for path in (s.root / CR_DOCS_DIR).glob("*.md")
+        path for path in (s.root / cr_docs_dir).glob("*.md")
         if path.is_file() and document_pattern.search(path.name)
     )
     if not documents:
-        raise SdlcError(f"{cr_id} cannot be imported without a document under {CR_DOCS_DIR}/.")
+        raise SdlcError(f"{cr_id} cannot be imported without a document under {cr_docs_dir}/.")
     if len(documents) > 1:
-        raise SdlcError(f"{cr_id} has multiple matching documents under {CR_DOCS_DIR}/.")
+        raise SdlcError(f"{cr_id} has multiple matching documents under {cr_docs_dir}/.")
 
     document = documents[0].relative_to(s.root).as_posix()
     content = artifact_bytes(s, document)
@@ -1905,11 +2074,15 @@ def cmd_cr_impact(args) -> int:
     docs, tests, adrs, unreadable = [], [], [], []
     test_paths = (set((s.root / "tests").rglob("*")) | set((s.root / "test").rglob("*"))
                   | set((s.root / "sdlc" / "tools").glob("test_*.py")))
-    paths = (set((s.root / "docs").rglob("*.md")) | set((s.root / "requirements").rglob("*.md"))
+    docs_root = s.project_path("docs")
+    requirements_root = s.project_path("requirements")
+    baseline_prefix = f"{s.docs_relative('requirements', 'baselines')}/"
+    traceability_path = f"{s.docs_relative('pm', 'traceability.md')}"
+    paths = (set(docs_root.rglob("*.md")) | set(requirements_root.rglob("*.md"))
              | test_paths)
     for path in sorted(set(paths)):
         name = path.relative_to(s.root).as_posix()
-        if (name.startswith(f"{BASELINE_DIR}/") or name == "docs/pm/traceability.md"
+        if (name.startswith(baseline_prefix) or name == traceability_path
                 or not path.is_file() or path.suffix not in (".md", ".py", ".js", ".ts", ".cs", ".java")
                 or not path.resolve().is_relative_to(s.root)):
             continue
@@ -1922,7 +2095,7 @@ def cmd_cr_impact(args) -> int:
         if path in test_paths:
             mentions.update(f"REQ-{number}" for number in test_refs.findall(text))
         if mentions & ids:
-            group = adrs if name.startswith("docs/adr/") else tests if path in test_paths else docs
+            group = adrs if name.startswith(f"{s.docs_relative('adr')}/") else tests if path in test_paths else docs
             group.append(name)
     known = {r["id"]: r for r in s.requirements}
     print(json.dumps({
@@ -2181,6 +2354,8 @@ def requirements_history_markdown(s: Store) -> str:
             f"- Approved at: {markdown_table_cell(manifest['approved_at'])}",
             "",
         ))
+        if existing_code_commit := manifest.get("existing_code_commit"):
+            lines.extend((f"- Existing code commit: `{existing_code_commit}`", ""))
         if initial:
             lines.extend(("#### Initial approved requirement set", ""))
             lines.extend(report_requirement_groups(
@@ -2190,7 +2365,9 @@ def requirements_history_markdown(s: Store) -> str:
 
         snapshot_crs: dict[str, dict] = {}
         if CR_ARTIFACT in manifest.get("artifacts", {}):
-            cr_path = f"{BASELINE_DIR}/{baseline_id}/files/{CR_ARTIFACT}"
+            cr_path = (
+                f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
+            )
             snapshot_crs = {
                 cr["id"]: cr for cr in json.loads(artifact_bytes(s, cr_path))
             }
@@ -2287,22 +2464,27 @@ def cmd_req_report(args) -> int:
         relative = requested
     if not relative.parts or any(part == ".." for part in relative.parts):
         raise SdlcError("--out must be a project-relative path without parent traversal.")
-    target = s.root / relative
+    target = s.project_path(relative)
+    target_relative = target.relative_to(s.root)
     if target.resolve().is_relative_to((s.root / ".sdlc").resolve()):
         raise SdlcError("--out must not target SDLC tracker state under .sdlc.")
     current = s.root
-    for part in relative.parts:
+    for part in target_relative.parts:
         current = current / part
         if current.is_symlink():
-            raise SdlcError(f"Report output path must not contain symlinks: {relative.as_posix()}")
+            raise SdlcError(
+                f"Report output path must not contain symlinks: {target_relative.as_posix()}"
+            )
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.resolve().is_relative_to(s.root.resolve()):
             raise SdlcError("--out must resolve inside the project directory.")
         target.write_text(requirements_history_markdown(s), encoding="utf-8")
     except OSError as exc:
-        raise SdlcError(f"Cannot write requirements history report {relative.as_posix()}: {exc}") from exc
-    print(f"Wrote {relative.as_posix()}")
+        raise SdlcError(
+            f"Cannot write requirements history report {target_relative.as_posix()}: {exc}"
+        ) from exc
+    print(f"Wrote {target_relative.as_posix()}")
     return 0
 
 
@@ -3237,17 +3419,17 @@ def cmd_trace(args) -> int:
     s = open_store(args)
     text = trace_markdown(s)
     if args.out:
-        out = s.root / args.out
+        out = s.project_path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
-        print(f"Wrote {args.out}")
+        print(f"Wrote {out.relative_to(s.root).as_posix()}")
     else:
         print(text)
     return 0
 
 
 def proposal_warnings(s: Store) -> list[str]:
-    path = s.root / "docs" / "business" / "proposal.md"
+    path = s.project_path("docs/business/proposal.md")
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -3297,7 +3479,7 @@ def verification_tier_warnings(s: Store) -> list[str]:
         if not isinstance(document, str) or not document:
             warnings.append(f"{cr_id} has no document to check for a Verification tier section.")
             continue
-        if not (s.root / document).is_file():
+        if not s.project_path(document).is_file():
             warnings.append(f"{cr_id} document is missing a Verification tier section: {document}.")
             continue
         try:
@@ -3314,13 +3496,14 @@ def verification_tier_warnings(s: Store) -> list[str]:
 
 
 def srs_header_warnings(s: Store) -> list[str]:
-    path = s.root / SRS_ARTIFACT
+    srs_artifact = s.docs_relative("requirements", "srs.md")
+    path = s.project_path(srs_artifact)
     if not path.exists():
         return []
     try:
-        text = artifact_bytes(s, SRS_ARTIFACT).decode("utf-8")
+        text = artifact_bytes(s, srs_artifact).decode("utf-8")
     except (SdlcError, UnicodeError) as exc:
-        return [f"{SRS_ARTIFACT} header could not be checked: {exc}"]
+        return [f"{srs_artifact} header could not be checked: {exc}"]
     first_section = re.search(r"(?m)^##[ \t]+", text)
     header = text[:first_section.start()] if first_section else text
     statuses = sorted({
@@ -3329,7 +3512,7 @@ def srs_header_warnings(s: Store) -> list[str]:
     if not statuses:
         return []
     return [
-        f"{SRS_ARTIFACT} header contains approval-status wording ({', '.join(statuses)}); "
+        f"{srs_artifact} header contains approval-status wording ({', '.join(statuses)}); "
         "use status, the baseline manifest, or an approved edition to check approval."
     ]
 
@@ -3378,7 +3561,7 @@ def file_change_time(root: Path, relative_path: str) -> float | None:
 
 def accepted_adr_sources(s: Store, warnings: list[str]) -> list[str]:
     sources = []
-    adr_dir = s.root / "docs" / "adr"
+    adr_dir = s.project_path("docs/adr")
     if adr_dir.is_dir():
         for path in sorted(adr_dir.glob("*.md")):
             relative_path = path.relative_to(s.root).as_posix()
@@ -3447,18 +3630,18 @@ def product_instruction_warnings(s: Store) -> list[str]:
         sources.extend(
             relative_path
             for relative_path in (
-                "docs/design/architecture.md",
-                "docs/architecture/architecture.md",
+                s.docs_relative("design", "architecture.md"),
+                s.docs_relative("architecture", "architecture.md"),
             )
-            if (s.root / relative_path).is_file()
+            if s.project_path(relative_path).is_file()
         )
     warnings.extend(
         instruction_freshness_warnings(s, product_path, sources, implementation_started)
     )
 
     if s.project.get("ux") is not None and s.approved("UX"):
-        ux_spec = "docs/ux/ux-spec.md"
-        ux_sources = [ux_spec] if (s.root / ux_spec).is_file() else []
+        ux_spec = s.docs_relative("ux", "ux-spec.md")
+        ux_sources = [ux_spec] if s.project_path(ux_spec).is_file() else []
         warnings.extend(
             instruction_freshness_warnings(
                 s,
@@ -3526,7 +3709,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             warnings.append(f"{gid} approved without artifact hashes (legacy/unbound).")
         if g["status"] in ("pending", "approved"):
             for a in g.get("artifacts", []):
-                if not (s.root / a).exists():
+                if not s.project_path(a).exists():
                     errors.append(f"{gid} artifact missing: {a}")
     req_ids = {r["id"] for r in s.requirements}
     milestone_ids = set()
@@ -3640,7 +3823,8 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
         if s is not None:
             try:
                 document = cr["document"]
-                if not isinstance(document, str) or not document.startswith(f"{CR_DOCS_DIR}/") or not re.match(
+                cr_docs_dir = s.docs_relative("requirements", "changes")
+                if not isinstance(document, str) or not document.startswith(f"{cr_docs_dir}/") or not re.match(
                     re.escape(cr_id) + r"(?:-|\.md$)", Path(document).name, re.IGNORECASE
                 ):
                     raise SdlcError(f"{cr_id} historical document is outside its expected change-request path.")
@@ -3985,6 +4169,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("init", help="Initialize .sdlc/ state and docs folders")
     p.add_argument("--name", required=True)
     p.add_argument("--requirements", action="append", help="Requirement document path (repeatable)")
+    p.add_argument("--adopt", action="store_true", help="Initialize in brownfield adoption mode")
+    p.add_argument("--docs-dir", default=DEFAULT_DOCS_ROOT, help="Repository-relative documentation root")
+    p.add_argument(
+        "--requirements-dir",
+        default=DEFAULT_REQUIREMENTS_ROOT,
+        help="Repository-relative requirements root",
+    )
     p.set_defaults(func=cmd_init)
 
     sample = sub.add_parser("sample", help="Create reusable synthetic sample projects")

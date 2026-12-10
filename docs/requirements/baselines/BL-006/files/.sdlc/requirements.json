@@ -1,0 +1,1596 @@
+[
+  {
+    "id": "REQ-001",
+    "title": "Provide guided security testing workflow",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given an initialized project When the security workflow runs Then it guides a user through applicable security checks, triage, and report generation while separating proposed from verified results."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 5
+  },
+  {
+    "id": "REQ-002",
+    "title": "Run applicable security scanners",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a supported project When security checks run Then applicable SAST, SCA, secret, IaC, and container checks execute and skipped or inapplicable checks are reported."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 6
+  },
+  {
+    "id": "REQ-003",
+    "title": "Support initial project stacks",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a Python, JavaScript/TypeScript including React or jQuery, or .NET project When the workflow detects its stack Then it selects the corresponding supported profile."
+    ],
+    "created_at": "2026-12-03T12:59:03+00:00",
+    "issue": 7
+  },
+  {
+    "id": "REQ-004",
+    "title": "Limit DAST to authorized non-production targets",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given DAST is enabled When a target is not explicitly configured and authorized as non-production Then no network scan runs; when authorization and target are present Then only that target is scanned."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 8
+  },
+  {
+    "id": "REQ-005",
+    "title": "Produce security reports and SBOM",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given applicable scans complete When report generation succeeds Then SARIF and Markdown reports are produced and a CycloneDX SBOM is produced when dependency inventory is available."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 9
+  },
+  {
+    "id": "REQ-006",
+    "title": "Report standards coverage and provenance",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scan report When it is generated Then it includes scan scope, commit, timestamp, tool and ruleset versions, result counts, available CWE/CVSS references, remediation, and ASVS v5 Level 2 coverage status."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 10
+  },
+  {
+    "id": "REQ-007",
+    "title": "Enforce security CI policy",
+    "type": "functional",
+    "priority": "must",
+    "status": "removed",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scanner fails or a new confirmed High/Critical finding is detected When CI runs Then the security job fails; pre-existing findings require an unexpired reviewed exception."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00"
+  },
+  {
+    "id": "REQ-008",
+    "title": "Protect security data",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given a scanner detects a secret When logs and report artifacts are generated Then the secret value is redacted and absent from outputs."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 11
+  },
+  {
+    "id": "REQ-009",
+    "title": "Report scan limitations honestly",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "requirements/security-testing.md",
+    "acceptance": [
+      "Given any check is skipped, unavailable, or not automatable When the report is generated Then it is marked not run/not tested/not applicable rather than passed, and the report states scans do not certify security."
+    ],
+    "created_at": "2026-12-03T12:59:04+00:00",
+    "issue": 12
+  },
+  {
+    "id": "REQ-010",
+    "title": "Make security testing opt-in and advisory by default",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-001-optional-security-testing.md",
+    "acceptance": [
+      "Given security testing is disabled, normal SDLC runs do not invoke security scans; when enabled, findings are advisory and do not block normal progression; scanner failures are marked incomplete, never passed; if a project explicitly enables enforcement and a check would block, a human can record an auditable risk decision with owner, rationale, mitigation, and expiry to continue."
+    ],
+    "created_at": "2026-12-03T13:16:59+00:00",
+    "issue": 13
+  },
+  {
+    "id": "REQ-011",
+    "title": "Keep the framework user guide complete",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "README command table lists every /sdlc-* command including /sdlc-security",
+      "README has an optional security scanning section linking security/README.md",
+      "README links to CHANGELOG.md"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 14
+  },
+  {
+    "id": "REQ-012",
+    "title": "Detect user-guide drift automatically",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "Test suite fails and names the command when a .github/prompts/<name>.prompt.md has no /<name> row in the README command table",
+      "The check runs in the SDLC governance CI workflow and passes when every prompt has a row"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 15
+  },
+  {
+    "id": "REQ-013",
+    "title": "Include docs in the definition of done",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "acceptance": [
+      "Implement workflow requires README and CHANGELOG updates (or a recorded reason) for tasks that add or change user-facing features before review or done",
+      "Review workflow checks README and CHANGELOG currency before recommending release"
+    ],
+    "created_at": "2026-12-03T18:18:39+00:00",
+    "issue": 16
+  },
+  {
+    "id": "REQ-014",
+    "title": "Track delivery milestones in the tracker",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given a delivery plan, when the AI runs 'milestone add --id M6 --title <t> [--due <date>]' and 'task add|update --milestone M6', then the tracker stores the milestone and the assignment, 'milestone list' shows each milestone with task counts by status, and 'validate' errors on a task that references an unknown milestone."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 17
+  },
+  {
+    "id": "REQ-015",
+    "title": "Create an Epic, Feature and Task issue hierarchy on GitHub",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given milestones, requirements and tasks in the tracker, when 'issues sync' runs, then it creates or updates one Epic issue per milestone, one Feature issue per active requirement and one issue per task, links each task as a GitHub sub-issue of its first requirement's Feature (or of its milestone's Epic if it has no requirement) and each Feature under the Epic of the milestone of its earliest task, and a second run with no tracker change reports all issues unchanged."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 18
+  },
+  {
+    "id": "REQ-016",
+    "title": "Apply standard type and priority labels and GitHub milestones",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given synced issues, when a project manager filters on GitHub, then every issue has the 'sdlc' label plus exactly one 'type:' label (epic, feature, task, bug, test, doc, chore or deploy), Features and their tasks have a 'priority:' label from the requirement priority, and Features and tasks are assigned to the GitHub milestone matching their tracker milestone; bugs registered by /sdlc-fix appear as 'type:bug'."
+    ],
+    "created_at": "2026-12-04T06:04:41+00:00",
+    "issue": 19
+  },
+  {
+    "id": "REQ-017",
+    "title": "Sync issues to a GitHub Project board",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope."
+    ],
+    "created_at": "2026-12-04T06:04:42+00:00",
+    "issue": 20
+  },
+  {
+    "id": "REQ-018",
+    "title": "Keep project management sync safe, one-way and documented",
+    "type": "non-functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "acceptance": [
+      "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
+    ],
+    "created_at": "2026-12-04T06:04:42+00:00",
+    "issue": 21
+  },
+  {
+    "id": "REQ-019",
+    "title": "Generate an IEEE 29148-aligned SRS from incomplete notes",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given only incomplete notes, when /sdlc-intake runs, then it records a requirements analysis against a completeness checklist and IEEE 29148 characteristics, logs each gap as a question with a recommended default, and writes the SRS from a template with document control, references, product perspective, interfaces, quality attributes, verification method per requirement and traceability."
+    ],
+    "created_at": "2026-12-04T12:19:49+00:00",
+    "issue": 72
+  },
+  {
+    "id": "REQ-020",
+    "title": "Check requirement quality",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 73
+  },
+  {
+    "id": "REQ-021",
+    "title": "Generate a Project Proposal consistent with the SRS",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given an approved G1 baseline, when the proposal workflow runs, then docs/business/proposal.md covers scope, solution, architecture, technology, deliverables, timeline, effort, risks, assumptions and cost ([Input needed] when unknown), is marked preliminary until G2/G3, and validate warns on unknown/removed REQ IDs or omitted active must requirements."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 74
+  },
+  {
+    "id": "REQ-022",
+    "title": "Block planning and work until requirements are approved",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given G1 was never approved, when task add, milestone add or task update to in-progress/review/done runs, then it is refused naming G1; given a linked requirement is change-pending, task start/review/done is refused until G1 is approved again."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 75
+  },
+  {
+    "id": "REQ-023",
+    "title": "Bind approvals to reviewed content and keep approved baselines",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 76
+  },
+  {
+    "id": "REQ-024",
+    "title": "Approve changes before they are applied",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest."
+    ],
+    "created_at": "2026-12-04T12:19:50+00:00",
+    "issue": 77
+  },
+  {
+    "id": "REQ-025",
+    "title": "Keep requirement revision history",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given a requirement is added, changed or removed, then its revision increments, old and new values of every changed field are stored with CR ID and time, req history REQ-xxx shows them, and history.jsonl records the same values."
+    ],
+    "created_at": "2026-12-04T12:19:51+00:00",
+    "issue": 78
+  },
+  {
+    "id": "REQ-026",
+    "title": "Document the requirement lifecycle and keep existing projects working",
+    "type": "non-functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "acceptance": [
+      "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported."
+    ],
+    "created_at": "2026-12-04T12:19:51+00:00",
+    "issue": 79
+  },
+  {
+    "id": "REQ-027",
+    "title": "Record the named approver on every approval",
+    "type": "functional",
+    "priority": "must",
+    "status": "removed",
+    "source": "docs/requirements/changes/CR-006-exact-approval-hash.md",
+    "acceptance": [
+      "Given a gate, change-request or deployment approval, when a human approves or rejects it, then --by <ApproverName> is required and must be non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+      "Given an approved G1 baseline or CR, then the approver name and time appear in the baseline manifest, the SRS document-control approvals table and the CR record; no approver register or allow-list is introduced and approvals stay human-only and interactive.",
+      "Given an approval record without an approver name, when validate runs, then it reports an error naming the gate, CR or deployment."
+    ],
+    "created_at": "2026-12-04T12:24:11+00:00"
+  },
+  {
+    "id": "REQ-028",
+    "title": "Record the named approver without changing approved artifacts",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-006-exact-approval-hash.md",
+    "acceptance": [
+      "Given a gate, change-request or deployment approval or rejection, --by <ApproverName> is required and non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+      "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
+      "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
+    ],
+    "created_at": "2026-12-04T12:39:16+00:00",
+    "issue": 80
+  },
+  {
+    "id": "REQ-029",
+    "title": "Link each release to its approved requirement baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given at least one approved baseline, when deploy request runs, then the deployment and its history.jsonl event record the latest approved baseline ID, and deploy list and the traceability matrix show it. Given a requirement is change-pending or an approved CR is not yet baselined, deploy request warns and names them. Given no baseline exists (legacy project), the deployment records no baseline and validate warns rather than errors."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Identify the exact approved requirements implemented by each release.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given at least one approved baseline, when deploy request runs, then the deployment and its history.jsonl event record the latest approved baseline ID, and deploy list and the traceability matrix show it. Given a requirement is change-pending or an approved CR is not yet baselined, deploy request warns and names them. Given no baseline exists (legacy project), the deployment records no baseline and validate warns rather than errors."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Identify the exact approved requirements implemented by each release."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Link each release to its approved requirement baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 98
+  },
+  {
+    "id": "REQ-030",
+    "title": "Generate a requirements history report",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given tracker state, when req report [--out <path>] runs (default docs/requirements/requirements-history.md), then it writes a Markdown report without changing tracker state that lists source documents; the first baseline as the initial approved requirement set; each later baseline with approver and time; CRs included in each baseline with requester, approver, decision time and requirements added, changed and removed; imported historical CRs labelled as approved outside the tracker; deployments that recorded each baseline; and the current requirement set with status. The same tracker state produces byte-identical output."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Bring baseline, CR, requirement revision and release history together in a deterministic report.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given tracker state, when req report [--out <path>] runs (default docs/requirements/requirements-history.md), then it writes a Markdown report without changing tracker state that lists source documents; the first baseline as the initial approved requirement set; each later baseline with approver and time; CRs included in each baseline with requester, approver, decision time and requirements added, changed and removed; imported historical CRs labelled as approved outside the tracker; deployments that recorded each baseline; and the current requirement set with status. The same tracker state produces byte-identical output."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Bring baseline, CR, requirement revision and release history together in a deterministic report."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate a requirements history report"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 99
+  },
+  {
+    "id": "REQ-031",
+    "title": "Generate an approved SRS edition from a baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given an approved baseline BL-n, when baseline edition BL-n runs, then it writes docs/requirements/approved/SRS-BL-n.md with a document-control block from the baseline manifest (baseline ID, approver, approval time, manifest hash, included CRs); revision history built from baselines and CRs up to BL-n; snapshotted SRS content verbatim; and an appendix of the baseline requirement register grouped by area, with removed or superseded requirements separately. It never modifies the snapshot or working SRS. validate warns when an existing edition differs from regeneration output."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Provide a standalone, auditable SRS edition while preserving immutable snapshots and the working SRS.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given an approved baseline BL-n, when baseline edition BL-n runs, then it writes docs/requirements/approved/SRS-BL-n.md with a document-control block from the baseline manifest (baseline ID, approver, approval time, manifest hash, included CRs); revision history built from baselines and CRs up to BL-n; snapshotted SRS content verbatim; and an appendix of the baseline requirement register grouped by area, with removed or superseded requirements separately. It never modifies the snapshot or working SRS. validate warns when an existing edition differs from regeneration output."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Provide a standalone, auditable SRS edition while preserving immutable snapshots and the working SRS."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate an approved SRS edition from a baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 100
+  },
+  {
+    "id": "REQ-032",
+    "title": "Keep approval status out of the working SRS",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "The SRS template header records no approval or pending-approval status; revision history records only status at submission. Intake and change workflows instruct authors not to write approval status into the SRS. Given docs/requirements/srs.md text before its first ## heading contains approved, pending, or baselined (case-insensitive), when validate runs, then it warns and points to status, the baseline manifest, or an approved edition."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Avoid stale approval state and preserve exact content hashes by keeping approval metadata outside the reviewed SRS.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The SRS template header records no approval or pending-approval status; revision history records only status at submission. Intake and change workflows instruct authors not to write approval status into the SRS. Given docs/requirements/srs.md text before its first ## heading contains approved, pending, or baselined (case-insensitive), when validate runs, then it warns and points to status, the baseline manifest, or an approved edition."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Avoid stale approval state and preserve exact content hashes by keeping approval metadata outside the reviewed SRS."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Keep approval status out of the working SRS"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 101
+  },
+  {
+    "id": "REQ-033",
+    "title": "Show readable baseline differences",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given two baselines, when baseline diff BL-a BL-b --format md runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON."
+    ],
+    "created_at": "2026-12-05T03:55:43+00:00",
+    "rationale": "Make requirement and artifact differences usable in human review while retaining the existing JSON interface.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:43+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given two baselines, when baseline diff BL-a BL-b --format md runs, then it prints Markdown listing requirements added, removed and changed (each changed field with old and new value) and a unified text diff of each snapshotted artifact whose content changed. The default output stays the current JSON."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make requirement and artifact differences usable in human review while retaining the existing JSON interface."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Show readable baseline differences"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 102
+  },
+  {
+    "id": "REQ-034",
+    "title": "Import change history from before the CR registry existed",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "Given a CR document under docs/requirements/changes/ not present in the registry, when cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>] runs, then the tracker records it with status historical, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in cr list and the history report, and are not treated as unaudited approvals by validate. Import is refused for a CR already registered or without a document."
+    ],
+    "created_at": "2026-12-05T03:55:44+00:00",
+    "rationale": "Make older projects auditable without falsely granting historical approvals the authority of current tracker decisions.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:44+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given a CR document under docs/requirements/changes/ not present in the registry, when cr import CR-xxx --requester <name> --decided-on YYYY-MM-DD --req REQ-xxx [--commit <sha>] runs, then the tracker records it with status historical, document hash and an audit event stating approval was recorded outside the tracker. Historical CRs never authorize requirement edits, are never included in a baseline, are labelled in cr list and the history report, and are not treated as unaudited approvals by validate. Import is refused for a CR already registered or without a document."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make older projects auditable without falsely granting historical approvals the authority of current tracker decisions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Import change history from before the CR registry existed"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 103
+  },
+  {
+    "id": "REQ-035",
+    "title": "Organise requirements by subject area",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-007.md",
+    "acceptance": [
+      "req add and req update accept an optional --area <name>, subject to the same CR rules as other fields, and req list --area <name> filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new validate errors."
+    ],
+    "created_at": "2026-12-05T03:55:44+00:00",
+    "rationale": "Make requirement sets and generated SRS editions easier to navigate by project domain.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-007",
+        "at": "2026-12-05T03:55:44+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "req add and req update accept an optional --area <name>, subject to the same CR rules as other fields, and req list --area <name> filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new validate errors."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make requirement sets and generated SRS editions easier to navigate by project domain."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-007.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Organise requirements by subject area"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 104
+  },
+  {
+    "id": "REQ-036",
+    "title": "Assign a risk-based verification tier to each framework change",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-008.md",
+    "acceptance": [
+      "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs."
+    ],
+    "created_at": "2026-12-07T08:10:23+00:00",
+    "rationale": "Verification effort should match change risk; a blanket full product walkthrough delays low-risk framework changes.",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-008",
+        "at": "2026-12-07T08:10:23+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Verification effort should match change risk; a blanket full product walkthrough delays low-risk framework changes."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-008.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Assign a risk-based verification tier to each framework change"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 118
+  },
+  {
+    "id": "REQ-037",
+    "title": "Provide a reusable sample project for targeted walkthroughs",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-008.md",
+    "acceptance": [
+      "Given an empty directory outside any existing SDLC project, sample create --dir <path> --phase <intake|design|plan|implement|test|review> creates a small synthetic project with a one-page requirement source, SRS, architecture, and delivery plan as needed for the phase, and tracker state at that phase. Fixture gate decisions are marked synthetic with approver sample-fixture; status and validate display them as synthetic, not human approvals. The command refuses a non-empty directory, a directory inside an existing SDLC project, and the framework repository itself, and never changes the calling project's tracker. The same command and phase produce identical files apart from timestamps."
+    ],
+    "created_at": "2026-12-07T08:10:23+00:00",
+    "rationale": "A reusable synthetic project lets targeted workflow walkthroughs begin at the needed phase without repeatedly building a full product.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-008",
+        "at": "2026-12-07T08:10:23+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given an empty directory outside any existing SDLC project, sample create --dir <path> --phase <intake|design|plan|implement|test|review> creates a small synthetic project with a one-page requirement source, SRS, architecture, and delivery plan as needed for the phase, and tracker state at that phase. Fixture gate decisions are marked synthetic with approver sample-fixture; status and validate display them as synthetic, not human approvals. The command refuses a non-empty directory, a directory inside an existing SDLC project, and the framework repository itself, and never changes the calling project's tracker. The same command and phase produce identical files apart from timestamps."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "A reusable synthetic project lets targeted workflow walkthroughs begin at the needed phase without repeatedly building a full product."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-008.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide a reusable sample project for targeted walkthroughs"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 119
+  },
+  {
+    "id": "REQ-038",
+    "title": "Make GitHub Project sync a required lifecycle step",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-009.md",
+    "acceptance": [
+      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+    ],
+    "created_at": "2026-12-07T10:56:26+00:00",
+    "rationale": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items.",
+    "verification": "test",
+    "area": "Project management",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-009",
+        "at": "2026-12-07T10:56:26+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Project management"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-009.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Make GitHub Project sync a required lifecycle step"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 127
+  },
+  {
+    "id": "REQ-039",
+    "title": "Provide UX design and prototype workflow",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-039",
+    "acceptance": [
+      "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+      "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+      "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+      "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+              "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+              "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+              "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-039"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide UX design and prototype workflow"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 135
+  },
+  {
+    "id": "REQ-040",
+    "title": "Enforce the opt-in UX approval gate",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-040",
+    "acceptance": [
+      "The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2.",
+      "If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked.",
+      "With the gate enabled, tasks marked ui cannot start until UX approval. task add/update support --ui and --no-ui; enabling reports unmarked open code tasks without guessing, and status/validate warn about unresolved UI scope.",
+      "UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2.",
+              "If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked.",
+              "With the gate enabled, tasks marked ui cannot start until UX approval. task add/update support --ui and --no-ui; enabling reports unmarked open code tasks without guessing, and status/validate warn about unresolved UI scope.",
+              "UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-040"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Enforce the opt-in UX approval gate"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 136
+  },
+  {
+    "id": "REQ-041",
+    "title": "Validate and review approved UX design",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-010.md#REQ-041",
+    "acceptance": [
+      "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+      "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+      "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-010",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+              "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+              "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-010.md#REQ-041"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Validate and review approved UX design"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 137
+  },
+  {
+    "id": "REQ-042",
+    "title": "Apply Anti-AI-Slop design and design-system rules",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-011.md#REQ-042",
+    "acceptance": [
+      "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+      "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+      "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+      "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+    ],
+    "created_at": "2026-12-08T07:22:17+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-011",
+        "at": "2026-12-08T07:22:17+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+              "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+              "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+              "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-011.md#REQ-042"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Apply Anti-AI-Slop design and design-system rules"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 138
+  },
+  {
+    "id": "REQ-043",
+    "title": "Offer optional UX best-practice catalogue",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-011.md#REQ-043",
+    "acceptance": [
+      "The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.",
+      "The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.",
+      "Changing adopted practices after UX approval requires UX gate re-request."
+    ],
+    "created_at": "2026-12-08T07:22:18+00:00",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-011",
+        "at": "2026-12-08T07:22:18+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.",
+              "The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.",
+              "Changing adopted practices after UX approval requires UX gate re-request."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-011.md#REQ-043"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Offer optional UX best-practice catalogue"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 139
+  },
+  {
+    "id": "REQ-044",
+    "title": "Generate product-specific Copilot instructions from approved design",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-012.md#REQ-044",
+    "acceptance": [
+      "After G2 and before G3, draft .github/instructions/product.instructions.md from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3.",
+      "Do not add build, test or lint commands until they have run successfully; when UX is enabled and approved, derive a path-scoped frontend.instructions.md from the approved UX specification.",
+      "Framework installation and upgrades never copy, overwrite or delete project files under .github/instructions/."
+    ],
+    "created_at": "2026-12-08T14:21:14+00:00",
+    "rationale": "Apply approved architecture, coding conventions and UX decisions consistently in Copilot sessions outside SDLC workflows, without inventing stack rules before G2.",
+    "verification": "inspection",
+    "area": "Product-specific Copilot instructions",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-012",
+        "at": "2026-12-08T14:21:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "After G2 and before G3, draft .github/instructions/product.instructions.md from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3.",
+              "Do not add build, test or lint commands until they have run successfully; when UX is enabled and approved, derive a path-scoped frontend.instructions.md from the approved UX specification.",
+              "Framework installation and upgrades never copy, overwrite or delete project files under .github/instructions/."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Product-specific Copilot instructions"
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Apply approved architecture, coding conventions and UX decisions consistently in Copilot sessions outside SDLC workflows, without inventing stack rules before G2."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-012.md#REQ-044"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Generate product-specific Copilot instructions from approved design"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 151
+  },
+  {
+    "id": "REQ-045",
+    "title": "Warn when product Copilot instructions are missing or stale",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-012.md#REQ-045",
+    "acceptance": [
+      "validate warns when product.instructions.md is missing after G3 is approved, or when it is older than the newest ADR or architecture document; before G3 it does not warn for absence.",
+      "Warnings identify the newer source, do not change validate's exit code, and do not block task starts, gates or deployments.",
+      "When UX is enabled and approved, the corresponding check applies to frontend.instructions.md relative to ux-spec.md."
+    ],
+    "created_at": "2026-12-08T14:21:14+00:00",
+    "rationale": "Make missing or outdated product-specific guidance visible without making it a lifecycle blocker.",
+    "verification": "test",
+    "area": "Product-specific Copilot instructions",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-012",
+        "at": "2026-12-08T14:21:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "validate warns when product.instructions.md is missing after G3 is approved, or when it is older than the newest ADR or architecture document; before G3 it does not warn for absence.",
+              "Warnings identify the newer source, do not change validate's exit code, and do not block task starts, gates or deployments.",
+              "When UX is enabled and approved, the corresponding check applies to frontend.instructions.md relative to ux-spec.md."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Product-specific Copilot instructions"
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make missing or outdated product-specific guidance visible without making it a lifecycle blocker."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-012.md#REQ-045"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Warn when product Copilot instructions are missing or stale"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 152
+  },
+  {
+    "id": "REQ-046",
+    "title": "Adopt an existing product repository with an approved existing-code baseline",
+    "type": "functional",
+    "priority": "must",
+    "status": "change-pending",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.",
+      "The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.",
+      "G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.",
+      "The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.",
+      "Adoption does not move, rename, reformat, or delete product files and adds only framework paths."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Enable framework-guided improvements and fixes on an existing codebase without treating existing code as new unapproved work or changing its structure.",
+    "verification": "demonstration",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.",
+              "The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.",
+              "G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.",
+              "The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.",
+              "Adoption does not move, rename, reformat, or delete product files and adds only framework paths."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Enable framework-guided improvements and fixes on an existing codebase without treating existing code as new unapproved work or changing its structure."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Adopt an existing product repository with an approved existing-code baseline"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "demonstration"
+          }
+        }
+      }
+    ],
+    "issue": 162
+  },
+  {
+    "id": "REQ-047",
+    "title": "Discover the existing codebase and draft grounded instructions",
+    "type": "functional",
+    "priority": "must",
+    "status": "change-pending",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.",
+      "Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.",
+      "product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.",
+      "Discovery does not change product files."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Ground assistant guidance and adoption decisions in observable repository evidence rather than assumptions.",
+    "verification": "inspection",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.",
+              "Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.",
+              "product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.",
+              "Discovery does not change product files."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Ground assistant guidance and adoption decisions in observable repository evidence rather than assumptions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Discover the existing codebase and draft grounded instructions"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "inspection"
+          }
+        }
+      }
+    ],
+    "issue": 163
+  },
+  {
+    "id": "REQ-048",
+    "title": "Install safely into repositories with existing instruction files and folders",
+    "type": "functional",
+    "priority": "must",
+    "status": "change-pending",
+    "source": "docs/requirements/changes/CR-013.md",
+    "acceptance": [
+      "When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.",
+      "Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.",
+      "install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.",
+      "Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting."
+    ],
+    "created_at": "2026-12-09T11:00:54+00:00",
+    "rationale": "Ensure framework instructions are loaded without overwriting product-owned instructions or colliding with existing documentation paths.",
+    "verification": "test",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-013",
+        "at": "2026-12-09T11:00:54+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.",
+              "Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.",
+              "install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.",
+              "Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Ensure framework instructions are loaded without overwriting product-owned instructions or colliding with existing documentation paths."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-013.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Install safely into repositories with existing instruction files and folders"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 164
+  }
+]

@@ -4,6 +4,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,9 +29,12 @@ class TrackerCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_cli(self, *argv):
+        return self.run_cli_at(self.root, *argv)
+
+    def run_cli_at(self, root, *argv):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
-            code = sdlc.main(["--root", str(self.root), *argv])
+            code = sdlc.main(["--root", str(root), *argv])
         self.out, self.err = out.getvalue(), err.getvalue()
         return code
 
@@ -39,6 +43,26 @@ class TrackerCase(unittest.TestCase):
             "builtins.input", return_value=typed
         ):
             return self.run_cli(*argv)
+
+    def human_at(self, root, *argv, typed):
+        with mock.patch.object(sys.stdin, "isatty", return_value=True), mock.patch(
+            "builtins.input", return_value=typed
+        ):
+            return self.run_cli_at(root, *argv)
+
+    def git_commit_all(self, root):
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True, text=True)
+        subprocess.run(
+            ["git", "-c", "user.name=SDLC Test", "-c", "user.email=sdlc-test@example.invalid",
+             "commit", "-m", "fixture"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+        ).stdout.strip()
 
     def approve(self, gate):
         doc = self.root / "docs" / f"{gate}.md"
@@ -98,9 +122,529 @@ class SdlcCliTest(TrackerCase):
         project = self.root / ".sdlc" / "project.json"
         original = project.read_bytes()
         self.assertEqual(self.run_cli("status"), 0)
+        self.assertIn("Mode    : greenfield", self.out)
         self.assertNotIn("UX design and prototype", self.out)
         self.assertEqual(self.run_cli("validate"), 0, self.out)
         self.assertEqual(project.read_bytes(), original)
+
+    def test_req_046_brownfield_status_routes_initial_g1_and_preserves_pending_gate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(
+                self.run_cli_at(root, "init", "--name", "Existing Product", "--adopt"),
+                0,
+                self.err,
+            )
+            project = root / ".sdlc" / "project.json"
+            original = project.read_bytes()
+
+            self.assertEqual(self.run_cli_at(root, "status"), 0, self.err)
+            self.assertIn("Mode    : brownfield", self.out)
+            self.assertIn("sdlc/workflows/adopt.md", self.out)
+            self.assertEqual(project.read_bytes(), original)
+
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "req", "add", "--title", "Support the product",
+                    "--acceptance", "The owner-confirmed product capability is supported",
+                ),
+                0,
+                self.err,
+            )
+            artifact = root / "docs" / "requirements" / "srs.md"
+            artifact.parent.mkdir(parents=True, exist_ok=True)
+            artifact.write_text("# Initial SRS\n", encoding="utf-8")
+            subprocess.run(
+                ["git", "init", "-q"], cwd=root, check=True, capture_output=True, text=True
+            )
+            self.git_commit_all(root)
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "gate", "request", "G1", "--artifact", str(artifact),
+                    "--summary", "Initial adoption baseline",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "status"), 0, self.err)
+            self.assertIn("Human approval needed for G1", self.out)
+            self.assertNotIn("sdlc/workflows/adopt.md", self.out)
+
+            self.assertEqual(
+                self.human_at(
+                    root, "gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "status"), 0, self.err)
+            self.assertIn("Run /sdlc-design to prepare G2", self.out)
+            self.assertNotIn("sdlc/workflows/adopt.md", self.out)
+
+    def test_req_048_brownfield_init_uses_configured_roots_across_commands(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "specs").mkdir()
+            (root / "specs" / "initial.md").write_text("# Product requirements\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "init", "--name", "Existing Product", "--adopt",
+                    "--docs-dir", "product-docs", "--requirements-dir", "specs",
+                    "--requirements", "specs/initial.md",
+                ),
+                0,
+                self.err,
+            )
+            store = sdlc.Store(root).load_all()
+            self.assertEqual(store.project["mode"], "brownfield")
+            self.assertEqual(store.project["paths"], {"docs": "product-docs", "requirements": "specs"})
+            self.assertEqual(store.project["requirement_sources"], ["specs/initial.md"])
+            self.assertFalse((root / "docs").exists())
+            self.assertFalse((root / "requirements").exists())
+
+            self.assertEqual(
+                self.run_cli_at(root, "req", "add", "--title", "Support the product"),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "req", "report"), 0, self.err)
+            self.assertTrue((root / "product-docs" / "requirements" / "requirements-history.md").is_file())
+            self.assertEqual(
+                self.run_cli_at(root, "trace", "--out", "docs/pm/traceability.md"),
+                0,
+                self.err,
+            )
+            self.assertTrue((root / "product-docs" / "pm" / "traceability.md").is_file())
+            srs = root / "product-docs" / "requirements" / "srs.md"
+            srs.write_text("# Approved draft\n", encoding="utf-8")
+            self.assertEqual(self.run_cli_at(root, "validate"), 0, self.out)
+            self.assertIn("product-docs/requirements/srs.md", self.out)
+            self.assertEqual(self.run_cli_at(root, "cr", "add", "--title", "Change scope",
+                                             "--requester", "Pat", "--reason", "Test custom CR path",
+                                             "--req", "REQ-001"), 0, self.err)
+            self.assertIn("product-docs/requirements/changes/CR-001.md", self.out)
+
+            self.assertEqual(self.run_cli_at(root, "ux", "check"), 1)
+            self.assertIn("product-docs", self.out)
+            self.assertIn("design-tokens.json", self.out)
+
+    def test_req_048_init_rejects_unsafe_configured_roots_before_writes(self):
+        for unsafe_path in ("..\\outside", str(self.root / "outside")):
+            with self.subTest(path=unsafe_path), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.assertEqual(
+                    self.run_cli_at(
+                        root, "init", "--name", "Unsafe", "--adopt", "--docs-dir", unsafe_path,
+                    ),
+                    2,
+                )
+                self.assertIn("relative", self.err)
+                self.assertFalse((root / ".sdlc").exists())
+                self.assertFalse((root / "docs").exists())
+
+    def test_req_048_init_rejects_symlink_escape_before_writes(self):
+        with tempfile.TemporaryDirectory() as temporary, tempfile.TemporaryDirectory() as outside:
+            root = Path(temporary)
+            if os.name == "nt":
+                junction = subprocess.run(
+                    ["cmd.exe", "/c", "mklink", "/J", str(root / "external"), outside],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if junction.returncode != 0:
+                    self.skipTest(f"Directory junctions are unavailable: {junction.stderr.strip()}")
+            else:
+                try:
+                    os.symlink(outside, root / "external", target_is_directory=True)
+                except OSError as exc:
+                    self.skipTest(f"Directory symlinks are unavailable: {exc}")
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "init", "--name", "Unsafe", "--adopt", "--docs-dir", "external/docs",
+                ),
+                2,
+            )
+            self.assertIn("inside the project", self.err)
+            self.assertFalse((root / ".sdlc").exists())
+
+    def test_req_046_brownfield_g1_records_clean_git_commit_in_baseline(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "init", "--name", "Existing Product", "--adopt",
+                    "--docs-dir", "product-docs", "--requirements-dir", "specs",
+                ),
+                0,
+                self.err,
+            )
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True, text=True)
+            self.git_commit_all(root)
+            self.assertEqual(
+                self.run_cli_at(root, "req", "add", "--title", "Support the product",
+                                "--acceptance", "The product remains usable"),
+                0,
+                self.err,
+            )
+            srs = root / "product-docs" / "requirements" / "srs.md"
+            srs.write_text("# Product SRS\n", encoding="utf-8")
+            expected_commit = self.git_commit_all(root)
+
+            self.assertEqual(
+                self.run_cli_at(root, "gate", "request", "G1", "--artifact", str(srs), "--summary", "Baseline"),
+                0,
+                self.err,
+            )
+            requested = sdlc.Store(root).load_all().gate("G1")
+            self.assertEqual(requested["existing_code_commit"], expected_commit)
+            self.assertEqual(
+                self.human_at(root, "gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+                0,
+                self.err,
+            )
+
+            baseline = root / "product-docs" / "requirements" / "baselines" / "BL-001"
+            manifest = json.loads((baseline / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["existing_code_commit"], expected_commit)
+            self.assertEqual(self.run_cli_at(root, "baseline", "list"), 0, self.err)
+            self.assertIn(expected_commit, self.out)
+            self.assertEqual(self.run_cli_at(root, "baseline", "show", "BL-001"), 0, self.err)
+            self.assertEqual(json.loads(self.out)["existing_code_commit"], expected_commit)
+            self.assertEqual(self.run_cli_at(root, "baseline", "edition", "BL-001"), 0, self.err)
+            edition = root / "product-docs" / "requirements" / "approved" / "SRS-BL-001.md"
+            self.assertIn(expected_commit, edition.read_text(encoding="utf-8"))
+
+    def test_req_046_brownfield_g1_refuses_dirty_and_non_git_roots(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(self.run_cli_at(root, "init", "--name", "Dirty Product", "--adopt"), 0)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True, text=True)
+            self.git_commit_all(root)
+            self.assertEqual(self.run_cli_at(root, "req", "add", "--title", "Support the product"), 0)
+            (root / "docs" / "requirements" / "srs.md").write_text("# SRS\n", encoding="utf-8")
+            self.git_commit_all(root)
+            (root / "untracked.txt").write_text("uncommitted\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "gate", "request", "G1",
+                    "--artifact", str(root / "docs" / "requirements" / "srs.md"), "--summary", "Baseline",
+                ),
+                2,
+            )
+            self.assertIn("clean Git worktree", self.err)
+            self.assertEqual(sdlc.Store(root).load_all().gate("G1")["status"], "not-requested")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(self.run_cli_at(root, "init", "--name", "Non-Git Product", "--adopt"), 0)
+            self.assertEqual(self.run_cli_at(root, "req", "add", "--title", "Support the product"), 0)
+            srs = root / "docs" / "requirements" / "srs.md"
+            srs.write_text("# SRS\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli_at(root, "gate", "request", "G1", "--artifact", str(srs), "--summary", "Baseline"),
+                2,
+            )
+            self.assertIn("requires a Git repository", self.err)
+            self.assertEqual(sdlc.Store(root).load_all().gate("G1")["status"], "not-requested")
+
+    def test_req_046_047_048_brownfield_t3_adopt_to_release(self):
+        repository = Path(__file__).resolve().parents[2]
+        sample = repository / "sdlc" / "samples" / "brownfield" / "product"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "stockroom"
+            shutil.copytree(sample, root)
+            existing_files = {
+                path.relative_to(root).as_posix(): path.read_bytes()
+                for directory in ("src", "tests")
+                for path in (root / directory).rglob("*")
+                if path.is_file()
+            }
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True, text=True)
+            self.git_commit_all(root)
+
+            installed = subprocess.run(
+                [
+                    sys.executable,
+                    str(repository / "sdlc" / "tools" / "install.py"),
+                    str(root),
+                    "--adopt",
+                    "--name",
+                    "Stockroom",
+                ],
+                cwd=repository,
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+            self.assertEqual(json.loads(
+                (root / ".sdlc" / "project.json").read_text(encoding="utf-8")
+            )["mode"], "brownfield")
+            self.assertEqual(self.run_cli_at(root, "status"), 0, self.err)
+            self.assertIn("sdlc/workflows/adopt.md", self.out)
+            for relative, content in existing_files.items():
+                self.assertEqual((root / relative).read_bytes(), content, relative)
+
+            current_state = root / "docs" / "architecture" / "current-state.md"
+            current_state.parent.mkdir(parents=True)
+            current_state.write_text(
+                "# Stockroom current state\n\n"
+                "Python package and declared version: `pyproject.toml`.\n"
+                "Inventory behavior: `src/stockroom/inventory.py`.\n"
+                "Tests: `tests/test_inventory.py`.\n"
+                "Open question: the owner has not confirmed deployment hosting.\n\n"
+                "## Synthetic owner review\n\n"
+                "Accepted for this isolated test fixture only; this is not a real project approval.\n",
+                encoding="utf-8",
+            )
+            instructions = root / ".github" / "instructions" / "product.instructions.md"
+            instructions.parent.mkdir(parents=True, exist_ok=True)
+            instructions.write_text(
+                "# Product instructions\n\n"
+                "- Preserve Inventory validation and error behavior "
+                "(current-state.md, Stockroom current state; "
+                "`src/stockroom/inventory.py`).\n\n"
+                "Synthetic owner review: accepted for this fixture only.\n",
+                encoding="utf-8",
+            )
+            for evidence_path in (
+                "pyproject.toml",
+                "src/stockroom/inventory.py",
+                "tests/test_inventory.py",
+            ):
+                self.assertTrue((root / evidence_path).is_file(), evidence_path)
+            self.assertIn("Open question:", current_state.read_text(encoding="utf-8"))
+            self.assertIn("current-state.md", instructions.read_text(encoding="utf-8"))
+            confirmed_capabilities = root / "requirements" / "confirmed-capabilities.md"
+            confirmed_capabilities.parent.mkdir(parents=True, exist_ok=True)
+            confirmed_capabilities.write_text(
+                "# Synthetic owner-confirmed capability\n\n"
+                "Stockroom identifies items at or below a configured reorder threshold.\n"
+                "This confirmation is test fixture data only.\n",
+                encoding="utf-8",
+            )
+            srs = root / "docs" / "requirements" / "srs.md"
+            srs.parent.mkdir(parents=True, exist_ok=True)
+            srs.write_text(
+                "# Stockroom requirements\n\n"
+                "REQ-001: Identify stock at or below a configured reorder threshold.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "req",
+                    "add",
+                    "--title",
+                    "Identify items at or below reorder threshold",
+                    "--acceptance",
+                    "Items at or below the configured threshold are identified.",
+                    "--source",
+                    "requirements/confirmed-capabilities.md",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                sdlc.Store(root).load_all().requirements[0]["source"],
+                "requirements/confirmed-capabilities.md",
+            )
+            existing_code_commit = self.git_commit_all(root)
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "gate",
+                    "request",
+                    "G1",
+                    "--artifact",
+                    "docs/architecture/current-state.md",
+                    "--artifact",
+                    ".github/instructions/product.instructions.md",
+                    "--artifact",
+                    "docs/requirements/srs.md",
+                    "--summary",
+                    "Synthetic Stockroom adoption baseline",
+                ),
+                0,
+                self.err,
+            )
+            gate = sdlc.Store(root).load_all().gate("G1")
+            self.assertEqual(gate["existing_code_commit"], existing_code_commit)
+            self.assertEqual(
+                self.human_at(
+                    root, "gate", "approve", "G1", "--by", "Sample owner", typed="APPROVE G1",
+                ),
+                0,
+                self.err,
+            )
+            baseline_manifest = json.loads(
+                (root / "docs" / "requirements" / "baselines" / "BL-001" / "manifest.json")
+                .read_text(encoding="utf-8")
+            )
+            self.assertEqual(baseline_manifest["existing_code_commit"], existing_code_commit)
+            self.assertEqual(self.run_cli_at(root, "phase", "requirements"), 0, self.err)
+            self.assertEqual(self.run_cli_at(root, "phase", "design"), 0, self.err)
+
+            architecture = root / "docs" / "design" / "architecture.md"
+            architecture.write_text(
+                "# Stockroom architecture\n\n"
+                "The Inventory class owns stock operations (`src/stockroom/inventory.py`).\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "gate", "request", "G2", "--artifact", "docs/design/architecture.md",
+                    "--summary", "Synthetic Stockroom design",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.human_at(
+                    root, "gate", "approve", "G2", "--by", "Sample owner", typed="APPROVE G2",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "phase", "planning"), 0, self.err)
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "task",
+                    "add",
+                    "--type",
+                    "feature",
+                    "--title",
+                    "Add reorder-threshold detection",
+                    "--req",
+                    "REQ-001",
+                ),
+                0,
+                self.err,
+            )
+            plan = root / "docs" / "plan" / "delivery-plan.md"
+            plan.write_text(
+                "# Stockroom delivery plan\n\n"
+                "Add threshold detection to Inventory and verify boundary behavior.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root, "gate", "request", "G3", "--artifact", "docs/plan/delivery-plan.md",
+                    "--summary", "Synthetic Stockroom plan",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.human_at(
+                    root, "gate", "approve", "G3", "--by", "Sample owner", typed="APPROVE G3",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "phase", "implementation"), 0, self.err)
+            self.assertEqual(
+                self.run_cli_at(root, "task", "update", "T-001", "--status", "in-progress"),
+                0,
+                self.err,
+            )
+
+            inventory = root / "src" / "stockroom" / "inventory.py"
+            inventory.write_text(
+                inventory.read_text(encoding="utf-8")
+                + "\n    def needs_reorder(self, sku: str, threshold: int) -> bool:\n"
+                "        if threshold < 0:\n"
+                "            raise InventoryError(\"threshold must be non-negative\")\n"
+                "        return self.quantity(sku) <= threshold\n",
+                encoding="utf-8",
+            )
+            product_tests = root / "tests" / "test_inventory.py"
+            test_text = product_tests.read_text(encoding="utf-8")
+            test_text = test_text.replace(
+                "\n\nif __name__ == \"__main__\":",
+                "\n\n    def test_reorder_threshold_boundaries(self):\n"
+                "        inventory = Inventory()\n"
+                "        inventory.add(\"SKU-1\", 3)\n"
+                "        self.assertFalse(inventory.needs_reorder(\"SKU-1\", 2))\n"
+                "        self.assertTrue(inventory.needs_reorder(\"SKU-1\", 3))\n"
+                "        self.assertTrue(inventory.needs_reorder(\"SKU-2\", 0))\n"
+                "        with self.assertRaises(InventoryError):\n"
+                "            inventory.needs_reorder(\"SKU-1\", -1)\n"
+                "\n\nif __name__ == \"__main__\":",
+            )
+            product_tests.write_text(test_text, encoding="utf-8")
+            product_result = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+                cwd=root,
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                product_result.returncode,
+                0,
+                product_result.stdout + product_result.stderr,
+            )
+            self.assertIn("Ran 3 tests", product_result.stderr)
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "task",
+                    "update",
+                    "T-001",
+                    "--status",
+                    "done",
+                    "--evidence",
+                    "python -m unittest discover -s tests: passed",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "phase", "testing"), 0, self.err)
+            test_report = root / "docs" / "test" / "test-report.md"
+            test_report.write_text(
+                "# Stockroom test report\n\n"
+                "Synthetic run: `python -m unittest discover -s tests` passed.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(self.run_cli_at(root, "phase", "review"), 0, self.err)
+            review_report = root / "docs" / "review" / "review-report.md"
+            review_report.write_text(
+                "# Stockroom review\n\n"
+                "Synthetic review found no release-blocking issues.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "gate",
+                    "request",
+                    "G4",
+                    "--artifact",
+                    "docs/test/test-report.md",
+                    "--artifact",
+                    "docs/review/review-report.md",
+                    "--summary",
+                    "Synthetic Stockroom release readiness",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.human_at(
+                    root, "gate", "approve", "G4", "--by", "Sample owner", typed="APPROVE G4",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli_at(root, "phase", "release"), 0, self.err)
+            self.assertEqual(self.run_cli_at(root, "validate"), 0, self.out)
+            self.assertEqual(sdlc.Store(root).load_all().project["phase"], "release")
+            self.assertFalse(sdlc.Store(root).load_all().project["deployments"])
 
     def test_req_045_missing_product_instructions_warn_only_after_g3_or_started_work(self):
         self.assertEqual(self.run_cli("validate"), 0, self.out)

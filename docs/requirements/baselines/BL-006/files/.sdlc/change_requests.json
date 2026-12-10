@@ -1,0 +1,241 @@
+[
+  {
+    "id": "CR-007",
+    "title": "Requirement history, release baselines and approved SRS editions",
+    "requester": "ScalableParimal",
+    "reason": "Stakeholders need to see the initial requirement, the approved baseline each release implemented, the change requests applied since, and a consolidated SRS usable as a standalone document. Today the data is scattered, releases are not linked to baselines, and legacy projects have no baseline or CR history.",
+    "requirements": [
+      "REQ-029",
+      "REQ-030",
+      "REQ-031",
+      "REQ-032",
+      "REQ-033",
+      "REQ-034",
+      "REQ-035"
+    ],
+    "document": "docs/requirements/changes/CR-007.md",
+    "status": "baselined",
+    "created_at": "2026-12-05T03:47:33+00:00",
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-05T03:51:58+00:00",
+    "note": "",
+    "document_hash": "d809058d79106cdebdc21fa5d2c09ebabac40a14e14f087b48d514ccbc0c62b3",
+    "baseline": "BL-001"
+  },
+  {
+    "id": "CR-001",
+    "title": "CR-001: Make security testing opt-in and non-blocking by default",
+    "requester": "User",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-007",
+      "REQ-010"
+    ],
+    "document": "docs/requirements/changes/CR-001-optional-security-testing.md",
+    "document_hash": "9bdde04b5399e885219fe85ce158d4cde2b1d647e18002ca4b5e98a00789f5d1",
+    "status": "historical",
+    "decided_on": "2026-12-03",
+    "source_commit": null
+  },
+  {
+    "id": "CR-002",
+    "title": "CR-002: Align SRS requirement IDs with the approved tracker register",
+    "requester": "Product owner",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-003",
+      "REQ-004",
+      "REQ-005",
+      "REQ-006"
+    ],
+    "document": "docs/requirements/changes/CR-002-requirement-id-alignment.md",
+    "document_hash": "2a5ab1735216761a5ce8a1284febc11468a84b6e7f20737dc0efdb398645bfaf",
+    "status": "historical",
+    "decided_on": "2026-12-03",
+    "source_commit": null
+  },
+  {
+    "id": "CR-003",
+    "title": "CR-003: Keep the framework user guide current",
+    "requester": "User",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-011",
+      "REQ-012",
+      "REQ-013"
+    ],
+    "document": "docs/requirements/changes/CR-003-framework-docs-currency.md",
+    "document_hash": "b6b6c920dc8678c449d5963965444756ab73121aae7745ac3a6f6da789715b83",
+    "status": "historical",
+    "decided_on": "2026-12-03",
+    "source_commit": null
+  },
+  {
+    "id": "CR-004",
+    "title": "CR-004: GitHub project management sync (Epic \u2192 Feature \u2192 Task)",
+    "requester": "User",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-014",
+      "REQ-015",
+      "REQ-016",
+      "REQ-017",
+      "REQ-018"
+    ],
+    "document": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "document_hash": "36bc689c68f14bd383e417a3ab2e9e34de5df75e70e5d3a929fa3f1e0aac15a6",
+    "status": "historical",
+    "decided_on": "2026-12-04",
+    "source_commit": null
+  },
+  {
+    "id": "CR-005",
+    "title": "CR-005: Requirement lifecycle governance (notes \u2192 SRS \u2192 proposal \u2192 approval \u2192 change control)",
+    "requester": "ScalableParimal",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-019",
+      "REQ-020",
+      "REQ-021",
+      "REQ-022",
+      "REQ-023",
+      "REQ-024",
+      "REQ-025",
+      "REQ-026",
+      "REQ-027"
+    ],
+    "document": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "document_hash": "e1bb8a91c463a970751c41cf8a2f72d12c1bcc4860d96a73cfe9479d9a46553b",
+    "status": "historical",
+    "decided_on": "2026-12-04",
+    "source_commit": null
+  },
+  {
+    "id": "CR-006",
+    "title": "CR-006: Preserve exact approval hashes without editing the approved SRS",
+    "requester": "ScalableParimal",
+    "reason": "Imported from a historical change request; it grants no tracker approval authority.",
+    "requirements": [
+      "REQ-027",
+      "REQ-028"
+    ],
+    "document": "docs/requirements/changes/CR-006-exact-approval-hash.md",
+    "document_hash": "1848bf4367dd6366b31ad902b653de6c14f99043d057fd8f7a424ca40946ca10",
+    "status": "historical",
+    "decided_on": "2026-12-04",
+    "source_commit": null
+  },
+  {
+    "id": "CR-008",
+    "title": "Risk-based verification tiers for framework changes",
+    "requester": "ScalableParimal",
+    "reason": "Full isolated stakeholder walkthroughs that build a temporary product delay every framework change; verification should be proportional to risk.",
+    "requirements": [
+      "REQ-036",
+      "REQ-037"
+    ],
+    "document": "docs/requirements/changes/CR-008.md",
+    "status": "baselined",
+    "created_at": "2026-12-07T08:05:28+00:00",
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-07T08:08:18+00:00",
+    "note": "",
+    "document_hash": "3c9007e37ea7833c771df093b1c727b513af20318872ab37d6f64934ac741ff9",
+    "baseline": "BL-002"
+  },
+  {
+    "id": "CR-009",
+    "title": "Make GitHub Project sync a required lifecycle step",
+    "requester": "ScalableParimal",
+    "reason": "GitHub Project sync of Epics, Features, Tasks and Bugs was missed after CR-007/CR-008 because no workflow required it and no target was saved; sync must be a mandatory step and missed syncs must be detected.",
+    "requirements": [
+      "REQ-038"
+    ],
+    "document": "docs/requirements/changes/CR-009.md",
+    "status": "baselined",
+    "created_at": "2026-12-07T10:27:25+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-07T10:40:28+00:00",
+    "note": "",
+    "document_hash": "ec6ba7bd12615d4df2d721fdc37655f2714b5aecad9f8dde19aefef4edd3cff9",
+    "baseline": "BL-003"
+  },
+  {
+    "id": "CR-010",
+    "title": "Opt-in UX design and UI prototype gate",
+    "requester": "ScalableParimal",
+    "reason": "The framework has no UX or prototype step; UIs are styled ad hoc during implementation and look generic across products. Owners need an approved, domain-specific, responsive prototype before planning and implementation.",
+    "requirements": [
+      "REQ-039",
+      "REQ-040",
+      "REQ-041"
+    ],
+    "document": "docs/requirements/changes/CR-010.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T05:54:50+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T07:16:41+00:00",
+    "note": "",
+    "document_hash": "7493f7a1ceeab63a77cecc51e0d51bc913f4f93a09e13dc085161ce805fa5010",
+    "baseline": "BL-004"
+  },
+  {
+    "id": "CR-011",
+    "title": "Anti-AI-Slop design rules and UX best-practice catalogue (companion to CR-010)",
+    "requester": "ScalableParimal",
+    "reason": "Owner directive 2026-12-08: UI/UX must be derived from approved requirements, personas, workflows and UX objectives, follow an established design system, and prioritise usability. Splits these rules and the optional best-practice catalogue out of REQ-039 so each is traceable and testable.",
+    "requirements": [
+      "REQ-042",
+      "REQ-043"
+    ],
+    "document": "docs/requirements/changes/CR-011.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T06:49:11+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T07:16:53+00:00",
+    "note": "",
+    "document_hash": "1a85526d908385fda4218ed3732dd1e651b3111cc93122ade963121613518a0c",
+    "baseline": "BL-004"
+  },
+  {
+    "id": "CR-012",
+    "title": "Product-specific Copilot instructions grounded in approved design",
+    "requester": "ScalableParimal",
+    "reason": "Copilot only auto-loads instruction files; approved stack, ADR and UX decisions are not applied to inline edits, PR review or coding-agent work outside SDLC workflows, causing convention drift.",
+    "requirements": [
+      "REQ-044",
+      "REQ-045"
+    ],
+    "document": "docs/requirements/changes/CR-012.md",
+    "status": "baselined",
+    "created_at": "2026-12-08T13:38:50+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-08T14:15:34+00:00",
+    "note": "",
+    "document_hash": "1edcc5dd8239050fee8cc96cacb6a9dd061edc836c091fd174edae8099e83b29",
+    "baseline": "BL-005"
+  },
+  {
+    "id": "CR-013",
+    "title": "Brownfield adoption on existing product repositories (Phase 1)",
+    "requester": "ScalableParimal",
+    "reason": "Allow the framework to be adopted on an existing product repository with full source code so future improvements and fixes go through the SDLC without changing existing code structure or patterns. Phase 1: adopt mode with an existing-code baseline at G1, codebase discovery, merge-safe installation. Urgency: High. Validated on a private pilot repository.",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "document": "docs/requirements/changes/CR-013.md",
+    "status": "approved",
+    "created_at": "2026-12-09T10:48:23+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-09T10:52:10+00:00",
+    "note": "",
+    "document_hash": "ed6a5fcf628ee6033a936e8524507c1fcc6e726409d731b20e2e18698cdccbaa"
+  }
+]

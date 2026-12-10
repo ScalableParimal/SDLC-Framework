@@ -30,6 +30,12 @@ enabled. The Anti-AI-Slop rules prohibit generic layouts unsupported by requirem
 workflows. The feature extends existing tracker and documentation workflows and does not add a
 runtime service or mandatory external design tool.
 
+CR-013 proposes a brownfield adoption path for existing product repositories. It records the
+existing code as a G1-approved starting baseline, grounds product instructions in read-only
+codebase discovery, and makes installation merge-safe for existing instruction files and
+configurable documentation paths. It adds no new approval gate and does not modify existing
+product files.
+
 ## 2. Business need and objectives
 
 The current framework provides interactive clarification and a G1 approval gate, but the
@@ -58,6 +64,9 @@ Success means:
 - UI teams that opt in can validate domain-derived designs and clickable responsive prototypes
   before frontend implementation, while non-UI projects and projects with the gate off retain
   the current workflow.
+- Existing product teams can adopt the framework without a complete up-front SRS or changes to
+  their source structure; existing-code facts and conventions are documented with repository
+  evidence and reviewed through G1.
 
 ## 3. Scope
 
@@ -83,15 +92,21 @@ Success means:
   opt-in UX gate, Lite/Standard design process, design tokens, static prototype, accessibility
   and responsive checks, and Anti-AI-Slop guidance and validation. No UX tasks are blocked when
   the gate is disabled.
+- Implement CR-013 after its revised G1 and affected G2/G3 approvals: provide a brownfield
+  adoption entry path and G1 existing-code baseline, evidence-based current-state discovery,
+  merge-safe framework instructions, configurable documentation paths, and optional GitHub
+  workflow installation.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
 Traceability for CR-009: REQ-038.
 Traceability for CR-010/CR-011: REQ-039 to REQ-043 (proposed pending G1).
+Traceability for CR-013: REQ-046 to REQ-048 (proposed pending G1).
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
-REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, and REQ-042. Should-priority
+REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, REQ-042, REQ-046, REQ-047, and
+REQ-048. Should-priority
 requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
 See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
@@ -162,6 +177,8 @@ Actions. No additional runtime dependency is proposed.
     dependency in `validate`.
 11. An optional UX workflow with a responsive static prototype, owner approval and Anti-AI-Slop
     design-system rules for products that choose to enable it.
+12. A brownfield adoption workflow, existing-code baseline, evidence-based discovery and
+    merge-safe installation, with no modification to product source files.
 
 ## 6. Delivery plan
 
@@ -193,6 +210,8 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 | A change is assigned too low a verification tier | Affected behavior may not receive enough review | Use objective tier rules, record rationale, require owner risk acceptance for a downgrade, and retain G3 for lifecycle or approval changes |
 | Synthetic fixture decisions are mistaken for human approvals | A walkthrough could appear to bypass governance | Mark all fixture decisions synthetic, label them in `status` and `validate`, and prohibit fixture writes inside existing projects |
 | Tracker changes are not published to GitHub | Project boards and issue reports become stale | Require a dry-run and explicit confirmation in lifecycle workflows, and warn about missing issue numbers when sync is configured |
+| Discovery guesses at undocumented product conventions | Generated guidance could contradict the codebase | Require source paths for findings, mark unobserved facts as open questions, and have the owner review the adoption artifacts at G1 |
+| Installer integration changes existing instruction content | Product guidance could be lost or altered | Replace only marker-delimited framework content; test idempotency, outside-marker preservation, and dry-run behavior |
 
 ## 8. Assumptions and dependencies
 
@@ -209,6 +228,9 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 - Costs, target dates, rates, and budget have not been supplied.
 - The prior v1.1.0 and v1.2.0 releases remain unlinked to a requirement baseline because none
   was recorded at release time.
+- CR-013 REQ-046 to REQ-048 are proposed for brownfield adoption and remain `change-pending`
+  until the updated SRS and adoption evidence receive G1 approval. Phase 1 does not include
+  Azure DevOps integration, right-sized gates, or multi-developer tracker state.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -218,4 +240,5 @@ G1, G2, and G3 are approved for CR-007. Implementation proceeds under the approv
 tracker task evidence; this proposal does not authorize a release or deployment. Proposal sign-off
 is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
 revised G3 plan are approved. Current CR-009 gate decisions and task progress are recorded in the
-tracker; this proposal does not authorize a release or deployment.
+tracker. CR-013 remains subject to its updated G1 and affected G2/G3 reviews; this proposal does
+not authorize a release or deployment.

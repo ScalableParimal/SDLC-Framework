@@ -127,7 +127,25 @@ _No deployments recorded this baseline._
 
 #### Deployments
 
-_No deployments recorded this baseline._
+- D-005: succeeded - 1.5.0 to github-release
+
+### BL-005 - Approved requirement changes
+
+- Approved by: ScalableParimal
+- Approved at: 2026-12-08T14:34:44+00:00
+
+#### CR-012: Product-specific Copilot instructions grounded in approved design
+
+- Requested by: ScalableParimal
+- Approved by: ScalableParimal
+- Decision time: 2026-12-08T14:15:34+00:00
+- Requirements added: `REQ-044` Generate product-specific Copilot instructions from approved design, `REQ-045` Warn when product Copilot instructions are missing or stale
+- Requirements changed: none
+- Requirements removed: none
+
+#### Deployments
+
+- D-006: succeeded - 1.6.0 to github-release
 
 ## Historical change requests
 
@@ -232,6 +250,16 @@ _No deployments recorded this baseline._
 | REQ-041 | baselined | should | functional | Validate and review approved UX design | ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.&lt;br&gt;Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.&lt;br&gt;Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist. |
 | REQ-042 | baselined | must | functional | Apply Anti-AI-Slop design and design-system rules | Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.&lt;br&gt;The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.&lt;br&gt;The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.&lt;br&gt;When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval. |
 | REQ-043 | baselined | should | functional | Offer optional UX best-practice catalogue | The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.&lt;br&gt;The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.&lt;br&gt;Changing adopted practices after UX approval requires UX gate re-request. |
+| REQ-046 | change-pending | must | functional | Adopt an existing product repository with an approved existing-code baseline | install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.&lt;br&gt;The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.&lt;br&gt;G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.&lt;br&gt;The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.&lt;br&gt;Adoption does not move, rename, reformat, or delete product files and adds only framework paths. |
+| REQ-047 | change-pending | must | functional | Discover the existing codebase and draft grounded instructions | current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.&lt;br&gt;Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.&lt;br&gt;product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.&lt;br&gt;Discovery does not change product files. |
+| REQ-048 | change-pending | must | functional | Install safely into repositories with existing instruction files and folders | When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.&lt;br&gt;Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.&lt;br&gt;install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.&lt;br&gt;Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting. |
+
+#### Product-specific Copilot instructions
+
+| ID | Status | Priority | Type | Title | Acceptance criteria |
+|---|---|---|---|---|---|
+| REQ-044 | baselined | should | functional | Generate product-specific Copilot instructions from approved design | After G2 and before G3, draft .github/instructions/product.instructions.md from approved architecture, ADRs and requirements; each rule cites an approved source, and owner review is recorded before G3.&lt;br&gt;Do not add build, test or lint commands until they have run successfully; when UX is enabled and approved, derive a path-scoped frontend.instructions.md from the approved UX specification.&lt;br&gt;Framework installation and upgrades never copy, overwrite or delete project files under .github/instructions/. |
+| REQ-045 | baselined | should | functional | Warn when product Copilot instructions are missing or stale | validate warns when product.instructions.md is missing after G3 is approved, or when it is older than the newest ADR or architecture document; before G3 it does not warn for absence.&lt;br&gt;Warnings identify the newer source, do not change validate's exit code, and do not block task starts, gates or deployments.&lt;br&gt;When UX is enabled and approved, the corresponding check applies to frontend.instructions.md relative to ux-spec.md. |
 
 #### Project management
 

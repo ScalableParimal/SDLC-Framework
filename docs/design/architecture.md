@@ -1,4 +1,4 @@
-# Architecture & design — Agentic SDLC Framework security capability
+# Architecture & design — Agentic SDLC Framework
 
 Version: 0.4 · Status: Approved through CR-008; CR-009 update proposed (G2 re-approval pending) · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007
 
@@ -716,3 +716,134 @@ The separate project-owned files avoid upgrade collisions and let Copilot apply 
 the intended paths. They duplicate a concise subset of approved design decisions, so source
 citations and freshness warnings reduce, but cannot eliminate, drift. The warning-only behavior
 preserves the optional nature of UX and avoids adding a lifecycle gate.
+
+## 18. CR-013: Brownfield adoption on existing product repositories
+
+This additive design supports REQ-046 to REQ-048 and is proposed for G2 review. It does not
+restructure product source code, automatically infer requirements, add an approval gate, or
+replace existing CI/CD. The decisions are recorded in
+[ADR-010](../adr/ADR-010-brownfield-adoption.md).
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Owner] -->|explicit adopt install| installer[Framework installer]
+  installer -->|preflight and dry run| files[Existing repository]
+  installer -->|initialize brownfield state| tracker[.sdlc tracker]
+  tracker -->|status routes workflow| adopt[adopt workflow]
+  adopt -->|read-only evidence| source[Existing source and manifests]
+  source -->|cited findings| report[Current-state report]
+  report -->|owner review| g1[G1 adoption baseline]
+  tracker -->|capture clean HEAD SHA| g1
+  g1 -->|after approval| planning[Design and planning]
+```
+
+`install.py --adopt` installs the framework and initializes the target in brownfield mode;
+`sdlc init --adopt` provides the corresponding tracker entry point for an already-installed
+framework. Neither moves, renames, reformats, or deletes product files. Existing state without a
+mode field is interpreted as greenfield. `status` reports the mode and directs a brownfield
+project awaiting its initial G1 to `sdlc/workflows/adopt.md`.
+
+The adopt workflow performs read-only inspection. It produces
+`<docs-root>/architecture/current-state.md` (default
+`docs/architecture/current-state.md`) with evidence paths for detected languages, versions,
+solution/module layout, observed conventions, tests, CI/CD and hosting. Unobserved details,
+including unavailable test projects, are recorded as open questions. Candidate build, test and
+lint commands are not represented as verified until run successfully in-session; failures remain
+visible. The owner reviews the current-state report and product-specific instructions before
+requesting G1. The initial requirement register contains only owner-confirmed capabilities and
+may be empty.
+
+At G1 request, the tracker verifies that the repository is a Git worktree with a clean working
+tree and captures `git rev-parse HEAD`. A dirty or non-Git repository blocks capture with an
+actionable error; the assistant does not commit, stash, or discard changes. The SHA is recorded
+with the pending G1 request and copied into the approved baseline manifest, anchoring the
+existing-code boundary to the exact reviewed request. The G1 package includes the SRS,
+requirements register, CR registry and applicable CR documents, current-state report, and
+proposal or traceability evidence selected for review. Existing G1–G4 authority and approval
+semantics remain unchanged.
+
+### Components and requirements
+
+| Component | Responsibility | Data / interface | Requirements |
+|---|---|---|---|
+| Adoption mode | Record explicit brownfield vs greenfield behavior without migrating legacy projects | `install.py --adopt`, `sdlc init --adopt`, `.sdlc/project.json` | REQ-046 |
+| Adoption workflow | Guide read-only discovery, owner review and the initial register; route from `status` | `sdlc/workflows/adopt.md`; default report at `docs/architecture/current-state.md` | REQ-046, REQ-047 |
+| Codebase evidence report | Record observed stack, layout, conventions, tests, CI/CD and proposed commands with citations | `<docs-root>/architecture/current-state.md` | REQ-047 |
+| Existing-code baseline capture | Require a clean Git worktree and bind the checked-out commit SHA to G1 | Pending G1 metadata and approved baseline manifest | REQ-046 |
+| Instruction-section merger | Add or update only a valid marker-delimited framework section in existing instruction files | `AGENTS.md` and `.github/copilot-instructions.md` | REQ-048 |
+| Configured documentation roots | Persist validated repo-relative roots and make tracker commands and workflows use them | `.sdlc/project.json`; defaults `docs/` and `requirements/` | REQ-048 |
+| Installer preflight | Show planned adds, merges, skips and conflicts without side effects | `install.py --adopt --dry-run` | REQ-048 |
+| Optional GitHub artifacts | Allow GitHub Actions files to be excluded; leave Project synchronization separately optional | Installer option and existing sync configuration | REQ-048 |
+
+### Tracker state and path model
+
+Brownfield mode is opt-in. A representative additive state shape is:
+
+```json
+{
+  "mode": "brownfield",
+  "paths": {
+    "docs": "docs",
+    "requirements": "requirements"
+  }
+}
+```
+
+Existing projects with no `mode` or `paths` retain greenfield behavior and default paths. The
+tracker validates configured path strings before use: paths must be non-empty, repo-relative,
+contain no parent traversal, and resolve inside the repository after symlinks are followed.
+Path resolution is centralized so `trace`, `validate`, requirement commands, generated reports
+and workflow artifact lookup share the same roots. Defaults preserve current command behavior.
+
+The G1 request stores an `existing_code_commit` SHA only for brownfield adoption. It is captured
+once at request time, checked against the clean worktree, included in request evidence, and
+copied into the baseline manifest when approved. A later branch advance does not silently change
+the reviewed SHA. The approved requirements snapshot and adoption report are retained with the
+normal G1 snapshot; no second baseline mechanism is introduced.
+
+### Installer merge and dry-run behavior
+
+For `AGENTS.md` and `.github/copilot-instructions.md`, the installer preflights marker structure
+before writing any target files:
+
+| Existing marker state | Action |
+|---|---|
+| Neither marker exists | Append one framework-owned section |
+| Exactly one begin and one end marker in valid order | Replace only the enclosed section |
+| One marker missing, reversed markers, or duplicate markers | Abort with file and reason; perform no writes |
+
+The merge preserves all text outside the managed section and produces stable output on repeated
+installs. This managed section is distinct from product-owned guidance. The framework-owned
+instruction text points to the installed workflow entry points; it does not overwrite unmarked
+user instructions.
+
+`--dry-run` uses the same preflight as a real install and lists each action and path collision,
+but does not create directories, modify `.gitignore`, initialize `.sdlc`, or write files. Adopt
+mode supports an explicit option to exclude GitHub Actions workflows; the preview identifies
+when the repository remote is not GitHub or cannot be determined. GitHub Project sync remains
+an explicit, separately confirmed integration. Existing installer behavior outside `--adopt`
+remains unchanged.
+
+### Security, verification, and design risks
+
+- Discovery reads repository files and metadata; it does not execute build scripts or run
+  arbitrary project commands automatically. A command is run only when the owner authorizes it
+  in the workflow, and its result is recorded exactly.
+- The installer never interprets discovered product text as instructions. It treats file
+  contents as evidence and creates only framework artifacts.
+- Path traversal, absolute paths and symlink escapes are rejected before writes. Marker structure
+  is validated for every target instruction file before any write, avoiding partial installation
+  when markers are malformed.
+- Dry-run and real installation share the same action planner. Tests verify dry-run purity,
+  safe-path rejection, marker insertion/replacement/failure cases, idempotency, and preservation
+  of surrounding text.
+- Tracker tests verify missing-mode backward compatibility, brownfield routing, clean-tree SHA
+  capture and refusal on dirty trees. G1 tests verify that the captured SHA and adoption
+  artifacts are hash-bound and survive into the baseline manifest.
+- Workflow and documentation tests verify evidence citations, proposed-vs-verified command
+  status, and that planning remains behind the approved G1 and subsequent G2/G3 gates.
+- Main risks are undocumented conventions and existing instruction-file conflicts. Cited
+  findings, owner review, fail-closed marker handling and a complete dry-run report reduce these
+  risks without claiming discovery is complete.

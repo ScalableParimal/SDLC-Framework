@@ -218,5 +218,25 @@
     "note": "",
     "document_hash": "1edcc5dd8239050fee8cc96cacb6a9dd061edc836c091fd174edae8099e83b29",
     "baseline": "BL-005"
+  },
+  {
+    "id": "CR-013",
+    "title": "Brownfield adoption on existing product repositories (Phase 1)",
+    "requester": "ScalableParimal",
+    "reason": "Allow the framework to be adopted on an existing product repository with full source code so future improvements and fixes go through the SDLC without changing existing code structure or patterns. Phase 1: adopt mode with an existing-code baseline at G1, codebase discovery, merge-safe installation. Urgency: High. Validated on a private pilot repository.",
+    "requirements": [
+      "REQ-046",
+      "REQ-047",
+      "REQ-048"
+    ],
+    "document": "docs/requirements/changes/CR-013.md",
+    "status": "baselined",
+    "created_at": "2026-12-09T10:48:23+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-09T10:52:10+00:00",
+    "note": "",
+    "document_hash": "ed6a5fcf628ee6033a936e8524507c1fcc6e726409d731b20e2e18698cdccbaa",
+    "baseline": "BL-006"
   }
 ]
