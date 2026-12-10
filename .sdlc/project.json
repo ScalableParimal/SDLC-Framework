@@ -72,20 +72,17 @@
       "note": ""
     },
     "G4": {
-      "status": "approved",
-      "summary": "CR-013 brownfield adoption release readiness: Go",
+      "status": "pending",
+      "summary": "v1.8.0 release readiness: Go",
       "artifacts": [
-        "docs/review/review-CR-013.md",
-        "docs/test/test-report-CR-013.md"
+        "docs/review/review-CR-014.md",
+        "docs/test/test-report-CR-014.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-CR-013.md": "077756ba6aca7482b5a3ae30c6d99f493e0d3e4645c0e205e329a6e86b6423ba",
-        "docs/test/test-report-CR-013.md": "e6993d686ef6f981d4b5c16a7bbe7250089630bd4ccb705db73a500c9a6503a2"
+        "docs/review/review-CR-014.md": "22bb277d02977e8cb488ea6f819b6a426e38480aed5490970440eeab03ef62b0",
+        "docs/test/test-report-CR-014.md": "345321f475b772c84847897cfadf736eb955a41f352edbe3ea45255e3d59972b"
       },
-      "requested_at": "2026-12-10T06:54:06+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-10T06:58:14+00:00",
-      "note": ""
+      "requested_at": "2026-12-10T12:14:48+00:00"
     }
   },
   "deployments": [
