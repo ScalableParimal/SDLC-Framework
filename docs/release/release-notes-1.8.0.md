@@ -1,6 +1,6 @@
 # Release notes - v1.8.0 (2026-12-10)
 
-Status: Candidate; fresh G4 and deployment approval pending
+Release review: G4 and deployment D-008 approved
 Requirement baseline: BL-007
 
 ## Highlights
