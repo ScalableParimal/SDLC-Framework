@@ -13,6 +13,7 @@ Required tier: **T3**. The report records local evidence; it does not approve G4
 | Tracker validation | — | — | 0 | — | `python sdlc/tools/sdlc.py validate`: exit 0; legacy warnings D-001 and D-002 |
 | Traceability | — | — | 0 | — | `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`: wrote report |
 | Diff whitespace | — | — | 0 | — | `git diff --check`: clean |
+| Hosted governance CI | — | — | 0 | — | [Run 48490520631](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48490520631) passed on commit `71a9445` |
 
 ## T3 synthetic adoption-to-release walkthrough
 
@@ -42,19 +43,20 @@ repository.
 
 ## Failures, skips and defects
 
-The focused walkthrough, documentation tests and full framework suite had no failures or skips.
-No new defect was found in the covered flow. Local tests do not establish hosted CI status.
+The first hosted run, [48490103930](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48490103930),
+failed because the unsafe-path test hard-coded a Windows path separator. The test now builds that
+case with `pathlib`; the focused regression test passed (1/1), the full suite passed (205/205),
+and hosted run 48490520631 passed on commit `71a9445`. No failures or skips remain.
 
 ## Outstanding evidence and exit criteria
 
-- Hosted governance CI has **not** been run on a reviewed commit. The current changes are
-  uncommitted, so local test success is not a substitute; hosted CI remains a release prerequisite.
+- Hosted governance CI passed on reviewed commit `71a9445` (run 48490520631).
 - The tracker shows an earlier G4 approval. It is not approval for CR-013; no G4 request or
   approval was made as part of this test.
 - While T-105 was in progress, the Project preview also showed M28 as In progress. The completion
   preview now projects M28, REQ-046 and T-105 as Done; the earlier status followed the active
   requirement work and is not an outstanding discrepancy.
 
-Local REQ-046–REQ-048 acceptance evidence and the synthetic T3 flow are recorded. Overall release
-exit criteria are **not met** until hosted governance CI succeeds on the reviewed commit and the
-owner makes a fresh G4 decision.
+Local REQ-046–REQ-048 acceptance evidence and the synthetic T3 flow are recorded. Hosted CI passed
+on the reviewed commit; a fresh human G4 decision remains outstanding. This report does not approve
+G4 or authorize deployment.

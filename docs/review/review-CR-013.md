@@ -16,7 +16,8 @@ reviewed in their own steps.
 
 T-105 did not repeat a source-level review; the earlier implementation tasks were reviewed in
 their own steps. This readiness assessment is not a security certification or a substitute for
-hosted CI.
+hosted CI. Hosted governance run [48490520631](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48490520631)
+passed on commit `71a9445`; the initial run failure from a Windows-specific test path was corrected.
 
 ## Release checklist
 
@@ -24,13 +25,13 @@ hosted CI.
 - [x] Synthetic adopt-to-release walkthrough completed; fixture decisions are not real approvals.
 - [x] README and changelog updated in T-104; the README is the existing user guide.
 - [x] Local framework and documentation tests pass; `validate` exits 0 with the two legacy deployment-baseline warnings.
-- [ ] Hosted governance CI passed on the final reviewed commit. It has not been run; the current changes are uncommitted.
+- [x] Hosted governance CI passed on reviewed commit `71a9445` (run 48490520631).
 - [x] Completion sync preview projects M28, REQ-046 and T-105 as Done.
 - [ ] Fresh G4 decision for CR-013. The earlier G4 approval is not reused; only the owner may approve.
 - [ ] Deployment approval. No deployment was requested or performed.
 
-## Recommendation: No-go
+## Recommendation: Go for a fresh G4 decision
 
-Local verification and the T3 fixture flow are complete, but release readiness is not established.
-Hosted governance CI must run on a reviewed commit and the owner must make a fresh G4 decision.
-This recommendation does not request or approve G4 and does not authorize deployment.
+Local verification, the T3 fixture flow, and hosted governance CI are complete. A fresh human G4
+decision for CR-013 is still required; the earlier G4 approval is not reused. This recommendation
+does not itself request or approve G4 and does not authorize deployment.
