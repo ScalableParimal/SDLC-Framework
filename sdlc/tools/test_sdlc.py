@@ -229,7 +229,7 @@ class SdlcCliTest(TrackerCase):
             self.assertIn("design-tokens.json", self.out)
 
     def test_req_048_init_rejects_unsafe_configured_roots_before_writes(self):
-        for unsafe_path in ("..\\outside", str(self.root / "outside")):
+        for unsafe_path in (str(Path("..") / "outside"), str(self.root / "outside")):
             with self.subTest(path=unsafe_path), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 self.assertEqual(
