@@ -19,6 +19,7 @@ Deployment baseline: unlinked; no deployment record exists.
 | CR-015 T2 walkthrough (pre-CR-016) | 1 | 1 | 0 | 0 | Adopted Stockroom project and two temporary worktrees; details in [CR-015 test report](test-report-CR-015.md) |
 | CR-016 adopted-product/two-worktree walkthrough | 1 | 1 | 0 | 0 | `python -X utf8 sdlc/tools/test_sdlc.py Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` |
 | Hosted governance attempts 2–3 (source-reported) | 2 | 0 | 2 | 0 | [Run 48810664266](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48810664266) on `37870805a2aec02a8e1d0d9169d535bf06114038`; Tracker self-test failed and validation was skipped; EV-001 records attempt 3 |
+| Hosted governance on BUG-009 fix commit | 1 | 1 | 0 | 0 | [Run 48822858758](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48822858758) on `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; Tracker self-test, validation, and traceability passed; EV-002 |
 | Tracker validation | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py validate`: exit 0; legacy D-001/D-002 warnings |
 | Traceability | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`: generated |
 | Project sync | — | — | 0 | — | `issues sync --dry-run`: zero pending changes; 216 unchanged after BUG-009/#216 reconciliation |
@@ -30,7 +31,7 @@ Deployment baseline: unlinked; no deployment record exists.
 |---|---|---|
 | REQ-053 | Read-only impact evidence/path tests and adopted-product walkthrough | Pass; candidates are not owner-confirmed impact |
 | REQ-054 | Metadata-only evidence and fake-GitHub issue import tests; adopted-product walkthrough | Pass; no live source issue was accessed |
-| REQ-055 | CR-016 repeated-event unit and real two-worktree tests; full local tracker suite | Pass locally for repeated occurrences, common-prefix-once behavior, and existing conflict guards; BUG-009 test fix is verified locally, hosted rerun pending |
+| REQ-055 | CR-016 repeated-event unit and real two-worktree tests; full local tracker suite; hosted governance | Pass locally for repeated occurrences, common-prefix-once behavior, and existing conflict guards; BUG-009 tests and hosted governance pass on `b42b03f` |
 
 See the [CR-015 test report](test-report-CR-015.md) for the detailed walkthrough, assertion
 iteration, verification-tier rationale, and limits.
@@ -44,13 +45,13 @@ the candidate SHA, with state validation skipped. Follow-up [BUG-009](bugs/BUG-0
 identified and fixed an ambient Git identity dependency in the two merge-conflict tests. Both
 focused tests and the full 235-test CI discovery command passed locally under Windows Python 3.12
 with Git identity unset. Only structured hosted-run metadata and annotations were inspected; no
-raw logs were fetched, so the exact hosted error is not independently confirmed. A successful
-hosted run on the final reviewed commit remains outstanding.
+raw logs were fetched, so the exact error from the earlier hosted failure is not independently
+confirmed. Hosted governance run 48822858758 passed on fix commit
+`b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; EV-002 records the observed result.
 
 ## Exit criteria
 
-CR-016 full local verification, documentation checks, tracker validation, traceability, and
-Project sync have current evidence. Hosted governance CI has not passed on a commit containing
-the BUG-009 test fix. The candidate is not release-ready; run hosted governance on the final
-reviewed commit and request a fresh human G4 decision before release. No deployment decision is
-requested or granted.
+CR-016 full local verification, documentation checks, tracker validation, traceability, Project
+sync, and hosted governance on fix commit `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a` have current
+evidence. The candidate is not G4-approved or released; owner review and a fresh human G4
+decision remain outstanding. No deployment decision is requested or granted.

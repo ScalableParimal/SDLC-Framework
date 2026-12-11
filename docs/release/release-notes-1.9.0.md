@@ -40,14 +40,15 @@ exists, so no deployment baseline is linked.
   product/two-worktree walkthrough: 1 passed; documentation suite: 14 passed.
 - `validate` exits 0 with the existing D-001/D-002 legacy baseline-link warnings; traceability was
   regenerated and `git diff --check` was clean.
-- The GitHub Project sync dry run is clean. Hosted governance CI and a fresh G4 decision remain
-  outstanding.
+- The GitHub Project sync dry run is clean. Hosted governance passed on candidate commit
+  `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; a fresh G4 decision remains outstanding.
 - GitHub Actions attempts 2 and 3 on candidate commit
   `37870805a2aec02a8e1d0d9169d535bf06114038` reported a Tracker self-test failure. BUG-009
   identified and fixed the local Git-identity dependency; all 235 CI discovery tests pass locally
-  under Windows Python 3.12 with Git identity unset. The workflow has not been rerun on a commit
-  containing this fix, and raw hosted logs were not fetched. This candidate is not G4-approved or
-  released.
+  under Windows Python 3.12 with Git identity unset. Hosted run 48822858758 passed on the fix
+  commit; EV-002 records the observed result. Raw logs from the earlier failed run were not
+  fetched, so its exact error is not independently confirmed. This candidate is not G4-approved
+  or released.
 - The recorded older G4 approval does not cover CR-016; obtain a fresh G4 decision after hosted
   governance CI passes on the final reviewed commit.
 - No live GitHub issue request, configured product command, or product test suite was run for

@@ -45,4 +45,7 @@ The fix supplies `user.name=SDLC Test` and `user.email=sdlc-test@example.invalid
 - The two focused regressions passed: `py -3.12 -m unittest -v test_sdlc.Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough test_sdlc.StateReconcileWorktreeTest.test_req_055_real_worktrees_merge_independent_records_and_preserve_audit` (2 tests).
 - The full CI discovery command passed: `py -3.12 -m unittest discover -s sdlc/tools -v` (235 tests).
 
-The hosted workflow has not yet been rerun on a commit containing this fix.
+Hosted governance run [48822858758](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48822858758)
+passed on fix commit `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; EV-002 records the observed result.
+The exact error from the earlier failed run was not independently confirmed because its raw logs
+were not fetched.
