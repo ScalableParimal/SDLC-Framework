@@ -30,7 +30,10 @@
    session authorization. For a configured command, use `verify run <name>` in the
    owner's terminal; the CLI shows the configuration before prompting. Never run a
    discovered command automatically. For manual tests, give the user step-by-step
-   scripts and record their results.
+   scripts and record their results. Record existing CI/CD results as external references
+   with `evidence add`, including source revision and observed or unverified provenance.
+   Links and source-reported results do not count as framework-verified test passes; do not
+   fetch raw logs or artifacts.
 5. **Report.** Write `docs/test/test-report-<version>.md` from
    [`templates/test-report.md`](../templates/test-report.md). Use real counts and list every failure,
    skip, and defect. Report unrun and unsupported suites separately; do not claim they

@@ -25,6 +25,12 @@ principles as guidance for UI work, not as a start gate.
    build, test, or lint command to its `Verified commands` section only after that exact command
    succeeds in this session; record the command and result in the task evidence. Do not turn an
    example or an unrun command into project guidance.
+   When merging work from another branch/worktree that changed `.sdlc/`, run
+   `python sdlc/tools/sdlc.py state reconcile` during the active Git merge and review its
+   complete preview. Apply only a conflict-free, validated plan with `--apply`, then review and
+   stage the `.sdlc/` files and run `validate`. If it reports a conflict, stop for explicit
+   resolution; never renumber records, synthesize approvals, or treat reconciliation as a
+   GitHub sync.
 6. **Verify.** Run the build, the linter, and the relevant tests. Fix any failures. Quote the
    commands and results.
 7. **Update user-facing docs.** If the task adds or changes something users see (a feature,

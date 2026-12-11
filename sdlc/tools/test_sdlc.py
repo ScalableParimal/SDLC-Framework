@@ -1785,6 +1785,7 @@ class SdlcCliTest(TrackerCase):
         (self.root / "docs" / "design" / "architecture.md").write_text("See REQ-001", encoding="utf-8")
         (self.root / "tests").mkdir()
         (self.root / "tests" / "test_login.py").write_text("def test_req_001_login(): pass", encoding="utf-8")
+        (self.root / "tests" / "test_notes.md").write_text("Related to REQ-001", encoding="utf-8")
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "Valid credentials open dashboard")
         self.approve("G1")
         self.assertEqual(self.run_cli("task", "add", "--title", "Login", "--req", "REQ-001"), 0, self.err)
@@ -1794,9 +1795,82 @@ class SdlcCliTest(TrackerCase):
         impact = json.loads(self.out)
         self.assertEqual(impact["requirements"]["REQ-009"], {"status": "not-registered"})
         self.assertEqual(impact["tasks_by_status"]["todo"], ["T-001"])
-        self.assertEqual(impact["candidate_tests"], ["tests/test_login.py"])
+        self.assertEqual(impact["candidate_tests"], ["tests/test_login.py", "tests/test_notes.md"])
         self.assertEqual(impact["candidate_adrs"], ["docs/adr/ADR-001.md"])
         self.assertEqual(impact["candidate_documents"], ["docs/design/architecture.md"])
+
+    def test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Impact analysis"), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("cr", "add", "--title", "Revise impact scope", "--requester", "Pat",
+                         "--reason", "Link the affected code", "--req", "REQ-001"),
+            0, self.err,
+        )
+        change = sdlc.Store(self.root).load_all().change_requests[-1]
+        cr_id = change["id"]
+        cr_document = self.root / change["document"]
+        cr_document.parent.mkdir(parents=True, exist_ok=True)
+        cr_document.write_text(
+            "Reviewed change: REQ-001\nExplicit source: `src/from_cr.py`\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"),
+            0, self.err,
+        )
+        state_dir = self.root / ".sdlc"
+        state_before = {path.name: path.read_bytes() for path in state_dir.iterdir() if path.is_file()}
+
+        self.assertEqual(self.run_cli("cr", "impact", cr_id), 0, self.err)
+        no_evidence = json.loads(self.out)
+        self.assertEqual(no_evidence["candidate_code"], [])
+        self.assertTrue(any("--path" in item for item in no_evidence["missing_evidence"]))
+        self.assertTrue(any("missing repository file" in item for item in no_evidence["missing_evidence"]))
+        self.assertEqual(no_evidence["owner_confirmed_impact"], [])
+
+        source = self.root / "src" / "module.py"
+        source.parent.mkdir()
+        source.write_text("# REQ-001 implementation\nraise RuntimeError('must not execute')\n", encoding="utf-8")
+        from_cr = self.root / "src" / "from_cr.py"
+        from_cr.write_text("def referenced_by_change(): pass\n", encoding="utf-8")
+        test = self.root / "tests" / "test_module.py"
+        test.parent.mkdir()
+        test.write_text("def test_req_001_behavior(): pass\n", encoding="utf-8")
+        explicit = self.root / "src" / "explicit.py"
+        explicit.write_text("def helper(): pass\n", encoding="utf-8")
+        vendor = self.root / "vendor" / "generated.py"
+        vendor.parent.mkdir()
+        vendor.write_text("# REQ-001 generated dependency\n", encoding="utf-8")
+        source_before = {path: path.read_bytes() for path in (source, from_cr, test, explicit, vendor)}
+
+        self.assertEqual(self.run_cli("cr", "impact", cr_id, "--path", "src/explicit.py"), 0, self.err)
+        impact = json.loads(self.out)
+        self.assertEqual(impact["candidate_code"], ["src/explicit.py", "src/from_cr.py", "src/module.py"])
+        self.assertEqual(impact["candidate_tests"], ["tests/test_module.py"])
+        self.assertIn(
+            {"kind": "requirement-reference", "reference": "REQ-001", "source": "src/module.py:1"},
+            impact["candidate_evidence"]["src/module.py"],
+        )
+        self.assertEqual(
+            impact["candidate_evidence"]["src/explicit.py"],
+            [{"kind": "explicit-path", "reference": "src/explicit.py", "source": "--path"}],
+        )
+        self.assertIn(
+            {"kind": "change-request-path", "reference": "src/from_cr.py",
+             "source": "docs/requirements/changes/CR-001.md:2"},
+            impact["candidate_evidence"]["src/from_cr.py"],
+        )
+        self.assertTrue(impact["unresolved_scope"])
+        self.assertTrue(impact["risks"])
+        self.assertEqual(impact["missing_evidence"], [])
+        self.assertNotIn("vendor/generated.py", impact["candidate_code"])
+
+        self.assertEqual(self.run_cli("cr", "impact", cr_id, "--path", "../outside.py"), 2)
+        self.assertIn("parent traversal", self.err)
+        state_after = {path.name: path.read_bytes() for path in state_dir.iterdir() if path.is_file()}
+        self.assertEqual(state_after, state_before)
+        self.assertEqual({path: path.read_bytes() for path in source_before}, source_before)
 
     def test_req_049_assessment_reuses_only_unchanged_evidence_and_keeps_order(self):
         self.approve_planning_fixture()
@@ -1874,6 +1948,91 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(registry.read_bytes(), before)
         self.assertEqual(self.run_cli("verify", "remove", "unit-tests"), 0, self.err)
         self.assertEqual(json.loads(registry.read_bytes())["commands"], [])
+
+    def test_req_054_external_evidence_registry_round_trip_records_metadata_only(self):
+        registry = self.root / ".sdlc" / "external-evidence.json"
+        self.assertEqual(self.run_cli("evidence", "list"), 0, self.err)
+        self.assertEqual(json.loads(self.out), {"version": 1, "entries": []})
+        self.assertFalse(registry.exists())
+
+        self.assertEqual(self.run_cli("req", "add", "--title", "Record CI evidence"), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli("task", "add", "--title", "Verify evidence reference", "--type", "test",
+                         "--req", "REQ-001"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("cr", "add", "--title", "Track evidence", "--requester", "Pat",
+                         "--reason", "Link existing CI evidence", "--req", "REQ-001"),
+            0, self.err,
+        )
+        flags = (
+            "evidence", "add", "--kind", "test", "--source", "GitHub Actions",
+            "--url", "https://ci.example.invalid/runs/42", "--source-revision", "abc1234",
+            "--provenance-status", "unverified", "--recorded-by", "Pat", "--run-id", "42",
+            "--source-result", "passed", "--cr", "CR-001", "--task", "T-001",
+        )
+        with mock.patch.object(sdlc.subprocess, "run") as run:
+            self.assertEqual(self.run_cli(*flags), 0, self.err)
+            self.assertEqual(self.run_cli("evidence", "list"), 0, self.err)
+            run.assert_not_called()
+
+        saved = json.loads(registry.read_text(encoding="utf-8"))
+        self.assertEqual(saved["version"], 1)
+        self.assertEqual(len(saved["entries"]), 1)
+        entry = saved["entries"][0]
+        self.assertEqual(entry["id"], "EV-001")
+        self.assertEqual(entry["source_revision"], "abc1234")
+        self.assertEqual(entry["source_reported_result"], "passed")
+        self.assertEqual(entry["provenance_status"], "unverified")
+        self.assertEqual(entry["crs"], ["CR-001"])
+        self.assertEqual(entry["tasks"], ["T-001"])
+        before = registry.read_bytes()
+        unsafe_url = list(flags)
+        url_index = unsafe_url.index("--url") + 1
+        unsafe_url[url_index] = "https://ci.example.invalid/runs/42?access_token=placeholder"
+        self.assertEqual(self.run_cli(*unsafe_url), 2)
+        self.assertIn("credential-like query parameters", self.err)
+        self.assertEqual(registry.read_bytes(), before)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_054_evidence_revisions_and_provenance_are_not_framework_results(self):
+        registry = self.root / ".sdlc" / "external-evidence.json"
+        common = ("evidence", "add", "--kind", "test", "--source", "External CI",
+                  "--recorded-by", "Pat")
+        observed = (
+            *common, "--url", "https://ci.example.invalid/runs/1", "--source-revision", "commit-111",
+            "--provenance-status", "observed", "--source-result", "passed",
+        )
+        unverified = (
+            *common, "--url", "https://ci.example.invalid/runs/2", "--source-revision", "commit-222",
+            "--provenance-status", "unverified", "--source-result", "passed",
+        )
+        self.assertEqual(self.run_cli(*observed), 0, self.err)
+        self.assertEqual(self.run_cli(*unverified), 0, self.err)
+        self.assertEqual(self.run_cli("evidence", "list"), 0, self.err)
+        entries = json.loads(self.out)["entries"]
+        self.assertEqual([entry["id"] for entry in entries], ["EV-001", "EV-002"])
+        self.assertEqual([entry["source_revision"] for entry in entries], ["commit-111", "commit-222"])
+        self.assertEqual([entry["provenance_status"] for entry in entries], ["observed", "unverified"])
+        self.assertEqual([entry["source_reported_result"] for entry in entries], ["passed", "passed"])
+        self.assertTrue(all("framework_verified" not in entry for entry in entries))
+
+        before = registry.read_bytes()
+        invalid_revision = (*common, "--url", "https://ci.example.invalid/runs/3",
+                            "--source-revision", "", "--provenance-status", "unverified")
+        self.assertEqual(self.run_cli(*invalid_revision), 2)
+        self.assertIn("source revision must be non-empty text", self.err)
+        self.assertEqual(registry.read_bytes(), before)
+
+        malformed = json.loads(before)
+        malformed["entries"][0]["provenance_status"] = "verified"
+        registry.write_text(json.dumps(malformed), encoding="utf-8")
+        tampered = registry.read_bytes()
+        self.assertEqual(self.run_cli("evidence", "list"), 2)
+        self.assertIn("observed or unverified", self.err)
+        self.assertEqual(registry.read_bytes(), tampered)
 
     def test_req_052_rejects_invalid_entries_without_overwriting_registry(self):
         registry = self.root / ".sdlc" / "verification-commands.json"
@@ -2709,6 +2868,20 @@ class FakeGh:
                 issue.setdefault("labels", [])
                 issue.setdefault("milestone", None)
             return json.dumps(self.issues)
+        if args[:2] == ["issue", "view"]:
+            number = int(args[2])
+            issue = next(item for item in self.issues if item["number"] == number)
+            return json.dumps({
+                "number": issue["number"],
+                "title": issue.get("title", ""),
+                "body": issue.get("body") or "",
+                "state": issue.get("state", "OPEN"),
+                "parent": issue.get("parent"),
+                "labels": issue.get("labels", []),
+                "milestone": issue.get("milestone"),
+            })
+        if args[:2] == ["repo", "view"]:
+            return json.dumps({"nameWithOwner": "octocat/sample"})
         if args[:2] == ["label", "list"]:
             return json.dumps([{"name": name} for name in sorted(self.labels)])
         if args[:2] == ["label", "create"]:
@@ -2911,7 +3084,9 @@ class FakeGh:
         return [
             call[:2]
             for index, call in enumerate(self.calls)
-            if call[:2] not in (["issue", "list"], ["auth", "status"])
+            if call[:2] not in (
+                ["issue", "list"], ["issue", "view"], ["repo", "view"], ["auth", "status"]
+            )
             and call[0] != "label"
             and not (call[0] == "api" and call[1] == "graphql"
                      and index not in self.graphql_write_indices)
@@ -2959,6 +3134,809 @@ class FakeGh:
             },
             "fieldValues": {"nodes": field_values},
         }
+
+
+class StateReconcileWorktreeTest(TrackerCase):
+    def test_req_055_real_worktrees_merge_independent_records_and_preserve_audit(self):
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Deliver the project",
+                "--acceptance", "The project can be delivered.",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+        initialized = subprocess.run(
+            ["git", "init", "--initial-branch=main"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(initialized.returncode, 0, initialized.stderr)
+        base = self.git_commit_all(self.root)
+        base_history = (self.root / ".sdlc" / "history.jsonl").read_bytes()
+        base_events = [
+            json.loads(line)
+            for line in base_history.decode("utf-8").splitlines()
+            if line.strip()
+        ]
+
+        with tempfile.TemporaryDirectory(prefix="sdlc-reconcile-worktrees-") as temporary:
+            local = Path(temporary) / "local"
+            incoming = Path(temporary) / "incoming"
+            for branch, path in (("local", local), ("incoming", incoming)):
+                created = subprocess.run(
+                    ["git", "worktree", "add", "-b", branch, str(path), base],
+                    cwd=self.root,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(created.returncode, 0, created.stderr)
+
+            self.assertEqual(
+                self.run_cli_at(
+                    local,
+                    "task", "add", "--type", "doc", "--title", "Local task",
+                    "--req", "REQ-001",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    incoming,
+                    "milestone", "add", "--id", "M6", "--title", "Incoming milestone",
+                ),
+                0,
+                self.err,
+            )
+            local_history = local / ".sdlc" / "history.jsonl"
+            incoming_history = incoming / ".sdlc" / "history.jsonl"
+            local_bytes = local_history.read_bytes()
+            self.assertTrue(local_bytes.startswith(base_history))
+            local_tail = local_bytes[len(base_history):]
+            local_events = [line for line in local_tail.splitlines() if line.strip()]
+            self.assertEqual(len(local_events), 1)
+            with incoming_history.open("ab") as history_file:
+                history_file.write(local_tail)
+            self.git_commit_all(local)
+            self.git_commit_all(incoming)
+
+            merged = subprocess.run(
+                ["git", "merge", "incoming"],
+                cwd=local,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+            history = local / ".sdlc" / "history.jsonl"
+            self.assertIn(
+                ".sdlc/history.jsonl",
+                subprocess.run(
+                    ["git", "diff", "--name-only", "--diff-filter=U"],
+                    cwd=local,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.splitlines(),
+            )
+
+            def tracker_snapshot():
+                state = local / ".sdlc"
+                return {
+                    path.relative_to(state).as_posix(): path.read_bytes()
+                    for path in state.rglob("*")
+                    if path.is_file()
+                }
+
+            before_preview = tracker_snapshot()
+            self.assertEqual(self.run_cli_at(local, "state", "reconcile"), 0, self.err)
+            self.assertIn("Preview only", self.out)
+            self.assertEqual(tracker_snapshot(), before_preview)
+
+            self.assertEqual(
+                self.run_cli_at(local, "state", "reconcile", "--apply"),
+                0,
+                self.err,
+            )
+            self.assertIn("Reconciled .sdlc/history.jsonl", self.out)
+
+            state = sdlc.Store(local).load_all()
+            self.assertEqual([task["title"] for task in state.tasks], ["Local task"])
+            self.assertEqual(
+                [milestone["id"] for milestone in state.milestones],
+                ["M6"],
+            )
+            events = [
+                json.loads(line)
+                for line in history.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            self.assertEqual(events[:len(base_events)], base_events)
+            self.assertEqual(
+                [
+                    event for event in events
+                    if event.get("event") == "gate-approve" and event.get("gate") == "G1"
+                ],
+                [
+                    event for event in base_events
+                    if event.get("event") == "gate-approve" and event.get("gate") == "G1"
+                ],
+            )
+            self.assertEqual(
+                sum(event.get("event") == "task-add" and event.get("id") == "T-001"
+                    for event in events),
+                2,
+            )
+            self.assertEqual(
+                sum(event.get("event") == "milestone-add" and event.get("id") == "M6"
+                    for event in events),
+                1,
+            )
+
+            self.assertEqual(
+                subprocess.run(
+                    ["git", "add", ".sdlc"],
+                    cwd=local,
+                    capture_output=True,
+                    text=True,
+                ).returncode,
+                0,
+            )
+            unresolved = subprocess.run(
+                ["git", "diff", "--name-only", "--diff-filter=U"],
+                cwd=local,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(unresolved.stdout.strip(), "")
+            self.assertEqual(self.run_cli_at(local, "validate"), 0, self.err)
+            self.assertIn("OK - state is consistent.", self.out)
+
+
+class Cr015WalkthroughTest(TrackerCase):
+    def test_req_053_054_055_adopted_product_two_worktree_walkthrough(self):
+        repository = Path(__file__).resolve().parents[2]
+        sample = repository / "sdlc" / "samples" / "brownfield" / "product"
+        with tempfile.TemporaryDirectory(prefix="sdlc-cr015-walkthrough-") as temporary:
+            root = Path(temporary) / "stockroom"
+            shutil.copytree(sample, root)
+            existing_files = {
+                path.relative_to(root).as_posix(): path.read_bytes()
+                for directory in ("src", "tests")
+                for path in (root / directory).rglob("*")
+                if path.is_file()
+            }
+            initialized = subprocess.run(
+                ["git", "init", "--initial-branch=main"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(initialized.returncode, 0, initialized.stderr)
+            self.git_commit_all(root)
+
+            installed = subprocess.run(
+                [
+                    sys.executable,
+                    str(repository / "sdlc" / "tools" / "install.py"),
+                    str(root),
+                    "--adopt",
+                    "--name",
+                    "Stockroom",
+                ],
+                cwd=repository,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+            self.assertEqual(self.run_cli_at(root, "status"), 0, self.err)
+            self.assertIn("Mode    : brownfield", self.out)
+            for relative, content in existing_files.items():
+                self.assertEqual((root / relative).read_bytes(), content, relative)
+
+            current_state = root / "docs" / "architecture" / "current-state.md"
+            current_state.parent.mkdir(parents=True, exist_ok=True)
+            current_state.write_text(
+                "# Stockroom current state\n\n"
+                "Inventory behavior: `src/stockroom/inventory.py`.\n"
+                "Tests: `tests/test_inventory.py`.\n"
+                "Hosting remains unconfirmed.\n",
+                encoding="utf-8",
+            )
+            instructions = root / ".github" / "instructions" / "product.instructions.md"
+            instructions.parent.mkdir(parents=True, exist_ok=True)
+            instructions.write_text(
+                "# Product instructions\n\n"
+                "- Preserve Inventory behavior (`current-state.md`; "
+                "`src/stockroom/inventory.py`).\n",
+                encoding="utf-8",
+            )
+            capabilities = root / "requirements" / "confirmed-capabilities.md"
+            capabilities.parent.mkdir(parents=True, exist_ok=True)
+            capabilities.write_text(
+                "Stockroom identifies items at or below a configured reorder threshold.\n",
+                encoding="utf-8",
+            )
+            srs = root / "docs" / "requirements" / "srs.md"
+            srs.parent.mkdir(parents=True, exist_ok=True)
+            srs.write_text("# Stockroom requirements\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "req",
+                    "add",
+                    "--title",
+                    "Identify items at or below reorder threshold",
+                    "--acceptance",
+                    "Items at or below the configured threshold are identified.",
+                    "--source",
+                    "requirements/confirmed-capabilities.md",
+                ),
+                0,
+                self.err,
+            )
+            self.git_commit_all(root)
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "gate",
+                    "request",
+                    "G1",
+                    "--artifact",
+                    "docs/architecture/current-state.md",
+                    "--artifact",
+                    ".github/instructions/product.instructions.md",
+                    "--artifact",
+                    "docs/requirements/srs.md",
+                    "--summary",
+                    "Synthetic Stockroom adoption baseline",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.human_at(
+                    root,
+                    "gate",
+                    "approve",
+                    "G1",
+                    "--by",
+                    "Sample owner",
+                    typed="APPROVE G1",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "task",
+                    "add",
+                    "--type",
+                    "doc",
+                    "--title",
+                    "Document Stockroom",
+                    "--req",
+                    "REQ-001",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "cr",
+                    "add",
+                    "--title",
+                    "Review Stockroom change impact",
+                    "--requester",
+                    "Sample owner",
+                    "--reason",
+                    "Exercise impact and external evidence workflows.",
+                    "--req",
+                    "REQ-001",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "cr",
+                    "impact",
+                    "CR-001",
+                    "--path",
+                    "src/stockroom/inventory.py",
+                    "--path",
+                    "tests/test_inventory.py",
+                ),
+                0,
+                self.err,
+            )
+            self.assertIn("src/stockroom/inventory.py", self.out)
+            self.assertIn("tests/test_inventory.py", self.out)
+
+            self.git_commit_all(root)
+            source_revision = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "evidence",
+                    "add",
+                    "--kind",
+                    "test",
+                    "--source",
+                    "Synthetic CI",
+                    "--url",
+                    "https://ci.example.invalid/runs/42",
+                    "--source-revision",
+                    source_revision,
+                    "--provenance-status",
+                    "unverified",
+                    "--recorded-by",
+                    "Sample owner",
+                    "--cr",
+                    "CR-001",
+                    "--task",
+                    "T-001",
+                    "--source-result",
+                    "reported success",
+                ),
+                0,
+                self.err,
+            )
+            self.git_commit_all(root)
+            base_history = (root / ".sdlc" / "history.jsonl").read_bytes()
+            base_events = [
+                json.loads(line)
+                for line in base_history.decode("utf-8").splitlines()
+                if line.strip()
+            ]
+
+            with tempfile.TemporaryDirectory(
+                prefix="sdlc-cr015-worktrees-"
+            ) as worktree_dir:
+                local = Path(worktree_dir) / "local"
+                incoming = Path(worktree_dir) / "incoming"
+                base = subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=root,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+                for branch, path in (("local", local), ("incoming", incoming)):
+                    created = subprocess.run(
+                        ["git", "worktree", "add", "-b", branch, str(path), base],
+                        cwd=root,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(created.returncode, 0, created.stderr)
+
+                self.assertEqual(
+                    self.run_cli_at(
+                        local,
+                        "milestone",
+                        "add",
+                        "--id",
+                        "M6",
+                        "--title",
+                        "Parallel delivery",
+                    ),
+                    0,
+                    self.err,
+                )
+                self.assertEqual(
+                    self.run_cli_at(
+                        incoming,
+                        "task",
+                        "add",
+                        "--type",
+                        "test",
+                        "--title",
+                        "Verify parallel delivery",
+                        "--req",
+                        "REQ-001",
+                    ),
+                    0,
+                    self.err,
+                )
+                self.git_commit_all(local)
+                self.git_commit_all(incoming)
+                merged = subprocess.run(
+                    ["git", "merge", "incoming"],
+                    cwd=local,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+
+                def tracker_snapshot():
+                    state = local / ".sdlc"
+                    return {
+                        path.relative_to(state).as_posix(): path.read_bytes()
+                        for path in state.rglob("*")
+                        if path.is_file()
+                    }
+
+                before_preview = tracker_snapshot()
+                self.assertEqual(self.run_cli_at(local, "state", "reconcile"), 0, self.err)
+                self.assertIn("Preview only", self.out)
+                self.assertEqual(tracker_snapshot(), before_preview)
+                self.assertEqual(
+                    self.run_cli_at(local, "state", "reconcile", "--apply"),
+                    0,
+                    self.err,
+                )
+                self.assertIn("Reconciled .sdlc/history.jsonl", self.out)
+
+                state = sdlc.Store(local).load_all()
+                self.assertEqual(
+                    {task["title"] for task in state.tasks},
+                    {"Document Stockroom", "Verify parallel delivery"},
+                )
+                self.assertEqual(
+                    [milestone["id"] for milestone in state.milestones],
+                    ["M6"],
+                )
+                events = [
+                    json.loads(line)
+                    for line in (local / ".sdlc" / "history.jsonl")
+                    .read_text(encoding="utf-8")
+                    .splitlines()
+                    if line.strip()
+                ]
+                self.assertEqual(events[:len(base_events)], base_events)
+                self.assertEqual(
+                    sum(event.get("event") == "gate-approve" and event.get("gate") == "G1"
+                        for event in events),
+                    1,
+                )
+                self.assertFalse(
+                    any(event.get("gate") == "G3" for event in events)
+                )
+                external_evidence = json.loads(
+                    (local / ".sdlc" / "external-evidence.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                self.assertEqual(
+                    external_evidence["entries"][0]["provenance_status"],
+                    "unverified",
+                )
+                self.assertEqual(
+                    external_evidence["entries"][0]["source_revision"],
+                    source_revision,
+                )
+                for relative, content in existing_files.items():
+                    self.assertEqual((local / relative).read_bytes(), content, relative)
+
+                self.assertEqual(
+                    subprocess.run(
+                        ["git", "add", ".sdlc"],
+                        cwd=local,
+                        capture_output=True,
+                        text=True,
+                    ).returncode,
+                    0,
+                )
+                unresolved = subprocess.run(
+                    ["git", "diff", "--name-only", "--diff-filter=U"],
+                    cwd=local,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(unresolved.stdout.strip(), "")
+                self.assertEqual(self.run_cli_at(local, "validate"), 0, self.err)
+                self.assertNotIn("ERROR", self.out)
+
+
+class StateReconcileUnitTest(TrackerCase):
+    def test_req_055_merges_disjoint_record_edits_and_independent_additions(self):
+        base = [{"id": "T-001", "title": "Original", "status": "todo"}]
+        ours = [
+            {"id": "T-001", "title": "Updated title", "status": "todo"},
+            {"id": "T-002", "title": "Local addition"},
+        ]
+        theirs = [
+            {"id": "T-001", "title": "Original", "status": "in-progress"},
+            {"id": "T-003", "title": "Incoming addition"},
+        ]
+        conflicts = []
+
+        merged = sdlc._reconcile_merge_records(
+            base, ours, theirs, ".sdlc/tasks.json", conflicts
+        )
+
+        self.assertEqual(conflicts, [])
+        self.assertEqual(
+            merged,
+            [
+                {"id": "T-001", "title": "Updated title", "status": "in-progress"},
+                {"id": "T-002", "title": "Local addition"},
+                {"id": "T-003", "title": "Incoming addition"},
+            ],
+        )
+
+    def test_req_055_blocks_id_collision_and_deletion_edit_conflict(self):
+        collision = []
+        sdlc._reconcile_merge_records(
+            [],
+            [{"id": "T-001", "title": "Local"}],
+            [{"id": "T-001", "title": "Incoming"}],
+            ".sdlc/tasks.json",
+            collision,
+        )
+        deletion = []
+        sdlc._reconcile_merge_records(
+            [{"id": "T-001", "title": "Original"}],
+            [],
+            [{"id": "T-001", "title": "Changed"}],
+            ".sdlc/tasks.json",
+            deletion,
+        )
+
+        self.assertIn("ID collision", collision[0])
+        self.assertIn("T-001", deletion[0])
+        self.assertIn("changed differently", deletion[0])
+
+    def test_req_055_treats_gate_decisions_as_atomic_scopes(self):
+        base = {"gates": {"G1": {"status": "pending", "artifacts": ["srs.md"]}}}
+        ours = {"gates": {"G1": {"status": "approved", "artifacts": ["srs.md"]}}}
+        theirs = {"gates": {"G1": {"status": "pending", "artifacts": ["revised.md"]}}}
+        conflicts = []
+
+        sdlc._reconcile_merge_json(
+            ".sdlc/project.json", "project", base, ours, theirs, conflicts
+        )
+
+        self.assertEqual(len(conflicts), 1)
+        self.assertIn(".gates:G1", conflicts[0])
+
+    def test_req_055_merges_append_only_history_and_preserves_common_prefix(self):
+        base = b'{"at":"2026-01-01T00:00:00+00:00","event":"init"}\n'
+        ours = base + b'{"at":"2026-01-02T00:00:00+00:00","event":"task-add","id":"T-001"}\n'
+        theirs = base + b'{"at":"2026-01-03T00:00:00+00:00","event":"task-add","id":"T-002"}\n'
+        conflicts = []
+
+        merged = sdlc._reconcile_merge_history(
+            base, ours, theirs, ".sdlc/history.jsonl", conflicts
+        )
+
+        self.assertEqual(conflicts, [])
+        self.assertTrue(merged.startswith(base))
+        events = [json.loads(line) for line in merged.decode().splitlines()]
+        self.assertEqual([event.get("id") for event in events[1:]], ["T-001", "T-002"])
+
+    def test_req_055_preserves_repeated_identical_audit_occurrences(self):
+        base = b'{"at":"2026-01-01T00:00:00+00:00","event":"init"}\n'
+        event = b'{"at":"2026-01-02T00:00:00+00:00","event":"task-add","id":"T-001"}\n'
+        ours = base + event + event
+        conflicts = []
+
+        merged = sdlc._reconcile_merge_history(
+            base, ours, base, ".sdlc/history.jsonl", conflicts
+        )
+
+        self.assertEqual(conflicts, [])
+        self.assertEqual(merged, base + event + event)
+
+    def test_req_055_rejects_divergent_approval_events_on_same_scope(self):
+        base = b'{"at":"2026-01-01T00:00:00+00:00","event":"init"}\n'
+        ours = base + b'{"at":"2026-01-02T00:00:00+00:00","event":"gate-approve","gate":"G1"}\n'
+        theirs = base + b'{"at":"2026-01-03T00:00:00+00:00","event":"gate-reject","gate":"G1"}\n'
+        conflicts = []
+
+        sdlc._reconcile_merge_history(
+            base, ours, theirs, ".sdlc/history.jsonl", conflicts
+        )
+
+        self.assertIn("human decision events for gate G1", conflicts[0])
+
+    def test_req_055_preview_without_active_merge_does_not_change_tracker(self):
+        before = {
+            path.name: path.read_bytes()
+            for path in (self.root / ".sdlc").iterdir()
+            if path.is_file()
+        }
+
+        self.assertEqual(self.run_cli("state", "reconcile"), 2)
+
+        after = {
+            path.name: path.read_bytes()
+            for path in (self.root / ".sdlc").iterdir()
+            if path.is_file()
+        }
+        self.assertEqual(after, before)
+
+
+class IssuesImportTest(TrackerCase):
+    def setUp(self):
+        super().setUp()
+        self.run_cli("req", "add", "--title", "Login support")
+        self.approve("G1")
+        self.issue = {
+            "number": 42,
+            "title": "Implement login support",
+            "body": "See REQ-001 and unrelated REQ-999.",
+            "state": "OPEN",
+            "labels": [],
+        }
+
+    def import_issue(self, gh, *extra):
+        with mock.patch.object(sdlc, "run_gh", gh):
+            return self.run_cli(
+                "issues", "import", "--repo", "OctoCat/Sample",
+                "--number", "42", *extra,
+            )
+
+    def tracker_snapshot(self):
+        return {
+            path.name: path.read_bytes()
+            for path in (self.root / ".sdlc").iterdir()
+            if path.is_file()
+        }
+
+    def test_req_054_issue_import_preview_is_read_only_and_shows_candidates(self):
+        gh = FakeGh([self.issue])
+        before = self.tracker_snapshot()
+
+        self.assertEqual(self.import_issue(gh), 0, self.err)
+
+        self.assertIn("octocat/sample#42", self.out)
+        self.assertIn("Candidate requirement links: REQ-001", self.out)
+        self.assertIn("Owner-selected requirement links: none", self.out)
+        self.assertIn("Preview only; no tracker or GitHub changes made.", self.out)
+        self.assertEqual(gh.calls[0][:2], ["issue", "view"])
+        self.assertEqual(gh.mutations(), [])
+        self.assertEqual(self.tracker_snapshot(), before)
+
+    def test_req_054_issue_import_requires_explicit_type_and_maps_only_selected_requirements(self):
+        gh = FakeGh([self.issue])
+
+        self.assertEqual(
+            self.import_issue(gh, "--apply", "--type", "bug", "--req", "REQ-001"),
+            0,
+            self.err,
+        )
+
+        tasks = json.loads((self.root / ".sdlc" / "tasks.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks[0]["type"], "bug")
+        self.assertEqual(tasks[0]["requirements"], ["REQ-001"])
+        self.assertEqual(tasks[0]["source_issue"], "octocat/sample#42")
+        self.assertNotIn("issue", tasks[0])
+        self.assertEqual(gh.mutations(), [])
+        self.assertIn("Imported octocat/sample#42 as T-001", self.out)
+
+    def test_req_054_issue_import_requires_type_before_fetching_for_apply(self):
+        gh = FakeGh([self.issue])
+
+        self.assertEqual(self.import_issue(gh, "--apply"), 2)
+
+        self.assertIn("requires an explicit --type", self.err)
+        self.assertEqual(gh.calls, [])
+        self.assertEqual(
+            json.loads((self.root / ".sdlc" / "tasks.json").read_text(encoding="utf-8")),
+            [],
+        )
+
+    def test_req_054_issue_sync_dry_run_can_preview_source_issue_adoption(self):
+        gh = FakeGh([self.issue])
+        self.assertEqual(
+            self.import_issue(gh, "--apply", "--type", "bug", "--req", "REQ-001"),
+            0,
+            self.err,
+        )
+        before = self.tracker_snapshot()
+        gh.calls.clear()
+
+        def gh_without_managed_issues(args, stdin=None):
+            if args[:2] == ["issue", "list"]:
+                gh.calls.append(args)
+                return "[]"
+            return gh(args, stdin)
+
+        with mock.patch.object(sdlc, "run_gh", gh_without_managed_issues):
+            self.assertEqual(
+                self.run_cli("issues", "sync", "--repo", "octocat/sample", "--dry-run"),
+                0,
+                self.err,
+            )
+
+        self.assertIn("update #42 (T-001)", self.out)
+        self.assertTrue(any(call[:2] == ["issue", "view"] for call in gh.calls))
+        self.assertEqual(gh.mutations(), [])
+        self.assertEqual(self.tracker_snapshot(), before)
+
+    def test_req_054_issue_import_is_idempotent_across_repository_case(self):
+        gh = FakeGh([self.issue])
+        self.assertEqual(
+            self.import_issue(gh, "--apply", "--type", "bug", "--req", "REQ-001"),
+            0,
+            self.err,
+        )
+        first_tasks = json.loads(
+            (self.root / ".sdlc" / "tasks.json").read_text(encoding="utf-8")
+        )
+        gh_calls = list(gh.calls)
+
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(
+                self.run_cli(
+                    "issues", "import", "--repo", "octocat/sample", "--number", "42",
+                    "--apply", "--type", "doc",
+                ),
+                0,
+                self.err,
+            )
+
+        self.assertIn("already imported as T-001 [bug]", self.out)
+        self.assertEqual(gh.calls, gh_calls)
+        self.assertEqual(
+            json.loads((self.root / ".sdlc" / "tasks.json").read_text(encoding="utf-8")),
+            first_tasks,
+        )
+        self.assertEqual(gh.mutations(), [])
+
+    def test_req_054_issue_identity_includes_repository_not_only_number(self):
+        gh = FakeGh([self.issue])
+
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(
+                self.run_cli(
+                    "issues", "import", "--repo", "octocat/sample", "--number", "42",
+                    "--apply", "--type", "bug",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli(
+                    "issues", "import", "--repo", "another/project", "--number", "42",
+                    "--apply", "--type", "chore",
+                ),
+                0,
+                self.err,
+            )
+
+        tasks = json.loads((self.root / ".sdlc" / "tasks.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [task["source_issue"] for task in tasks],
+            ["octocat/sample#42", "another/project#42"],
+        )
+        self.assertTrue(all("issue" not in task for task in tasks))
+        self.assertEqual(len([call for call in gh.calls if call[:2] == ["issue", "view"]]), 2)
+        self.assertEqual(gh.mutations(), [])
+
+    def test_req_054_validate_rejects_duplicate_source_issue_identity(self):
+        gh = FakeGh([self.issue])
+        self.assertEqual(
+            self.import_issue(gh, "--apply", "--type", "bug", "--req", "REQ-001"),
+            0,
+            self.err,
+        )
+        tasks_path = self.root / ".sdlc" / "tasks.json"
+        tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
+        duplicate = dict(tasks[0], id="T-002")
+        tasks.append(duplicate)
+        tasks_path.write_text(json.dumps(tasks), encoding="utf-8")
+
+        self.assertEqual(self.run_cli("validate"), 1)
+
+        self.assertIn("Duplicate source issue identity octocat/sample#42", self.out)
 
 
 class IssuesSyncTest(TrackerCase):

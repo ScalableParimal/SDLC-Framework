@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.4 · Source: `requirements/security-testing.md`
+Version: 1.6 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -15,15 +15,17 @@ Version: 1.4 · Source: `requirements/security-testing.md`
 | 1.2 | Submitted for G1 review | 2026-12-08 | ScalableParimal | Adds CR-012 requirements REQ-044–REQ-045 for product-specific Copilot instructions grounded in approved design. |
 | 1.3 | Submitted for G1 review | 2026-12-09 | ScalableParimal | Adds CR-013 requirements REQ-046–REQ-048 for adopting existing product repositories, grounded codebase discovery and merge-safe installation. |
 | 1.4 | Submitted for G1 review | 2026-12-10 | ScalableParimal | Adds CR-014 requirements REQ-049–REQ-052 for impact-based brownfield changes, incremental requirements, existing-test evidence and configured verification commands. |
+| 1.5 | Submitted for G1 review | 2026-12-10 | ScalableParimal | Adds CR-015 requirements REQ-053–REQ-055 for code impact analysis, existing delivery/backlog integration and safe parallel tracker work. |
+| 1.6 | Submitted for G1 review | 2026-12-11 | ScalableParimal | Clarifies REQ-055 audit event preservation under CR-016 and corrects stale CR-015 decision references. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
 CR-007 requirements REQ-029–REQ-035 are baselined in BL-001; CR-008 requirements
 REQ-036–REQ-037 are baselined in BL-002; CR-009 requirement REQ-038 is baselined in BL-003;
 and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. CR-012 requirements
-REQ-044–REQ-045 are baselined in BL-005, and CR-013 requirements REQ-046–REQ-048 are baselined
-in BL-006. This submitted revision includes CR-014 requirements REQ-049–REQ-052 in
-`change-pending` status; they become baselined only after G1 is approved.
+REQ-044–REQ-045 are baselined in BL-005, CR-013 requirements REQ-046–REQ-048 are baselined
+in BL-006, CR-014 requirements REQ-049–REQ-052 are baselined in BL-007, and the original
+CR-015 requirements REQ-053–REQ-055 are captured in BL-008.
 
 ## 2. Purpose and business goals
 
@@ -51,6 +53,8 @@ owner-authorized existing verification commands.
 - [CR-012](changes/CR-012.md)
 - [CR-013](changes/CR-013.md)
 - [CR-014](changes/CR-014.md)
+- [CR-015](changes/CR-015.md)
+- [CR-016](changes/CR-016.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -81,6 +85,8 @@ owner-authorized existing verification commands.
   discovery and approved recording of the existing-code baseline without modifying product files.
 - Impact-based change and defect workflows for adopted products, incremental requirement
   baselines, mapping of existing tests to requirements, and owner-configured verification commands.
+- Read-only code impact and regression-scope analysis, links to existing CI/CD evidence, previewed
+  imports from existing GitHub backlogs, and safe reconciliation of parallel tracker work.
 
 ### Out of scope
 
@@ -192,13 +198,22 @@ owner-authorized existing verification commands.
 | REQ-051 | Use existing product tests as change evidence | must | `docs/requirements/changes/CR-014.md` | During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files. Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization. Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed. Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly. |
 | REQ-052 | Configure product-specific verification commands | must | `docs/requirements/changes/CR-014.md` | Allow owners to define named, structured entries for applicable build, test and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them. Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command. Record the selected command, execution context and result, and distinguish configured or proposed commands from commands successfully run in the current session. Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent. |
 
+### 6.10 Brownfield impact, integrations and parallel delivery
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-053 | Analyze code impact and regression scope | must | `docs/requirements/changes/CR-015.md#REQ-053` | Given an approved brownfield change or defect, when impact analysis runs, then it reports candidate modules, files and existing regression suites grounded in repository references or explicitly supplied paths. The report distinguishes candidate matches from owner-confirmed impact, records risks and unresolved scope, and reports missing evidence instead of asserting no impact. Analysis is read-only and does not execute discovered product commands. |
+| REQ-054 | Integrate existing delivery evidence and issue backlogs | must | `docs/requirements/changes/CR-015.md#REQ-054` | Given existing CI/CD evidence, when it is linked to a change or release, then the source, revision and observed or unverified status are recorded without replacing the existing pipeline. Given explicitly selected existing GitHub issues, when an import preview is requested, then the selected source identities and proposed mappings are shown before import; repeated imports do not create duplicates. Import does not modify external issues or pipeline configuration. Governance enforcement remains opt-in for adopters and does not weaken human approval requirements. |
+| REQ-055 | Reconcile parallel tracker work safely | must | `docs/requirements/changes/CR-015.md#REQ-055` | Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained. When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records. Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible. When reconciliation succeeds, keep the common audit history prefix once and preserve every event occurrence appended by either worktree, including identical records within or across worktrees. Identical content alone is not grounds for deduplication. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
 and CR-011 requirements REQ-039 to REQ-043 are baselined in BL-004. The CR-012 requirements
 REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to REQ-048 are
-baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are included in this submitted
-revision and remain `change-pending` until G1 approval.
+baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007. The
+original CR-015 requirements REQ-053 to REQ-055 are captured in BL-008. This revision
+clarifies only REQ-055 under CR-016.
 
 ### Retired requirement
 
@@ -275,7 +290,14 @@ questions.
   paths; these requirements are baselined in BL-006.
 - [CR-014](changes/CR-014.md) adds REQ-049 to REQ-052 for impact-based brownfield changes,
   incremental requirement baselines, existing-test evidence, and named verification commands.
-  These requirements remain `change-pending` until G1 approval.
+  These requirements are baselined in BL-007.
+- [CR-015](changes/CR-015.md) adds REQ-053 to REQ-055 for code impact analysis, existing
+  delivery and backlog integration, and safe parallel tracker work; BL-008 captures that
+  requirements baseline.
+- [Q-017 and Q-018](open-questions.md) were addressed in the CR-015
+  [design decision](../adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md).
+  [CR-016](changes/CR-016.md) clarifies audit event preservation for REQ-055 without changing
+  the existing human approval and conflict-resolution requirements.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
 
 See [open-questions.md](open-questions.md).

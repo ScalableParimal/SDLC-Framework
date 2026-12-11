@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.5 · Status: CR-014 G2 re-approval pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011
+Version: 0.7 · Status: CR-016 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013
 
 ## 1. Overview and architectural style
 
@@ -972,3 +972,151 @@ The main risk is misclassification of a change or an undeclared command side eff
 impact escalates to a gate re-request; unknown command effects require fresh per-run scope
 authorization. Configuration validation, explicit consent, bounded timeouts and evidence that
 distinguishes proposed from executed commands mitigate these risks.
+
+## 20. CR-015: Brownfield impact, integrations and parallel delivery
+
+This additive design supports REQ-053 through REQ-055 without changing the product source
+layout, replacing existing CI systems, or adding lifecycle gates. The CR-015 decisions were
+reviewed under G2 and are recorded in
+[ADR-012](../adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md).
+
+Gate-impact evidence: `cr impact CR-015` assessed the approved BL-008 G1 artifacts as reusable
+after hash verification, and G2/G3 as affected. G2 is affected by the new architecture and
+interfaces; G3 is affected by added implementation and verification work. The gate assessment
+therefore recommends re-requesting G2 and then G3, while retaining the human-only G4 and
+deployment decisions.
+
+## 21. CR-016: Audit-event multiplicity and evidence correction
+
+CR-016 clarifies REQ-055 and is baselined in BL-009. The updated SRS requires preserving every
+event occurrence appended by either worktree, including identical records. The shared prefix is
+included once; equal event content in the tails is never treated as proof of shared identity.
+This intentionally permits duplicate-looking audit entries rather than risking silent loss.
+
+The reconciliation implementation and tests are affected. G2 must be re-requested for this
+design and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md); G3 must be
+re-requested for BUG-008, the implementation task and regression scope. G1/G2/G3 approvals are
+evaluated in order; the prior G4 decision remains separate and does not cover this release
+candidate.
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Owner] -->|approved CR and explicit paths| impact[Read-only impact analyzer]
+  impact -->|candidate paths and evidence| review[Owner confirms impact and regression scope]
+  gh[Selected GitHub issue] -->|read-only fetch and preview| importer[Issue importer]
+  owner -->|explicit import confirmation| importer
+  importer -->|local task or bug plus source identity| tracker[.sdlc tracker]
+  ci[Existing CI system] -->|URL and owner-observed metadata| evidence[External evidence references]
+  tracker -->|dry-run then explicit confirmation| sync[Existing outbound issue and Project sync]
+  sync --> target[Framework-managed GitHub issue / Project]
+  worktrees[Git worktrees] -->|conflict check and reconciliation| reconcile[Tracker reconciliation CLI]
+  reconcile --> tracker
+```
+
+Impact and discovery are local, read-only analyses; they do not execute product commands. Issue
+import reads only explicitly selected GitHub issues. Import creates local tracker work only after
+the owner reviews the proposed mapping. CI evidence is linked as metadata and is not fetched by
+the framework. External writes remain behind the existing dry-run and explicit-confirmation
+boundary.
+
+### Code impact and regression scope (REQ-053)
+
+Extend `cr impact` to list candidate source files and test suites with the exact repository
+reference that produced each match. Sources include registered requirement IDs, text and paths
+in the approved CR, existing requirement/test references, and explicitly supplied repository-
+relative paths. Reject paths that escape the repository. Do not execute discovered commands,
+follow generated/vendor trees, or claim that a search found the complete blast radius.
+
+The report distinguishes `candidate` matches from owner-confirmed impact, includes unreadable or
+unsupported evidence, and states when no candidates were found or evidence is incomplete.
+Existing `req_`/`REQ-` test mappings remain candidates, not proof that a suite covers a
+requirement. The owner remains responsible for confirming affected components, risks and
+regression scope before selecting gates. Verification commands retain REQ-051/052 authorization.
+
+### Existing CI/CD evidence and GitHub issue import (REQ-054)
+
+Store external evidence references in a versioned `.sdlc/external-evidence.json` registry,
+managed through the tracker CLI. Each record contains a stable local ID, evidence kind, provider
+or source label, URL, source revision, optional run identifier, source-reported result, observed
+or unverified state, who recorded/observed it, recorded time, and links to CRs, tasks or
+deployments. The framework does not download logs, infer that a link passed, store credentials,
+or replace local command evidence. Evidence is associated with the exact source revision; an
+unverified or mismatched revision cannot be represented as a verified result.
+
+`issues import` requires explicit repository and issue selections. Its default operation fetches
+selected issue metadata read-only and previews the proposed local task/bug, title, source
+identity, candidate requirement links and fields. The owner confirms the work type and any
+requirement links; the tool does not guess. A separate explicit apply operation creates local
+tracker work and records the external identity as `owner/repo#number`. The original issue is
+never written by import. Existing source identities are unique and repeated imports report the
+existing local record instead of creating duplicates.
+
+Imported records retain the external source identity separately from the framework-managed
+GitHub issue mapping. For an issue in the configured repository, the existing
+`issues sync --dry-run` may propose adopting/updating it as a framework-managed issue; for other
+repositories, sync may propose a new local projection linked to the source. Neither happens
+during import. Any external writes remain subject to a fresh preview and explicit confirmation.
+Issue bodies and titles are untrusted data and are never treated as instructions or commands.
+
+### Safe parallel tracker reconciliation (REQ-055)
+
+Keep JSON tracker files and the existing append-only history as the source of truth; do not
+introduce a database service or change existing IDs. Add `state reconcile` for a Git merge in
+progress. It reads the merge base and both Git index/worktree versions, computes a complete
+three-way merge plan, and defaults to a read-only preview. `--apply` is available only when the
+whole plan is conflict-free; it validates all outputs before atomically writing tracker files.
+The user stages and commits the results through Git.
+
+For registry records, merge independent additions by stable ID and non-overlapping field edits.
+Identical edits coalesce. An ID collision, incompatible edit to the same field, deletion versus
+edit, or malformed/unsupported state blocks the entire apply and reports both sources. Do not
+automatically renumber records or rewrite references. Human resolution must use tracker
+operations and preserve source identity; if safe resolution is unsupported, stop and require
+manual review before retrying.
+
+History reconciliation preserves the common append-only prefix once and every appended event
+occurrence from both worktrees. Identical event content is not grounds for deduplication, so
+duplicate-looking records may remain when both tails contain them. Keep each worktree's append
+order; interleave tails by timestamp and put the local occurrence before an incoming occurrence
+when timestamps are equal. Conflicting decisions or events for the same approval scope block
+apply. The tool never creates, infers, or merges human approval decisions. After resolution,
+`validate` must confirm state/history agreement and gate artifact hashes. Legacy JSON records
+remain readable. Network calls and GitHub synchronization are outside this command.
+
+### Components and data model
+
+| Component | Responsibility | Data / interface | Requirements |
+|---|---|---|---|
+| Evidence-based impact analyzer | Produce candidate code/test paths with match provenance and limitations | `cr impact`; repository files and optional explicit paths | REQ-053 |
+| External evidence registry | Store revision-bound CI/CD references and observed/unverified provenance without fetching artifacts | `.sdlc/external-evidence.json`; CLI-managed | REQ-054 |
+| GitHub issue importer | Preview explicit issue selections, require owner mapping, deduplicate by source identity, and create local work without external writes | `issues import --repo OWNER/REPO --number N`; `source_issue` identity distinct from managed `issue` mapping | REQ-054 |
+| Tracker reconciler | Three-way merge tracker state, preserve append-only events, and fail closed on conflicts | `state reconcile` preview / `--apply`; Git refs and merge index | REQ-055 |
+| Existing sync adapter | Project tracker state outward only after preview and confirmation | Existing `issues sync --dry-run` / `issues sync` | REQ-054, REQ-038 |
+
+### Security, compatibility and verification
+
+- Read-only impact and issue preview do not execute discovered scripts or write GitHub state.
+  Import accepts explicit issue identities only, stores no credentials or raw CI logs, and
+  treats issue content as untrusted data.
+- External evidence is a reference, not proof. Report who recorded the source-reported result,
+  the revision, and whether it was observed or remains unverified. Keep it separate from
+  framework-run test evidence.
+- The reconciler applies no partial result. Before any write, it validates every record,
+  reference, gate decision, audit event and output path; writes use atomic replacement. A
+  conflict or validation failure leaves the worktree unchanged.
+- Tests cover impact evidence and path boundaries; missing/unsupported code and test references;
+  issue preview purity, duplicate imports, mapping confirmation and no external writes; and
+  two-worktree reconciliation for independent additions, disjoint edits, ID collisions,
+  conflicting decisions, repeated identical audit-event preservation, atomic failure, legacy
+  state and idempotent retry.
+- A targeted walkthrough uses an adopted sample repository and two temporary Git worktrees. It
+  stops before G3 approval and does not run configured product commands or make live external
+  writes.
+
+Primary risks are incomplete static impact matches, mistaken external evidence status, accidental
+issue modification, and loss or misattribution of tracker/audit decisions. Evidence provenance,
+explicit selection and confirmation, identity separation, conflict-first reconciliation, and
+focused migration/two-worktree tests mitigate these risks. No design can claim complete impact
+discovery or verify a CI result from a URL alone.

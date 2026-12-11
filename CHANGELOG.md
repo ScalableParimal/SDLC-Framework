@@ -2,7 +2,18 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## Unreleased
+## 1.9.0 - Candidate (not released)
+
+- Extend read-only `cr impact` with evidence-linked source and test candidates, explicit
+  repository-relative `--path` inputs, and missing-scope reporting (CR-015, REQ-053).
+- Add a versioned external CI/CD evidence registry with provenance, source revisions, and
+  related CR/task/deployment links; references are recorded without fetching source data
+  (CR-015, REQ-054).
+- Add read-only preview and explicit local import for selected GitHub issues, preserving a
+  unique external source identity separately from managed issue mappings (CR-015, REQ-054).
+- Add preview-first `state reconcile` for merging independent tracker records and append-only
+  history, preserving every appended event occurrence including identical records, with conflict
+  detection and validation before apply (CR-015/016, REQ-055).
 
 ## 1.8.0 - Published (2026-12-10)
 

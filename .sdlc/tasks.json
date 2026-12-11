@@ -2634,5 +2634,345 @@
     "updated_at": "2026-12-10T11:14:26+00:00",
     "ui": false,
     "issue": 193
+  },
+  {
+    "id": "T-116",
+    "title": "Extend cr impact with evidence-linked code and test candidates",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-053"
+    ],
+    "depends_on": [],
+    "milestone": "M34",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-053: python sdlc/tools/test_sdlc.py: 110 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0, only legacy D-001/D-002 warnings; python sdlc/tools/sdlc.py cr impact CR-015 --path sdlc/tools/sdlc.py: 1 code and 1 test candidate, 8 evidence files; git diff --check: clean; README and CHANGELOG updated.",
+      "User accepted T-116; REQ-053 verification: python sdlc/tools/test_sdlc.py: 110 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; CR-015 impact smoke test: 1 code candidate, 1 test candidate, 8 evidence files; git diff --check: clean; README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:24+00:00",
+    "updated_at": "2026-12-11T04:02:38+00:00",
+    "ui": false,
+    "issue": 200
+  },
+  {
+    "id": "T-117",
+    "title": "Test impact evidence, path boundaries, and read-only behavior",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-053"
+    ],
+    "depends_on": [
+      "T-116"
+    ],
+    "milestone": "M34",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-053: python sdlc/tools/test_sdlc.py SdlcCliTest.test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only: 1 passed; covers requirement/path evidence, missing scope, repository-boundary rejection, vendor exclusion, and read-only source/tracker state; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings.",
+      "User accepted T-117; REQ-053 test coverage: focused impact test passed, covering evidence links, CR and explicit paths, missing evidence, repository-boundary rejection, ignored vendor paths, and no-write/no-execution behavior; validate exited 0 with legacy D-001/D-002 warnings."
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:25+00:00",
+    "updated_at": "2026-12-11T04:41:04+00:00",
+    "ui": false,
+    "issue": 201
+  },
+  {
+    "id": "T-118",
+    "title": "Add CLI-managed external CI evidence references",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-054"
+    ],
+    "depends_on": [],
+    "milestone": "M34",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-054: python sdlc/tools/test_sdlc.py: 111 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; evidence add/list round-trip records provider, HTTPS URL, source revision, status, actor, time, optional result/run ID and related IDs without subprocess execution; credential-like URL query rejected without overwriting; git diff --check: clean; README and CHANGELOG updated.",
+      "User accepted T-118; REQ-054: 111 tracker tests and 14 documentation tests passed; evidence registry add/list round-trip is metadata-only, records source revision and provenance, and rejects credential-like URL query values without overwrite; validate exited 0 with legacy D-001/D-002 warnings; user documentation updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:25+00:00",
+    "updated_at": "2026-12-11T05:38:32+00:00",
+    "ui": false,
+    "issue": 202
+  },
+  {
+    "id": "T-119",
+    "title": "Test evidence provenance, revisions, and unverified states",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-054"
+    ],
+    "depends_on": [
+      "T-118"
+    ],
+    "milestone": "M34",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-054: python sdlc/tools/test_sdlc.py SdlcCliTest.test_req_054_external_evidence_registry_round_trip_records_metadata_only SdlcCliTest.test_req_054_evidence_revisions_and_provenance_are_not_framework_results: 2 passed; verifies observed/unverified states, distinct source revisions, source-reported result remains provenance-only, invalid revision and verified state rejection without overwrite; validate exit 0 with legacy D-001/D-002 warnings; git diff --check clean.",
+      "User accepted T-119; REQ-054 focused provenance/revision tests: 2 passed; observed/unverified states, revisions, source-reported results, invalid revision and non-framework-verified status validated; validate exit 0 with legacy D-001/D-002 warnings; git diff --check clean."
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:25+00:00",
+    "updated_at": "2026-12-11T06:10:43+00:00",
+    "ui": false,
+    "issue": 203
+  },
+  {
+    "id": "T-120",
+    "title": "Add preview-first GitHub issue import to local work items",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-054"
+    ],
+    "depends_on": [],
+    "milestone": "M35",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 116 tests passed; python sdlc/tools/test_docs.py: 14 tests passed; python sdlc/tools/sdlc.py validate: exit 0, legacy D-001/D-002 warnings; git diff --check: clean; README and CHANGELOG updated",
+      "python sdlc/tools/sdlc.py issues sync --dry-run: zero changes after authorized review sync"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:25+00:00",
+    "updated_at": "2026-12-11T07:05:00+00:00",
+    "ui": false,
+    "issue": 204
+  },
+  {
+    "id": "T-121",
+    "title": "Test issue import identity, idempotency, and no-write behavior",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-054"
+    ],
+    "depends_on": [
+      "T-120"
+    ],
+    "milestone": "M35",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py IssuesImportTest: 7 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean",
+      "python sdlc/tools/sdlc.py issues sync --dry-run: zero changes after authorized review sync"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:26+00:00",
+    "updated_at": "2026-12-11T07:41:58+00:00",
+    "ui": false,
+    "issue": 205
+  },
+  {
+    "id": "T-122",
+    "title": "Add conflict-safe Git tracker reconciliation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [],
+    "milestone": "M35",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 125 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; isolated two-branch reconcile smoke (preview/apply/stage/validate): passed; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:26+00:00",
+    "updated_at": "2026-12-11T09:22:37+00:00",
+    "ui": false,
+    "issue": 206
+  },
+  {
+    "id": "T-123",
+    "title": "Test parallel worktree reconciliation and audit preservation",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-122"
+    ],
+    "milestone": "M35",
+    "estimate": "2.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 126 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; real two-worktree merge test verifies independent task/milestone records, preview no-write, history/audit preservation, and post-stage validation"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:26+00:00",
+    "updated_at": "2026-12-11T09:29:29+00:00",
+    "ui": false,
+    "issue": 207
+  },
+  {
+    "id": "T-124",
+    "title": "Update workflows, product instructions, user docs, and changelog",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-044",
+      "REQ-053",
+      "REQ-054",
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-117",
+      "T-119",
+      "T-121",
+      "T-123"
+    ],
+    "milestone": "M36",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; updated change, fix, implement, and test workflows; confirmed README, product instructions, and CHANGELOG already cover CR-015 commands and boundaries"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:26+00:00",
+    "updated_at": "2026-12-11T09:34:28+00:00",
+    "ui": false,
+    "issue": 208
+  },
+  {
+    "id": "T-125",
+    "title": "Complete CR-015 T2 adopted-project and two-worktree walkthrough",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-053",
+      "REQ-054",
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-124"
+    ],
+    "milestone": "M36",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 127 passed including isolated CR-015 T2 adopted-project/two-worktree walkthrough; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; report: docs/test/test-report-CR-015.md"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:27+00:00",
+    "updated_at": "2026-12-11T09:45:21+00:00",
+    "ui": false,
+    "issue": 209
+  },
+  {
+    "id": "T-126",
+    "title": "Run final validation, traceability, and G4 readiness checks",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-053",
+      "REQ-054",
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-125"
+    ],
+    "milestone": "M36",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 127 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: wrote report; git diff --check: clean; G4 readiness is No-go pending hosted governance CI and a fresh human G4 review; live Project sync remains deferred"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T00:51:27+00:00",
+    "updated_at": "2026-12-11T09:55:15+00:00",
+    "ui": false,
+    "issue": 210
+  },
+  {
+    "id": "T-127",
+    "title": "BUG-008 Preserve repeated audit events during reconciliation",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [],
+    "milestone": "M37",
+    "estimate": "",
+    "evidence": [
+      "python -X utf8 sdlc/tools/test_sdlc.py StateReconcileUnitTest: 7 passed; python -X utf8 sdlc/tools/test_docs.py: 14 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; README and CHANGELOG updated for REQ-055",
+      "python -X utf8 sdlc/tools/test_sdlc.py StateReconcileUnitTest: 7 passed; python -X utf8 sdlc/tools/test_docs.py: 14 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; README and CHANGELOG updated for REQ-055; owner accepted implementation"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T12:10:04+00:00",
+    "updated_at": "2026-12-11T13:41:48+00:00",
+    "ui": false,
+    "issue": 211
+  },
+  {
+    "id": "T-128",
+    "title": "Test REQ-055 repeated audit-event preservation across worktrees",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-127"
+    ],
+    "milestone": "M37",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -X utf8 sdlc/tools/test_sdlc.py StateReconcileUnitTest StateReconcileWorktreeTest: 8 passed, including repeated identical task-add events from both real worktrees; git diff --check: clean",
+      "python -X utf8 sdlc/tools/test_sdlc.py StateReconcileUnitTest StateReconcileWorktreeTest: 8 passed, including repeated identical task-add events from both real worktrees; git diff --check: clean; owner accepted test"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T13:03:19+00:00",
+    "updated_at": "2026-12-11T14:33:52+00:00",
+    "ui": false,
+    "issue": 213
+  },
+  {
+    "id": "T-129",
+    "title": "Update CR-016 delivery and release evidence",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-128"
+    ],
+    "milestone": "M37",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc/tools/test_docs.py: 14 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; CR-016 report, BUG-008, test plan, delivery plan, v1.9.0 release notes/test report/review updated; full tracker suite and final traceability remain pending T-130",
+      "python -X utf8 sdlc/tools/test_docs.py: 14 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; CR-016 delivery and release evidence updated; full tracker suite and final traceability remain pending T-130; owner accepted documents"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T13:05:22+00:00",
+    "updated_at": "2026-12-11T14:45:56+00:00",
+    "ui": false,
+    "issue": 214
+  },
+  {
+    "id": "T-130",
+    "title": "Run CR-016 verification and prepare readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [
+      "T-129"
+    ],
+    "milestone": "M37",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc/tools/test_sdlc.py: 128 passed; adopted-product/two-worktree walkthrough: 1 passed; python -X utf8 sdlc/tools/test_docs.py: 14 passed; validate: exit 0 with legacy D-001/D-002 warnings; trace --out docs/pm/traceability.md generated and includes REQ-055/T-130; git diff --check: clean; gate check G3: approved; issues sync --dry-run: 0 pending, 215 unchanged; hosted governance CI and fresh G4 remain outstanding",
+      "python -X utf8 sdlc/tools/test_sdlc.py: 128 passed; adopted-product/two-worktree walkthrough: 1 passed; python -X utf8 sdlc/tools/test_docs.py: 14 passed; validate: exit 0 with legacy D-001/D-002 warnings; trace --out docs/pm/traceability.md generated; git diff --check: clean; gate check G3: approved; issues sync --dry-run: 0 pending, 215 unchanged; owner accepted evidence; hosted CI and fresh G4 remain outstanding"
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T13:06:02+00:00",
+    "updated_at": "2026-12-11T14:57:29+00:00",
+    "ui": false,
+    "issue": 215
   }
 ]

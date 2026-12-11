@@ -232,8 +232,28 @@ python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (intera
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
+python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --type TYPE --req REQ-001]
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
+python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
+
+`issues import` fetches one explicitly selected GitHub issue and previews a local task mapping
+without changing tracker or GitHub state. Review candidate requirement links, then apply with an
+explicit `--type` and any owner-selected `--req` links. Feature and change imports require a
+requirement link. Imported records keep `owner/repo#number` in `source_issue`, separate from the
+managed `issue` mapping. Repeated imports return the existing local task. Import never writes to
+GitHub; a later `issues sync --dry-run` previews any adoption or update, and live sync remains a
+separate explicitly confirmed action.
+
+During a Git merge, `state reconcile` previews a three-way merge of tracker records and
+append-only audit events. It retains the shared history prefix once and preserves every appended
+event occurrence, including identical records, while keeping each branch's append order and
+ordering tails by timestamp (local before incoming on ties). It retains independent records and
+disjoint field edits, but stops on ID collisions, conflicting edits, approval-scope conflicts,
+unsupported state, or invalid references. Preview does not modify the tracker or Git index. Use
+`--apply` only after reviewing a conflict-free plan; the command validates all merged state before
+writing and does not stage or commit the result. Review and stage the resulting `.sdlc/` files
+with Git, then run `validate`. The command has no GitHub or other network writes.
 
 After the first G1 approval, requirement additions, edits, and removals require `--cr CR-xxx`
 for a human-approved change covering that requirement. Use `req update --replace-acceptance`
@@ -256,6 +276,32 @@ The report checks reviewed evidence before recommending reuse and lists gates to
 request in order. It does not change approvals or replace human G4 or deployment review.
 The [change workflow](sdlc/workflows/change.md) and [fix workflow](sdlc/workflows/fix.md)
 explain when to reassess gates and how to handle unknown impact.
+
+`cr impact` also reports evidence-linked candidate source files and regression tests.
+Use repeatable `--path` options to include known repository-relative source or test files:
+
+```text
+python sdlc/tools/sdlc.py cr impact CR-001 --path src/auth.py --path tests/test_auth.py
+```
+
+Candidate evidence includes the matched requirement reference and repository line, or the
+explicit path supplied. The report lists missing evidence and unresolved scope; candidates
+are not owner-confirmed impact and do not claim a complete blast radius. The analysis is
+read-only and never executes discovered product commands.
+
+Use `evidence add` and `evidence list` to record provider-neutral CI/CD references in
+`.sdlc/external-evidence.json`. Adding a record stores metadata only; it does not fetch a run,
+log, or artifact:
+
+```text
+python sdlc/tools/sdlc.py evidence add --kind test --source "GitHub Actions" --url https://github.com/owner/repo/actions/runs/123 --source-revision abc1234 --provenance-status unverified --recorded-by NAME --cr CR-015 --task T-118
+python sdlc/tools/sdlc.py evidence list
+```
+
+Each record preserves the source revision, optional run ID and source-reported result, provenance
+status, recorder, timestamp, and related CR/task/deployment IDs. Use HTTPS links without
+credentials. `observed` means a person recorded what the source reports; it is not framework-
+verified evidence and does not replace local verification.
 
 Use `verify add`, `verify list`, and `verify remove` to manage named build, test,
 and lint commands. Each `--argv PLATFORM JSON` specifies a platform-specific JSON

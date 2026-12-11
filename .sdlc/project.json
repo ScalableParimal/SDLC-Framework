@@ -1,74 +1,74 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-014 requirements REQ-049-REQ-052 added to SRS and tracker; docs tests 14 passed; Project sync clean. validate exits 1 only because planning tasks are intentionally deferred until updated G1 and affected G2; legacy D-001/D-002 baseline warnings remain.",
+      "summary": "CR-016: Preserve every appended audit event occurrence under REQ-055 and align CR-015 requirements evidence with recorded decisions.",
       "artifacts": [
         "docs/requirements/srs.md",
         "docs/requirements/open-questions.md",
         "docs/business/proposal.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-014.md",
+        "docs/requirements/changes/CR-016.md",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "12265f28902ca573362dff532f2ecc9cc841535f5274578e7d80175fa00afb64",
-        "docs/requirements/open-questions.md": "334cb7dc2b0362fb6f983cea0147dbd73fb9a560b18aa2d1589279c2a0cbbcd7",
-        "docs/business/proposal.md": "90533b3b86faf95044fb79327aa4b25cd019af227100b9b334109063d6e309db",
-        ".sdlc/requirements.json": "32043e4e98ee3c03694577534389cde7fde4920f660d3f77b88412db0eec1d62",
-        "docs/requirements/changes/CR-014.md": "1ee761073b54a1a90639883bba3357531693f974d47c3008a809d12a52c6c1a4",
-        ".sdlc/change_requests.json": "2c5405cd8650b282ee686c2b5be2d4cf85e3d32299d4ae0fd5a6c645a710388d"
+        "docs/requirements/srs.md": "d391d1f5e08737fc7e936fc458aeff851ba6cf3c5e62ddcddd46e5e197ea90db",
+        "docs/requirements/open-questions.md": "99f106d6803e087e38a909176109e7aca09252ccb03bd6d4c01bf2cf5d03b354",
+        "docs/business/proposal.md": "a275cea1609fbc31948c1ea4d9cae005dd221ebd7cb6e7aee9058fc544ec21c0",
+        ".sdlc/requirements.json": "981c14ce9785dd8e34350a5b9d971a3d8b4bc849c30e0169e7d413e4f52c200a",
+        "docs/requirements/changes/CR-016.md": "ddbb368aa15d71e791d422c84a2ad3d338cf20d2541a77806a42473ce8253ede",
+        ".sdlc/change_requests.json": "eae2471562c5cf0bd743dd8e25ce361f9837ae2708bfba1cc3d70dee7dddd130"
       },
-      "requested_at": "2026-12-10T09:24:57+00:00",
+      "requested_at": "2026-12-11T12:33:42+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-10T09:26:29+00:00",
+      "decided_at": "2026-12-11T12:34:38+00:00",
       "note": "",
-      "baseline": "BL-007",
-      "manifest_sha256": "74dd89fd46bb0890999118af94d663ef5f58704ffdf7428ffb7450c53e2eb10a",
+      "baseline": "BL-009",
+      "manifest_sha256": "573e41b0dca6719265be83dff48da79e32e9b9cfa0801f9bbeaebbc8a8c81e29",
       "baselined_changes": [
-        "CR-014"
+        "CR-016"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-014 T3 design: artifact-and-risk gate reuse, incremental baselines, existing-test mapping, and CLI-managed JSON argv commands without shell or auto-execution. Authorization is session-bound; side-effectful/unknown commands need fresh scope consent; timeouts are 600s default/3600s max; evidence is concise and redacted. Docs tests: 14 passed. validate findings: four must requirements await post-G2 planning tasks; product instructions need refresh after G2; legacy D-001/D-002 warnings remain.",
+      "summary": "CR-016 G2: preserve audit-event multiplicity and correct CR-015 evidence",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-011-brownfield-change-workflows-and-verification.md",
-        "docs/requirements/changes/CR-014.md",
-        "docs/requirements/open-questions.md"
+        "docs/adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md",
+        "docs/adr/ADR-013-preserve-audit-event-multiplicity.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "5c8837fa844c6b88250df7123fef21bf65493e0a4e74c2477cb9ba3c5291cd9e",
-        "docs/adr/ADR-011-brownfield-change-workflows-and-verification.md": "1076e3dbdb46fa003cd4bbaff2368021795e1dbd936938dbc3fbd52899ddab1a",
-        "docs/requirements/changes/CR-014.md": "1ee761073b54a1a90639883bba3357531693f974d47c3008a809d12a52c6c1a4",
-        "docs/requirements/open-questions.md": "f4d39d0a6bbcefe59934d79d7338f1a645346e11b18c9a936c6009fc9fc64476"
+        "docs/design/architecture.md": "139a154501d8245ebf80f8de6fb40ef1f8f0a0d1e6a91ef1468c44ab33375861",
+        "docs/adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md": "a7f82892ea07fe3e8191e5cf511ea7ee76e3cc008eae0c20d99c57de68e844ab",
+        "docs/adr/ADR-013-preserve-audit-event-multiplicity.md": "4b38bd7fe204e2798d0284edd2b05486224376ffcb472f0ff7cd10e8f15bcf6c"
       },
-      "requested_at": "2026-12-10T09:45:05+00:00",
+      "requested_at": "2026-12-11T12:51:26+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-10T09:46:15+00:00",
+      "decided_at": "2026-12-11T12:52:12+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-014 G3: 10 tasks T-106\u2013T-115 across three one-week iterations and milestones M31\u2013M33; 13.5 provisional person-days, 8.5-day critical path. G1 BL-007 and G2 approved; product instructions reviewed; Project sync completed and final dry run clean. Validation exits 0 with legacy D-001/D-002 warnings; documentation tests 14 passed.",
+      "summary": "CR-016 G3: BUG-008 audit-event preservation and release evidence",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md"
+        "docs/pm/traceability.md",
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "052a8b75b6771666ed2a44b54380468b688670a9ee044c6eb9067c7cc3a15ed0",
-        "docs/pm/traceability.md": "28da16179366bde6d8e205c834cf2e9b85857c4b557bd1b30a6b4f84a2b9921f"
+        "docs/plan/delivery-plan.md": "025932c0acfd1f41e7273aaa3c82ed80cf8e23c8d07c0bd12e33f47adc432a72",
+        "docs/pm/traceability.md": "c74110dc6267b9b91dd61cf999c510e5134123750cc9aa24494163e9f6304892",
+        ".github/instructions/product.instructions.md": "d10c5c82e3b5cb49e25a2ccfa6708d39046c2bb8b76d13fb3c1d36abac0cad31"
       },
-      "requested_at": "2026-12-10T10:16:33+00:00",
+      "requested_at": "2026-12-11T13:23:04+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-10T10:17:27+00:00",
+      "decided_at": "2026-12-11T13:26:58+00:00",
       "note": ""
     },
     "G4": {

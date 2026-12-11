@@ -1872,5 +1872,234 @@
       }
     ],
     "issue": 180
+  },
+  {
+    "id": "REQ-053",
+    "title": "Analyze code impact and regression scope",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-015.md#REQ-053",
+    "acceptance": [
+      "Given an approved brownfield change or defect, when impact analysis runs, then it reports candidate modules, files and existing regression suites grounded in repository references or explicitly supplied paths.",
+      "The report distinguishes candidate matches from owner-confirmed impact, records risks and unresolved scope, and reports missing evidence instead of asserting no impact.",
+      "Analysis is read-only and does not execute discovered product commands."
+    ],
+    "created_at": "2026-12-10T15:05:30+00:00",
+    "rationale": "Help owners assess likely code and test impact without treating repository matches as confirmed impact or modifying product files.",
+    "verification": "analysis",
+    "area": "Brownfield workflow",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-015",
+        "at": "2026-12-10T15:05:30+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given an approved brownfield change or defect, when impact analysis runs, then it reports candidate modules, files and existing regression suites grounded in repository references or explicitly supplied paths.",
+              "The report distinguishes candidate matches from owner-confirmed impact, records risks and unresolved scope, and reports missing evidence instead of asserting no impact.",
+              "Analysis is read-only and does not execute discovered product commands."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield workflow"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Help owners assess likely code and test impact without treating repository matches as confirmed impact or modifying product files."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-015.md#REQ-053"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Analyze code impact and regression scope"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "analysis"
+          }
+        }
+      }
+    ],
+    "issue": 194
+  },
+  {
+    "id": "REQ-054",
+    "title": "Integrate existing delivery evidence and issue backlogs",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-015.md#REQ-054",
+    "acceptance": [
+      "Given existing CI/CD evidence, when it is linked to a change or release, then the source, revision and observed or unverified status are recorded without replacing the existing pipeline.",
+      "Given explicitly selected existing GitHub issues, when an import preview is requested, then the selected source identities and proposed mappings are shown before import; repeated imports do not create duplicates.",
+      "Import does not modify external issues or pipeline configuration. Governance enforcement remains opt-in for adopters and does not weaken human approval requirements."
+    ],
+    "created_at": "2026-12-10T15:05:30+00:00",
+    "rationale": "Let adopters retain their delivery pipelines and issue tracker while connecting their evidence and selected backlog items to SDLC work.",
+    "verification": "test",
+    "area": "Brownfield workflow",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-015",
+        "at": "2026-12-10T15:05:30+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given existing CI/CD evidence, when it is linked to a change or release, then the source, revision and observed or unverified status are recorded without replacing the existing pipeline.",
+              "Given explicitly selected existing GitHub issues, when an import preview is requested, then the selected source identities and proposed mappings are shown before import; repeated imports do not create duplicates.",
+              "Import does not modify external issues or pipeline configuration. Governance enforcement remains opt-in for adopters and does not weaken human approval requirements."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield workflow"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Let adopters retain their delivery pipelines and issue tracker while connecting their evidence and selected backlog items to SDLC work."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-015.md#REQ-054"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Integrate existing delivery evidence and issue backlogs"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 195
+  },
+  {
+    "id": "REQ-055",
+    "title": "Reconcile parallel tracker work safely",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-015.md#REQ-055",
+    "acceptance": [
+      "Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained.",
+      "When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records.",
+      "Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible.",
+      "When reconciliation succeeds, keep the common audit history prefix once and preserve every event occurrence appended by either worktree, including identical records within or across worktrees. Identical content alone is not grounds for deduplication."
+    ],
+    "created_at": "2026-12-10T15:05:31+00:00",
+    "rationale": "Support concurrent contributors without silently losing tracker records, traceability, audit history or human decisions.",
+    "verification": "demonstration",
+    "area": "Brownfield workflow",
+    "revision": 2,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-015",
+        "at": "2026-12-10T15:05:31+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained.",
+              "When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records.",
+              "Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Brownfield workflow"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Support concurrent contributors without silently losing tracker records, traceability, audit history or human decisions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-015.md#REQ-055"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Reconcile parallel tracker work safely"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "demonstration"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-016",
+        "at": "2026-12-11T12:32:25+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained.",
+              "When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records.",
+              "Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible."
+            ],
+            "new": [
+              "Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained.",
+              "When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records.",
+              "Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible.",
+              "When reconciliation succeeds, keep the common audit history prefix once and preserve every event occurrence appended by either worktree, including identical records within or across worktrees. Identical content alone is not grounds for deduplication."
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      }
+    ],
+    "issue": 196
   }
 ]

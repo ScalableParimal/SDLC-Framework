@@ -157,6 +157,9 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-050 | `test_req_050_incremental_brownfield_baseline_requires_and_preserves_revised_srs`; existing post-G1 authorization/revision tests; synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
 | REQ-051 | `test_req_051_authorization_is_exact_session_local_and_fresh_for_effects`; runner consent, evidence and timeout tests; synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
 | REQ-052 | `test_req_052_registry_*`, runner platform/timeout tests and synthetic change-to-release test | CLI integration and T3 walkthrough | Yes; fixture decisions only |
+| REQ-053 | `test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; explicit-path candidates are not owner-confirmed impact |
+| REQ-054 | `test_req_054_*` in `test_sdlc.py`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; GitHub issue behavior uses a fake CLI, no live source issue is requested |
+| REQ-055 | `StateReconcileUnitTest.test_req_055_*`; `StateReconcileWorktreeTest.test_req_055_real_worktrees_merge_independent_records_and_preserve_audit`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; two temporary Git worktrees and synthetic approval history |
 
 ## CR-014 test scope and existing-suite mapping (T3)
 
@@ -200,3 +203,40 @@ adopted product.
 - The existing owner-approved criteria apply: 100% of active must requirements mapped, no
   separate numeric code-coverage threshold, and all failures/skips/unrun evidence reported.
 - Local fixture results do not replace hosted CI or human G4 approval.
+
+## CR-015 test scope and existing-suite mapping (T2)
+
+CR-015 covers REQ-053–REQ-055. T2 is required because the additive change, fix, implementation,
+and test guidance changed without altering lifecycle approval semantics. Automated tests use
+temporary projects and fake GitHub responses; the adopted Stockroom walkthrough uses synthetic
+G1 data and two temporary worktrees. It stops before G3 and does not run configured product
+commands or make live external writes.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Covered cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-053–REQ-055 | T-116–T-126 | Impact evidence and path boundaries; external-evidence provenance; issue import identity, preview and no-write behavior; reconciliation conflicts, history and audit preservation; adopted-product/two-worktree walkthrough. No live GitHub issue or product command. | `python sdlc/tools/test_sdlc.py`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-053–REQ-055 | T-124–T-126 | Prompt/document consistency; inspect the change, fix, implementation and test workflows, README, product instructions and changelog. | `python sdlc/tools/test_docs.py`; Windows |
+
+Unmapped requirements or tasks: none for CR-015. The local walkthrough records external CI metadata
+as unverified without fetching logs or artifacts. Hosted governance CI on the final reviewed
+commit and a fresh human G4 decision remain outstanding; local results do not imply either.
+
+## CR-016 test scope and existing-suite mapping (T2)
+
+CR-016 clarifies REQ-055 after a focused regression reproduced loss of repeated identical audit
+events. T2 is required because the fix changes brownfield tracker reconciliation and audit
+preservation. BL-009 is the approved G1 baseline. T-127 and T-128 implement the isolated unit
+case and real two-worktree CLI test; both focused reconciliation suites pass. T-130 final
+verification passed the full tracker suite (128), documentation suite (14), and adopted-product
+walkthrough (1); validation exited 0 with legacy D-001/D-002 warnings, traceability was generated,
+and `git diff --check` was clean. Hosted governance CI remains a later G4 prerequisite.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Covered cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-055 | T-127, T-128, T-130 | Preserve repeated identical events within one tail and across two worktrees; retain the shared prefix once; keep conflict and approval-scope guards; validate preview/apply and no partial writes. No live GitHub issue or product command. | `python sdlc/tools/test_sdlc.py StateReconcileUnitTest.test_req_055_preserves_repeated_identical_audit_occurrences`, then `python sdlc/tools/test_sdlc.py`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-055 | T-129, T-130 | Check workflow, product-instruction, test-plan, release-note and review consistency with CR-016. | `python sdlc/tools/test_docs.py`; Windows |
+| Tracker validation and traceability | REQ-055 | T-130 | Validate tracker/baseline integrity and regenerate requirement/task mapping. | `python sdlc/tools/sdlc.py validate` and `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`; Windows |
+
+No product-specific verification command is configured or required. Hosted governance CI on the
+final reviewed commit remains a later G4 prerequisite; its result must match the reviewed
+commit's `headSha`.

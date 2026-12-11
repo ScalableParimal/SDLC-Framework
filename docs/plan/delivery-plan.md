@@ -1,8 +1,8 @@
-# Delivery plan — CR-007 through CR-014
+# Delivery plan — CR-007 through CR-016
 
-Status: CR-007–CR-013 plans are complete; CR-014 is prepared for a fresh G3 request. Use tracker history for approval state.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, and CR-014 REQ-049–REQ-052
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), and [CR-014](../requirements/changes/CR-014.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md)
+Status: CR-007–CR-015 plans and tasks are complete; CR-016 G3 plan is drafted and awaits owner review. Use tracker history for gate decisions.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, and CR-016 REQ-055
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -553,3 +553,157 @@ the previous G3 approval does not authorize implementation.
   cloud deployment or UI work is proposed.
 - The user-authorized GitHub Project sync for M31–M33 and T-106–T-115 completed; the final dry run
   reported zero pending changes.
+
+## CR-015 G3 plan - brownfield impact, integrations, and parallel delivery
+
+This addendum plans REQ-053 through REQ-055 from approved CR-015, baselined in BL-008, and the
+G2 design in [ADR-012](../adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md)
+and [architecture.md](../design/architecture.md), section 20. CR-015 received G1/G2/G3 approvals
+and tasks T-116–T-126 are complete. Those decisions do not authorize CR-016 implementation.
+
+### Summary and milestones
+
+- Eleven tasks, T-116–T-126, across three one-week iterations and milestones M34–M36.
+- Provisional effort: 19.5 person-days, excluding approval and review wait time. Schedule is
+  approval-based; no fixed dates, cost, or additional capacity are assumed.
+- Critical path: T-122 → T-123 → T-124 → T-125 → T-126 (approximately 9.5 person-days).
+- Product owner/final approver: ScalableParimal. The AI assistant supports implementation,
+  testing, documentation, and evidence only after fresh G3 approval.
+- Reuse the existing Python test harness, governance CI, tracker, and documentation pipeline.
+  This framework/tooling change adds no runtime service, so no new scaffold, CI workflow, or
+  walking-skeleton deployment is planned. All tasks are non-UI; the optional UX gate is off.
+- The authorized GitHub Project sync for M34–M36 and T-116–T-126 completed, including an
+  authorized follow-up updating seven task issue bodies with dependency issue references. The
+  final dry run reported zero creates, updates, closes, reopens, or Project-field changes. The
+  approved initial preview also reopened #151 (REQ-044) and M25 to reflect T-124's instruction
+  maintenance scope.
+- The tracker records the CR-015 G3 approval. The refreshed
+  [.github/instructions/product.instructions.md](../../.github/instructions/product.instructions.md)
+  for CR-016 requires owner review before requesting the new G3.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M34 — Impact analysis and external evidence | REQ-053–REQ-054 | 1 | T-116–T-119 | 6.5 days | Impact reports link candidate code and tests to repository evidence, preserve the owner-confirmed boundary, and remain read-only; CI evidence references preserve source, revision, and observed/unverified provenance. |
+| M35 — Issue import and safe tracker reconciliation | REQ-054–REQ-055 | 2 | T-120–T-123 | 8 days | Selected GitHub issues are previewed and imported idempotently without source writes; parallel tracker changes merge only when unambiguous and preserve identifiers, traceability, and audit history. |
+| M36 — Integration, documentation, walkthrough, and readiness | REQ-053–REQ-055 | 3 | T-124–T-126 | 5 days | Workflows and user documentation match the approved design; T2 adopted-project and two-worktree walkthroughs, validation, traceability, and G4 readiness evidence are recorded. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-116 — Extend cr impact with evidence-linked code and test candidates | change | REQ-053 | 1.5d | — | M34 |
+| T-117 — Test impact evidence, path boundaries, and read-only behavior | test | REQ-053 | 1.5d | T-116 | M34 |
+| T-118 — Add CLI-managed external CI evidence references | change | REQ-054 | 2d | — | M34 |
+| T-119 — Test evidence provenance, revisions, and unverified states | test | REQ-054 | 1.5d | T-118 | M34 |
+| T-120 — Add preview-first GitHub issue import to local work items | change | REQ-054 | 2d | — | M35 |
+| T-121 — Test issue import identity, idempotency, and no-write behavior | test | REQ-054 | 1.5d | T-120 | M35 |
+| T-122 — Add conflict-safe Git tracker reconciliation | change | REQ-055 | 2d | — | M35 |
+| T-123 — Test parallel worktree reconciliation and audit preservation | test | REQ-055 | 2.5d | T-122 | M35 |
+| T-124 — Update workflows, product instructions, user docs, and changelog | doc | REQ-044, REQ-053–REQ-055 | 1.5d | T-117, T-119, T-121, T-123 | M36 |
+| T-125 — Complete CR-015 T2 adopted-project and two-worktree walkthrough | test | REQ-053–REQ-055 | 2d | T-124 | M36 |
+| T-126 — Run final validation, traceability, and G4 readiness checks | test | REQ-053–REQ-055 | 1.5d | T-125 | M36 |
+
+### Definition of done
+
+- REQ-053–REQ-055 acceptance criteria are verified with focused tests, inspection, or recorded
+  demonstrations. Existing product test files and source structure are not moved or rewritten.
+- Impact output labels code and test matches as candidates, identifies missing evidence and
+  unresolved scope, and never runs discovered product commands. Owners confirm actual impact.
+- External CI references record source, revision, and observed or unverified provenance; links
+  alone do not count as framework-verified test evidence. No automatic log or artifact fetching
+  is introduced.
+- GitHub issue import is limited to explicitly selected issues, previews local mappings before
+  confirmation, preserves `owner/repo#number` separately from managed issue mappings, and does
+  not write to source issues. Repeated imports do not create duplicates.
+- Tracker reconciliation preserves append-only history, approvals, identifiers, and independent
+  work; conflicts stop for human resolution. No record is silently discarded or automatically
+  renumbered, and no approval is synthesized.
+- Focused tests, `python sdlc/tools/sdlc.py validate`, existing governance CI, and the CR-015 T2
+  walkthrough are recorded, with failures, skips, unsupported checks, and unrun commands reported
+  distinctly. README, user guide, and CHANGELOG describe user-facing changes or evidence why an
+  update is not needed. Each completed task has concrete verification evidence.
+- The owner reviews the refreshed product-specific instructions before G3. No implementation
+  task starts before fresh G3 approval; G4 and deployment remain separate human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-035 | Candidate matches are mistaken for confirmed code impact or a complete regression scope | Medium | High | Product owner + implementer | Cite repository evidence, label candidates, report missing evidence, and require owner confirmation of scope. |
+| R-036 | External CI links are mistaken for verified results or disclose sensitive evidence | Medium | High | Product owner + implementer | Record provenance and revision only; do not fetch raw logs or store credentials; distinguish linked evidence from framework-verified checks. |
+| R-037 | Issue import duplicates local work or modifies the source issue | Low | High | Implementer | Preview selected identities and mappings, require explicit confirmation, preserve source identity, and test idempotency and no-write behavior. |
+| R-038 | Parallel tracker reconciliation loses work, audit history, or human decisions | Medium | High | Implementer | Use a conflict-checked merge, preserve append-only history and identifiers, and stop for human resolution of ambiguity. |
+| R-039 | A stale G3 approval is treated as authorization for CR-015 | Low | High | Product owner + implementer | Bind a fresh G3 request to the CR-015 delivery plan and traceability; verify reviewed artifacts and wait for human approval before implementation. |
+
+### Dependencies and assumptions
+
+- G1 BL-008 and the CR-015 G2 design are approved. G1 and G2 are reused for this plan; CR-014's
+  earlier G3 approval does not cover this changed plan or its risks.
+- The user selected three one-week iterations, approval-based scheduling, the standard definition
+  of done, and the existing team roles. Calendar dates, cost, and additional capacity remain
+  unknown; estimates exclude approval and review wait time.
+- CR-015 is baselined in BL-008 and its G1/G2/G3 approvals are complete. CR-016 is baselined in
+  BL-009 with G1 and G2 approved; its affected G3 remains pending.
+- The existing Python test harness, governance CI, tracker, and documentation pipeline are reused.
+  No new runtime, cloud deployment, or UI work is proposed.
+- The authorized Project sync, including the follow-up issue-body updates, completed; the final
+  dry run reported zero pending changes. No further external sync is planned unless tracker
+  state changes.
+
+## CR-016 G3 plan - audit-event preservation and evidence correction
+
+This addendum plans the approved CR-016 clarification to REQ-055, baselined in BL-009, and the
+G2 design in [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md) and
+[architecture.md](../design/architecture.md), section 21. G1, G2, and fresh G3 approvals for
+CR-016 are recorded in the tracker. T-127 through T-130 are complete. Hosted governance CI and
+a fresh G4 decision remain separate release prerequisites.
+
+### Summary and milestone
+
+- Four tasks, T-127–T-130, in one approval-based one-week iteration and milestone M37.
+- Provisional effort: 4.5 person-days, excluding approval and review wait time. T-127 has a
+  one-day planning estimate in this document; the tracker task was created without an estimate.
+- Critical path: T-127 → T-128 → T-129 → T-130 (approximately 4.5 person-days).
+- No target date, cost, or additional team capacity is assumed. The product owner/final approver
+  remains ScalableParimal; work is non-UI and requires no new runtime, cloud service, or CI system.
+- The owner reviewed the refreshed product-specific instructions; that review is included in the
+  G3 request evidence.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M37 — CR-016 audit integrity and release readiness | REQ-055 | 1 | T-127–T-130 | 4.5 days | Every appended audit occurrence survives reconciliation; unit and real two-worktree tests pass; affected documentation and release evidence are current; validation and traceability are recorded. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-127 — BUG-008 Preserve repeated audit events during reconciliation | bug | REQ-055 | 1d (proposed; not recorded on tracker task) | — | M37 |
+| T-128 — Test REQ-055 repeated audit-event preservation across worktrees | test | REQ-055 | 1.5d | T-127 | M37 |
+| T-129 — Update CR-016 delivery and release evidence | doc | REQ-055 | 1d | T-128 | M37 |
+| T-130 — Run CR-016 verification and prepare readiness evidence | test | REQ-055 | 1d | T-129 | M37 |
+
+### Definition of done
+
+- The common history prefix appears once, and every event occurrence appended by either
+  worktree remains present, including identical records. Content equality alone never causes
+  deduplication; duplicate-looking records are acceptable.
+- The focused regression and a real two-worktree CLI test cover identical records repeated in
+  one branch and independently present in both branches. Existing conflict and approval-scope
+  safeguards remain intact.
+- Test plan, test report, release notes, changelog, and the No-go review reflect current evidence.
+  Correct stale CR-015 gate-status text without editing BL-008 or BL-009 snapshots.
+- Run the tracker suite, documentation suite, tracker validation, traceability, and whitespace
+  checks; report the focused pre-fix failure and all post-fix results distinctly. Hosted
+  governance CI must later pass on the final reviewed commit before G4.
+- The owner reviews the refreshed product instructions before the G3 request. No implementation
+  starts before fresh G3 approval; G4 and deployment remain separate human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-040 | Identical event content is incorrectly collapsed again | Medium | High | Implementer | Preserve occurrences without content-based deduplication; test same-branch and cross-worktree duplicates. |
+| R-041 | Duplicate-looking records are mistaken for accidental corruption | Medium | Medium | Product owner | Document that they represent distinct appended occurrences and are retained intentionally. |
+| R-042 | A fix changes approval conflict behavior | Low | High | Implementer | Retain approval-scope conflict checks and run existing conflict regression tests. |
+| R-043 | Stale CR-015 status text or protected baseline artifacts are mishandled | Medium | High | Product owner + implementer | Update only approved scope, preserve immutable BL-008/BL-009 snapshots, and review hashes before each gate. |
+| R-044 | Release evidence or hosted CI is attributed to the wrong candidate commit | Medium | High | Product owner | Verify hosted `headSha` against the reviewed commit and keep G4/deployment approval separate. |

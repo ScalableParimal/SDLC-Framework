@@ -259,5 +259,43 @@
     "note": "",
     "document_hash": "1ee761073b54a1a90639883bba3357531693f974d47c3008a809d12a52c6c1a4",
     "baseline": "BL-007"
+  },
+  {
+    "id": "CR-015",
+    "title": "Brownfield impact, integrations and parallel delivery",
+    "requester": "ScalableParimal",
+    "reason": "Deliver brownfield improvements 8-10 in one release: evidence-based code impact, non-disruptive integration with existing delivery systems, and safe parallel tracker work.",
+    "requirements": [
+      "REQ-053",
+      "REQ-054",
+      "REQ-055"
+    ],
+    "document": "docs/requirements/changes/CR-015.md",
+    "status": "baselined",
+    "created_at": "2026-12-10T14:42:42+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-10T14:45:32+00:00",
+    "note": "",
+    "document_hash": "f35a6a2c5c0280fbcf8ed5bf5207b699193eba91a762ad9e7dac607847147228",
+    "baseline": "BL-008"
+  },
+  {
+    "id": "CR-016",
+    "title": "Preserve reconciliation audit events and align CR-015 evidence",
+    "requester": "ScalableParimal",
+    "reason": "Pre-release review found that repeated identical history records can be dropped during reconciliation and CR-015 planning documents contradict recorded G1/G2/G3 decisions; resolve both findings before v1.9.0 release.",
+    "requirements": [
+      "REQ-055"
+    ],
+    "document": "docs/requirements/changes/CR-016.md",
+    "status": "baselined",
+    "created_at": "2026-12-11T12:09:30+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-11T12:28:40+00:00",
+    "note": "",
+    "document_hash": "ddbb368aa15d71e791d422c84a2ad3d338cf20d2541a77806a42473ce8253ede",
+    "baseline": "BL-009"
   }
 ]

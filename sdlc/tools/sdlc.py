@@ -20,7 +20,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from urllib.parse import parse_qsl, urlsplit
 
 STATE_DIR = ".sdlc"
 DEFAULT_DOCS_ROOT = "docs"
@@ -34,8 +35,25 @@ CR_FILENAME = "change_requests.json"
 CR_ARTIFACT = f"{STATE_DIR}/{CR_FILENAME}"
 CR_DOCS_DIR = "docs/requirements/changes"
 VERIFICATION_FILENAME = "verification-commands.json"
+EXTERNAL_EVIDENCE_FILENAME = "external-evidence.json"
+RECONCILE_STATE_FILES = {
+    f"{STATE_DIR}/project.json": "project",
+    f"{STATE_DIR}/requirements.json": "records",
+    f"{STATE_DIR}/tasks.json": "records",
+    f"{STATE_DIR}/milestones.json": "records",
+    f"{STATE_DIR}/{CR_FILENAME}": "records",
+    f"{STATE_DIR}/{VERIFICATION_FILENAME}": "verification",
+    f"{STATE_DIR}/{EXTERNAL_EVIDENCE_FILENAME}": "evidence",
+    f"{STATE_DIR}/security-decisions.json": "security",
+}
+RECONCILE_HISTORY_PATH = f"{STATE_DIR}/history.jsonl"
 VERIFICATION_PLATFORMS = ("windows", "linux", "darwin")
 VERIFICATION_EFFECTS = ("repository-write", "external-write", "network", "credentials", "unknown")
+IMPACT_SOURCE_SUFFIXES = frozenset((".py", ".js", ".ts", ".cs", ".java"))
+IMPACT_IGNORED_DIRS = frozenset((
+    ".git", ".hg", ".svn", ".venv", "venv", "node_modules", "vendor", "dist", "build",
+    "out", "target", "bin", "obj", "__pycache__", ".tox", ".next", ".nuxt", "generated",
+))
 
 PHASES = [
     "intake",
@@ -2156,19 +2174,103 @@ def cmd_cr_impact(args) -> int:
     ids = set(cr["requirements"])
     refs = re.compile(r"\bREQ-[0-9]+\b", re.IGNORECASE)
     test_refs = re.compile(r"(?<![A-Za-z0-9])req_([0-9]+)(?![A-Za-z0-9])", re.IGNORECASE)
-    docs, tests, adrs, unreadable = [], [], [], []
-    test_paths = (set((s.root / "tests").rglob("*")) | set((s.root / "test").rglob("*"))
-                  | set((s.root / "sdlc" / "tools").glob("test_*.py")))
+    path_refs = re.compile(
+        r"(?<![A-Za-z0-9_.-])((?:[A-Za-z0-9_.-]+[/\\])+[A-Za-z0-9_.-]+\.(?:py|js|ts|cs|java))"
+        r"(?![A-Za-z0-9_])",
+        re.IGNORECASE,
+    )
+    docs, tests, adrs, code, unreadable = [], [], [], [], []
+    missing_evidence = []
     docs_root = s.project_path("docs")
     requirements_root = s.project_path("requirements")
     baseline_prefix = f"{s.docs_relative('requirements', 'baselines')}/"
     traceability_path = f"{s.docs_relative('pm', 'traceability.md')}"
-    paths = (set(docs_root.rglob("*.md")) | set(requirements_root.rglob("*.md"))
-             | test_paths)
-    for path in sorted(set(paths)):
+    source_paths, test_paths = set(), set()
+
+    def relative_name(path: Path) -> str:
+        return path.relative_to(s.root).as_posix()
+
+    def is_test_path(path: Path) -> bool:
+        relative = path.relative_to(s.root)
+        parts = tuple(part.casefold() for part in relative.parts)
+        filename = relative.name.casefold()
+        return (
+            "tests" in parts[:-1] or "test" in parts[:-1]
+            or (
+                len(parts) >= 3 and parts[:2] == ("sdlc", "tools")
+                and filename.startswith("test_") and path.suffix.lower() in IMPACT_SOURCE_SUFFIXES
+            )
+            or (
+                path.suffix.lower() in IMPACT_SOURCE_SUFFIXES
+                and (
+                    filename.startswith("test_")
+                    or filename.endswith(("_test.py", ".test.js", ".test.ts", ".spec.js", ".spec.ts"))
+                )
+            )
+        )
+
+    def normalized_impact_path(value: str) -> str:
+        windows_path = PureWindowsPath(value)
+        if "\0" in value or windows_path.drive or windows_path.root:
+            raise SdlcError("Impact paths must be repository-relative.")
+        return validate_repo_relative_path(s.root, value.replace("\\", "/"), "impact path")
+
+    explicit_paths = {}
+    for raw_path in args.path:
+        name = normalized_impact_path(raw_path)
+        path = s.root / name
+        if not path.is_file():
+            raise SdlcError(f"Impact path is not a file in the project: {raw_path}")
+        if path.suffix.lower() not in IMPACT_SOURCE_SUFFIXES:
+            raise SdlcError(f"Impact path must be a supported source or test file: {raw_path}")
+        explicit_paths[name] = raw_path
+
+    def on_walk_error(error):
+        error_path = Path(error.filename) if error.filename else s.root
+        try:
+            unreadable.append(relative_name(error_path))
+        except ValueError:
+            unreadable.append(error_path.name)
+
+    for current, directories, filenames in os.walk(s.root, onerror=on_walk_error):
+        directories[:] = [name for name in directories if name.casefold() not in IMPACT_IGNORED_DIRS]
+        for filename in filenames:
+            path = Path(current) / filename
+            is_source = path.suffix.lower() in IMPACT_SOURCE_SUFFIXES
+            is_test = is_test_path(path)
+            if not is_source and not (path.suffix.lower() == ".md" and is_test):
+                continue
+            try:
+                if not path.resolve().is_relative_to(s.root):
+                    continue
+            except OSError:
+                unreadable.append(relative_name(path))
+                continue
+            if path_is_within(path.relative_to(s.root), docs_root.relative_to(s.root)) \
+                    or path_is_within(path.relative_to(s.root), requirements_root.relative_to(s.root)):
+                continue
+            if is_source:
+                source_paths.add(path)
+            if is_test:
+                test_paths.add(path)
+
+    for name in explicit_paths:
+        path = s.root / name
+        if path.suffix.lower() in IMPACT_SOURCE_SUFFIXES:
+            source_paths.add(path)
+        if is_test_path(path):
+            test_paths.add(path)
+
+    paths = (
+        set(docs_root.rglob("*.md")) | set(requirements_root.rglob("*.md"))
+        | source_paths | test_paths
+    )
+    evidence_by_path = {}
+
+    for path in sorted(paths):
         name = path.relative_to(s.root).as_posix()
         if (name.startswith(baseline_prefix) or name == traceability_path
-                or not path.is_file() or path.suffix not in (".md", ".py", ".js", ".ts", ".cs", ".java")
+                or not path.is_file() or path.suffix.lower() not in (".md", *IMPACT_SOURCE_SUFFIXES)
                 or not path.resolve().is_relative_to(s.root)):
             continue
         try:
@@ -2176,22 +2278,106 @@ def cmd_cr_impact(args) -> int:
         except (OSError, UnicodeError):
             unreadable.append(name)
             continue
-        mentions = {ref.upper() for ref in refs.findall(text)}
-        if path in test_paths:
-            mentions.update(f"REQ-{number}" for number in test_refs.findall(text))
-        if mentions & ids:
-            group = adrs if name.startswith(f"{s.docs_relative('adr')}/") else tests if path in test_paths else docs
-            group.append(name)
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            mentions = {ref.upper() for ref in refs.findall(line)}
+            if path in test_paths:
+                mentions.update(f"REQ-{number}" for number in test_refs.findall(line))
+            for requirement_id in sorted(mentions & ids):
+                evidence_by_path.setdefault(name, []).append({
+                    "kind": "requirement-reference",
+                    "reference": requirement_id,
+                    "source": f"{name}:{line_number}",
+                })
+        if name in explicit_paths:
+            evidence_by_path.setdefault(name, []).append({
+                "kind": "explicit-path",
+                "reference": explicit_paths[name].replace("\\", "/"),
+                "source": "--path",
+            })
+        if evidence_by_path.get(name):
+            if path in test_paths:
+                tests.append(name)
+            elif path in source_paths:
+                code.append(name)
+            elif name.startswith(f"{s.docs_relative('adr')}/"):
+                adrs.append(name)
+            else:
+                docs.append(name)
+
+    cr_document = s.project_path(cr["document"])
+    cr_document_name = cr_document.relative_to(s.root).as_posix()
+    try:
+        cr_text = cr_document.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        unreadable.append(cr_document_name)
+        cr_text = ""
+        missing_evidence.append(f"Could not read the change request document: {cr_document_name}")
+
+    for line_number, line in enumerate(cr_text.splitlines(), start=1):
+        for match in path_refs.finditer(line):
+            referenced_path = match.group(1)
+            try:
+                name = normalized_impact_path(referenced_path)
+            except SdlcError:
+                missing_evidence.append(
+                    f"Change request path at {cr_document_name}:{line_number} is not repository-relative."
+                )
+                continue
+            path = s.root / name
+            if not path.is_file():
+                missing_evidence.append(
+                    f"Change request references a missing repository file at {cr_document_name}:{line_number}."
+                )
+                continue
+            if path.suffix.lower() not in IMPACT_SOURCE_SUFFIXES:
+                continue
+            source_paths.add(path)
+            if is_test_path(path):
+                test_paths.add(path)
+                if name not in tests:
+                    tests.append(name)
+            elif name not in code:
+                code.append(name)
+            evidence_by_path.setdefault(name, []).append({
+                "kind": "change-request-path",
+                "reference": name,
+                "source": f"{cr_document_name}:{line_number}",
+            })
+
+    for name, raw_path in explicit_paths.items():
+        if name not in evidence_by_path:
+            path = s.root / name
+            evidence_by_path[name] = [{
+                "kind": "explicit-path",
+                "reference": raw_path.replace("\\", "/"),
+                "source": "--path",
+            }]
+            if path in test_paths:
+                tests.append(name)
+            else:
+                code.append(name)
+
+    if not code:
+        missing_evidence.append("No source-code candidates were found; supply repository-relative paths with --path.")
+    if not tests:
+        missing_evidence.append("No regression-test candidates were found; supply repository-relative paths with --path.")
+
     known = {r["id"]: r for r in s.requirements}
     report = {
         "change_request": cr["id"],
         "requirements": {rid: known.get(rid, {"status": "not-registered"}) for rid in sorted(ids)},
         "tasks_by_status": {status: [t["id"] for t in s.tasks if t["status"] == status
                                      and ids.intersection(t["requirements"])] for status in TASK_STATUSES},
-        "candidate_tests": tests,
-        "candidate_adrs": adrs,
-        "candidate_documents": docs,
-        "unreadable_candidates": unreadable,
+        "candidate_code": sorted(set(code)),
+        "candidate_tests": sorted(set(tests)),
+        "candidate_adrs": sorted(set(adrs)),
+        "candidate_documents": sorted(set(docs)),
+        "candidate_evidence": {name: evidence_by_path[name] for name in sorted(evidence_by_path)},
+        "owner_confirmed_impact": [],
+        "unresolved_scope": ["Candidate matches are not a complete blast-radius claim; owner confirmation is required."],
+        "risks": ["Indirect or unreferenced dependencies may not appear in static candidate matches."],
+        "missing_evidence": sorted(set(missing_evidence)),
+        "unreadable_candidates": sorted(set(unreadable)),
         "deployments_to_review": s.project["deployments"],
     }
     if args.rationale is not None:
@@ -2729,9 +2915,10 @@ def cmd_task_list(args) -> int:
         reqs = ",".join(t["requirements"]) or "-"
         milestone = t.get("milestone") or "-"
         issue = f"  (#{t['issue']})" if t.get("issue") else ""
+        source_issue = f"  [source: {t['source_issue']}]" if t.get("source_issue") else ""
         print(
             f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} "
-            f"{milestone:<6} {t['title']}{issue}"
+            f"{milestone:<6} {t['title']}{issue}{source_issue}"
         )
     return 0
 
@@ -2741,6 +2928,119 @@ def cmd_task_list(args) -> int:
 ISSUE_LABEL = "sdlc"
 ISSUE_CLOSED_STATUSES = ("done", "cancelled")
 ISSUE_TYPES = ("epic", "feature", "task", "bug", "test", "doc", "chore", "deploy")
+GITHUB_ISSUE_IDENTITY = re.compile(
+    r"(?P<owner>[A-Za-z0-9-]+)/(?P<repo>[A-Za-z0-9._-]+)#(?P<number>[1-9]\d*)"
+)
+
+
+def github_issue_identity(repository: str, number: int) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repository):
+        raise SdlcError("GitHub repository must use OWNER/REPO format.")
+    if type(number) is not int or number < 1:
+        raise SdlcError("GitHub issue number must be a positive integer.")
+    return f"{repository.casefold()}#{number}"
+
+
+def cmd_issues_import(args) -> int:
+    s = open_store(args)
+    identity = github_issue_identity(args.repo, args.number)
+    existing = next(
+        (task for task in s.tasks
+         if str(task.get("source_issue", "")).casefold() == identity),
+        None,
+    )
+    if existing:
+        print(
+            f"{identity} is already imported as {existing['id']} "
+            f"[{existing['type']}]: {existing['title']}"
+        )
+        return 0
+
+    if args.apply:
+        if not args.type:
+            raise SdlcError("Applying an issue import requires an explicit --type.")
+        require_requirements_approval(s, "import a GitHub issue")
+
+    requirements = [
+        s.find(s.requirements, req_id, "requirement")
+        for req_id in (args.req or [])
+    ]
+    req_ids = [req["id"] for req in requirements]
+    if any(req["status"] == "removed" for req in requirements):
+        raise SdlcError("Imported work cannot link to removed requirements.")
+    if len(set(req_ids)) != len(req_ids):
+        raise SdlcError("Requirement links must be unique.")
+    if args.apply and args.type in ("feature", "change") and not req_ids:
+        raise SdlcError("Feature/change imports must link to at least one requirement (--req).")
+
+    try:
+        issue = json.loads(run_gh([
+            "issue", "view", str(args.number), "--repo", args.repo,
+            "--json", "number,title,body,state",
+        ]))
+    except (TypeError, ValueError) as exc:
+        raise SdlcError("GitHub returned invalid issue metadata.") from exc
+    if (
+        not isinstance(issue, dict)
+        or type(issue.get("number")) is not int
+        or issue["number"] != args.number
+        or not isinstance(issue.get("title"), str)
+        or not issue["title"].strip()
+    ):
+        raise SdlcError("GitHub returned incomplete or mismatched issue metadata.")
+
+    title = re.sub(r"[\x00-\x1f\x7f]+", " ", issue["title"]).strip()
+    if not title:
+        raise SdlcError("GitHub issue title is empty after removing control characters.")
+    active_req_ids = {
+        req["id"] for req in s.requirements if req["status"] != "removed"
+    }
+    candidates = sorted({
+        req_id.upper()
+        for req_id in re.findall(
+            r"\bREQ-\d+\b", f"{issue['title']}\n{issue.get('body') or ''}", re.IGNORECASE
+        )
+        if req_id.upper() in active_req_ids
+    })
+    state = re.sub(r"[\x00-\x1f\x7f]+", " ", str(issue.get("state") or "unknown")).strip()
+    print(f"Issue: {identity} (state: {state or 'unknown'})")
+    print(f"Proposed local task: {title}")
+    print(f"Candidate requirement links: {', '.join(candidates) if candidates else 'none'}")
+    print(f"Owner-selected requirement links: {', '.join(req_ids) if req_ids else 'none'}")
+    print(f"Type: {args.type or 'not selected'}")
+    if not args.apply:
+        print("Preview only; no tracker or GitHub changes made.")
+        print(
+            f"To apply: issues import --repo {args.repo} --number {args.number} "
+            "--apply --type TYPE [--req REQ-001]"
+        )
+        return 0
+
+    task = {
+        "id": next_id(s.tasks, "T"),
+        "title": title,
+        "type": args.type,
+        "status": "todo",
+        "requirements": req_ids,
+        "depends_on": [],
+        "milestone": None,
+        "estimate": "",
+        "evidence": [],
+        "notes": [],
+        "source_issue": identity,
+        "created_at": now(),
+        "updated_at": now(),
+    }
+    if args.ui is not None:
+        task["ui"] = args.ui
+    s.tasks.append(task)
+    s.save_all()
+    s.log(
+        "issue-import", id=task["id"], source_issue=identity,
+        type=task["type"], requirements=req_ids,
+    )
+    print(f"Imported {identity} as {task['id']} [{task['type']}] {task['title']}")
+    return 0
 
 
 def issue_type_label(entity_type: str, task: bool = False) -> str:
@@ -2984,6 +3284,53 @@ def cmd_issues_sync(args) -> int:
         m = re.search(r"<!-- sdlc:(M\d+|REQ-\d+|T-\d+) -->", i.get("body") or "")
         if m:
             by_marker[m.group(1)] = i
+    source_issue_by_task = {}
+    imported_tasks = [task for task in s.tasks if task.get("source_issue")]
+    if imported_tasks:
+        target_repo = args.repo
+        if target_repo is None:
+            try:
+                target_repo = json.loads(
+                    run_gh(["repo", "view", "--json", "nameWithOwner"])
+                ).get("nameWithOwner")
+            except (AttributeError, TypeError, ValueError) as exc:
+                raise SdlcError("Cannot determine the current GitHub repository for imported issues.") from exc
+        if not isinstance(target_repo, str) or not re.fullmatch(
+            r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", target_repo
+        ):
+            raise SdlcError("GitHub repository must use OWNER/REPO format.")
+        for task in imported_tasks:
+            identity = task["source_issue"]
+            match = GITHUB_ISSUE_IDENTITY.fullmatch(str(identity))
+            if not match:
+                raise SdlcError(f"{task['id']} has invalid source issue identity {identity!r}.")
+            source_repo = f"{match['owner']}/{match['repo']}"
+            if source_repo.casefold() != target_repo.casefold():
+                continue
+            number = int(match["number"])
+            source_issue = by_number.get(number)
+            if source_issue is None:
+                try:
+                    source_issue = json.loads(run_gh([
+                        "issue", "view", str(number), "--repo", target_repo,
+                        "--json", "number,parent,state,title,body,labels,milestone",
+                    ]))
+                except (TypeError, ValueError) as exc:
+                    raise SdlcError(
+                        f"GitHub returned invalid metadata for imported source issue {identity}."
+                    ) from exc
+                if (
+                    not isinstance(source_issue, dict)
+                    or type(source_issue.get("number")) is not int
+                    or source_issue["number"] != number
+                ):
+                    raise SdlcError(
+                        f"GitHub returned mismatched metadata for imported source issue {identity}."
+                    )
+                source_issue.setdefault("labels", [])
+                source_issue.setdefault("milestone", None)
+                by_number[number] = source_issue
+            source_issue_by_task[task["id"]] = source_issue
 
     dry = args.dry_run
     counts = {
@@ -3183,7 +3530,11 @@ def cmd_issues_sync(args) -> int:
 
     for record in records:
         tracker_record = record["tracker_record"]
-        issue = by_number.get(tracker_record.get("issue")) or by_marker.get(record["id"])
+        issue = (
+            by_number.get(tracker_record.get("issue"))
+            or by_marker.get(record["id"])
+            or source_issue_by_task.get(record["id"])
+        )
         if issue and tracker_record.get("issue") != issue["number"] and not dry:
             tracker_record["issue"] = issue["number"]
         record["issue"] = issue
@@ -3822,10 +4173,23 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                 _dt.date.fromisoformat(due_date)
             except (TypeError, ValueError):
                 errors.append(f"{milestone_id} has invalid due date {due_date!r}; expected YYYY-MM-DD.")
+    source_issue_ids = set()
     for t in s.tasks:
         for r in t["requirements"]:
             if r not in req_ids:
                 errors.append(f"{t['id']} references unknown requirement {r}")
+        source_issue = t.get("source_issue")
+        if source_issue is not None:
+            match = (
+                GITHUB_ISSUE_IDENTITY.fullmatch(source_issue)
+                if isinstance(source_issue, str) else None
+            )
+            if not match:
+                errors.append(f"{t['id']} has invalid source issue identity {source_issue!r}.")
+            elif source_issue.casefold() in source_issue_ids:
+                errors.append(f"Duplicate source issue identity {source_issue}.")
+            else:
+                source_issue_ids.add(source_issue.casefold())
         milestone_id = t.get("milestone")
         if milestone_id and (not isinstance(milestone_id, str) or milestone_id not in milestone_ids):
             errors.append(f"{t['id']} references unknown milestone {milestone_id}")
@@ -4282,11 +4646,957 @@ def cmd_verification_registry(args) -> int:
     return 0
 
 
+def external_evidence_registry_path(s: Store) -> Path:
+    path = s.dir / EXTERNAL_EVIDENCE_FILENAME
+    if path.is_symlink() or path.resolve() != path:
+        raise SdlcError(f"{EXTERNAL_EVIDENCE_FILENAME} must not redirect to another path.")
+    return path
+
+
+def external_evidence_entry(s: Store, entry: object) -> dict:
+    fields = {
+        "id", "kind", "source", "url", "source_revision", "run_id", "source_reported_result",
+        "provenance_status", "recorded_by", "recorded_at", "crs", "tasks", "deployments",
+    }
+    if not isinstance(entry, dict) or set(entry) != fields:
+        raise SdlcError("Each external evidence entry must contain the supported version 1 fields.")
+
+    def text_field(name: str, *, optional: bool = False, limit: int = 256) -> str | None:
+        value = entry[name]
+        if optional and value is None:
+            return None
+        if (not isinstance(value, str) or not value.strip() or len(value) > limit
+                or any(ord(char) < 32 for char in value)):
+            qualifier = "optional " if optional else ""
+            raise SdlcError(f"External evidence {qualifier}{name.replace('_', ' ')} must be non-empty text.")
+        return value.strip()
+
+    credential_value = re.compile(
+        r"\b(?:bearer\s+\S+|(?:access[_-]?token|refresh[_-]?token|token|password|secret|"
+        r"api[_-]?key|client[_-]?secret|authorization)\s*[:=]\s*\S+)",
+        re.IGNORECASE,
+    )
+
+    entry_id = text_field("id")
+    if not re.fullmatch(r"EV-[0-9]{3,}", entry_id):
+        raise SdlcError("External evidence IDs must use the EV-001 format.")
+    kind = text_field("kind", limit=64)
+    source = text_field("source", limit=128)
+    url = text_field("url", limit=2048)
+    try:
+        parsed_url = urlsplit(url)
+        hostname = parsed_url.hostname
+        parsed_url.port
+    except ValueError as exc:
+        raise SdlcError("External evidence URL must be a valid HTTPS URL.") from exc
+    if (parsed_url.scheme.lower() != "https" or not hostname
+            or parsed_url.username is not None or parsed_url.password is not None or parsed_url.fragment):
+        raise SdlcError("External evidence URL must use HTTPS and must not contain credentials or fragments.")
+    sensitive_query_names = ("token", "secret", "password", "credential", "authorization",
+                             "authentication", "apikey", "accesskey", "signature", "jwt")
+    query_names = (re.sub(r"[^a-z0-9]", "", key.casefold())
+                   for key, _ in parse_qsl(parsed_url.query, keep_blank_values=True))
+    if any(name in ("auth", "key", "sig", "code") or any(term in name for term in sensitive_query_names)
+           for name in query_names):
+        raise SdlcError("External evidence URL must not contain credential-like query parameters.")
+
+    source_revision = text_field("source_revision")
+    run_id = text_field("run_id", optional=True)
+    source_result = text_field("source_reported_result", optional=True)
+    provenance_status = text_field("provenance_status", limit=16)
+    if provenance_status not in ("observed", "unverified"):
+        raise SdlcError("External evidence provenance status must be observed or unverified.")
+    recorded_by = text_field("recorded_by", limit=128)
+    recorded_at = text_field("recorded_at", limit=64)
+    if any(
+        credential_value.search(value)
+        for value in (kind, source, source_revision, run_id, source_result, recorded_by)
+        if value is not None
+    ):
+        raise SdlcError("External evidence metadata must not contain credentials.")
+    try:
+        timestamp = _dt.datetime.fromisoformat(recorded_at.replace("Z", "+00:00"))
+        if timestamp.tzinfo is None:
+            raise ValueError
+    except ValueError as exc:
+        raise SdlcError("External evidence recorded_at must be an ISO 8601 timestamp with a timezone.") from exc
+
+    links = {}
+    for field, records, kind_name in (
+        ("crs", s.change_requests, "change request"),
+        ("tasks", s.tasks, "task"),
+        ("deployments", s.project["deployments"], "deployment"),
+    ):
+        values = entry[field]
+        if (not isinstance(values, list) or any(not isinstance(value, str) or not value.strip() for value in values)
+                or len({value.casefold() for value in values}) != len(values)):
+            raise SdlcError(f"External evidence {field} must be a list of unique IDs.")
+        links[field] = [s.find(records, value, kind_name)["id"] for value in values]
+
+    return {
+        "id": entry_id,
+        "kind": kind,
+        "source": source,
+        "url": url,
+        "source_revision": source_revision,
+        "run_id": run_id,
+        "source_reported_result": source_result,
+        "provenance_status": provenance_status,
+        "recorded_by": recorded_by,
+        "recorded_at": recorded_at,
+        **links,
+    }
+
+
+def load_external_evidence(s: Store) -> list[dict]:
+    path = external_evidence_registry_path(s)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read {EXTERNAL_EVIDENCE_FILENAME}: {exc}") from exc
+    if (not isinstance(data, dict) or set(data) != {"version", "entries"}
+            or type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["entries"], list)):
+        raise SdlcError(f"{EXTERNAL_EVIDENCE_FILENAME} must contain version 1 and an entries array.")
+    entries = [external_evidence_entry(s, raw) for raw in data["entries"]]
+    if len({entry["id"] for entry in entries}) != len(entries):
+        raise SdlcError("External evidence IDs must be unique.")
+    return entries
+
+
+def cmd_external_evidence(args) -> int:
+    s = open_store(args)
+    entries = load_external_evidence(s)
+    if args.action == "list":
+        print(json.dumps({"version": 1, "entries": entries}, indent=2))
+        return 0
+
+    record = external_evidence_entry(s, {
+        "id": next_id(entries, "EV"),
+        "kind": args.kind,
+        "source": args.source,
+        "url": args.url,
+        "source_revision": args.source_revision,
+        "run_id": args.run_id,
+        "source_reported_result": args.source_reported_result,
+        "provenance_status": args.provenance_status,
+        "recorded_by": args.recorded_by,
+        "recorded_at": now(),
+        "crs": args.cr,
+        "tasks": args.task,
+        "deployments": args.deployment,
+    })
+    entries.append(record)
+    try:
+        with tempfile.TemporaryDirectory(dir=s.dir) as staging:
+            pending = Path(staging) / EXTERNAL_EVIDENCE_FILENAME
+            pending.write_text(json.dumps({"version": 1, "entries": entries}, indent=2) + "\n", encoding="utf-8")
+            pending.replace(external_evidence_registry_path(s))
+    except OSError as exc:
+        raise SdlcError(f"Cannot update {EXTERNAL_EVIDENCE_FILENAME}: {exc}") from exc
+    print(f"Recorded external evidence {record['id']} in .sdlc/{EXTERNAL_EVIDENCE_FILENAME}.")
+    return 0
+
+
+_RECONCILE_MISSING = object()
+
+
+def _reconcile_same(left: object, right: object) -> bool:
+    return (
+        left is _RECONCILE_MISSING and right is _RECONCILE_MISSING
+    ) or (
+        left is not _RECONCILE_MISSING
+        and right is not _RECONCILE_MISSING
+        and left == right
+    )
+
+
+def _reconcile_merge_value(
+    base: object,
+    ours: object,
+    theirs: object,
+    path: str,
+    conflicts: list[str],
+    *,
+    atomic: bool = False,
+) -> object:
+    if _reconcile_same(ours, theirs):
+        return ours
+    if _reconcile_same(ours, base):
+        return theirs
+    if _reconcile_same(theirs, base):
+        return ours
+    if not atomic and isinstance(ours, dict) and isinstance(theirs, dict):
+        base_object = base if isinstance(base, dict) else {}
+        keys = dict.fromkeys((*base_object, *ours, *theirs))
+        merged = {}
+        for key in keys:
+            value = _reconcile_merge_value(
+                base_object.get(key, _RECONCILE_MISSING),
+                ours.get(key, _RECONCILE_MISSING),
+                theirs.get(key, _RECONCILE_MISSING),
+                f"{path}.{key}",
+                conflicts,
+            )
+            if value is not _RECONCILE_MISSING:
+                merged[key] = value
+        return merged
+    conflicts.append(f"{path} changed differently on both branches.")
+    return ours
+
+
+def _reconcile_record_map(records: object, path: str, key: str) -> dict[str, dict]:
+    if not isinstance(records, list):
+        raise SdlcError(f"{path} must be an array of records.")
+    result = {}
+    for record in records:
+        if (
+            not isinstance(record, dict)
+            or not isinstance(record.get(key), str)
+            or not record[key].strip()
+        ):
+            raise SdlcError(f"{path} contains a record without a valid {key}.")
+        record_id = record[key]
+        if record_id in result:
+            raise SdlcError(f"{path} contains duplicate {key} {record_id}.")
+        result[record_id] = record
+    return result
+
+
+def _reconcile_merge_records(
+    base: object,
+    ours: object,
+    theirs: object,
+    path: str,
+    conflicts: list[str],
+    *,
+    key: str = "id",
+    atomic: bool = False,
+) -> object:
+    if _reconcile_same(ours, theirs):
+        return ours
+    if _reconcile_same(ours, base):
+        return theirs
+    if _reconcile_same(theirs, base):
+        return ours
+    base_records = [] if base is _RECONCILE_MISSING else base
+    ours_records = [] if ours is _RECONCILE_MISSING else ours
+    theirs_records = [] if theirs is _RECONCILE_MISSING else theirs
+    base_by_id = _reconcile_record_map(base_records, path, key)
+    ours_by_id = _reconcile_record_map(ours_records, path, key)
+    theirs_by_id = _reconcile_record_map(theirs_records, path, key)
+    merged_by_id = {}
+    all_ids = dict.fromkeys((*base_by_id, *ours_by_id, *theirs_by_id))
+    for record_id in all_ids:
+        before = base_by_id.get(record_id, _RECONCILE_MISSING)
+        left = ours_by_id.get(record_id, _RECONCILE_MISSING)
+        right = theirs_by_id.get(record_id, _RECONCILE_MISSING)
+        if (
+            before is _RECONCILE_MISSING
+            and left is not _RECONCILE_MISSING
+            and right is not _RECONCILE_MISSING
+            and not _reconcile_same(left, right)
+        ):
+            conflicts.append(
+                f"{path}:{record_id} was added differently on both branches (ID collision)."
+            )
+            continue
+        merged = _reconcile_merge_value(
+            before, left, right, f"{path}:{record_id}", conflicts, atomic=atomic
+        )
+        if merged is not _RECONCILE_MISSING:
+            merged_by_id[record_id] = merged
+
+    base_order = list(base_by_id)
+    ours_order = list(ours_by_id)
+    theirs_order = list(theirs_by_id)
+
+    def base_record_order(side_order: list[str]) -> list[str]:
+        return [record_id for record_id in side_order if record_id in base_by_id]
+
+    ours_base_order = base_record_order(ours_order)
+    theirs_base_order = base_record_order(theirs_order)
+    expected_ours_order = [record_id for record_id in base_order if record_id in ours_by_id]
+    expected_theirs_order = [record_id for record_id in base_order if record_id in theirs_by_id]
+    ours_reordered = ours_base_order != expected_ours_order
+    theirs_reordered = theirs_base_order != expected_theirs_order
+    if ours_reordered and theirs_reordered and ours_base_order != theirs_base_order:
+        conflicts.append(f"{path} record order changed differently on both branches.")
+    chosen_order = (
+        ours_base_order if ours_reordered
+        else theirs_base_order if theirs_reordered
+        else base_order
+    )
+    ordered_ids = [record_id for record_id in chosen_order if record_id in merged_by_id]
+    ordered_ids.extend(
+        record_id for record_id in base_order
+        if record_id in merged_by_id and record_id not in ordered_ids
+    )
+    ordered_ids.extend(
+        record_id for record_id in (*ours_order, *theirs_order)
+        if record_id not in base_by_id and record_id in merged_by_id
+        and record_id not in ordered_ids
+    )
+    return [merged_by_id[record_id] for record_id in ordered_ids]
+
+
+def _reconcile_merge_mapping(
+    base: object,
+    ours: object,
+    theirs: object,
+    path: str,
+    conflicts: list[str],
+    *,
+    atomic: bool = False,
+) -> object:
+    if _reconcile_same(ours, theirs):
+        return ours
+    if _reconcile_same(ours, base):
+        return theirs
+    if _reconcile_same(theirs, base):
+        return ours
+    base_map = {} if base is _RECONCILE_MISSING else base
+    ours_map = {} if ours is _RECONCILE_MISSING else ours
+    theirs_map = {} if theirs is _RECONCILE_MISSING else theirs
+    if not all(isinstance(value, dict) for value in (base_map, ours_map, theirs_map)):
+        conflicts.append(f"{path} is not a supported record mapping.")
+        return ours
+    merged = {}
+    keys = dict.fromkeys((*base_map, *ours_map, *theirs_map))
+    for record_id in keys:
+        before = base_map.get(record_id, _RECONCILE_MISSING)
+        left = ours_map.get(record_id, _RECONCILE_MISSING)
+        right = theirs_map.get(record_id, _RECONCILE_MISSING)
+        if (
+            before is _RECONCILE_MISSING
+            and left is not _RECONCILE_MISSING
+            and right is not _RECONCILE_MISSING
+            and not _reconcile_same(left, right)
+        ):
+            conflicts.append(
+                f"{path}:{record_id} was added differently on both branches (ID collision)."
+            )
+            continue
+        value = _reconcile_merge_value(
+            before, left, right, f"{path}:{record_id}", conflicts, atomic=atomic
+        )
+        if value is not _RECONCILE_MISSING:
+            merged[record_id] = value
+    return merged
+
+
+def _reconcile_merge_json(
+    path: str,
+    kind: str,
+    base: object,
+    ours: object,
+    theirs: object,
+    conflicts: list[str],
+) -> object:
+    if kind == "records":
+        return _reconcile_merge_records(
+            base, ours, theirs, path, conflicts,
+            atomic=path == f"{STATE_DIR}/{CR_FILENAME}",
+        )
+    if kind == "project":
+        if _reconcile_same(ours, theirs):
+            return ours
+        if _reconcile_same(ours, base):
+            return theirs
+        if _reconcile_same(theirs, base):
+            return ours
+        base_map = base if isinstance(base, dict) else {}
+        ours_map = ours if isinstance(ours, dict) else {}
+        theirs_map = theirs if isinstance(theirs, dict) else {}
+        if not all(isinstance(value, dict) for value in (base_map, ours_map, theirs_map)):
+            conflicts.append(f"{path} is not a supported project object.")
+            return ours
+        merged = {}
+        keys = dict.fromkeys((*base_map, *ours_map, *theirs_map))
+        for field in keys:
+            before = base_map.get(field, _RECONCILE_MISSING)
+            left = ours_map.get(field, _RECONCILE_MISSING)
+            right = theirs_map.get(field, _RECONCILE_MISSING)
+            if field == "gates":
+                value = _reconcile_merge_mapping(
+                    before, left, right, f"{path}.gates", conflicts, atomic=True
+                )
+            elif field == "deployments":
+                value = _reconcile_merge_records(
+                    before, left, right, f"{path}.deployments", conflicts, atomic=True
+                )
+            else:
+                value = _reconcile_merge_value(
+                    before, left, right, f"{path}.{field}", conflicts
+                )
+            if value is not _RECONCILE_MISSING:
+                merged[field] = value
+        return merged
+
+    record_field = {
+        "verification": "commands",
+        "evidence": "entries",
+        "security": "decisions",
+    }[kind]
+    if _reconcile_same(ours, theirs):
+        return ours
+    if _reconcile_same(ours, base):
+        return theirs
+    if _reconcile_same(theirs, base):
+        return ours
+    base_map = base if isinstance(base, dict) else {}
+    ours_map = ours if isinstance(ours, dict) else {}
+    theirs_map = theirs if isinstance(theirs, dict) else {}
+    if not all(isinstance(value, dict) for value in (base_map, ours_map, theirs_map)):
+        conflicts.append(f"{path} is not a supported versioned registry.")
+        return ours
+    merged = {}
+    keys = dict.fromkeys((*base_map, *ours_map, *theirs_map))
+    for field in keys:
+        before = base_map.get(field, _RECONCILE_MISSING)
+        left = ours_map.get(field, _RECONCILE_MISSING)
+        right = theirs_map.get(field, _RECONCILE_MISSING)
+        if field == record_field:
+            value = _reconcile_merge_records(
+                before, left, right, f"{path}.{field}", conflicts,
+                key="name" if kind == "verification" else "id",
+                atomic=kind == "security",
+            )
+        else:
+            value = _reconcile_merge_value(
+                before, left, right, f"{path}.{field}", conflicts
+            )
+        if value is not _RECONCILE_MISSING:
+            merged[field] = value
+    return merged
+
+
+def _reconcile_parse_json(raw: object, path: str) -> object:
+    if raw is _RECONCILE_MISSING:
+        return _RECONCILE_MISSING
+    if not isinstance(raw, bytes):
+        raise SdlcError(f"{path} state bytes are malformed.")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"{path} contains invalid JSON: {exc}") from exc
+
+
+def _reconcile_event_scope(event: dict) -> tuple[str, str] | None:
+    name = event.get("event")
+    if isinstance(name, str) and name.startswith("gate-"):
+        return ("gate", str(event.get("gate", "")))
+    if name in ("cr-approve", "cr-reject"):
+        return ("change-request", str(event.get("id", "")))
+    if name == "deploy-approve":
+        return ("deployment", str(event.get("id", "")))
+    if name in ("security-risk-decision", "security-incomplete-ack"):
+        decision = event.get("decision")
+        if isinstance(decision, dict):
+            scope_id = decision.get("finding_id") or decision.get("run_id")
+            return ("security", str(scope_id or ""))
+    if isinstance(name, str) and name.startswith("ux-"):
+        return ("ux", "configuration")
+    return None
+
+
+def _reconcile_parse_history(raw: object, path: str) -> list[dict]:
+    if raw is _RECONCILE_MISSING:
+        return []
+    return [event for event, _ in _reconcile_history_lines(raw, path)]
+
+
+def _reconcile_history_lines(raw: bytes, path: str) -> list[tuple[dict, bytes]]:
+    if not isinstance(raw, bytes):
+        raise SdlcError(f"{path} state bytes are malformed.")
+    try:
+        lines = raw.splitlines(keepends=True)
+        events = []
+        for line in lines:
+            if not line.strip():
+                continue
+            event = json.loads(line.decode("utf-8"))
+            events.append((event, line))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"{path} contains invalid JSONL: {exc}") from exc
+    if any(not isinstance(event, dict) for event, _ in events):
+        raise SdlcError(f"{path} must contain only JSON objects.")
+    return events
+
+
+def _reconcile_merge_history(
+    base_raw: object,
+    ours_raw: object,
+    theirs_raw: object,
+    path: str,
+    conflicts: list[str],
+) -> bytes:
+    base_lines = [] if base_raw is _RECONCILE_MISSING else _reconcile_history_lines(base_raw, path)
+    ours_lines = [] if ours_raw is _RECONCILE_MISSING else _reconcile_history_lines(ours_raw, path)
+    theirs_lines = [] if theirs_raw is _RECONCILE_MISSING else _reconcile_history_lines(theirs_raw, path)
+    base = [event for event, _ in base_lines]
+    ours = [event for event, _ in ours_lines]
+    theirs = [event for event, _ in theirs_lines]
+    if ours[:len(base)] != base or theirs[:len(base)] != base:
+        conflicts.append(f"{path} is not append-only from the common history prefix.")
+        return b""
+    ours_tail, theirs_tail = ours_lines[len(base):], theirs_lines[len(base):]
+    ours_scopes = {}
+    theirs_scopes = {}
+    for lines, scopes in ((ours_tail, ours_scopes), (theirs_tail, theirs_scopes)):
+        for event, _ in lines:
+            scope = _reconcile_event_scope(event)
+            if scope is not None:
+                scopes.setdefault(scope, []).append(event)
+    for scope in ours_scopes.keys() & theirs_scopes.keys():
+        if ours_scopes[scope] != theirs_scopes[scope]:
+            conflicts.append(
+                f"{path} has different human decision events for {scope[0]} {scope[1]}."
+            )
+
+    merged_tail = []
+    left_index = right_index = 0
+    while left_index < len(ours_tail) or right_index < len(theirs_tail):
+        if left_index >= len(ours_tail):
+            event, raw_line = theirs_tail[right_index]
+            right_index += 1
+        elif right_index >= len(theirs_tail):
+            event, raw_line = ours_tail[left_index]
+            left_index += 1
+        elif str(ours_tail[left_index][0].get("at", "")) <= str(theirs_tail[right_index][0].get("at", "")):
+            event, raw_line = ours_tail[left_index]
+            left_index += 1
+        else:
+            event, raw_line = theirs_tail[right_index]
+            right_index += 1
+        merged_tail.append(raw_line if raw_line.endswith((b"\n", b"\r")) else raw_line + b"\n")
+    prefix = base_raw if isinstance(base_raw, bytes) else b""
+    if prefix and not prefix.endswith((b"\n", b"\r")):
+        prefix += b"\n"
+    return prefix + b"".join(merged_tail)
+
+
+def _reconcile_git_output(root: Path, *args: str, allow_failure: bool = False) -> bytes:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=False,
+        )
+    except OSError as exc:
+        raise SdlcError(f"Cannot run Git for state reconciliation: {exc}") from exc
+    if proc.returncode != 0 and not allow_failure:
+        detail = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise SdlcError(f"Git {args[0]} failed during state reconciliation: {detail}")
+    return proc.stdout
+
+
+def _reconcile_tree_files(root: Path, revision: str) -> dict[str, bytes]:
+    raw_paths = _reconcile_git_output(
+        root, "ls-tree", "-r", "--name-only", "-z", revision, "--", STATE_DIR
+    )
+    paths = [path.decode("utf-8") for path in raw_paths.split(b"\0") if path]
+    result = {}
+    for path in paths:
+        result[path] = _reconcile_git_output(root, "show", f"{revision}:{path}")
+    return result
+
+
+def _reconcile_git_context(s: Store) -> tuple[str, str, str]:
+    top_level = _reconcile_git_output(
+        s.root, "rev-parse", "--show-toplevel"
+    ).decode("utf-8").strip()
+    if os.path.normcase(str(Path(top_level).resolve())) != os.path.normcase(str(s.root.resolve())):
+        raise SdlcError("State reconciliation must run from the Git repository root.")
+    git_path = _reconcile_git_output(
+        s.root, "rev-parse", "--git-path", "MERGE_HEAD"
+    ).decode("utf-8").strip()
+    merge_head_path = Path(git_path)
+    if not merge_head_path.is_absolute():
+        merge_head_path = s.root / merge_head_path
+    try:
+        merge_heads = [
+            line.strip()
+            for line in merge_head_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    except FileNotFoundError as exc:
+        raise SdlcError("No Git merge is in progress; state reconcile is read-only and merge-only.") from exc
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SdlcError(f"Cannot read Git merge state: {exc}") from exc
+    if len(merge_heads) != 1 or not re.fullmatch(r"[0-9a-fA-F]{40,64}", merge_heads[0]):
+        raise SdlcError("State reconciliation supports one Git merge head at a time.")
+    ours = _reconcile_git_output(s.root, "rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    theirs = merge_heads[0]
+    base = _reconcile_git_output(s.root, "merge-base", ours, theirs).decode("ascii").strip()
+    return base, ours, theirs
+
+
+def _reconcile_semantic_value(path: str, raw: bytes) -> object:
+    if path == RECONCILE_HISTORY_PATH:
+        return _reconcile_parse_history(raw, path)
+    return _reconcile_parse_json(raw, path)
+
+
+def _reconcile_conflict_worktree_matches(
+    s: Store, path: str, stages: dict[int, bytes], current: bytes
+) -> bool:
+    if 2 not in stages or 3 not in stages:
+        return False
+    lines = current.splitlines()
+    ours_headers = [line for line in lines if line.startswith(b"<<<<<<< ")]
+    theirs_headers = [line for line in lines if line.startswith(b">>>>>>> ")]
+    base_headers = [line for line in lines if line.startswith(b"||||||| ")]
+    if not ours_headers or not theirs_headers:
+        return False
+    labels = [
+        ours_headers[0][8:],
+        base_headers[0][8:] if base_headers else b"BASE",
+        theirs_headers[-1][8:],
+    ]
+    marker_size = len(ours_headers[0]) - len(ours_headers[0].lstrip(b"<"))
+    if marker_size < 7 or any(not label or len(label) > 256 for label in labels):
+        return False
+    style = _reconcile_git_output(
+        s.root, "config", "--get", "merge.conflictStyle", allow_failure=True
+    ).decode("utf-8", errors="replace").strip() or "merge"
+    style_flags = {
+        "merge": [],
+        "diff3": ["--diff3"],
+        "zdiff3": ["--zdiff3"],
+    }
+    if style not in style_flags:
+        return False
+    style_order = [style, *(candidate for candidate in style_flags if candidate != style)]
+    try:
+        with tempfile.TemporaryDirectory(prefix="sdlc-conflict-check-") as temp:
+            root = Path(temp)
+            ours_path, base_path, theirs_path = (
+                root / "ours",
+                root / "base",
+                root / "theirs",
+            )
+            ours_path.write_bytes(stages[2])
+            base_path.write_bytes(stages.get(1, b""))
+            theirs_path.write_bytes(stages[3])
+            for candidate_style in style_order:
+                try:
+                    proc = subprocess.run(
+                        [
+                            "git", "-C", str(s.root), "merge-file", "-p",
+                            *style_flags[candidate_style],
+                            f"--marker-size={marker_size}",
+                            "-L", labels[0].decode("utf-8", errors="strict"),
+                            "-L", labels[1].decode("utf-8", errors="strict"),
+                            "-L", labels[2].decode("utf-8", errors="strict"),
+                            str(ours_path), str(base_path), str(theirs_path),
+                        ],
+                        capture_output=True,
+                        text=False,
+                    )
+                except OSError:
+                    return False
+                if proc.returncode in (0, 1) and (
+                    proc.stdout.replace(b"\r\n", b"\n")
+                    == current.replace(b"\r\n", b"\n")
+                ):
+                    return True
+    except (OSError, UnicodeDecodeError):
+        return False
+    return False
+
+
+def _reconcile_plan(s: Store) -> tuple[dict[str, bytes | None], list[str], set[str], str, str, str]:
+    base_ref, ours_ref, theirs_ref = _reconcile_git_context(s)
+    base_files = _reconcile_tree_files(s.root, base_ref)
+    ours_files = _reconcile_tree_files(s.root, ours_ref)
+    theirs_files = _reconcile_tree_files(s.root, theirs_ref)
+    conflicts = []
+    known_paths = set(RECONCILE_STATE_FILES) | {RECONCILE_HISTORY_PATH}
+    tracked_paths = set(base_files) | set(ours_files) | set(theirs_files)
+    for path in known_paths:
+        target = s.root / Path(path)
+        if target.is_symlink():
+            conflicts.append(f"{path} is a symbolic link; refusing to reconcile it.")
+        elif target.exists() and path not in tracked_paths:
+            conflicts.append(f"{path} exists in the worktree but is not tracked by Git.")
+    for path in tracked_paths:
+        if path in known_paths:
+            continue
+        if not (
+            base_files.get(path) == ours_files.get(path) == theirs_files.get(path)
+        ):
+            conflicts.append(f"{path} changed but has no supported reconciliation schema.")
+
+    outputs: dict[str, bytes | None] = {}
+    all_paths = set(base_files) | set(ours_files) | set(theirs_files)
+    for path in sorted(all_paths & known_paths):
+        base_raw = base_files.get(path, _RECONCILE_MISSING)
+        ours_raw = ours_files.get(path, _RECONCILE_MISSING)
+        theirs_raw = theirs_files.get(path, _RECONCILE_MISSING)
+        if path == RECONCILE_HISTORY_PATH:
+            outputs[path] = _reconcile_merge_history(
+                base_raw, ours_raw, theirs_raw, path, conflicts
+            )
+            continue
+        kind = RECONCILE_STATE_FILES[path]
+        merged = _reconcile_merge_json(
+            path,
+            kind,
+            _reconcile_parse_json(base_raw, path),
+            _reconcile_parse_json(ours_raw, path),
+            _reconcile_parse_json(theirs_raw, path),
+            conflicts,
+        )
+        if merged is _RECONCILE_MISSING:
+            outputs[path] = None
+        else:
+            outputs[path] = (json.dumps(merged, indent=2) + "\n").encode("utf-8")
+
+    for required in (
+        f"{STATE_DIR}/project.json",
+        f"{STATE_DIR}/requirements.json",
+        f"{STATE_DIR}/tasks.json",
+        RECONCILE_HISTORY_PATH,
+    ):
+        if outputs.get(required) is None:
+            conflicts.append(f"Required tracker state {required} cannot be deleted.")
+
+    unmerged_output = _reconcile_git_output(
+        s.root, "ls-files", "-u", "-z", "--", STATE_DIR
+    )
+    unmerged_stages: dict[str, dict[int, bytes]] = {}
+    for entry in unmerged_output.split(b"\0"):
+        if not entry:
+            continue
+        try:
+            metadata, raw_path = entry.split(b"\t", 1)
+            stage = int(metadata.split()[-1])
+            path = raw_path.decode("utf-8")
+        except (IndexError, ValueError, UnicodeDecodeError) as exc:
+            raise SdlcError("Git returned an unsupported unmerged tracker path.") from exc
+        unmerged_stages.setdefault(path, {})[stage] = _reconcile_git_output(
+            s.root, "show", f":{stage}:{path}"
+        )
+    unmerged_paths = set(unmerged_stages)
+
+    untracked_output = _reconcile_git_output(
+        s.root, "ls-files", "--others", "-z", "--", STATE_DIR
+    )
+    untracked = [path.decode("utf-8") for path in untracked_output.split(b"\0") if path]
+    if untracked:
+        conflicts.append(
+            "Untracked tracker state prevents reconciliation: " + ", ".join(sorted(untracked))
+        )
+    for path in unmerged_paths:
+        if path not in known_paths:
+            conflicts.append(f"{path} has an unresolved conflict with no supported schema.")
+            continue
+        expected_stages = {
+            1: base_files.get(path),
+            2: ours_files.get(path),
+            3: theirs_files.get(path),
+        }
+        for stage, content in unmerged_stages[path].items():
+            if expected_stages.get(stage) != content:
+                conflicts.append(
+                    f"{path} index stage {stage} differs from its Git merge source."
+                )
+        target = s.root / Path(path)
+        if target.is_symlink():
+            conflicts.append(f"{path} is a symbolic link; refusing to replace it.")
+            continue
+        try:
+            current = target.read_bytes()
+        except OSError as exc:
+            conflicts.append(f"{path} cannot be read from the worktree: {exc}")
+            continue
+        if not _reconcile_conflict_worktree_matches(
+            s, path, unmerged_stages[path], current
+        ):
+            conflicts.append(
+                f"{path} worktree conflict differs from Git's merge output; resolve it through "
+                "tracker operations first."
+            )
+
+    index_entries = _reconcile_git_output(
+        s.root, "ls-files", "--stage", "-z", "--", STATE_DIR
+    )
+    stage_zero_paths = set()
+    for entry in index_entries.split(b"\0"):
+        if not entry:
+            continue
+        try:
+            metadata, raw_path = entry.split(b"\t", 1)
+            stage = metadata.split()[-1]
+            if stage == b"0":
+                stage_zero_paths.add(raw_path.decode("utf-8"))
+        except (IndexError, UnicodeDecodeError) as exc:
+            raise SdlcError("Git returned an unsupported tracker index entry.") from exc
+    for path in sorted((set(outputs) & stage_zero_paths) - unmerged_paths):
+        target = s.root / Path(path)
+        if target.is_symlink():
+            conflicts.append(f"{path} is a symbolic link; refusing to reconcile it.")
+            continue
+        try:
+            worktree = target.read_bytes()
+            index = _reconcile_git_output(s.root, "show", f":{path}")
+            if _reconcile_semantic_value(path, worktree) != _reconcile_semantic_value(path, index):
+                conflicts.append(f"{path} has unstaged worktree edits; refusing to overwrite them.")
+                continue
+            planned = outputs[path]
+            if planned is None or _reconcile_semantic_value(path, index) != _reconcile_semantic_value(path, planned):
+                conflicts.append(
+                    f"{path} differs from the conflict-free merge plan; refusing to overwrite staged state."
+                )
+        except (OSError, SdlcError, UnicodeDecodeError, ValueError) as exc:
+            conflicts.append(f"{path} index/worktree state is invalid: {exc}")
+    return outputs, conflicts, unmerged_paths, base_ref, ours_ref, theirs_ref
+
+
+def _validate_reconcile_candidate(
+    s: Store, outputs: dict[str, bytes | None]
+) -> tuple[list[str], list[str]]:
+    try:
+        with tempfile.TemporaryDirectory(prefix="sdlc-reconcile-") as staging:
+            candidate_dir = Path(staging) / STATE_DIR
+            shutil.copytree(s.dir, candidate_dir)
+            for path, content in outputs.items():
+                target = candidate_dir / Path(path).name
+                if content is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    target.write_bytes(content)
+            candidate = Store(s.root)
+            candidate.dir = candidate_dir
+            candidate.load_all()
+            errors, warnings = find_issues(candidate)
+            try:
+                load_verification_commands(candidate)
+            except SdlcError as exc:
+                errors.append(str(exc))
+            try:
+                load_external_evidence(candidate)
+            except SdlcError as exc:
+                errors.append(str(exc))
+            return errors, warnings
+    except (OSError, SdlcError, ValueError, KeyError, TypeError) as exc:
+        return [f"Cannot validate reconciled tracker state: {exc}"], []
+
+
+def _apply_reconcile_outputs(
+    s: Store, outputs: dict[str, bytes | None], paths: set[str]
+) -> list[str]:
+    changed = []
+    for path in sorted(paths):
+        if path not in outputs:
+            continue
+        target = s.root / Path(path)
+        current = target.read_bytes() if target.exists() else None
+        if current != outputs[path]:
+            changed.append(path)
+    if not changed:
+        return []
+    if s.dir.is_symlink():
+        raise SdlcError("The .sdlc directory is a symbolic link; refusing to write reconciled state.")
+    replaced = []
+    backups = {}
+    try:
+        with tempfile.TemporaryDirectory(prefix=".state-reconcile-", dir=s.dir) as staging:
+            staging_dir = Path(staging)
+            for index, path in enumerate(changed):
+                target = s.root / Path(path)
+                if target.is_symlink():
+                    raise SdlcError(f"{path} is a symbolic link; refusing to replace it.")
+                backups[path] = target.read_bytes() if target.exists() else None
+                content = outputs[path]
+                if content is None:
+                    if target.exists():
+                        target.unlink()
+                else:
+                    pending = staging_dir / f"pending-{index}.json"
+                    pending.write_bytes(content)
+                    os.replace(pending, target)
+                replaced.append(path)
+    except (OSError, SdlcError) as exc:
+        rollback_errors = []
+        for index, path in enumerate(reversed(replaced)):
+            target = s.root / Path(path)
+            original = backups[path]
+            try:
+                if original is None:
+                    if target.exists():
+                        target.unlink()
+                else:
+                    with tempfile.TemporaryDirectory(
+                        prefix=".state-reconcile-rollback-", dir=s.dir
+                    ) as restore_dir:
+                        restore_path = Path(restore_dir) / f"restore-{index}.json"
+                        restore_path.write_bytes(original)
+                        os.replace(restore_path, target)
+            except OSError as rollback_exc:
+                rollback_errors.append(f"{path}: {rollback_exc}")
+        if rollback_errors:
+            raise SdlcError(
+                f"Reconciliation write failed ({exc}); rollback also failed for "
+                + "; ".join(rollback_errors)
+            ) from exc
+        raise SdlcError(f"Reconciliation write failed; prior files were restored: {exc}") from exc
+    return changed
+
+
+def cmd_state_reconcile(args) -> int:
+    root = Path(args.root).resolve() if args.root else find_root(Path.cwd().resolve())
+    s = Store(root)
+    if not (s.dir / "project.json").is_file():
+        raise SdlcError("No SDLC project found. Run `sdlc init` before reconciliation.")
+    outputs, conflicts, unmerged_paths, base_ref, ours_ref, theirs_ref = _reconcile_plan(s)
+    print(f"Merge base: {base_ref}")
+    print(f"Current branch: {ours_ref}")
+    print(f"Merging branch: {theirs_ref}")
+    for path, content in sorted(outputs.items()):
+        if content is None:
+            print(f"Plan: delete {path}")
+        else:
+            print(f"Plan: reconcile {path} ({len(content)} bytes)")
+    for conflict in conflicts:
+        print(f"CONFLICT: {conflict}")
+    if conflicts:
+        print("No tracker files were changed.")
+        return 1
+
+    errors, warnings = _validate_reconcile_candidate(s, outputs)
+    for error in errors:
+        print(f"ERROR: {error}")
+    for warning in warnings:
+        print(f"WARNING: {warning}")
+    if errors:
+        print("No tracker files were changed.")
+        return 1
+    if not args.apply:
+        print("Preview only; no tracker files or Git index entries were changed.")
+        return 0
+
+    changed = _apply_reconcile_outputs(s, outputs, unmerged_paths)
+    if not changed:
+        print("No unresolved tracker files required changes.")
+        return 0
+    print("Reconciled " + ", ".join(changed) + ".")
+    print("Stage the reviewed results with git add; this command does not stage or commit.")
+    return 0
+
+
 def cmd_validate(args) -> int:
     s = open_store(args)
     errors, warnings = find_issues(s)
     try:
         load_verification_commands(s)
+    except SdlcError as exc:
+        errors.append(str(exc))
+    try:
+        load_external_evidence(s)
     except SdlcError as exc:
         errors.append(str(exc))
     for e in errors:
@@ -4544,6 +5854,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_cr_list)
     p = cr.add_parser("impact")
     p.add_argument("id")
+    p.add_argument("--path", action="append", default=[], metavar="REPO_PATH",
+                   help="Include a repository-relative source or test file (repeatable)")
     p.add_argument("--gate-impact", action="append", nargs=2, metavar=("GATE", "IMPACT"), default=[],
                    help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable)")
     p.add_argument("--rationale", help="Document the artifact and risk assessment for this approved change")
@@ -4664,6 +5976,17 @@ def build_parser() -> argparse.ArgumentParser:
         dest="action", required=True
     )
     p = issues.add_parser(
+        "import", help="Preview or import an explicitly selected GitHub issue"
+    )
+    p.add_argument("--repo", required=True, help="OWNER/REPO")
+    p.add_argument("--number", required=True, type=int, help="GitHub issue number")
+    p.add_argument("--apply", action="store_true", help="Create a local task after confirming its mapping")
+    p.add_argument("--type", choices=TASK_TYPES, help="Owner-selected local task type")
+    p.add_argument("--req", action="append", help="Owner-selected requirement link (repeatable)")
+    p.add_argument("--ui", action=argparse.BooleanOptionalAction, help="Classify as UI or non-UI work")
+    p.set_defaults(func=cmd_issues_import)
+
+    p = issues.add_parser(
         "sync", help="Reconcile GitHub issues, labels and milestones from the tracker"
     )
     p.add_argument("--repo", help="OWNER/REPO (default: the current git remote)")
@@ -4672,6 +5995,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--dry-run", action="store_true", help="Show what would change without touching GitHub")
     p.set_defaults(func=cmd_issues_sync)
+
+    state = sub.add_parser("state", help="Manage local tracker state").add_subparsers(
+        dest="action", required=True
+    )
+    p = state.add_parser(
+        "reconcile", help="Preview or apply a conflict-safe tracker merge"
+    )
+    p.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write the validated conflict-free result to the worktree without staging it",
+    )
+    p.set_defaults(func=cmd_state_reconcile)
 
     p = sub.add_parser("trace", help="Requirement -> task -> test traceability matrix")
     p.add_argument("--out", help="Write markdown to this path (relative to project root)")
@@ -4698,6 +6034,26 @@ def build_parser() -> argparse.ArgumentParser:
     p = verify.add_parser("run", help="Review, authorize, and run a configured command interactively")
     p.add_argument("name")
     p.set_defaults(func=cmd_verification_run)
+
+    evidence = sub.add_parser("evidence", help="Manage external CI/CD evidence references").add_subparsers(
+        dest="action", required=True
+    )
+    p = evidence.add_parser("add", help="Record an external evidence reference without fetching it")
+    p.add_argument("--kind", required=True, help="Evidence kind, e.g. build, test or deployment")
+    p.add_argument("--source", required=True, help="Provider or source label")
+    p.add_argument("--url", required=True, help="HTTPS link without embedded credentials")
+    p.add_argument("--source-revision", required=True, help="Exact source revision associated with the evidence")
+    p.add_argument("--provenance-status", choices=("observed", "unverified"), required=True)
+    p.add_argument("--recorded-by", required=True, help="Person recording or observing the source evidence")
+    p.add_argument("--run-id", help="Optional provider run identifier")
+    p.add_argument("--source-result", dest="source_reported_result", help="Optional source-reported result")
+    p.add_argument("--cr", action="append", default=[], help="Related change request ID (repeatable)")
+    p.add_argument("--task", action="append", default=[], help="Related task ID (repeatable)")
+    p.add_argument("--deployment", action="append", default=[], help="Related deployment ID (repeatable)")
+    p.set_defaults(func=cmd_external_evidence)
+    evidence.add_parser("list", help="List recorded external evidence references").set_defaults(
+        func=cmd_external_evidence
+    )
 
     p = sub.add_parser("validate", help="Check state consistency; exit 1 on errors")
     p.set_defaults(func=cmd_validate)

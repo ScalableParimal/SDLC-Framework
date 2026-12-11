@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-014 approved; revised G1 and affected G2/G3 review pending; tracker is the source of truth |
-| Version | 1.0 |
-| Date | 2026-12-10 |
-| Source baseline | BL-006; CR-014 approved for requirements and design re-baselining |
+| Status | CR-016 revision submitted for G1 review; consult the tracker for gate decisions |
+| Version | 1.2 |
+| Date | 2026-12-11 |
+| Source baseline | BL-008; CR-016 clarifies REQ-055 |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -39,7 +39,13 @@ product files.
 CR-014 extends brownfield adoption with impact-based change and fix workflows, incremental
 requirement baselines, mapped existing-test evidence, and named, structured verification
 commands. The approved scope preserves unchanged approvals, reopens affected gates in order,
-and retains human G4 and deployment decisions. Phase 3 integrations remain out of scope.
+and retains human G4 and deployment decisions.
+
+CR-015 proposes read-only code impact and regression-scope analysis, links to evidence from
+existing delivery pipelines, preview-first imports of selected GitHub backlog issues, and safe
+reconciliation of parallel tracker work. It retains existing product layouts and pipelines,
+preserves human approvals, and treats unresolved integration and reconciliation choices as G2
+design questions.
 
 ## 2. Business need and objectives
 
@@ -74,6 +80,9 @@ Success means:
   evidence and reviewed through G1.
 - Brownfield teams can route scoped changes proportionately, incrementally baseline changed
   requirements, and use existing tests and owner-authorized verification commands as evidence.
+- Brownfield teams can identify candidate code and regression impact, connect existing delivery
+  evidence and selected backlog issues, and reconcile concurrent tracker work without losing
+  records or approval history.
 
 ## 3. Scope
 
@@ -105,7 +114,11 @@ Success means:
   workflow installation.
 - Implement CR-014 after its revised G1 and affected G2/G3 approvals: provide impact-based
   change/fix sizing, incremental requirement baselines, existing-test mapping, and named
-  verification command configuration. Phase 3 integrations are excluded.
+  verification command configuration.
+- Implement CR-015 after its revised G1 and affected G2/G3 approvals: provide read-only code
+  impact analysis, links to existing CI/CD evidence, preview-first selected GitHub issue imports,
+  and safe parallel tracker reconciliation. Do not modify adopter product files, pipelines, or
+  external issues during analysis or import.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
@@ -113,11 +126,13 @@ Traceability for CR-009: REQ-038.
 Traceability for CR-010/CR-011: REQ-039 to REQ-043 (proposed pending G1).
 Traceability for CR-013: REQ-046 to REQ-048 (baselined in BL-006).
 Traceability for CR-014: REQ-049 to REQ-052 (approved CR; pending G1 baseline).
+Traceability for CR-015: REQ-053 to REQ-055 (original requirements captured in BL-008).
+Traceability for CR-016: REQ-055 (preserve repeated audit event occurrences).
 The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
 REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, REQ-042, REQ-046, REQ-047, and
-REQ-048, REQ-049, REQ-050, REQ-051, and REQ-052. Should-priority
+REQ-048, REQ-049, REQ-050, REQ-051, REQ-052, REQ-053, REQ-054, and REQ-055. Should-priority
 requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
 See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
@@ -192,6 +207,8 @@ Actions. No additional runtime dependency is proposed.
     merge-safe installation, with no modification to product source files.
 13. Impact-based brownfield change/fix workflows, incremental requirements, existing-test
     evidence, and owner-configured verification commands.
+14. Read-only code impact and regression-scope analysis, existing CI/CD evidence links,
+    preview-first GitHub backlog imports, and safe parallel tracker reconciliation.
 
 ## 6. Delivery plan
 
@@ -226,6 +243,9 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 | Discovery guesses at undocumented product conventions | Generated guidance could contradict the codebase | Require source paths for findings, mark unobserved facts as open questions, and have the owner review the adoption artifacts at G1 |
 | Installer integration changes existing instruction content | Product guidance could be lost or altered | Replace only marker-delimited framework content; test idempotency, outside-marker preservation, and dry-run behavior |
 | Configured verification commands have side effects or vary by platform | Tests may alter data or produce inconsistent evidence | Use named validated entries, disclose execution context, require owner authorization before first execution, and define platform/time-limit safeguards in design |
+| Code impact matches are mistaken for confirmed blast radius | Affected code or regression coverage could be missed | Report candidates with evidence and uncertainty; require owner confirmation and preserve unresolved impacts as open |
+| Existing pipeline or issue integration changes adopter systems unexpectedly | Delivery may be disrupted or external backlog records modified | Link evidence and preview selected issue mappings before import; do not modify pipeline configuration or external issues |
+| Parallel tracker reconciliation overwrites records or approvals | Traceability and human decisions could be lost | Detect conflicts before acceptance, preserve audit history and approval records, and require human resolution for ambiguity |
 
 ## 8. Assumptions and dependencies
 
@@ -244,9 +264,15 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
   was recorded at release time.
 - CR-013 REQ-046 to REQ-048 are baselined in BL-006. Phase 1 does not include Azure DevOps
   integration or multi-developer tracker state.
-- CR-014 is approved for requirements and design re-baselining. Its REQ-049 to REQ-052 remain
-  `change-pending` until G1 approval; impact thresholds, gate-to-artifact mapping, and command
-  execution details remain for G2 design.
+- CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007; its affected G2/G3 reviews
+  are approved and its release was published as v1.8.0.
+- CR-015 requirements REQ-053 to REQ-055 were baselined in BL-008; Q-017 (evidence formats)
+  and Q-018 (parallel tracker reconciliation) were answered by
+  [ADR-012](../adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md).
+- CR-016 follows up on candidate review findings. The REQ-055 clarification retains every
+  appended audit event occurrence even when records have identical content. The follow-up
+  affects G1 (requirements evidence), G2 (reconciliation design), and G3 (fix and regression plan);
+  re-request them in that order.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -257,5 +283,7 @@ tracker task evidence; this proposal does not authorize a release or deployment.
 is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
 revised G3 plan are approved. Current CR-009 gate decisions and task progress are recorded in the
 tracker. CR-013 requirements are baselined in BL-006 and its release was published as v1.7.0.
-CR-014 is approved, while its revised G1 and affected G2/G3 reviews remain pending; this proposal
-does not authorize a release or deployment.
+CR-014 requirements are baselined in BL-007; its affected G2/G3 reviews are approved and its
+release was published as v1.8.0. The tracker recorded G1, G2, and G3 approvals for CR-015
+before this revision. Those decisions do not cover CR-016. This proposal does not authorize
+a release or deployment.
