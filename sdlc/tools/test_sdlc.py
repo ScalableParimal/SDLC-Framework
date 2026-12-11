@@ -3204,12 +3204,20 @@ class StateReconcileWorktreeTest(TrackerCase):
             self.git_commit_all(incoming)
 
             merged = subprocess.run(
-                ["git", "merge", "incoming"],
+                [
+                    "git",
+                    "-c",
+                    "user.name=SDLC Test",
+                    "-c",
+                    "user.email=sdlc-test@example.invalid",
+                    "merge",
+                    "incoming",
+                ],
                 cwd=local,
                 capture_output=True,
                 text=True,
             )
-            self.assertNotEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+            self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)
             history = local / ".sdlc" / "history.jsonl"
             self.assertIn(
                 ".sdlc/history.jsonl",
@@ -3555,12 +3563,28 @@ class Cr015WalkthroughTest(TrackerCase):
                 self.git_commit_all(local)
                 self.git_commit_all(incoming)
                 merged = subprocess.run(
-                    ["git", "merge", "incoming"],
+                    [
+                        "git",
+                        "-c",
+                        "user.name=SDLC Test",
+                        "-c",
+                        "user.email=sdlc-test@example.invalid",
+                        "merge",
+                        "incoming",
+                    ],
                     cwd=local,
                     capture_output=True,
                     text=True,
                 )
-                self.assertNotEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+                self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)
+                unmerged_paths = subprocess.run(
+                    ["git", "diff", "--name-only", "--diff-filter=U"],
+                    cwd=local,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.splitlines()
+                self.assertTrue(unmerged_paths, merged.stdout + merged.stderr)
 
                 def tracker_snapshot():
                     state = local / ".sdlc"

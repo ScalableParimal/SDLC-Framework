@@ -12,13 +12,16 @@ Deployment baseline: unlinked; no deployment record exists.
 |---|---:|---:|---:|---:|---|
 | CR-015 tracker suite (pre-CR-016) | 127 | 127 | 0 | 0 | `python sdlc/tools/test_sdlc.py` |
 | Full tracker suite (post-CR-016) | 128 | 128 | 0 | 0 | `python -X utf8 sdlc/tools/test_sdlc.py` |
+| CI command local reproduction (Windows, Python 3.12, Git identity unset) | 235 | 235 | 0 | 0 | `py -3.12 -m unittest discover -s sdlc/tools -v` |
+| BUG-009 focused merge-conflict regressions (Windows, Python 3.12, Git identity unset) | 2 | 2 | 0 | 0 | `py -3.12 -m unittest -v test_sdlc.Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough test_sdlc.StateReconcileWorktreeTest.test_req_055_real_worktrees_merge_independent_records_and_preserve_audit` |
 | CR-016 reconciliation suites | 8 | 8 | 0 | 0 | `python -X utf8 sdlc/tools/test_sdlc.py StateReconcileUnitTest StateReconcileWorktreeTest` |
 | Documentation suite | 14 | 14 | 0 | 0 | `python -X utf8 sdlc/tools/test_docs.py` |
 | CR-015 T2 walkthrough (pre-CR-016) | 1 | 1 | 0 | 0 | Adopted Stockroom project and two temporary worktrees; details in [CR-015 test report](test-report-CR-015.md) |
 | CR-016 adopted-product/two-worktree walkthrough | 1 | 1 | 0 | 0 | `python -X utf8 sdlc/tools/test_sdlc.py Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` |
+| Hosted governance attempts 2–3 (source-reported) | 2 | 0 | 2 | 0 | [Run 48810664266](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48810664266) on `37870805a2aec02a8e1d0d9169d535bf06114038`; Tracker self-test failed and validation was skipped; EV-001 records attempt 3 |
 | Tracker validation | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py validate`: exit 0; legacy D-001/D-002 warnings |
 | Traceability | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`: generated |
-| Project sync | — | — | 0 | — | `issues sync --dry-run`: zero pending changes; 215 unchanged |
+| Project sync | — | — | 0 | — | `issues sync --dry-run`: zero pending changes; 216 unchanged after BUG-009/#216 reconciliation |
 | Diff whitespace | — | — | 0 | — | `git diff --check`: clean |
 
 ## Requirement coverage
@@ -27,7 +30,7 @@ Deployment baseline: unlinked; no deployment record exists.
 |---|---|---|
 | REQ-053 | Read-only impact evidence/path tests and adopted-product walkthrough | Pass; candidates are not owner-confirmed impact |
 | REQ-054 | Metadata-only evidence and fake-GitHub issue import tests; adopted-product walkthrough | Pass; no live source issue was accessed |
-| REQ-055 | CR-016 repeated-event unit and real two-worktree tests | Pass for repeated occurrences, common-prefix-once behavior, and existing conflict guards; full tracker-suite rerun remains pending |
+| REQ-055 | CR-016 repeated-event unit and real two-worktree tests; full local tracker suite | Pass locally for repeated occurrences, common-prefix-once behavior, and existing conflict guards; BUG-009 test fix is verified locally, hosted rerun pending |
 
 See the [CR-015 test report](test-report-CR-015.md) for the detailed walkthrough, assertion
 iteration, verification-tier rationale, and limits.
@@ -35,13 +38,19 @@ iteration, verification-tier rationale, and limits.
 ## Failures and skips
 
 The pre-fix BUG-008 regression failed because one identical appended occurrence was omitted; the
-failure is recorded in [BUG-008](bugs/BUG-008-reconciliation-audit-multiplicity.md). The
-post-fix tracker suite, focused reconciliation suites, and adopted-project walkthrough passed.
-This evidence does not establish that the broader product is defect-free.
+failure is recorded in [BUG-008](bugs/BUG-008-reconciliation-audit-multiplicity.md). Post-fix
+local suites passed. Hosted governance attempts 2 and 3 reported a Tracker self-test failure on
+the candidate SHA, with state validation skipped. Follow-up [BUG-009](bugs/BUG-009-git-merge-tests-require-identity.md)
+identified and fixed an ambient Git identity dependency in the two merge-conflict tests. Both
+focused tests and the full 235-test CI discovery command passed locally under Windows Python 3.12
+with Git identity unset. Only structured hosted-run metadata and annotations were inspected; no
+raw logs were fetched, so the exact hosted error is not independently confirmed. A successful
+hosted run on the final reviewed commit remains outstanding.
 
 ## Exit criteria
 
 CR-016 full local verification, documentation checks, tracker validation, traceability, and
-Project sync have current evidence. Hosted governance CI has not run on a final reviewed commit.
-The candidate is not release-ready; obtain hosted CI evidence and a fresh human G4 decision before
-release. No deployment decision is requested or granted.
+Project sync have current evidence. Hosted governance CI has not passed on a commit containing
+the BUG-009 test fix. The candidate is not release-ready; run hosted governance on the final
+reviewed commit and request a fresh human G4 decision before release. No deployment decision is
+requested or granted.

@@ -2974,5 +2974,25 @@
     "updated_at": "2026-12-11T14:57:29+00:00",
     "ui": false,
     "issue": 215
+  },
+  {
+    "id": "T-131",
+    "title": "BUG-009 Git merge tests require identity",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-055"
+    ],
+    "depends_on": [],
+    "milestone": null,
+    "estimate": "",
+    "evidence": [
+      "py -3.12 -m unittest discover -s sdlc/tools -v with Git global/system config disabled: 235 tests passed; focused BUG-009 merge regressions in the same environment: 2 tests passed.",
+      "py -3.12 -m unittest discover -s sdlc/tools -v with Git global/system config disabled: 235 tests passed; the two focused BUG-009 merge regressions passed in the same environment; python -X utf8 sdlc/tools/test_docs.py: 14 tests passed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-11T16:01:16+00:00",
+    "updated_at": "2026-12-11T16:10:23+00:00",
+    "issue": 216
   }
 ]

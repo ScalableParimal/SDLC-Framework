@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "EV-001",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48810664266",
+      "source_revision": "37870805a2aec02a8e1d0d9169d535bf06114038",
+      "run_id": "48810664266",
+      "source_reported_result": "Attempt 3: Tracker self-test failed; state validation skipped",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-11T15:39:55+00:00",
+      "crs": [
+        "CR-016"
+      ],
+      "tasks": [
+        "T-130"
+      ],
+      "deployments": []
+    }
+  ]
+}
