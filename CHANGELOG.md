@@ -14,6 +14,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Add preview-first `state reconcile` for merging independent tracker records and append-only
   history, preserving every appended event occurrence including identical records, with conflict
   detection and validation before apply (CR-015/016, REQ-055).
+- Make worktree merge-conflict tests independent of ambient Git identity and verify that the
+  intended conflict state exists (BUG-009, REQ-055).
 
 ## 1.8.0 - Published (2026-12-10)
 

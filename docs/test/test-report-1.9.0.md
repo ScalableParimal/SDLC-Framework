@@ -6,6 +6,10 @@ not G4 approval or deployment authorization.
 Requirement baseline: BL-009 includes CR-016; BL-008 remains the prior CR-015 baseline.
 Deployment baseline: unlinked; no deployment record exists.
 
+Reviewed source revision: `5c2cad2c932240fa459bb6349d50657eef127d00`. Hosted run 48976535202
+passed on this exact revision. Subsequent release-readiness edits are documentation, traceability,
+and observed-evidence records only; that working-tree overlay is not covered by this hosted run.
+
 ## Summary
 
 | Suite | Total | Passed | Failed | Skipped | Command / result |
@@ -20,6 +24,7 @@ Deployment baseline: unlinked; no deployment record exists.
 | CR-016 adopted-product/two-worktree walkthrough | 1 | 1 | 0 | 0 | `python -X utf8 sdlc/tools/test_sdlc.py Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` |
 | Hosted governance attempts 2–3 (source-reported) | 2 | 0 | 2 | 0 | [Run 48810664266](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48810664266) on `37870805a2aec02a8e1d0d9169d535bf06114038`; Tracker self-test failed and validation was skipped; EV-001 records attempt 3 |
 | Hosted governance on BUG-009 fix commit | 1 | 1 | 0 | 0 | [Run 48822858758](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48822858758) on `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; Tracker self-test, validation, and traceability passed; EV-002 |
+| Hosted governance on reviewed source revision | 1 | 1 | 0 | 0 | [Run 48976535202](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48976535202) on `5c2cad2c932240fa459bb6349d50657eef127d00`; `gh run watch 48976535202 --exit-status` exited 0 and `gh run view` confirmed success and matching SHA; EV-003 |
 | Tracker validation | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py validate`: exit 0; legacy D-001/D-002 warnings |
 | Traceability | — | — | 0 | — | `python -X utf8 sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`: generated |
 | Project sync | — | — | 0 | — | `issues sync --dry-run`: zero pending changes; 216 unchanged after BUG-009/#216 reconciliation |
@@ -52,6 +57,6 @@ confirmed. Hosted governance run 48822858758 passed on fix commit
 ## Exit criteria
 
 CR-016 full local verification, documentation checks, tracker validation, traceability, Project
-sync, and hosted governance on fix commit `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a` have current
-evidence. The candidate is not G4-approved or released; owner review and a fresh human G4
+sync, and hosted governance on reviewed source revision `5c2cad2c932240fa459bb6349d50657eef127d00`
+have current evidence. The candidate is not G4-approved or released; owner review and a fresh human G4
 decision remain outstanding. No deployment decision is requested or granted.

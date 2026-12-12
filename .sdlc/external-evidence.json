@@ -38,6 +38,27 @@
         "T-131"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-003",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/48976535202",
+      "source_revision": "5c2cad2c932240fa459bb6349d50657eef127d00",
+      "run_id": "48976535202",
+      "source_reported_result": "Hosted governance completed successfully on current candidate HEAD",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-12T12:54:01+00:00",
+      "crs": [
+        "CR-015",
+        "CR-016"
+      ],
+      "tasks": [
+        "T-130",
+        "T-131"
+      ],
+      "deployments": []
     }
   ]
 }

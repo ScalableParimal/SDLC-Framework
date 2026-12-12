@@ -1,7 +1,7 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "implementation",
+  "phase": "release",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
@@ -73,18 +73,24 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.8.0 release readiness: Go",
+      "summary": "v1.9.0 release readiness: Go; owner accepted artifacts; hosted governance passed on source revision 5c2cad2; fresh human approval required",
       "artifacts": [
-        "docs/review/review-CR-014.md",
-        "docs/test/test-report-CR-014.md"
+        "docs/review/review-1.9.0.md",
+        "docs/test/test-report-1.9.0.md",
+        "docs/release/release-notes-1.9.0.md",
+        "docs/release/deployment-plan-1.9.0.md",
+        "CHANGELOG.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-CR-014.md": "22bb277d02977e8cb488ea6f819b6a426e38480aed5490970440eeab03ef62b0",
-        "docs/test/test-report-CR-014.md": "345321f475b772c84847897cfadf736eb955a41f352edbe3ea45255e3d59972b"
+        "docs/review/review-1.9.0.md": "391670e9e6d6173f0bae333e78bfa357d2a6c0f2ebb6637b07eaaa49129768ea",
+        "docs/test/test-report-1.9.0.md": "1a19c2cb6e577cd9157107671954b8da0a622ff43d30bf53c7d3dbc13a72b114",
+        "docs/release/release-notes-1.9.0.md": "4136a3786e7346837940b975384ab26fe5fa834ed60c52d78e81ea00abb2fd70",
+        "docs/release/deployment-plan-1.9.0.md": "c83fba52f37a4f7c919f3bc222db3fc6142b6eeae88ee6474688a7d2669df298",
+        "CHANGELOG.md": "808c43eb0c1de40294fcf2f5b2f31fda1e9e6a120a1ad9594cbfeadaa6131a31"
       },
-      "requested_at": "2026-12-10T12:14:48+00:00",
+      "requested_at": "2026-12-12T12:59:05+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-10T12:18:05+00:00",
+      "decided_at": "2026-12-12T13:03:41+00:00",
       "note": ""
     }
   },
@@ -190,6 +196,17 @@
       "approved_at": "2026-12-10T12:21:21+00:00",
       "evidence": "Published 2026-12-10T12:28:09Z: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.8.0; tag v1.8.0 resolves to d60eca1669c83e56d7c31b52466acd1034f93346; GitHub isDraft=false; governance CI run 48545499525 succeeded on the same SHA; GitHub Release only, no runtime deployment.",
       "finished_at": "2026-12-10T12:28:35+00:00"
+    },
+    {
+      "id": "D-009",
+      "env": "github-release",
+      "version": "1.9.0",
+      "plan": "docs/release/deployment-plan-1.9.0.md",
+      "baseline_id": "BL-009",
+      "status": "approved",
+      "requested_at": "2026-12-12T13:05:28+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-12T13:06:54+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"

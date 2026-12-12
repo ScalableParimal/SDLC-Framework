@@ -41,7 +41,8 @@ exists, so no deployment baseline is linked.
 - `validate` exits 0 with the existing D-001/D-002 legacy baseline-link warnings; traceability was
   regenerated and `git diff --check` was clean.
 - The GitHub Project sync dry run is clean. Hosted governance passed on candidate commit
-  `b42b03f7d4d1a1d11a7bfedc229185351b8ac74a`; a fresh G4 decision remains outstanding.
+  `5c2cad2c932240fa459bb6349d50657eef127d00` (run 48976535202, EV-003); a fresh G4 decision
+  remains outstanding. Later readiness documentation/evidence edits are not hosted-tested.
 - GitHub Actions attempts 2 and 3 on candidate commit
   `37870805a2aec02a8e1d0d9169d535bf06114038` reported a Tracker self-test failure. BUG-009
   identified and fixed the local Git-identity dependency; all 235 CI discovery tests pass locally
