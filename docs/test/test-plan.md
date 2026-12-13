@@ -257,4 +257,6 @@ or scripts; use temporary product roots with local HTML, JSON and image fixtures
 | Tracker validation and traceability | REQ-039, REQ-041, REQ-042, REQ-044, REQ-045, REQ-056 | T-140 | Validate approved requirement/task links, regenerate the traceability report, and review warnings and G3 evidence. | `python sdlc/tools/sdlc.py validate` and `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`; Windows |
 
 No product-specific verification command or external design-tool dependency is added. Hosted
-governance CI on the final reviewed commit remains a later G4 prerequisite.
+governance CI passed on candidate commit `d446bba9d2a7676c692992125ed30970a055276f`
+([run 49123889187](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49123889187));
+any subsequent source change requires a new run on the final reviewed commit before G4.

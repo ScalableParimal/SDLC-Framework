@@ -1,51 +1,61 @@
 # Deployment plan - v1.10.0 to github-release
 
-Status: Proposed; no deployment requested or approved.
-Deployment ID: Not assigned | Window: No service downtime | Owner: ScalableParimal
+Status: Succeeded; GitHub Release published.
+Deployment ID: D-010 | Window: No service downtime | Owner: ScalableParimal
 
 Requirements: REQ-039, REQ-041, REQ-042, REQ-044, REQ-045, REQ-056.
-Expected baseline: BL-010; verify the actual baseline in the deployment record.
+Requirement baseline: BL-010, verified in deployment record D-010.
 
 ## Prerequisites
 
-- Target an unpublished GitHub Release draft in `ScalableParimal/SDLC-Framework`.
+- Target was an unpublished GitHub Release draft in `ScalableParimal/SDLC-Framework`.
   No runtime service, migration, or feature-flag change is involved.
-- Review the complete release candidate diff, including any changes carried forward from
-  the v1.9.0 candidate, and reconcile the release notes with that scope before tagging.
-- The existing G4 approval predates CR-017. Require a fresh G4 decision based on a versioned
-  test report, review report, and successful hosted governance CI on the exact release commit.
-- Verify GitHub release and tag permissions through the owner's authenticated GitHub session.
-  Do not share credentials.
+- The v1.9.0 candidate is already published. The incremental v1.10.0 candidate covers CR-017;
+  the README, changelog, test report, and release notes were reviewed against that scope.
+- Fresh G4 approval is recorded in the tracker. The approved test and review artifacts are
+  [test-report-1.10.0.md](../test/test-report-1.10.0.md) and
+  [review-1.10.0.md](../review/review-1.10.0.md).
+- Candidate source commit `d446bba9d2a7676c692992125ed30970a055276f` was pushed to
+  `release/R1.0-candidate`; hosted governance
+  [run 49123889187](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49123889187)
+  passed on the exact commit.
+- The owner confirmed an authenticated `gh` session and required permissions are available.
+  Do not request or share credentials.
+- Deployment D-010 was approved and recorded as succeeded with BL-010. The published release
+  and tag were verified; EV-005 records the observed publication result.
 
 ## Steps
 
-These steps are proposed, not executed.
+All deployment steps completed. The release is published; no runtime service was changed.
 
 | # | Step | Expected result | Who |
 |---|---|---|---|
-| 1 | Review the candidate and notes; with separate authorization, commit and push the candidate and run `.github/workflows/sdlc-governance.yml`. | `gh run view <run-id> --repo ScalableParimal/SDLC-Framework --json headSha,conclusion,url` shows success for the exact candidate commit. Stop on failure or SHA mismatch. | Owner |
-| 2 | Run `/sdlc-test` and `/sdlc-review`. Record local and hosted results; preview `python sdlc/tools/sdlc.py issues sync --dry-run` and document any outstanding changes before requesting G4. Run a live sync only after explicit confirmation. | The owner makes a fresh G4 decision against the reviewed evidence. | Assistant / Owner |
-| 3 | After fresh G4 approval, enter release phase, preview sync before the request, and run `python sdlc/tools/sdlc.py deploy request --env github-release --version 1.10.0 --plan docs/release/deployment-plan-1.10.0.md`. Verify the assigned record's baseline with `deploy list`; preview sync again after the tracker change. | Deployment request references BL-010. The owner runs `python sdlc/tools/sdlc.py deploy approve <deployment-id> --by "<name>"`. | Assistant / Owner |
-| 4 | Confirm `python sdlc/tools/sdlc.py deploy check <deployment-id>` exits 0. Verify that `git tag --list v1.10.0` and `git ls-remote --tags origin refs/tags/v1.10.0` both succeed without finding the tag. With owner authorization, tag the verified commit with `git tag -a v1.10.0 -m "Release v1.10.0" <verified-commit>` and run `git push origin v1.10.0`. | The remote tag resolves to the exact reviewed and CI-verified commit. Stop if a tag already exists or a check fails. | Owner |
-| 5 | Run `gh release create v1.10.0 --repo ScalableParimal/SDLC-Framework --target <verified-commit> --title "v1.10.0" --notes-file docs/release/release-notes-1.10.0.md --draft --verify-tag`. | `gh release view v1.10.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,url` shows the correct tag and `isDraft: true`. Stop at the draft; publication requires separate explicit authorization. | Owner |
+| 1 | Review the candidate and notes; commit and push `d446bba9d2a7676c692992125ed30970a055276f`; run `.github/workflows/sdlc-governance.yml`. | Hosted run 49123889187 completed successfully with the exact `headSha`. | Completed |
+| 2 | Run `/sdlc-test` and `/sdlc-review`; record local and hosted results. Preview and, after owner confirmation, apply `issues sync`. | T2 evidence is complete; fresh G4 approval is recorded. Syncs after EV-004 and the G4 request each completed with zero changes and 229 unchanged. | Completed |
+| 3 | Preview sync; request D-010 with `python sdlc/tools/sdlc.py deploy request --env github-release --version 1.10.0 --plan docs/release/deployment-plan-1.10.0.md`; verify its baseline; obtain owner deployment approval. | D-010 approved for `github-release` v1.10.0 with BL-010. | Completed |
+| 4 | Run `deploy check D-010`; create and push annotated tag `v1.10.0` on the verified commit. | Remote annotated tag peels to `d446bba9d2a7676c692992125ed30970a055276f`. | Completed |
+| 5 | Create the release with `gh release create ... --draft --verify-tag`; after separate owner authorization, publish using `gh release edit v1.10.0 --draft=false --verify-tag`. | GitHub reports `tagName: v1.10.0`, `isDraft: false`, and target commit `d446bba9d2a7676c692992125ed30970a055276f`. Published release: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.10.0. | Completed |
 
 ## Smoke tests and health checks
 
 - Record the tracker and documentation suite results, including the offline reference
   walkthrough, alongside `validate` and `git diff --check` results.
 - Match the approved deployment baseline, hosted CI `headSha`, tagged commit, and draft notes.
-  Confirm the release is still unpublished. There is no runtime health endpoint.
+  Verify the published release state and notes against the tagged commit. There is no runtime
+  health endpoint.
 
 ## Monitoring
 
-Monitor governance CI through completion and verify the draft's tag and state after creation.
+Governance CI passed before deployment. The published tag and release target were verified;
+there is no runtime service to monitor.
 
 ## Rollback
 
 | Trigger | Steps |
 |---|---|
-| Check fails or draft metadata is incorrect | Stop, keep the release unpublished, correct the candidate or draft, and repeat the applicable checks. Do not delete or retarget a tag without separate authorization. |
+| Check fails or published metadata/content is incorrect | Stop further release actions. Editing or withdrawing the published release, or deleting/retargeting a tag, requires separate explicit owner authorization. No runtime rollback is applicable. |
 
 ## Communication
 
-Share the verified draft link with the owner. Do not announce a public release while it is a draft.
+Share the verified published release link with the owner. Any additional public announcement is
+outside this deployment and requires owner direction.

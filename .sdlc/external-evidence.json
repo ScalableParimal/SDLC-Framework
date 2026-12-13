@@ -59,6 +59,42 @@
         "T-131"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-004",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49123889187",
+      "source_revision": "d446bba9d2a7676c692992125ed30970a055276f",
+      "run_id": "49123889187",
+      "source_reported_result": "Governance passed: Tracker self-test, state validation, and traceability summary",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-13T14:52:20+00:00",
+      "crs": [
+        "CR-017"
+      ],
+      "tasks": [
+        "T-140"
+      ],
+      "deployments": []
+    },
+    {
+      "id": "EV-005",
+      "kind": "deployment",
+      "source": "GitHub Releases",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.10.0",
+      "source_revision": "d446bba9d2a7676c692992125ed30970a055276f",
+      "run_id": null,
+      "source_reported_result": "Public release v1.10.0 verified: draft=false; tag resolves to exact candidate SHA; published notes match reviewed notes file.",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-13T15:15:04+00:00",
+      "crs": [],
+      "tasks": [],
+      "deployments": [
+        "D-010"
+      ]
     }
   ]
 }

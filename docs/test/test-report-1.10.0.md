@@ -6,10 +6,11 @@ Verification tier: T2 — required because CR-017 changes assistant-facing UX wo
 Evidence includes the full local suites, tracker validation, traceability generation, and the
 offline synthetic reference walkthrough exercised by the tracker suite.
 
-Candidate revision: `a65100221bebdc457ff43518211a86120a840eeb` on
-`release/R1.0-candidate`, with uncommitted CR-017 and release-preparation changes. Results
-below apply to that working-tree overlay; hosted governance CI has not run on this overlay.
-Environment: Windows, Python 3.14.7.
+Candidate revision: `d446bba9d2a7676c692992125ed30970a055276f` on
+`release/R1.0-candidate`. Local suites ran against the CR-017 source changes in the
+pre-commit working-tree overlay based on `a65100221bebdc457ff43518211a86120a840eeb`.
+Hosted governance CI then passed on the exact candidate revision. Environment: Windows,
+Python 3.14.7 for local tests; GitHub Actions for hosted CI.
 
 ## Summary
 
@@ -17,8 +18,10 @@ Environment: Windows, Python 3.14.7.
 |---|---:|---:|---:|---:|---|
 | SDLC tracker suite | 141 | 141 | 0 | 0 | `python -X utf8 sdlc\tools\test_sdlc.py` |
 | Documentation suite | 17 | 17 | 0 | 0 | `python -X utf8 sdlc\tools\test_docs.py` |
+| Hosted governance CI | 1 job | 1 | 0 | 0 | Run [49123889187](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49123889187), exact `headSha` `d446bba9d2a7676c692992125ed30970a055276f`; Tracker self-test, validation, and traceability passed |
 | Tracker validation | — | — | 0 | — | `python -X utf8 sdlc\tools\sdlc.py validate`: exit 0; legacy warnings for D-001 and D-002 |
 | Traceability generation | — | — | 0 | — | `python -X utf8 sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: generated |
+| GitHub Project sync | — | — | 0 | — | Preview showed zero pending changes; owner-authorized live sync completed with zero changes and 229 unchanged |
 | Diff whitespace check | — | — | 0 | — | `git diff --check`: clean after this report was added |
 
 The tracker suite includes offline tests for reference registration and UX checks, plus the
@@ -27,7 +30,9 @@ external references or execute supplied content.
 
 ## Failures and skips
 
-None in the local suites.
+No failures or skips. GitHub Actions reported a non-blocking Node.js 20 deprecation
+annotation for `actions/checkout@v4` and `actions/setup-python@v5`; the job completed
+successfully.
 
 ## Defects
 
@@ -52,16 +57,16 @@ report.
 
 ## Unrun and unsupported evidence
 
-- Hosted governance CI is unrun. There is no committed, reviewed candidate revision for it to
-  validate; it remains a T2 and release-readiness prerequisite.
 - No live reference URL, external design tool, or production target was accessed. This is
   intentional and outside the offline reference workflow.
 - Rendered-product visual review and accessibility review are not established by these automated
   tests.
+- The owner-authorized live GitHub Project sync after recording EV-004 completed with zero
+  changes and 229 unchanged.
 
-## Exit criteria — not met for release readiness
+## Exit criteria — met for T2 test evidence
 
-The local suites, tracker validation, and traceability checks passed, and no open bug-type task
-was found. However, the required hosted governance CI has not run on the final reviewed commit,
-so T2 verification evidence is incomplete. The prior G4 approval predates CR-017 and is not a
-fresh release-readiness decision. A review and fresh human G4 decision remain outstanding.
+The local suites, tracker validation, traceability checks, and hosted governance CI on the exact
+candidate revision passed; no open bug-type task was found. The legacy D-001/D-002 warnings
+remain. The prior G4 approval predates CR-017 and is not a fresh release-readiness decision.
+A fresh human G4 decision remains outstanding.

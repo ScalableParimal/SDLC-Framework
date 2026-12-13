@@ -1,6 +1,6 @@
-# Release notes - v1.10.0 (draft)
+# Release notes - v1.10.0
 
-Requirement baseline: Expected BL-010; confirm from the approved deployment record.
+Requirement baseline: BL-010 (deployment D-010).
 These notes cover CR-017. Confirm the complete release scope against the final candidate.
 
 ## Highlights

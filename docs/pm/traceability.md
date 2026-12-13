@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-13T14:46:43+00:00 by `sdlc trace`.
+Generated 2026-12-13T15:17:06+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -72,3 +72,4 @@ Generated 2026-12-13T14:46:43+00:00 by `sdlc trace`.
 | D-007 | succeeded | github-release | 1.7.0 | BL-006 |
 | D-008 | succeeded | github-release | 1.8.0 | BL-007 |
 | D-009 | succeeded | github-release | 1.9.0 | BL-009 |
+| D-010 | succeeded | github-release | 1.10.0 | BL-010 |
