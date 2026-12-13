@@ -240,3 +240,21 @@ and `git diff --check` was clean. Hosted governance CI remains a later G4 prereq
 No product-specific verification command is configured or required. Hosted governance CI on the
 final reviewed commit remains a later G4 prerequisite; its result must match the reviewed
 commit's `headSha`.
+
+## CR-017 test scope and existing-suite mapping (T2)
+
+CR-017 adds the offline UX reference register and registration command, expands `ux check`, and
+changes the UX workflow and templates. T2 is required because the change edits assistant-facing
+workflow and prompt guidance. Tests must not fetch a live reference URL or execute supplied HTML
+or scripts; use temporary product roots with local HTML, JSON and image fixtures.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Planned cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-056 | T-132, T-133 | Register valid references; reject malformed type/fidelity, duplicate IDs, missing assets and paths outside `docs/ux/references/<id>/`; verify registration performs no network access and preserves other entries. | `python sdlc/tools/test_sdlc.py`; Windows |
+| `sdlc/tools/ux_check.py` with focused tests in `sdlc/tools/test_sdlc.py` | REQ-041, REQ-056 | T-134, T-135 | Strict/adapt missing licence errors; inspiration missing licence warning; missing/out-of-root asset path error; folder over 5 MB warning; external prototype resource errors; missing screen requirement and uncovered UI requirement warnings; valid references pass offline. | `python sdlc/tools/test_sdlc.py`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-039, REQ-042, REQ-056 | T-136, T-138 | Check UX workflow, templates, architecture, product instructions and user documentation for the approved reference intake rules and citations. | `python sdlc/tools/test_docs.py`; Windows |
+| Synthetic sample-project walkthrough | REQ-039, REQ-041, REQ-042, REQ-056 | T-139 | Exercise an owner-supplied HTML template, a local raw-HTML URL snapshot fixture, and an owner-supplied screenshot; validate requirement coverage and fidelity recording. Never contact an external URL or execute imported content. | Offline walkthrough; Windows |
+| Tracker validation and traceability | REQ-039, REQ-041, REQ-042, REQ-044, REQ-045, REQ-056 | T-140 | Validate approved requirement/task links, regenerate the traceability report, and review warnings and G3 evidence. | `python sdlc/tools/sdlc.py validate` and `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`; Windows |
+
+No product-specific verification command or external design-tool dependency is added. Hosted
+governance CI on the final reviewed commit remains a later G4 prerequisite.

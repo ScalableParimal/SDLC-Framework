@@ -2994,5 +2994,227 @@
     "created_at": "2026-12-11T16:01:16+00:00",
     "updated_at": "2026-12-11T16:10:23+00:00",
     "issue": 216
+  },
+  {
+    "id": "T-132",
+    "title": "Implement offline UX reference registry and `ux reference add` CLI",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-056"
+    ],
+    "depends_on": [],
+    "milestone": "M38",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 133 tests passed; python -m unittest sdlc/tools/test_docs.py: 14 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with missing GitHub issue and legacy D-001/D-002 warnings; README.md and CHANGELOG.md updated; git diff --check clean.",
+      "python sdlc/tools/test_sdlc.py: 133 tests passed; python -m unittest sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with unsynced issue and legacy D-001/D-002 warnings; README.md and CHANGELOG.md updated; git diff --check clean; ScalableParimal reviewed and accepted T-132."
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:11+00:00",
+    "updated_at": "2026-12-13T13:52:59+00:00",
+    "ui": false,
+    "issue": 221
+  },
+  {
+    "id": "T-133",
+    "title": "Test REQ-056 registry registration, schema and path safety",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-132"
+    ],
+    "milestone": "M38",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 136 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 existing warnings; git diff --check: clean; REQ-056 focused tests: 8 passed",
+      "Owner reviewed and accepted; python sdlc/tools/test_sdlc.py: 136 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:11+00:00",
+    "updated_at": "2026-12-13T14:01:44+00:00",
+    "ui": false,
+    "issue": 222
+  },
+  {
+    "id": "T-134",
+    "title": "Extend `ux check` for reference metadata, prototype network use and coverage",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-041",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-132"
+    ],
+    "milestone": "M39",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 137 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; README and CHANGELOG updated",
+      "Owner reviewed and accepted; python sdlc/tools/test_sdlc.py: 137 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:11+00:00",
+    "updated_at": "2026-12-13T14:08:36+00:00",
+    "ui": false,
+    "issue": 223
+  },
+  {
+    "id": "T-135",
+    "title": "Test REQ-041/REQ-056 licence, path, size, network and coverage checks",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-041",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-134"
+    ],
+    "milestone": "M39",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 140 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; REQ-041/REQ-056 tests cover licensing, missing/out-of-root assets, >5 MB warning, HTML/CSS network resources, brief/task coverage and valid offline references",
+      "Owner reviewed and accepted; python sdlc/tools/test_sdlc.py: 140 passed; python sdlc/tools/test_docs.py: 14 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:11+00:00",
+    "updated_at": "2026-12-13T14:11:23+00:00",
+    "ui": false,
+    "issue": 224
+  },
+  {
+    "id": "T-136",
+    "title": "Update UX workflow and templates for reference intake, strict direction and fidelity",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-042",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-132"
+    ],
+    "milestone": "M39",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 15 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; UX workflow, brief/specification/validation templates updated for references, fidelity and owner authorization",
+      "Owner reviewed and accepted; python sdlc/tools/test_docs.py: 15 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:12+00:00",
+    "updated_at": "2026-12-13T14:14:53+00:00",
+    "ui": false,
+    "issue": 225
+  },
+  {
+    "id": "T-137",
+    "title": "Refresh product-specific instructions from approved UX design and record owner review",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-044",
+      "REQ-045",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-136"
+    ],
+    "milestone": "M40",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 16 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; product.instructions.md refreshed with REQ-039/041/042/056 rules for strict direction, URL capture, token approval, fidelity and offline checks",
+      "Owner reviewed and accepted product.instructions.md; python sdlc/tools/test_docs.py: 16 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:12+00:00",
+    "updated_at": "2026-12-13T14:17:10+00:00",
+    "ui": false,
+    "issue": 226
+  },
+  {
+    "id": "T-138",
+    "title": "Document reference workflow and CLI in user-facing docs and changelog",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-132",
+      "T-134",
+      "T-136"
+    ],
+    "milestone": "M40",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; README and 1.10.0 changelog document the offline CLI, authorized URL capture, fidelity modes and owner-confirmed tokens",
+      "Owner reviewed and accepted; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean; README and 1.10.0 changelog updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:12+00:00",
+    "updated_at": "2026-12-13T14:19:01+00:00",
+    "ui": false,
+    "issue": 227
+  },
+  {
+    "id": "T-139",
+    "title": "Run REQ-056 offline sample walkthrough and end-to-end regression tests",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-041",
+      "REQ-042",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-133",
+      "T-135",
+      "T-137"
+    ],
+    "milestone": "M40",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 141 passed, including offline HTML/URL-snapshot/screenshot walkthrough; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean",
+      "Owner reviewed and accepted; python sdlc/tools/test_sdlc.py: 141 passed, including offline reference walkthrough; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:12+00:00",
+    "updated_at": "2026-12-13T14:22:55+00:00",
+    "ui": false,
+    "issue": 228
+  },
+  {
+    "id": "T-140",
+    "title": "Complete CR-017 verification, traceability and G3 readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-039",
+      "REQ-041",
+      "REQ-042",
+      "REQ-056"
+    ],
+    "depends_on": [
+      "T-138"
+    ],
+    "milestone": "M40",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 141 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: generated, maps T-132\u2013T-139 done and T-140 in-progress; gate check G3/G4: approved; validate: exit 0 with 15 warnings; git diff --check: clean",
+      "Owner reviewed and accepted; python sdlc/tools/test_sdlc.py: 141 passed; python sdlc/tools/test_docs.py: 17 passed; gate check G3/G4: approved; python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md: generated; validate: exit 0 with 15 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T13:32:13+00:00",
+    "updated_at": "2026-12-13T14:28:27+00:00",
+    "ui": false,
+    "issue": 229
   }
 ]

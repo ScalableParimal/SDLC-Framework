@@ -15,6 +15,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 import sdlc  # noqa: E402
 from security_policy import confirmation_phrase  # noqa: E402
+from ux_check import check_ux  # noqa: E402
 
 
 class TrackerCase(unittest.TestCase):
@@ -796,6 +797,455 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("hard-coded gap: 1rem", self.out)
         self.assertIn("0 error(s), 2 warning(s)", self.out)
         self.assertEqual(self.run_cli(*request), 0, self.err)
+
+    def test_req_056_reference_add_and_list_write_offline_registry(self):
+        reference_dir = self.root / "docs" / "ux" / "references" / "REF-001"
+        reference_dir.mkdir(parents=True)
+        asset = reference_dir / "screen.png"
+        asset.write_bytes(b"fixture")
+        args = (
+            "ux", "reference", "add",
+            "--id", "REF-001",
+            "--type", "screenshot",
+            "--source", "owner supplied",
+            "--fidelity", "strict",
+            "--path", "docs/ux/references/REF-001/screen.png",
+            "--license", "owner permission",
+            "--req", "REQ-056",
+            "--screen", "reference-list",
+        )
+
+        self.assertEqual(self.run_cli(*args), 0, self.err)
+        registry_path = self.root / "docs" / "ux" / "references.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        self.assertEqual(registry["version"], 1)
+        self.assertEqual(len(registry["entries"]), 1)
+        entry = registry["entries"][0]
+        self.assertEqual(entry["id"], "REF-001")
+        self.assertEqual(entry["type"], "screenshot")
+        self.assertEqual(entry["source"], "owner supplied")
+        self.assertEqual(entry["license"], "owner permission")
+        self.assertEqual(entry["fidelity"], "strict")
+        self.assertEqual(entry["requirements"], ["REQ-056"])
+        self.assertEqual(entry["screens"], ["reference-list"])
+        self.assertEqual(entry["path"], "docs/ux/references/REF-001/screen.png")
+        self.assertTrue(entry["captured_at"])
+        self.assertEqual(self.run_cli("ux", "reference", "list"), 0, self.err)
+        self.assertIn("REF-001", self.out)
+        self.assertIn("screenshot", self.out)
+
+    def test_req_056_reference_add_preserves_entries_and_rejects_duplicate_ids(self):
+        args = ["ux", "reference", "add"]
+        for ref_id in ("REF-001", "REF-002"):
+            directory = self.root / "docs" / "ux" / "references" / ref_id
+            directory.mkdir(parents=True)
+            (directory / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+            add_args = [
+                *args, "--id", ref_id, "--type", "html", "--source", "owner supplied",
+                "--fidelity", "adapt", "--path",
+                f"docs/ux/references/{ref_id}/index.html",
+            ]
+            self.assertEqual(self.run_cli(*add_args), 0, self.err)
+
+        registry = json.loads(
+            (self.root / "docs" / "ux" / "references.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual([entry["id"] for entry in registry["entries"]], ["REF-001", "REF-002"])
+        duplicate = [
+            *args, "--id", "REF-001", "--type", "html", "--source", "another source",
+            "--fidelity", "adapt", "--path", "docs/ux/references/REF-001/index.html",
+        ]
+        self.assertEqual(self.run_cli(*duplicate), 2)
+        self.assertIn("already registered", self.err)
+        after = json.loads(
+            (self.root / "docs" / "ux" / "references.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(after, registry)
+
+    def test_req_056_reference_add_rejects_missing_or_out_of_folder_assets(self):
+        other_dir = self.root / "docs" / "ux" / "references" / "REF-001"
+        other_dir.mkdir(parents=True)
+        (other_dir / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+        base = [
+            "ux", "reference", "add", "--type", "html", "--source", "owner supplied",
+            "--fidelity", "inspiration",
+        ]
+        missing = [
+            *base, "--id", "REF-002", "--path", "docs/ux/references/REF-002/missing.html",
+        ]
+        self.assertEqual(self.run_cli(*missing), 2)
+        self.assertIn("does not exist", self.err)
+
+        outside = [
+            *base, "--id", "REF-002", "--path", "docs/ux/references/REF-001/index.html",
+        ]
+        self.assertEqual(self.run_cli(*outside), 2)
+        self.assertIn("inside", self.err)
+        self.assertFalse((self.root / "docs" / "ux" / "references.json").exists())
+
+    def test_req_056_reference_add_rejects_bad_ids_types_and_malformed_registry(self):
+        directory = self.root / "docs" / "ux" / "references" / "REF-001"
+        directory.mkdir(parents=True)
+        (directory / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+        base = [
+            "ux", "reference", "add", "--type", "html", "--source", "owner supplied",
+            "--fidelity", "adapt", "--path", "docs/ux/references/REF-001/index.html",
+        ]
+        self.assertEqual(self.run_cli(*base, "--id", "../escape"), 2)
+        self.assertIn("reference id", self.err.casefold())
+        with self.assertRaises(SystemExit) as raised:
+            self.run_cli("ux", "reference", "add", "--id", "REF-001", "--type", "invalid",
+                         "--source", "owner supplied", "--fidelity", "adapt",
+                         "--path", "docs/ux/references/REF-001/index.html")
+        self.assertEqual(raised.exception.code, 2)
+
+        registry_path = self.root / "docs" / "ux" / "references.json"
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        registry_path.write_text("{", encoding="utf-8")
+        self.assertEqual(self.run_cli(*base, "--id", "REF-001"), 2)
+        self.assertIn("valid JSON", self.err)
+        self.assertEqual(registry_path.read_text(encoding="utf-8"), "{")
+
+    def test_req_056_registry_requires_integer_version_one_and_unique_ids(self):
+        registry_path = self.root / "docs" / "ux" / "references.json"
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        for invalid_version in (2, True):
+            with self.subTest(version=invalid_version):
+                registry_path.write_text(
+                    json.dumps({"version": invalid_version, "entries": []}), encoding="utf-8"
+                )
+                self.assertEqual(self.run_cli("ux", "reference", "list"), 2)
+                self.assertIn("version 1", self.err)
+
+        registry_path.write_text(json.dumps({"version": 1, "entries": None}), encoding="utf-8")
+        self.assertEqual(self.run_cli("ux", "reference", "list"), 2)
+        self.assertIn("entries list", self.err)
+
+        for invalid_entries in ([{}], [{"id": ""}], [{"id": "../escape"}]):
+            with self.subTest(entries=invalid_entries):
+                registry_path.write_text(
+                    json.dumps({"version": 1, "entries": invalid_entries}), encoding="utf-8"
+                )
+                self.assertEqual(self.run_cli("ux", "reference", "list"), 2)
+                self.assertIn("valid reference ID", self.err)
+
+        registry_path.write_text(json.dumps({
+            "version": 1,
+            "entries": [{"id": "REF-001"}, {"id": "ref-001"}],
+        }), encoding="utf-8")
+        self.assertEqual(self.run_cli("ux", "reference", "list"), 2)
+        self.assertIn("duplicate IDs", self.err)
+
+    def test_req_056_reference_add_uses_configured_docs_root(self):
+        store = sdlc.Store(self.root).load_all()
+        store.project["paths"] = {"docs": "product-docs", "requirements": "requirements"}
+        store.save_all()
+        reference_dir = self.root / "product-docs" / "ux" / "references" / "REF-001"
+        reference_dir.mkdir(parents=True)
+        (reference_dir / "screen.png").write_bytes(b"fixture")
+
+        self.assertEqual(
+            self.run_cli(
+                "ux", "reference", "add",
+                "--id", "REF-001",
+                "--type", "screenshot",
+                "--source", "owner supplied",
+                "--fidelity", "inspiration",
+                "--path", "docs/ux/references/REF-001/screen.png",
+            ),
+            0,
+            self.err,
+        )
+        registry_path = self.root / "product-docs" / "ux" / "references.json"
+        entry = json.loads(registry_path.read_text(encoding="utf-8"))["entries"][0]
+        self.assertEqual(entry["path"], "product-docs/ux/references/REF-001/screen.png")
+        self.assertEqual(self.run_cli("ux", "reference", "list"), 0, self.err)
+        self.assertIn("REF-001", self.out)
+
+    def test_req_056_reference_add_rejects_paths_outside_repository(self):
+        with tempfile.TemporaryDirectory() as sibling:
+            asset = Path(sibling) / "screen.png"
+            asset.write_bytes(b"fixture")
+            self.assertEqual(
+                self.run_cli(
+                    "ux", "reference", "add",
+                    "--id", "REF-001",
+                    "--type", "screenshot",
+                    "--source", "owner supplied",
+                    "--fidelity", "inspiration",
+                    "--path", str(asset),
+                ),
+                2,
+            )
+        self.assertIn("repository-relative", self.err)
+
+    def test_req_056_url_reference_source_rejects_credentials_and_query_strings(self):
+        directory = self.root / "docs" / "ux" / "references" / "REF-001"
+        directory.mkdir(parents=True)
+        (directory / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+        base = [
+            "ux", "reference", "add", "--id", "REF-001", "--type", "url",
+            "--fidelity", "inspiration", "--path", "docs/ux/references/REF-001/index.html",
+        ]
+        for source in (
+            "https://user:password@example.invalid/reference",
+            "https://example.invalid/reference?token=redacted",
+            "https://example.invalid/reference#private-fragment",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.run_cli(*base, "--source", source), 2)
+                self.assertIn("without credentials", self.err)
+        self.assertFalse((self.root / "docs" / "ux" / "references.json").exists())
+
+    def test_req_056_ux_check_reports_strict_licence_and_remote_resource_errors(self):
+        ux = self.root / "docs" / "ux"
+        (ux / "prototype").mkdir(parents=True)
+        reference_dir = ux / "references" / "REF-001"
+        reference_dir.mkdir(parents=True)
+        (reference_dir / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+        tokens = Path(__file__).resolve().parents[1] / "templates" / "ux" / "design-tokens.json"
+        (ux / "design-tokens.json").write_text(tokens.read_text(encoding="utf-8"), encoding="utf-8")
+        (ux / "prototype" / "index.html").write_text(
+            '<main data-req="REQ-001" data-persona="Owner">'
+            '<img src="https://example.invalid/image.png"></main>',
+            encoding="utf-8",
+        )
+        (ux / "references.json").write_text(json.dumps({
+            "version": 1,
+            "entries": [{
+                "id": "REF-001",
+                "type": "html",
+                "source": "owner supplied",
+                "license": "",
+                "fidelity": "strict",
+                "requirements": [],
+                "screens": [],
+                "captured_at": "2026-12-13",
+                "path": "docs/ux/references/REF-001/index.html",
+            }],
+        }), encoding="utf-8")
+
+        self.assertEqual(self.run_cli("ux", "check"), 1)
+        self.assertIn("requires licence or permission", self.out)
+        self.assertIn("loads network resource", self.out)
+
+    def test_req_041_ux_check_validates_reference_metadata_paths_size_and_network(self):
+        ux = self.root / "docs" / "ux"
+        prototype = ux / "prototype"
+        prototype.mkdir(parents=True)
+        tokens = Path(__file__).resolve().parents[1] / "templates" / "ux" / "design-tokens.json"
+        (ux / "design-tokens.json").write_text(tokens.read_text(encoding="utf-8"), encoding="utf-8")
+
+        entries = []
+        for ref_id, fidelity, license_value, asset_path in (
+            ("REF-STRICT", "strict", "", "docs/ux/references/REF-STRICT/index.html"),
+            ("REF-ADAPT", "adapt", "", "../outside.png"),
+            ("REF-INSP", "inspiration", "", "docs/ux/references/REF-INSP/index.html"),
+        ):
+            reference_dir = ux / "references" / ref_id
+            reference_dir.mkdir(parents=True)
+            (reference_dir / "index.html").write_text("<main>fixture</main>", encoding="utf-8")
+            entries.append({
+                "id": ref_id,
+                "type": "html",
+                "source": "owner supplied",
+                "license": license_value,
+                "fidelity": fidelity,
+                "requirements": [],
+                "screens": [],
+                "captured_at": "2026-12-13",
+                "path": asset_path,
+            })
+        entries.append({
+            "id": "REF-MISSING",
+            "type": "screenshot",
+            "source": "owner supplied",
+            "license": "owner permission",
+            "fidelity": "adapt",
+            "requirements": [],
+            "screens": [],
+            "captured_at": "2026-12-13",
+            "path": "docs/ux/references/REF-MISSING/missing.png",
+        })
+        large_reference = ux / "references" / "REF-INSP" / "large.bin"
+        with large_reference.open("wb") as stream:
+            stream.truncate(5_000_001)
+        (prototype / "index.html").write_text(
+            '<main data-req="REQ-001" data-persona="Owner">'
+            '<img src="https://cdn.example.invalid/image.png">'
+            '<a href="//cdn.example.invalid/page">link</a></main>'
+            '<style>@import url("https://cdn.example.invalid/base.css");'
+            '.x{background-image:url(https://cdn.example.invalid/image.png)}</style>',
+            encoding="utf-8",
+        )
+        (prototype / "styles.css").write_text(
+            '@import "https://cdn.example.invalid/theme.css";',
+            encoding="utf-8",
+        )
+        (ux / "references.json").write_text(
+            json.dumps({"version": 1, "entries": entries}), encoding="utf-8"
+        )
+
+        errors, warnings = check_ux(self.root)
+        self.assertTrue(any("REF-STRICT requires licence" in error for error in errors), errors)
+        self.assertTrue(any("REF-ADAPT requires licence" in error for error in errors), errors)
+        self.assertTrue(any("REF-ADAPT asset path must be inside the project" in error
+                            for error in errors), errors)
+        self.assertTrue(any("REF-MISSING asset path does not exist" in error
+                            for error in errors), errors)
+        self.assertTrue(any("loads network resource" in error for error in errors), errors)
+        self.assertTrue(any("exceeds 5 MB" in warning for warning in warnings), warnings)
+        self.assertTrue(any("REF-INSP has no licence" in warning for warning in warnings), warnings)
+
+    def test_req_041_ux_check_warns_for_missing_and_uncovered_screen_requirements(self):
+        self.approve_planning_fixture()
+        self.assertEqual(
+            self.run_cli("task", "add", "--title", "Implement UI", "--req", "REQ-001", "--ui"),
+            0,
+            self.err,
+        )
+        ux = self.root / "docs" / "ux"
+        prototype = ux / "prototype"
+        prototype.mkdir(parents=True)
+        tokens = Path(__file__).resolve().parents[1] / "templates" / "ux" / "design-tokens.json"
+        (ux / "design-tokens.json").write_text(tokens.read_text(encoding="utf-8"), encoding="utf-8")
+        (ux / "ux-brief.md").write_text(
+            "## Journey scope\n\n"
+            "| Journey and step | Screen | Approved REQ IDs | Persona | UX objective |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            "| Review | Home | REQ-002 | Owner | Review status |\n",
+            encoding="utf-8",
+        )
+        (prototype / "index.html").write_text(
+            '<main data-req="REQ-001" data-persona="Owner"></main>'
+            '<section id="unlinked">No traceability</section>',
+            encoding="utf-8",
+        )
+
+        self.assertEqual(self.run_cli("ux", "check"), 0, self.err)
+        self.assertIn("REQ-002: approved UI requirement is not covered", self.out)
+        self.assertIn("#unlinked: missing requirement/persona traceability", self.out)
+
+    def test_req_056_ux_check_accepts_valid_offline_reference(self):
+        ux = self.root / "docs" / "ux"
+        prototype = ux / "prototype"
+        prototype.mkdir(parents=True)
+        reference_dir = ux / "references" / "REF-001"
+        reference_dir.mkdir(parents=True)
+        (reference_dir / "index.html").write_text("<main>local reference</main>", encoding="utf-8")
+        tokens = Path(__file__).resolve().parents[1] / "templates" / "ux" / "design-tokens.json"
+        (ux / "design-tokens.json").write_text(tokens.read_text(encoding="utf-8"), encoding="utf-8")
+        (prototype / "index.html").write_text(
+            '<main data-req="REQ-001" data-persona="Owner">Local prototype</main>',
+            encoding="utf-8",
+        )
+        (ux / "references.json").write_text(json.dumps({
+            "version": 1,
+            "entries": [{
+                "id": "REF-001",
+                "type": "html",
+                "source": "owner supplied",
+                "license": "owner permission",
+                "fidelity": "strict",
+                "requirements": ["REQ-001"],
+                "screens": ["home"],
+                "captured_at": "2026-12-13",
+                "path": "docs/ux/references/REF-001/index.html",
+            }],
+        }), encoding="utf-8")
+
+        errors, warnings = check_ux(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_req_056_offline_reference_sample_walkthrough(self):
+        sample_root = self.root / "offline-reference-sample"
+        requirements = sample_root / "requirements"
+        requirements.mkdir(parents=True)
+        (requirements / "spec.md").write_text(
+            "# Synthetic requirement fixture\n\nREQ-001: Show the product home screen.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            self.run_cli_at(sample_root, "init", "--name", "Reference Sample"),
+            0,
+            self.err,
+        )
+
+        references = (
+            ("HTML-001", "html", "owner supplied HTML template", "adapt", "index.html",
+             b"<main>owner HTML template</main>"),
+            ("URL-001", "url", "https://design.example.invalid/reference", "strict",
+             "snapshot.html", b"<main><script>window.untrusted = true;</script></main>"),
+            ("SHOT-001", "screenshot", "owner supplied screenshot", "inspiration",
+             "screen.png", b"owner screenshot fixture"),
+        )
+        for ref_id, ref_type, source, fidelity, filename, content in references:
+            asset = sample_root / "docs" / "ux" / "references" / ref_id / filename
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(content)
+            self.assertEqual(
+                self.run_cli_at(
+                    sample_root,
+                    "ux", "reference", "add",
+                    "--id", ref_id,
+                    "--type", ref_type,
+                    "--source", source,
+                    "--fidelity", fidelity,
+                    "--license", "owner permission",
+                    "--req", "REQ-001",
+                    "--screen", "home",
+                    "--path", f"docs/ux/references/{ref_id}/{filename}",
+                ),
+                0,
+                self.err,
+            )
+        self.assertEqual(self.run_cli_at(sample_root, "ux", "reference", "list"), 0, self.err)
+        for ref_id, *_ in references:
+            self.assertIn(ref_id, self.out)
+
+        ux = sample_root / "docs" / "ux"
+        tokens = Path(__file__).resolve().parents[1] / "templates" / "ux" / "design-tokens.json"
+        (ux / "design-tokens.json").write_text(tokens.read_text(encoding="utf-8"), encoding="utf-8")
+        (ux / "ux-brief.md").write_text(
+            "## Journey scope\n\n"
+            "| Journey and step | Screen | Approved REQ IDs | Persona | UX objective |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            "| Open home | Home | REQ-001 | Owner | Review product status |\n",
+            encoding="utf-8",
+        )
+        (ux / "prototype").mkdir()
+        (ux / "prototype" / "index.html").write_text(
+            '<main data-req="REQ-001" data-persona="Owner">Product home</main>',
+            encoding="utf-8",
+        )
+        (ux / "ux-spec.md").write_text(
+            "| Home | REQ-001 | Owner | Open home | Review status | "
+            "HTML-001 (adapt), URL-001 (strict), SHOT-001 (inspiration) | "
+            "Tokens mapped to approved design system |\n",
+            encoding="utf-8",
+        )
+        (ux / "ux-validation.md").write_text(
+            "## Reference fidelity\n\n"
+            "| Screen | Reference IDs | Fidelity | Deviations from reference | Reason |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            "| Home | HTML-001 | adapt | Adjusted spacing | Approved tokens |\n"
+            "| Home | URL-001 | strict | No visual deviation | Owner-selected reference |\n"
+            "| Home | SHOT-001 | inspiration | Changed layout | Fit approved workflow |\n",
+            encoding="utf-8",
+        )
+
+        self.assertEqual(self.run_cli_at(sample_root, "ux", "check"), 0, self.err)
+        self.assertIn("0 error(s), 0 warning(s)", self.out)
+        registry = json.loads((ux / "references.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [(entry["id"], entry["type"], entry["fidelity"]) for entry in registry["entries"]],
+            [(ref_id, ref_type, fidelity)
+             for ref_id, ref_type, _, fidelity, _, _ in references],
+        )
+        validation = (ux / "ux-validation.md").read_text(encoding="utf-8")
+        for ref_id, *_ in references:
+            self.assertIn(ref_id, validation)
 
     def test_req_040_ux_blocks_new_g3_until_current_baseline_is_approved(self):
         self.approve_planning_fixture()

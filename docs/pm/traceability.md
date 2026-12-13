@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-12T13:04:51+00:00 by `sdlc trace`.
+Generated 2026-12-13T14:46:43+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -40,13 +40,13 @@ Generated 2026-12-12T13:04:51+00:00 by `sdlc trace`.
 | REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done) | T-080 (done), T-082 (done) | yes |
-| REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done), T-136 (done), T-138 (done) | T-090 (done), T-139 (done), T-140 (done) | yes |
 | REQ-040 Enforce the opt-in UX approval gate | must | baselined | T-083 (done), T-084 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
-| REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
-| REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done) | T-090 (done) | yes |
+| REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done), T-134 (done) | T-089 (done), T-090 (done), T-135 (done), T-139 (done), T-140 (done) | yes |
+| REQ-042 Apply Anti-AI-Slop design and design-system rules | must | baselined | T-085 (done), T-087 (done), T-088 (done), T-136 (done) | T-090 (done), T-139 (done), T-140 (done) | yes |
 | REQ-043 Offer optional UX best-practice catalogue | should | baselined | T-087 (done), T-088 (done) | T-090 (done) | yes |
-| REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done), T-124 (done) | T-094 (done), T-096 (done) | yes |
-| REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-044 Generate product-specific Copilot instructions from approved design | should | baselined | T-091 (done), T-092 (done), T-095 (done), T-124 (done), T-137 (done) | T-094 (done), T-096 (done) | yes |
+| REQ-045 Warn when product Copilot instructions are missing or stale | should | baselined | T-093 (done), T-095 (done), T-137 (done) | T-094 (done), T-096 (done) | yes |
 | REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | baselined | T-097 (done), T-099 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-047 Discover the existing codebase and draft grounded instructions | must | baselined | T-099 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-048 Install safely into repositories with existing instruction files and folders | must | baselined | T-097 (done), T-098 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
@@ -57,6 +57,7 @@ Generated 2026-12-12T13:04:51+00:00 by `sdlc trace`.
 | REQ-053 Analyze code impact and regression scope | must | baselined | T-116 (done), T-124 (done) | T-117 (done), T-125 (done), T-126 (done) | yes |
 | REQ-054 Integrate existing delivery evidence and issue backlogs | must | baselined | T-118 (done), T-120 (done), T-124 (done) | T-119 (done), T-121 (done), T-125 (done), T-126 (done) | yes |
 | REQ-055 Reconcile parallel tracker work safely | must | baselined | T-122 (done), T-124 (done), T-127 (done), T-129 (done), T-131 (done) | T-123 (done), T-125 (done), T-126 (done), T-128 (done), T-130 (done) | yes |
+| REQ-056 Accept reference designs for the UX prototype | should | baselined | T-132 (done), T-134 (done), T-136 (done), T-137 (done), T-138 (done) | T-133 (done), T-135 (done), T-139 (done), T-140 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -70,3 +71,4 @@ Generated 2026-12-12T13:04:51+00:00 by `sdlc trace`.
 | D-006 | succeeded | github-release | 1.6.0 | BL-005 |
 | D-007 | succeeded | github-release | 1.7.0 | BL-006 |
 | D-008 | succeeded | github-release | 1.8.0 | BL-007 |
+| D-009 | succeeded | github-release | 1.9.0 | BL-009 |

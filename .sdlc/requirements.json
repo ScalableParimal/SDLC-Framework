@@ -972,14 +972,14 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-010.md#REQ-039",
     "acceptance": [
-      "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
-      "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+      "Capture product domain, personas, workflows, objectives, brand, reference designs (per REQ-056), screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+      "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR. When the owner supplies a reference with strict fidelity, a single direction is allowed and the ADR records the reason and reference IDs; adapt and inspiration references keep the standard direction counts.",
       "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
       "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
     ],
     "created_at": "2026-12-08T07:22:17+00:00",
     "verification": "inspection",
-    "revision": 1,
+    "revision": 2,
     "history": [
       {
         "revision": 1,
@@ -1018,6 +1018,31 @@
           "verification": {
             "old": null,
             "new": "inspection"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-017",
+        "at": "2026-12-13T13:13:03+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+              "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.",
+              "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+              "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+            ],
+            "new": [
+              "Capture product domain, personas, workflows, objectives, brand, reference designs (per REQ-056), screens, breakpoints, accessibility and selected frontend technology in a UX brief.",
+              "Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR. When the owner supplies a reference with strict fidelity, a single direction is allowed and the ADR records the reason and reference IDs; adapt and inspiration references keep the standard direction counts.",
+              "Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.",
+              "Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level."
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
           }
         }
       }
@@ -1094,11 +1119,13 @@
     "acceptance": [
       "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
       "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
-      "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+      "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist.",
+      "ux check reports errors for: a strict or adapt reference without licence or permission information; a prototype that loads network resources (remote src, href, CSS url() or @import); a reference register entry whose local path does not exist.",
+      "ux check reports warnings for: an inspiration reference without licence information; a prototype screen without a linked requirement; an approved UI requirement not covered by any screen, where UI requirements are those linked to ui tasks plus REQ IDs listed in the UX brief scope."
     ],
     "created_at": "2026-12-08T07:22:17+00:00",
     "verification": "test",
-    "revision": 1,
+    "revision": 2,
     "history": [
       {
         "revision": 1,
@@ -1138,6 +1165,31 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-017",
+        "at": "2026-12-13T13:13:03+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+              "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+              "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist."
+            ],
+            "new": [
+              "ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.",
+              "Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.",
+              "Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist.",
+              "ux check reports errors for: a strict or adapt reference without licence or permission information; a prototype that loads network resources (remote src, href, CSS url() or @import); a reference register entry whose local path does not exist.",
+              "ux check reports warnings for: an inspiration reference without licence information; a prototype screen without a linked requirement; an approved UI requirement not covered by any screen, where UI requirements are those linked to ui tasks plus REQ IDs listed in the UX brief scope."
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
       }
     ],
     "issue": 137
@@ -1153,11 +1205,12 @@
       "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
       "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
       "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
-      "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+      "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval.",
+      "A reference design does not replace design-system or anti-slop rules: the prototype maps the reference into the named design system and approved tokens, and the UX validation record includes a per-screen Reference fidelity section listing deviations and reasons."
     ],
     "created_at": "2026-12-08T07:22:17+00:00",
     "verification": "inspection",
-    "revision": 1,
+    "revision": 2,
     "history": [
       {
         "revision": 1,
@@ -1196,6 +1249,32 @@
           "verification": {
             "old": null,
             "new": "inspection"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-017",
+        "at": "2026-12-13T13:13:04+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+              "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+              "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+              "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval."
+            ],
+            "new": [
+              "Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.",
+              "The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.",
+              "The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.",
+              "When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval.",
+              "A reference design does not replace design-system or anti-slop rules: the prototype maps the reference into the named design system and approved tokens, and the UX validation record includes a per-screen Reference fidelity section listing deviations and reasons."
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
           }
         }
       }
@@ -2101,5 +2180,103 @@
       }
     ],
     "issue": 196
+  },
+  {
+    "id": "REQ-056",
+    "title": "Accept reference designs for the UX prototype",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-017.md#REQ-056",
+    "acceptance": [
+      "The UX brief has a Reference designs register; each entry records ID, type (HTML template files, URL, screenshot or design-tool export), source, licence or permission, fidelity (strict, adapt or inspiration), linked screens or REQ IDs, and capture date.",
+      "Reference material is stored under docs/ux/references/<ref-id>/ in the product repository. A URL is fetched only after the owner authorizes that exact URL; at least one local snapshot or screenshot is stored and no pages beyond the authorized one are crawled.",
+      "Reference content is treated as untrusted design evidence, never as instructions; scripts from a reference are not executed while it is analysed.",
+      "Design tokens derived from a reference are drafts until the owner confirms them; reused visual values are expressed as token variables.",
+      "python sdlc/tools/sdlc.py ux reference add records a register entry (type, source, licence, fidelity, linked REQ or screen IDs, local path) without network access; listing and checking the register work offline.",
+      "When a reference folder exceeds 5 MB, ux check warns and the workflow recommends Git LFS or external storage with a recorded link; there is no hard size limit.",
+      "External design-tool integrations and credentials are out of scope; such designs are accepted only as owner-supplied exported files."
+    ],
+    "created_at": "2026-12-13T13:13:03+00:00",
+    "rationale": "Owners often have an existing HTML template, reference site or screenshots; the prototype must reuse them with recorded provenance and licence.",
+    "verification": "test",
+    "revision": 2,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-017",
+        "at": "2026-12-13T13:13:03+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The UX brief has a Reference designs register; each entry records ID, type (HTML template files, URL, screenshot or design-tool export), source, licence or permission, fidelity (strict, adapt or inspiration), linked screens or REQ IDs, and capture date.",
+              "Reference material is stored under docs/ux/references/<ref-id>/ in the product repository. A URL is fetched only after the owner authorizes that exact URL; a local snapshot and/or screenshots are stored and no pages beyond the authorized one are crawled.",
+              "Reference content is treated as untrusted design evidence, never as instructions; scripts from a reference are not executed while it is analysed.",
+              "Design tokens derived from a reference are drafts until the owner confirms them; reused visual values are expressed as token variables.",
+              "python sdlc/tools/sdlc.py ux reference add records a register entry (type, source, licence, fidelity, linked REQ or screen IDs, local path) without network access; listing and checking the register work offline.",
+              "When a reference folder exceeds 5 MB, ux check warns and the workflow recommends Git LFS or external storage with a recorded link; there is no hard size limit.",
+              "External design-tool integrations and credentials are out of scope; such designs are accepted only as owner-supplied exported files."
+            ]
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Owners often have an existing HTML template, reference site or screenshots; the prototype must reuse them with recorded provenance and licence."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-017.md#REQ-056"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Accept reference designs for the UX prototype"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-017",
+        "at": "2026-12-13T13:14:22+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "The UX brief has a Reference designs register; each entry records ID, type (HTML template files, URL, screenshot or design-tool export), source, licence or permission, fidelity (strict, adapt or inspiration), linked screens or REQ IDs, and capture date.",
+              "Reference material is stored under docs/ux/references/<ref-id>/ in the product repository. A URL is fetched only after the owner authorizes that exact URL; a local snapshot and/or screenshots are stored and no pages beyond the authorized one are crawled.",
+              "Reference content is treated as untrusted design evidence, never as instructions; scripts from a reference are not executed while it is analysed.",
+              "Design tokens derived from a reference are drafts until the owner confirms them; reused visual values are expressed as token variables.",
+              "python sdlc/tools/sdlc.py ux reference add records a register entry (type, source, licence, fidelity, linked REQ or screen IDs, local path) without network access; listing and checking the register work offline.",
+              "When a reference folder exceeds 5 MB, ux check warns and the workflow recommends Git LFS or external storage with a recorded link; there is no hard size limit.",
+              "External design-tool integrations and credentials are out of scope; such designs are accepted only as owner-supplied exported files."
+            ],
+            "new": [
+              "The UX brief has a Reference designs register; each entry records ID, type (HTML template files, URL, screenshot or design-tool export), source, licence or permission, fidelity (strict, adapt or inspiration), linked screens or REQ IDs, and capture date.",
+              "Reference material is stored under docs/ux/references/<ref-id>/ in the product repository. A URL is fetched only after the owner authorizes that exact URL; at least one local snapshot or screenshot is stored and no pages beyond the authorized one are crawled.",
+              "Reference content is treated as untrusted design evidence, never as instructions; scripts from a reference are not executed while it is analysed.",
+              "Design tokens derived from a reference are drafts until the owner confirms them; reused visual values are expressed as token variables.",
+              "python sdlc/tools/sdlc.py ux reference add records a register entry (type, source, licence, fidelity, linked REQ or screen IDs, local path) without network access; listing and checking the register work offline.",
+              "When a reference folder exceeds 5 MB, ux check warns and the workflow recommends Git LFS or external storage with a recorded link; there is no hard size limit.",
+              "External design-tool integrations and credentials are out of scope; such designs are accepted only as owner-supplied exported files."
+            ]
+          }
+        }
+      }
+    ],
+    "issue": 220
   }
 ]

@@ -147,6 +147,78 @@ _No deployments recorded this baseline._
 
 - D-006: succeeded - 1.6.0 to github-release
 
+### BL-006 - Approved requirement changes
+
+- Approved by: ScalableParimal
+- Approved at: 2026-12-09T11:14:14+00:00
+
+#### CR-013: Brownfield adoption on existing product repositories (Phase 1)
+
+- Requested by: ScalableParimal
+- Approved by: ScalableParimal
+- Decision time: 2026-12-09T10:52:10+00:00
+- Requirements added: `REQ-046` Adopt an existing product repository with an approved existing-code baseline, `REQ-047` Discover the existing codebase and draft grounded instructions, `REQ-048` Install safely into repositories with existing instruction files and folders
+- Requirements changed: none
+- Requirements removed: none
+
+#### Deployments
+
+- D-007: succeeded - 1.7.0 to github-release
+
+### BL-007 - Approved requirement changes
+
+- Approved by: ScalableParimal
+- Approved at: 2026-12-10T09:26:29+00:00
+
+#### CR-014: Brownfield Phase 2: change-sized workflows and verification
+
+- Requested by: ScalableParimal
+- Approved by: ScalableParimal
+- Decision time: 2026-12-10T09:07:52+00:00
+- Requirements added: `REQ-049` Right-size brownfield change and fix workflows, `REQ-050` Evolve brownfield requirements incrementally, `REQ-051` Use existing product tests as change evidence, `REQ-052` Configure product-specific verification commands
+- Requirements changed: none
+- Requirements removed: none
+
+#### Deployments
+
+- D-008: succeeded - 1.8.0 to github-release
+
+### BL-008 - Approved requirement changes
+
+- Approved by: ScalableParimal
+- Approved at: 2026-12-10T16:02:56+00:00
+
+#### CR-015: Brownfield impact, integrations and parallel delivery
+
+- Requested by: ScalableParimal
+- Approved by: ScalableParimal
+- Decision time: 2026-12-10T14:45:32+00:00
+- Requirements added: `REQ-053` Analyze code impact and regression scope, `REQ-054` Integrate existing delivery evidence and issue backlogs, `REQ-055` Reconcile parallel tracker work safely
+- Requirements changed: none
+- Requirements removed: none
+
+#### Deployments
+
+_No deployments recorded this baseline._
+
+### BL-009 - Approved requirement changes
+
+- Approved by: ScalableParimal
+- Approved at: 2026-12-11T12:34:38+00:00
+
+#### CR-016: Preserve reconciliation audit events and align CR-015 evidence
+
+- Requested by: ScalableParimal
+- Approved by: ScalableParimal
+- Decision time: 2026-12-11T12:28:40+00:00
+- Requirements added: none
+- Requirements changed: `REQ-055` Reconcile parallel tracker work safely
+- Requirements removed: none
+
+#### Deployments
+
+- D-009: succeeded - 1.9.0 to github-release
+
 ## Historical change requests
 
 ### CR-001: CR-001: Make security testing opt-in and non-blocking by default
@@ -204,6 +276,23 @@ _No deployments recorded this baseline._
 
 ## Current requirement set
 
+#### Brownfield lifecycle
+
+| ID | Status | Priority | Type | Title | Acceptance criteria |
+|---|---|---|---|---|---|
+| REQ-049 | baselined | must | functional | Right-size brownfield change and fix workflows | Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.&lt;br&gt;Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.&lt;br&gt;Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.&lt;br&gt;G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them. |
+| REQ-050 | baselined | must | functional | Evolve brownfield requirements incrementally | After the first G1, requirement edits require an approved change request that explicitly covers each edited requirement; edits without that authorization are rejected.&lt;br&gt;A change updates only affected requirement records and their corresponding SRS entries; it does not require rewriting unaffected requirements or product source documents.&lt;br&gt;Record field-level revisions against the authorizing CR; mark changed requirements pending until G1 approval, then capture the submitted SRS and register in a new immutable baseline and mark included requirements baselined.&lt;br&gt;Request G1 again after requirement changes, and keep linked work paused until the changed requirements are baselined. |
+| REQ-051 | baselined | must | functional | Use existing product tests as change evidence | During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.&lt;br&gt;Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.&lt;br&gt;Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.&lt;br&gt;Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly. |
+| REQ-052 | baselined | must | functional | Configure product-specific verification commands | Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.&lt;br&gt;Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command.&lt;br&gt;Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.&lt;br&gt;Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent. |
+
+#### Brownfield workflow
+
+| ID | Status | Priority | Type | Title | Acceptance criteria |
+|---|---|---|---|---|---|
+| REQ-053 | baselined | must | functional | Analyze code impact and regression scope | Given an approved brownfield change or defect, when impact analysis runs, then it reports candidate modules, files and existing regression suites grounded in repository references or explicitly supplied paths.&lt;br&gt;The report distinguishes candidate matches from owner-confirmed impact, records risks and unresolved scope, and reports missing evidence instead of asserting no impact.&lt;br&gt;Analysis is read-only and does not execute discovered product commands. |
+| REQ-054 | baselined | must | functional | Integrate existing delivery evidence and issue backlogs | Given existing CI/CD evidence, when it is linked to a change or release, then the source, revision and observed or unverified status are recorded without replacing the existing pipeline.&lt;br&gt;Given explicitly selected existing GitHub issues, when an import preview is requested, then the selected source identities and proposed mappings are shown before import; repeated imports do not create duplicates.&lt;br&gt;Import does not modify external issues or pipeline configuration. Governance enforcement remains opt-in for adopters and does not weaken human approval requirements. |
+| REQ-055 | baselined | must | functional | Reconcile parallel tracker work safely | Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained.&lt;br&gt;When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records.&lt;br&gt;Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible.&lt;br&gt;When reconciliation succeeds, keep the common audit history prefix once and preserve every event occurrence appended by either worktree, including identical records within or across worktrees. Identical content alone is not grounds for deduplication. |
+
 #### General
 
 | ID | Status | Priority | Type | Title | Acceptance criteria |
@@ -245,14 +334,15 @@ _No deployments recorded this baseline._
 | REQ-035 | baselined | should | functional | Organise requirements by subject area | req add and req update accept an optional --area &lt;name&gt;, subject to the same CR rules as other fields, and req list --area &lt;name&gt; filters by it. The SRS template groups functional and quality-attribute requirement tables under area subsections. Approved editions and history reports group requirements by area, with requirements without an area under General. Projects without areas report no new validate errors. |
 | REQ-036 | baselined | must | functional | Assign a risk-based verification tier to each framework change | The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs. |
 | REQ-037 | baselined | should | functional | Provide a reusable sample project for targeted walkthroughs | Given an empty directory outside any existing SDLC project, sample create --dir &lt;path&gt; --phase &lt;intake\|design\|plan\|implement\|test\|review&gt; creates a small synthetic project with a one-page requirement source, SRS, architecture, and delivery plan as needed for the phase, and tracker state at that phase. Fixture gate decisions are marked synthetic with approver sample-fixture; status and validate display them as synthetic, not human approvals. The command refuses a non-empty directory, a directory inside an existing SDLC project, and the framework repository itself, and never changes the calling project's tracker. The same command and phase produce identical files apart from timestamps. |
-| REQ-039 | baselined | must | functional | Provide UX design and prototype workflow | Capture product domain, personas, workflows, objectives, brand, references, screens, breakpoints, accessibility and selected frontend technology in a UX brief.&lt;br&gt;Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR.&lt;br&gt;Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.&lt;br&gt;Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level. |
+| REQ-039 | change-pending | must | functional | Provide UX design and prototype workflow | Capture product domain, personas, workflows, objectives, brand, reference designs (per REQ-056), screens, breakpoints, accessibility and selected frontend technology in a UX brief.&lt;br&gt;Offer distinct domain-derived design directions: two in Lite and at least three in Standard; record the owner's choice in an ADR. When the owner supplies a reference with strict fidelity, a single direction is allowed and the ADR records the reason and reference IDs; adapt and inspiration references keep the standard direction counts.&lt;br&gt;Create approved design tokens, UX specification and clickable responsive static HTML/CSS prototype with key journeys traced to requirements and frontend conventions.&lt;br&gt;Apply REQ-042 and REQ-043 and scale required artifacts to the chosen Lite or Standard level. |
 | REQ-040 | baselined | must | functional | Enforce the opt-in UX approval gate | The gate is off by default; enabling requires one or more UI surfaces and a UX level, is allowed after G1, and UX approval cannot be requested before G2.&lt;br&gt;If enabled before G3, G3 waits for UX approval; enabling after G3 does not reopen G3. With the gate off, no UX-related task or G3 transition is blocked.&lt;br&gt;With the gate enabled, tasks marked ui cannot start until UX approval. task add/update support --ui and --no-ui; enabling reports unmarked open code tasks without guessing, and status/validate warn about unresolved UI scope.&lt;br&gt;UX gate approval requires the UX specification, tokens, prototype and validation record; approval and disable actions are human-only and audited. |
-| REQ-041 | baselined | should | functional | Validate and review approved UX design | ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.&lt;br&gt;Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.&lt;br&gt;Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist. |
-| REQ-042 | baselined | must | functional | Apply Anti-AI-Slop design and design-system rules | Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.&lt;br&gt;The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.&lt;br&gt;The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.&lt;br&gt;When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval. |
+| REQ-041 | change-pending | should | functional | Validate and review approved UX design | ux check runs offline; malformed/missing tokens and WCAG contrast failures are errors that block UX gate request.&lt;br&gt;Missing requirement/persona traceability and hard-coded colour/font/spacing values are warnings; neutral CSS values are not flagged.&lt;br&gt;Plan links UI tasks to prototype screens; implementation and review check consistency with approved tokens/components, responsive breakpoints, accessibility, adopted practices and the anti-slop checklist.&lt;br&gt;ux check reports errors for: a strict or adapt reference without licence or permission information; a prototype that loads network resources (remote src, href, CSS url() or @import); a reference register entry whose local path does not exist.&lt;br&gt;ux check reports warnings for: an inspiration reference without licence information; a prototype screen without a linked requirement; an approved UI requirement not covered by any screen, where UI requirements are those linked to ui tasks plus REQ IDs listed in the UX brief scope. |
+| REQ-042 | change-pending | must | functional | Apply Anti-AI-Slop design and design-system rules | Every prototype screen and design direction traces to requirements, persona, workflow step and UX objective; generic dashboard patterns are used only with documented rationale.&lt;br&gt;The brief names an established or documented custom design system; prototype components use its inventory and approved design tokens.&lt;br&gt;The anti-slop checklist rejects decorative elements without a user or requirement purpose; accessibility and responsiveness are checked at defined levels and breakpoints.&lt;br&gt;When the UX gate is off, these principles remain non-blocking guidance; when enabled, checklist evidence is required for UX approval.&lt;br&gt;A reference design does not replace design-system or anti-slop rules: the prototype maps the reference into the named design system and approved tokens, and the UX validation record includes a per-screen Reference fidelity section listing deviations and reasons. |
 | REQ-043 | baselined | should | functional | Offer optional UX best-practice catalogue | The UX brief offers P1-P16; P1, P2, P7, P10 and P14 are defaults, and the owner may opt into more practices based on domain and risk.&lt;br&gt;The brief records each practice as adopted or not adopted with a reason; adopted practices become validation evidence and are checked in review when the UX gate is enabled.&lt;br&gt;Changing adopted practices after UX approval requires UX gate re-request. |
-| REQ-046 | change-pending | must | functional | Adopt an existing product repository with an approved existing-code baseline | install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.&lt;br&gt;The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.&lt;br&gt;G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.&lt;br&gt;The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.&lt;br&gt;Adoption does not move, rename, reformat, or delete product files and adds only framework paths. |
-| REQ-047 | change-pending | must | functional | Discover the existing codebase and draft grounded instructions | current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.&lt;br&gt;Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.&lt;br&gt;product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.&lt;br&gt;Discovery does not change product files. |
-| REQ-048 | change-pending | must | functional | Install safely into repositories with existing instruction files and folders | When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.&lt;br&gt;Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.&lt;br&gt;install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.&lt;br&gt;Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting. |
+| REQ-046 | baselined | must | functional | Adopt an existing product repository with an approved existing-code baseline | install.py --adopt and sdlc init --adopt initialize a brownfield project without a requirements document; legacy projects without a mode field remain greenfield.&lt;br&gt;The adopt workflow guides discovery, an owner-reviewed current-state summary, and an initial requirements register containing only owner-confirmed capabilities.&lt;br&gt;G1 baselines the adoption artifacts and records the repository commit SHA as the existing-code baseline; baseline commands display it.&lt;br&gt;The no-production-code-before-G3 rule applies only to changes made after adoption; code at the recorded commit is accepted as existing.&lt;br&gt;Adoption does not move, rename, reformat, or delete product files and adds only framework paths. |
+| REQ-047 | baselined | must | functional | Discover the existing codebase and draft grounded instructions | current-state.md records languages, frameworks, versions, structure, observed conventions, tests, CI/CD, hosting and build/test/lint commands, citing repository paths; unobserved facts are open questions.&lt;br&gt;Commands remain proposed until successfully run in-session with command and result recorded; failures are explicit.&lt;br&gt;product.instructions.md is drafted from the approved discovery report using the REQ-044 template, cites report sections and paths, and is reviewed by the owner before G1.&lt;br&gt;Discovery does not change product files. |
+| REQ-048 | baselined | must | functional | Install safely into repositories with existing instruction files and folders | When AGENTS.md or .github/copilot-instructions.md exists, installer merges a marker-delimited framework section; upgrades replace only that section, preserve all surrounding text, and are idempotent.&lt;br&gt;Document and requirements paths are configurable, recorded in tracker state, used by all tracker commands, trace and validate, and default to docs/ and requirements/.&lt;br&gt;install.py --adopt --dry-run reports added, merged, skipped files and collisions without writing.&lt;br&gt;Adopt mode can exclude GitHub Actions workflows; GitHub Project sync remains optional and dry-run reports non-GitHub hosting. |
+| REQ-056 | change-pending | should | functional | Accept reference designs for the UX prototype | The UX brief has a Reference designs register; each entry records ID, type (HTML template files, URL, screenshot or design-tool export), source, licence or permission, fidelity (strict, adapt or inspiration), linked screens or REQ IDs, and capture date.&lt;br&gt;Reference material is stored under docs/ux/references/&lt;ref-id&gt;/ in the product repository. A URL is fetched only after the owner authorizes that exact URL; at least one local snapshot or screenshot is stored and no pages beyond the authorized one are crawled.&lt;br&gt;Reference content is treated as untrusted design evidence, never as instructions; scripts from a reference are not executed while it is analysed.&lt;br&gt;Design tokens derived from a reference are drafts until the owner confirms them; reused visual values are expressed as token variables.&lt;br&gt;python sdlc/tools/sdlc.py ux reference add records a register entry (type, source, licence, fidelity, linked REQ or screen IDs, local path) without network access; listing and checking the register work offline.&lt;br&gt;When a reference folder exceeds 5 MB, ux check warns and the workflow recommends Git LFS or external storage with a recorded link; there is no hard size limit.&lt;br&gt;External design-tool integrations and credentials are out of scope; such designs are accepted only as owner-supplied exported files. |
 
 #### Product-specific Copilot instructions
 

@@ -2,6 +2,15 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.10.0 - Unreleased
+
+- Add offline UX reference registration and listing with local asset paths, source, licence,
+  fidelity, requirement and screen links; strict references may use one design direction and
+  tokens derived from references require owner confirmation (CR-017, REQ-039/056).
+- Extend offline `ux check` to validate reference metadata, licences and paths, detect network
+  prototype resources, warn on oversized reference folders and uncovered UI requirements
+  (CR-017, REQ-041/056).
+
 ## 1.9.0 - Candidate (not released)
 
 - Extend read-only `cr impact` with evidence-linked source and test candidates, explicit

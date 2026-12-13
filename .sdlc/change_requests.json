@@ -297,5 +297,26 @@
     "note": "",
     "document_hash": "ddbb368aa15d71e791d422c84a2ad3d338cf20d2541a77806a42473ce8253ede",
     "baseline": "BL-009"
+  },
+  {
+    "id": "CR-017",
+    "title": "Reference design intake for UX prototypes",
+    "requester": "ScalableParimal",
+    "reason": "Allow owners to supply existing HTML templates, URLs or screenshots as licensed, traceable references for generating the approved-requirement prototype",
+    "requirements": [
+      "REQ-056",
+      "REQ-039",
+      "REQ-041",
+      "REQ-042"
+    ],
+    "document": "docs/requirements/changes/CR-017.md",
+    "status": "baselined",
+    "created_at": "2026-12-12T14:51:21+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-13T13:08:23+00:00",
+    "note": "",
+    "document_hash": "b6169de1731a1b710e843bf9135ddb5f7e44f2da1a6a66c4c7e3e581e9e5b238",
+    "baseline": "BL-010"
   }
 ]

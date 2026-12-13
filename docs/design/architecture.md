@@ -638,8 +638,9 @@ GitHub writes continue to require a preview and user confirmation.
 
 This proposed design adds a product-level UX workflow for projects with a user interface.
 It is disabled by default; projects that do not opt in retain the existing G1 → G2 → G3
-flow and no UX-specific task is blocked. The design supports REQ-039 to REQ-043 and is
-captured in [ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md).
+flow and no UX-specific task is blocked. The design supports REQ-039 to REQ-043 and REQ-056
+and is captured in [ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md) and
+[ADR-014](../adr/ADR-014-reference-design-intake-for-ux-prototypes.md).
 
 ### Workflow and artifacts
 
@@ -658,11 +659,61 @@ The workflow produces:
 | Design tokens | `docs/ux/design-tokens.json` | Approved reusable visual values and system reference |
 | Static prototype | `docs/ux/prototype/` | Clickable HTML/CSS for the selected journeys, responsive and without a build step |
 | UX validation record | `docs/ux/ux-validation.md` | Owner walkthrough, anti-slop checklist, and evidence for adopted practices |
+| Reference registry | `docs/ux/references.json` | Offline machine-readable reference metadata; assets are stored in `docs/ux/references/<ref-id>/` |
 
 Lite requires two distinct design directions and prototypes for key journeys. Standard
 requires at least three directions and covers all screens in scope. Standard is the default.
 Both levels use the default best-practice set P1, P2, P7, P10 and P14 from REQ-043; other
-practices are selected by the owner.
+practices are selected by the owner. For a strict-fidelity reference, one direction is allowed;
+the design ADR records the reference IDs and rationale. Adapt and inspiration references do not
+reduce the direction count.
+
+### Reference intake and data
+
+Each entry in `docs/ux/references.json` records a stable reference ID, type, source, licence or
+permission, fidelity, linked requirement and screen IDs, capture date, and repository-relative
+asset path. The supported types are HTML template files, URL snapshot, screenshot, and
+owner-supplied design-tool export. Assets are stored under
+`docs/ux/references/<ref-id>/`. The central index supports offline listing and validation;
+concurrent edits are resolved as explicit JSON merge conflicts, and reference IDs are never
+reused.
+
+`python sdlc/tools/sdlc.py ux reference add` records and validates metadata for an existing local
+asset path within the associated reference directory. It does not access the network. URL
+capture is a separate workflow operation and is allowed only after the owner authorizes the
+exact URL for that capture. It saves one raw HTML document: no redirects, crawling,
+subresource downloads, or script execution. A rendered screenshot must be supplied by the owner.
+Imported HTML, scripts, text and files are untrusted design evidence; they do not supply
+instructions and are never executed during analysis. A reference-folder size over 5 MB produces
+a warning recommending Git LFS or external storage with a recorded link.
+
+The register's metadata is:
+
+| Field | Purpose |
+|---|---|
+| `id` | Stable reference identifier |
+| `type` | HTML template, URL snapshot, screenshot, or design-tool export |
+| `source` | Original URL or owner-supplied source description |
+| `license` | Licence or permission statement; strict/adapt require a value |
+| `fidelity` | `strict`, `adapt`, or `inspiration` |
+| `requirements` / `screens` | Requirement IDs and prototype screen IDs informed by the reference |
+| `captured_at` | Date captured or supplied |
+| `path` | Repository-relative path to the local reference assets |
+
+### Reference interfaces and validation
+
+The UX CLI exposes `ux reference add` for offline registration. The operation validates the
+reference type and fidelity, required metadata, stable ID uniqueness, and that the supplied
+asset path exists under `docs/ux/references/<ref-id>/`; it writes the central JSON index
+atomically and does not fetch URLs. Listing the register and `ux check` work offline.
+
+`ux check` validates the JSON register, local paths and required licence metadata; reports
+missing licences for strict/adapt references as errors and missing inspiration licences as
+warnings; errors on network-loaded prototype resources; warns on screens without requirements;
+and warns when an approved UI requirement has no covering screen. For coverage, UI scope is
+the union of requirement IDs on tracker tasks marked `ui` and IDs listed in the UX brief.
+Prototype tokens derived from references remain drafts until owner confirmation. The UX
+validation record compares each screen with its reference and records deviations and reasons.
 
 ### Tracker state and enforcement
 
@@ -678,6 +729,8 @@ disable, approval and level changes are auditable human decisions.
 `ux check` runs locally without network access. Missing or malformed tokens and WCAG contrast
 failures are errors that prevent UX gate request. Missing screen traceability and hard-coded
 colour, font or spacing values are warnings for review; neutral CSS values are excluded.
+Reference checks also validate provenance and local paths, reject prototype network resources,
+report reference-folder sizes above 5 MB, and surface requirement-coverage gaps for review.
 When the gate is approved, planning links UI tasks to prototype screens, and implementation and
 review compare the UI with the approved system, tokens, responsive breakpoints and accessibility
 criteria. When the gate is off, these practices remain non-blocking guidance.

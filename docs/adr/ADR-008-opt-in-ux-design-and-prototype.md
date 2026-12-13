@@ -1,6 +1,6 @@
 # ADR-008: Opt-in UX design and prototype
 
-Status: Proposed (G2 re-approval pending) · Date: 2026-12-08 · Requirements: REQ-039–REQ-043
+Status: Proposed (G2 re-approval pending) · Date: 2026-12-08 · Requirements: REQ-039–REQ-043, REQ-056
 
 ## Context
 
@@ -31,10 +31,13 @@ blocked from starting frontend tasks.
    approval so that the prototype follows the selected frontend technology. If enabled before
    G3, require UX approval before G3. Enabling after G3 does not reopen G3.
 3. Use two levels: Lite (two design directions and key journeys) and Standard (at least three
-   directions and all screens in scope). Standard is the default.
+   directions and all screens in scope). Standard is the default. When an owner supplies a
+   reference with strict fidelity, allow one direction and record the reason and reference IDs
+   in the design-decision ADR; adapt and inspiration references retain the normal counts.
 4. Produce a clickable, responsive static HTML/CSS prototype with no build step, JSON design
    tokens, a UX specification and an owner-reviewed validation record. Record the selected
-   design direction in an ADR. Keep external design tools optional.
+   design direction in an ADR. Keep external design tools optional; accept their owner-supplied
+   exports as references, but do not integrate with their services or credentials.
 5. Mark frontend tasks with a stored `ui` boolean. If the gate is enabled, require explicit
    owner classification for existing open code tasks; do not infer UI scope. Block marked UI
    tasks from starting while the enabled UX gate is unapproved. Keep the same principle as
@@ -48,6 +51,10 @@ blocked from starting frontend tasks.
    neutral CSS values.
 8. Default the optional practice set to P1, P2, P7, P10 and P14. Let the owner adopt additional
    practices from the REQ-043 catalogue and record a reason for each practice not adopted.
+9. Accept reference designs under REQ-056. Store reference metadata in a central
+   `docs/ux/references.json` index and supplied assets under
+   `docs/ux/references/<ref-id>/`. Record source, licence or permission, fidelity, linked
+   requirements/screens and local path. Keep registration and checks offline.
 
 ## Consequences
 
@@ -59,6 +66,15 @@ blocked from starting frontend tasks.
   review remain necessary.
 - Static prototypes communicate interaction and responsive intent but do not prove runtime
   performance, data behavior, or implementation fidelity.
+- Reference assets remain product-owned evidence with recorded provenance and licence. Strict
+  and adapt references require licence or permission information; inspiration-only references
+  without that information are review warnings.
+- URL capture is limited to one exact owner-authorized page. Save its raw HTML without following
+  redirects or downloading subresources, and never execute its scripts. The snapshot is source
+  evidence, not an executable prototype; use owner-supplied screenshots when rendered appearance
+  is needed. The generated prototype and `ux check` remain offline.
+- The reference registry and `ux check` do not establish that a source licence grants reuse
+  rights. The owner confirms permission and reviews reference fidelity during the walkthrough.
 - CR-010 and CR-011 must be baselined together. This ADR and the architecture update require G2
   re-approval after the revised G1 is approved. Implementation planning follows the updated G2
   and G3 approvals.

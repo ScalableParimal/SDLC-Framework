@@ -365,6 +365,32 @@ the owner's walkthrough, Anti-AI-Slop results and evidence for adopted practices
 Link planned UI work to the relevant prototype screens, implement using the approved tokens
 and components, and compare the result to that reference during review.
 
+#### Registering UX reference designs
+
+The owner may supply an HTML template, URL snapshot, screenshot, or exported design-tool file
+to inform the prototype. Put the asset under `docs/ux/references/<ref-id>/`, then register it
+locally:
+
+```text
+python sdlc/tools/sdlc.py ux reference add --id REF-001 --type screenshot --source "owner-supplied" --fidelity strict --path docs/ux/references/REF-001/screen.png --license "owner permission" --req REQ-056 --screen home
+python sdlc/tools/sdlc.py ux reference list
+```
+
+Supported `--type` values are `html`, `url`, `screenshot`, and `design-export`; `--license`,
+`--req` and `--screen` may be repeated where applicable. The asset path must already exist
+inside its reference folder. The command records local metadata only: it does not fetch URLs,
+copy files, or execute imported content. Authorize each exact URL separately before saving a
+raw HTML snapshot; URL source entries cannot contain credentials, query strings or fragments.
+Capture only the authorized page's raw HTML, without redirects, crawling, subresources or script
+execution; provide a screenshot when the rendered appearance matters. The UX brief's Reference
+designs register records each reference's source, licence/permission, fidelity, linked screens or
+requirements, capture date and asset path. Strict/adapt references need recorded licence or
+permission information; the record does not itself establish reuse rights. A strict reference
+allows one design direction instead of the usual Lite/Standard count, with the reason and
+reference IDs recorded in the design ADR; adapt/inspiration references keep the usual count.
+Map references into the approved design system. Tokens derived from references remain drafts
+until the owner confirms them.
+
 With UX enabled, request UX approval after G2 and before requesting G3. Include the UX
 specification, design tokens, prototype entry page and UX validation record as `--artifact`
 arguments. The human approval command is `gate approve UX --by <name>`.
@@ -373,7 +399,10 @@ Enabling UX after G3 does not revoke the existing G3 approval.
 Run `python sdlc/tools/sdlc.py ux check` offline in the project, or add
 `--root <prototype-project>` to check an isolated static fixture. Invalid tokens or failing
 declared WCAG contrast pairs block a UX request; missing traceability and hard-coded visual
-values are warnings. The checker does not replace a manual review of the rendered prototype.
+values are warnings. Reference checks enforce licence metadata and repository-contained assets,
+warn on reference folders over 5 MB, reject network-loaded prototype resources, and report
+uncovered UI requirements when scope is available from the tracker or UX brief. The checker
+does not replace a manual review of the rendered prototype.
 
 Use `task add --ui` or `task update <id> --ui` for UI work and `--no-ui` for non-UI work.
 While UX is enabled, open code tasks need explicit classification and marked UI work cannot

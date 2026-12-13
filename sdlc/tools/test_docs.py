@@ -90,6 +90,41 @@ class UxPrototypeTests(unittest.TestCase):
         self.assertEqual({int(index) for index, choice in rows if choice == "Default"},
                          {1, 2, 7, 10, 14})
 
+    def test_req_056_ux_workflow_and_templates_cover_reference_intake(self):
+        workflow = (ROOT / "sdlc" / "workflows" / "ux.md").read_text(encoding="utf-8")
+        brief = (ROOT / "sdlc" / "templates" / "ux-brief.md").read_text(encoding="utf-8")
+        specification = (ROOT / "sdlc" / "templates" / "ux-spec.md").read_text(encoding="utf-8")
+        validation = (ROOT / "sdlc" / "templates" / "ux-validation.md").read_text(encoding="utf-8")
+
+        self.assertIn("authorizes that exact URL", workflow)
+        self.assertIn("do not follow redirects, crawl, fetch subresources or execute scripts", workflow)
+        self.assertIn("a single direction may be used instead", workflow)
+        self.assertIn("draft tokens until the owner confirms them", workflow)
+        self.assertIn("Reference designs", brief)
+        self.assertIn("python sdlc/tools/sdlc.py ux reference add", brief)
+        self.assertIn("Reference IDs / fidelity", specification)
+        self.assertIn("## Reference fidelity", validation)
+        self.assertIn("deviations from the source", validation)
+
+    def test_req_056_product_instructions_capture_reference_design_constraints(self):
+        instructions = (ROOT / ".github" / "instructions" / "product.instructions.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("one design direction is allowed", instructions)
+        self.assertRegex(instructions, r"Derived tokens\s+remain drafts until owner confirmation")
+        self.assertIn("per-screen fidelity", instructions)
+        self.assertIn("owner authorizes that exact URL", instructions)
+        self.assertIn("folders over 5 MB", instructions)
+
+    def test_req_056_readme_and_changelog_document_reference_workflow(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("ux reference add", readme)
+        self.assertIn("only the authorized page's raw HTML", readme)
+        self.assertIn("one design direction", readme)
+        self.assertIn("Tokens derived from references remain drafts", readme)
+        self.assertIn("strict references may use one design direction", changelog)
+
     def test_req_039_sample_prototype_passes_local_ux_checks(self):
         sys.path.insert(0, str(ROOT / "sdlc" / "tools"))
         from ux_check import check_ux

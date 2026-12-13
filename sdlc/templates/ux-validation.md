@@ -3,10 +3,20 @@
 - Level, UI surfaces, design ADR and frontend stack:
 - UX brief and adopted practice decisions:
 - Owner/reviewer, date, prototype revision, WCAG target and tested breakpoints:
+- Reference registry entries used and their recorded fidelity:
 
 ## Owner walkthrough
 
 | Journey, screen and viewport | REQ IDs / persona / UX objective | Expectations | Actual result and follow-up | Evidence |
+| --- | --- | --- | --- | --- |
+
+## Reference fidelity
+
+For each prototype screen informed by a reference, record the source reference IDs, expected
+fidelity, deviations from the source and the reason for each deviation. A reference does not
+replace the approved design system, tokens or Anti-AI-Slop checks.
+
+| Screen | Reference IDs | Fidelity | Deviations from reference | Reason |
 | --- | --- | --- | --- | --- |
 
 ## Anti-AI-Slop checklist
@@ -25,8 +35,12 @@ in Lite and all scoped screens in Standard.
 
 ## Offline checks
 
-Record `ux check` output or link to it. Resolve blocking errors and record how each warning
-was fixed or accepted. Record manual checks separately; passing contrast is not WCAG conformance.
+Record `ux check` output or link to it. Resolve blocking errors, including missing licence or
+permission for strict/adapt references, missing or unsafe reference assets, and prototype
+network resources. Record how each warning was fixed or accepted, including inspiration
+references without licence information, folders over 5 MB, missing screen requirement links
+and uncovered UI requirements. Record manual checks separately; passing contrast is not WCAG
+conformance.
 
 ## Adopted practices
 

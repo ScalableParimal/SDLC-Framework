@@ -707,3 +707,88 @@ a fresh G4 decision remain separate release prerequisites.
 | R-042 | A fix changes approval conflict behavior | Low | High | Implementer | Retain approval-scope conflict checks and run existing conflict regression tests. |
 | R-043 | Stale CR-015 status text or protected baseline artifacts are mishandled | Medium | High | Product owner + implementer | Update only approved scope, preserve immutable BL-008/BL-009 snapshots, and review hashes before each gate. |
 | R-044 | Release evidence or hosted CI is attributed to the wrong candidate commit | Medium | High | Product owner | Verify hosted `headSha` against the reviewed commit and keep G4/deployment approval separate. |
+
+## CR-017 G3 plan — reference design intake for UX prototypes
+
+This plan covers approved CR-017, baselined in [BL-010](../requirements/baselines/BL-010/manifest.json),
+and the approved G2 design in [ADR-008](../adr/ADR-008-opt-in-ux-design-and-prototype.md),
+[ADR-014](../adr/ADR-014-reference-design-intake-for-ux-prototypes.md), and
+[architecture.md](../design/architecture.md), section 16. G1 and G2 are approved; the previous
+G3 approval predates CR-017 and must be requested again after this plan and traceability are
+reviewed. Production implementation tasks remain blocked until fresh G3 approval.
+
+### Planning assumptions and summary
+
+- Target release: v1.10.0; approval-based schedule with no committed calendar dates.
+- Three one-week iterations/milestones, M38–M40. Calendar dates and effort remain provisional.
+- Team: ScalableParimal is product owner/final approver; one framework maintainer/implementer
+  with AI assistance; no additional team capacity is assumed.
+- Nine tasks, T-132–T-140, with 12.5 provisional person-days of effort, excluding approval and
+  review wait time.
+- Critical dependency path: T-132 → T-134 → T-138 → T-139 → T-140 (7.5 person-days on the
+  dependency graph; the single-maintainer schedule is estimated at approximately three weeks).
+- Existing project scaffold, standard-library test harness, CI and release infrastructure are
+  already present; this change does not add duplicate setup or a new runtime dependency.
+- The live GitHub Project sync is pending owner review. Its preview creates three milestones and
+  10 issue/project records (REQ-056 and T-132–T-140), updates 12 existing issues, adds 10
+  hierarchy links and sets 73 project fields. It would also reopen five existing issues,
+  including completed milestones M23 and M25; no live write was authorized. Review this preview
+  before a later sync attempt. The tracker remains authoritative.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M38 — CR-017 reference registry and CLI | REQ-056 | 1 | T-132–T-133 | 3 days | Offline reference index and registration command work; schema, duplicate IDs, required metadata and repository-contained paths are covered by tests. |
+| M39 — CR-017 UX validation and workflow | REQ-039, REQ-041, REQ-042, REQ-056 | 2 | T-134–T-136 | 5 days | Offline UX checks enforce reference metadata and prototype resource rules; workflow and templates describe intake, fidelity and owner authorization. |
+| M40 — CR-017 integration and readiness | REQ-039, REQ-041, REQ-042, REQ-044, REQ-045, REQ-056 | 3 | T-137–T-140 | 4.5 days | Product instructions are refreshed and owner-reviewed; user documentation and offline walkthrough/tests are complete; verification and traceability evidence is ready for G3. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-132 — Implement offline UX reference registry and `ux reference add` CLI | change | REQ-056 | 2d | — | M38 |
+| T-133 — Test REQ-056 registry registration, schema and path safety | test | REQ-056 | 1d | T-132 | M38 |
+| T-134 — Extend `ux check` for reference metadata, prototype network use and coverage | change | REQ-041, REQ-056 | 2d | T-132 | M39 |
+| T-135 — Test REQ-041/REQ-056 licence, path, size, network and coverage checks | test | REQ-041, REQ-056 | 1.5d | T-134 | M39 |
+| T-136 — Update UX workflow and templates for reference intake, strict direction and fidelity | doc | REQ-039, REQ-042, REQ-056 | 1.5d | T-132 | M39 |
+| T-137 — Refresh product-specific instructions from approved UX design and record owner review | doc | REQ-044, REQ-045, REQ-056 | 1d | T-136 | M40 |
+| T-138 — Document reference workflow and CLI in user-facing docs and changelog | doc | REQ-039, REQ-056 | 1d | T-132, T-134, T-136 | M40 |
+| T-139 — Run REQ-056 offline sample walkthrough and end-to-end regression tests | test | REQ-039, REQ-041, REQ-042, REQ-056 | 1.5d | T-133, T-135, T-137, T-138 | M40 |
+| T-140 — Complete CR-017 verification, traceability and G3 readiness evidence | test | REQ-039, REQ-041, REQ-042, REQ-056 | 1d | T-139 | M40 |
+
+### Definition of done
+
+- Registration uses the central JSON index and local assets, rejects invalid or unsafe paths,
+  and makes no network requests. Stable IDs are unique and are not reused.
+- UX checks run offline and cover reference provenance, licence/fidelity, missing paths, the
+  5 MB warning, prototype network resources, and requirement/screen coverage without weakening
+  existing token, contrast or traceability checks.
+- Tests cover valid and invalid registration, strict/adapt licence errors, inspiration warnings,
+  network-resource errors, coverage warnings, and valid offline references.
+- The workflow, UX templates, product-specific instructions, user documentation and changelog
+  are updated. The owner reviews the product-specific instructions before G3 is requested.
+- A synthetic local walkthrough exercises owner-supplied template, URL-snapshot fixture and
+  screenshot references without fetching a real website or executing imported content.
+- Standard definition of done applies: reviewed/merged code, passing local and CI tests,
+  acceptance criteria verified, documentation updated, no new lint/security warnings, and
+  task evidence recorded. Verification reports warnings and unrun commands distinctly.
+- Run the focused and full tracker/documentation tests, tracker validation, traceability
+  generation, and whitespace checks. Hosted governance CI on the final reviewed commit and
+  G4/deployment approvals remain separate prerequisites.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-045 | A reference is reused without permission or its licence is misunderstood | Medium | High | Product owner | Record source and licence/permission; require owner confirmation for strict/adapt reuse; state that metadata is not legal advice. |
+| R-046 | Hostile reference content is executed or treated as instructions | Medium | High | Implementer | Capture only a specifically authorized raw document; do not follow redirects, fetch subresources, execute scripts or obey imported instructions. |
+| R-047 | A malformed index or unsafe path escapes the reference folder or drops another record | Medium | High | Implementer | Validate schema and containment, preserve entries, write updates atomically, and test traversal/duplicate-ID cases. |
+| R-048 | Reference assets create unexpected repository growth | Medium | Medium | Product owner | Warn above 5 MB per reference folder and recommend Git LFS or recorded external storage; do not impose an unapproved hard limit. |
+| R-049 | Sync reopens completed or unrelated GitHub items | Medium | Medium | Product owner | Do not run live sync until the owner reviews the full preview; reconcile M23/M25 state before authorizing any reopens. |
+
+### Traceability and sync status
+
+The approved requirements are REQ-039, REQ-041, REQ-042 and REQ-056; the product-instruction
+refresh also supports REQ-044 and REQ-045. The generated traceability report maps these
+requirements to T-132–T-140. GitHub synchronization remains pending because the owner declined
+the current preview; no GitHub write has been performed for these milestones/tasks. A later sync
+requires a fresh preview and explicit owner confirmation.

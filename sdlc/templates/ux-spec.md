@@ -4,8 +4,11 @@
 - Design system, component inventory and approved token file:
 - Supported devices, breakpoints, locales and accessibility target:
 
-| Screen / prototype URL | Approved REQ IDs | Persona | Workflow step | UX objective |
-| --- | --- | --- | --- | --- |
+| Screen / prototype URL | Approved REQ IDs | Persona | Workflow step | UX objective | Reference IDs / fidelity | Deviations and rationale |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Design tokens derived from a reference remain drafts until the owner confirms them. Map
+reused reference values to the approved token variables and components.
 
 ## Components and interactions
 

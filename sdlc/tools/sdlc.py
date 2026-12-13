@@ -1087,6 +1087,8 @@ def gate_has_synthetic_decision(gate_id: str, gate: dict, events: list[dict]) ->
 
 
 UX_LEVELS = ("lite", "standard")
+UX_REFERENCE_TYPES = ("html", "url", "screenshot", "design-export")
+UX_REFERENCE_FIDELITIES = ("strict", "adapt", "inspiration")
 UX_REQUIRED_ARTIFACTS = {
     "docs/ux/ux-spec.md",
     "docs/ux/design-tokens.json",
@@ -1095,10 +1097,25 @@ UX_REQUIRED_ARTIFACTS = {
 }
 
 
-def print_ux_check(root: Path, docs_root: Path | None = None) -> bool:
+def ux_ui_requirement_ids(s: Store) -> set[str]:
+    baselined = {requirement["id"] for requirement in s.requirements
+                 if requirement["status"] == "baselined"}
+    return {
+        requirement_id
+        for task in s.tasks if task.get("ui") is True
+        for requirement_id in task["requirements"]
+        if requirement_id in baselined
+    }
+
+
+def print_ux_check(
+    root: Path,
+    docs_root: Path | None = None,
+    ui_requirement_ids: set[str] | None = None,
+) -> bool:
     from ux_check import check_ux
 
-    errors, warnings = check_ux(root, docs_root)
+    errors, warnings = check_ux(root, docs_root, ui_requirement_ids)
     for message in errors:
         print(f"ERROR   {message}")
     for message in warnings:
@@ -1108,14 +1125,140 @@ def print_ux_check(root: Path, docs_root: Path | None = None) -> bool:
 
 
 def report_ux_check(s: Store) -> bool:
-    return print_ux_check(s.root, s.project_path("docs"))
+    return print_ux_check(
+        s.root, s.project_path("docs"), ux_ui_requirement_ids(s)
+    )
 
 
 def cmd_ux_check(args) -> int:
     root = Path(args.root).resolve() if args.root else find_root(Path.cwd().resolve())
     project_file = root / STATE_DIR / "project.json"
-    docs_root = Store(root).load_all().project_path("docs") if project_file.is_file() else root / "docs"
-    return 0 if print_ux_check(root, docs_root) else 1
+    if project_file.is_file():
+        store = Store(root).load_all()
+        return 0 if print_ux_check(
+            root, store.project_path("docs"), ux_ui_requirement_ids(store)
+        ) else 1
+    return 0 if print_ux_check(root, root / "docs") else 1
+
+
+def load_ux_reference_registry(s: Store) -> tuple[Path, dict]:
+    path = s.project_path(s.docs_relative("ux", "references.json"))
+    if not path.exists():
+        return path, {"version": 1, "entries": []}
+    try:
+        registry = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"UX reference registry must contain valid JSON: {exc}") from exc
+    from ux_check import reference_registry_errors
+
+    registry_errors = reference_registry_errors(registry)
+    if registry_errors:
+        raise SdlcError(registry_errors[0])
+    return path, registry
+
+
+def cmd_ux_reference_add(args) -> int:
+    s = open_store(args)
+    ref_id = args.id.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", ref_id):
+        raise SdlcError(
+            "Reference ID must be 1-64 letters, digits, hyphens or underscores "
+            "and start with a letter or digit."
+        )
+    source = args.source.strip()
+    if not source:
+        raise SdlcError("Provide a non-empty reference source with --source.")
+    if args.type == "url":
+        try:
+            parsed_source = urlsplit(source)
+        except ValueError as exc:
+            raise SdlcError("URL reference source is malformed.") from exc
+        if (
+            parsed_source.scheme not in ("http", "https")
+            or not parsed_source.hostname
+            or parsed_source.username
+            or parsed_source.password
+            or parsed_source.query
+            or parsed_source.fragment
+        ):
+            raise SdlcError(
+                "URL reference sources must be absolute HTTP(S) URLs without credentials, "
+                "query strings or fragments."
+            )
+    requirements = [value.strip() for value in args.req]
+    screens = [value.strip() for value in args.screen]
+    if any(not value for value in requirements):
+        raise SdlcError("Requirement IDs supplied with --req must not be empty.")
+    if any(not value for value in screens):
+        raise SdlcError("Screen IDs supplied with --screen must not be empty.")
+
+    raw_asset = Path(args.path)
+    if raw_asset.is_absolute():
+        raise SdlcError("UX reference asset paths must be repository-relative.")
+    asset_path = s.project_path(raw_asset)
+    if not asset_path.exists():
+        raise SdlcError(f"UX reference asset path does not exist: {args.path}")
+    reference_dir = s.project_path(s.docs_relative("ux", "references", ref_id))
+    if not asset_path.resolve().is_relative_to(reference_dir.resolve()):
+        raise SdlcError(
+            f"UX reference asset path must be inside docs/ux/references/{ref_id}/."
+        )
+
+    registry_path, registry = load_ux_reference_registry(s)
+    if any(entry["id"].casefold() == ref_id.casefold() for entry in registry["entries"]):
+        raise SdlcError(f"UX reference ID {ref_id} is already registered.")
+    entry = {
+        "id": ref_id,
+        "type": args.type,
+        "source": source,
+        "license": args.license.strip(),
+        "fidelity": args.fidelity,
+        "requirements": requirements,
+        "screens": screens,
+        "captured_at": now(),
+        "path": s.rel(str(asset_path)),
+    }
+    registry["entries"].append(entry)
+
+    temporary_path = None
+    try:
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".references-", suffix=".tmp", dir=registry_path.parent
+        )
+        temporary_path = Path(temporary_name)
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+        os.replace(temporary_path, registry_path)
+    except OSError as exc:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as cleanup_exc:
+                raise SdlcError(
+                    f"Cannot write UX reference registry {registry_path}: {exc}; "
+                    f"cannot remove temporary file {temporary_path}: {cleanup_exc}"
+                ) from cleanup_exc
+        raise SdlcError(f"Cannot write UX reference registry {registry_path}: {exc}") from exc
+    print(f"Added UX reference {ref_id} to {s.rel(str(registry_path))}.")
+    return 0
+
+
+def cmd_ux_reference_list(args) -> int:
+    s = open_store(args)
+    _, registry = load_ux_reference_registry(s)
+    if not registry["entries"]:
+        print("No UX references registered.")
+        return 0
+    for entry in registry["entries"]:
+        print(
+            f"{entry['id']} [{entry.get('type', 'unknown')}] "
+            f"{entry.get('fidelity', 'unknown')}: "
+            f"{entry.get('source', '')} -> {entry.get('path', '')}"
+        )
+    return 0
 
 
 def ux_unclassified_tasks(s: Store) -> list[str]:
@@ -5784,6 +5927,23 @@ def build_parser() -> argparse.ArgumentParser:
     ux_commands = ux.add_subparsers(dest="action", required=True)
     p = ux_commands.add_parser("check", help="Check UX tokens and prototype offline")
     p.set_defaults(func=cmd_ux_check)
+    reference = ux_commands.add_parser("reference", help="Register or list UX design references offline")
+    reference_commands = reference.add_subparsers(dest="reference_action", required=True)
+    p = reference_commands.add_parser("add", help="Register a local UX reference asset")
+    p.add_argument("--id", required=True, help="Stable reference ID, e.g. REF-001")
+    p.add_argument("--type", choices=UX_REFERENCE_TYPES, required=True)
+    p.add_argument(
+        "--source", required=True,
+        help="Original HTTP(S) URL without credentials/query/fragment, or owner-supplied description",
+    )
+    p.add_argument("--license", default="", help="Licence or permission statement")
+    p.add_argument("--fidelity", choices=UX_REFERENCE_FIDELITIES, required=True)
+    p.add_argument("--req", action="append", default=[], help="Requirement ID informed by this reference")
+    p.add_argument("--screen", action="append", default=[], help="Prototype screen informed by this reference")
+    p.add_argument("--path", required=True, help="Existing asset path inside the reference folder")
+    p.set_defaults(func=cmd_ux_reference_add)
+    p = reference_commands.add_parser("list", help="List registered UX references offline")
+    p.set_defaults(func=cmd_ux_reference_list)
     p = ux_commands.add_parser("enable", help="Enable UX for named UI surfaces (human only)")
     p.add_argument("--surfaces", required=True, help="Comma-separated UI surfaces, e.g. web,mobile")
     p.add_argument("--level", choices=UX_LEVELS, default="standard")

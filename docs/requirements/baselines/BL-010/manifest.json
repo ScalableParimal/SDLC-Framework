@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "BL-010",
+  "approved_by": "ScalableParimal",
+  "approved_at": "2026-12-13T13:18:32+00:00",
+  "change_requests": [
+    {
+      "id": "CR-017",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-13T13:08:23+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "d07333b08254e324986a970902cd75cab478d06bd7350e5bc3dcf68dab3e6337",
+      "bytes_sha256": "bd0f3588b0ea323558e001a9bb228829c88725229628c780312635fe5a60d83e"
+    },
+    "docs/requirements/changes/CR-017.md": {
+      "sha256": "b6169de1731a1b710e843bf9135ddb5f7e44f2da1a6a66c4c7e3e581e9e5b238",
+      "bytes_sha256": "75920713c2a42d870315c823c38f29b1319e72af4b2f91b22ba2661d06b3be21"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "a89175426a7d96bad7732817ba33982889103be3def52392464ee73d7ec56703",
+      "bytes_sha256": "6bbd6b34b15e5c69d8259ed472a02b6d2be7e7ff356de5cdedc31acfc760e5fd"
+    },
+    "docs/requirements/requirements-history.md": {
+      "sha256": "73fdc3016ac4201ac68964dc4e631d03ba2c208b43ee254b76f672694e95db1a",
+      "bytes_sha256": "9413169b045a1d5a70c317733169c72c14e2ea2c9515446b3ba3e7545219b02c"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "409b026b39c9e55f2302a6682ff5baee2ee3a33ab3987658ffe729a3a281b5d7",
+      "bytes_sha256": "88e267b5d5e41806d15aa84f66d5b83b1cccd249fc4ede44b2aebb3cb79d14dc"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "54fe747f9f3a8914c288074d31c9dfd208e454317ed8d20e8916ed53d84b7fc2",
+      "bytes_sha256": "46604d3ef4b604c8d3521ff7c0b19a9296261f2ebeca70ebf766055b39cc1e58"
+    }
+  }
+}
