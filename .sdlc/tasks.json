@@ -3569,5 +3569,271 @@
     "updated_at": "2026-12-14T08:26:18+00:00",
     "ui": false,
     "issue": 254
+  },
+  {
+    "id": "T-155",
+    "title": "Record applied installer changes in a versioned ownership manifest",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-065"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M44",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_install.py: 19 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; git diff --check: exit 0. README and CHANGELOG updated."
+    ],
+    "notes": [
+      "2026-12-14T12:18:22+00:00 Live GitHub sync deferred by owner until the CR-019 implementation batch is complete."
+    ],
+    "created_at": "2026-12-14T11:45:02+00:00",
+    "updated_at": "2026-12-14T12:27:16+00:00",
+    "issue": 261
+  },
+  {
+    "id": "T-156",
+    "title": "Validate receipts and classify legacy or modified ownership",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-065"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-155"
+    ],
+    "milestone": "M44",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_install.py: 22 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; git diff --check: exit 0. README documents matching evidence and explicit review."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:03+00:00",
+    "updated_at": "2026-12-14T12:33:19+00:00",
+    "issue": 262
+  },
+  {
+    "id": "T-157",
+    "title": "Generate committed-tree export plans with explicit file classification",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-066"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-156"
+    ],
+    "milestone": "M44",
+    "estimate": "2d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_sdlc.py -k HandoverPlanTest: 3 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; git diff --check: exit 0. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:03+00:00",
+    "updated_at": "2026-12-14T12:37:00+00:00",
+    "issue": 263
+  },
+  {
+    "id": "T-158",
+    "title": "Revalidate plans and safely stage explicitly confirmed exports",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-066"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-157"
+    ],
+    "milestone": "M45",
+    "estimate": "2d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_sdlc.py -k HandoverPlanTest: 6 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; git diff --check: exit 0. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:04+00:00",
+    "updated_at": "2026-12-14T12:51:52+00:00",
+    "issue": 264
+  },
+  {
+    "id": "T-159",
+    "title": "Verify export hashes and report excluded-framework dependencies",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-158"
+    ],
+    "milestone": "M45",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_sdlc.py -k HandoverPlanTest: 8 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; git diff --check: exit 0. README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:04+00:00",
+    "updated_at": "2026-12-14T12:54:24+00:00",
+    "issue": 265
+  },
+  {
+    "id": "T-160",
+    "title": "Document the handover workflow and client review checklist",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-158",
+      "T-159"
+    ],
+    "milestone": "M46",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc/tools/test_docs.py: 17 passed including prompt table; git diff --check: exit 0. Added handover workflow and prompt, updated README and CHANGELOG."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:04+00:00",
+    "updated_at": "2026-12-14T13:01:32+00:00",
+    "issue": 266
+  },
+  {
+    "id": "T-161",
+    "title": "Exercise greenfield and adopted handover flows and edge cases",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-156",
+      "T-159",
+      "T-160"
+    ],
+    "milestone": "M46",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -X utf8 -m unittest discover -s sdlc/tools -p test_sdlc.py -k Handover: 9 passed, including installed greenfield and brownfield plan/export/verify using synthetic confirmation, output inventory and unchanged source/history. git diff --check: exit 0. No user-facing behavior changed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:05+00:00",
+    "updated_at": "2026-12-14T13:05:51+00:00",
+    "issue": 267
+  },
+  {
+    "id": "T-162",
+    "title": "Complete CR-019 verification, traceability, and readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-161"
+    ],
+    "milestone": "M46",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-14 (Windows): python -X utf8 -m unittest discover -s sdlc\\tools -v: 285 passed, no failures or skips, including installed greenfield and brownfield export walkthroughs. python -X utf8 sdlc\\tools\\sdlc.py trace --out docs\\pm\\traceability.md: exit 0. python -X utf8 sdlc\\tools\\sdlc.py validate: exit 0 with 16 pending GitHub mappings and two legacy deployments without baseline links. git diff --check: exit 0. Test plan updated with CR-019 T2 requirement/suite mapping; README and CHANGELOG were updated in T-160. Native POSIX publication, hosted governance CI on the final commit, and real client delivery were not run. Live GitHub sync deferred by owner to batch end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:45:05+00:00",
+    "updated_at": "2026-12-14T13:13:58+00:00",
+    "issue": 268
+  },
+  {
+    "id": "T-163",
+    "title": "Refresh proposal and product instructions from the CR-019 baseline and G2 design",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-159"
+    ],
+    "milestone": "M46",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc/tools/sdlc.py validate: exit 0; pending sync and legacy deployment warnings only. Proposal reflects approved G3; owner-reviewed product instructions reference approved ADR-016 and architecture section 23."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T11:52:46+00:00",
+    "updated_at": "2026-12-14T13:01:32+00:00",
+    "issue": 269
+  },
+  {
+    "id": "T-164",
+    "title": "Prepare G3 readiness package and record owner review",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "change_requests": [
+      "CR-019"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-162",
+      "T-163"
+    ],
+    "milestone": "M46",
+    "estimate": "0.5d",
+    "evidence": [
+      "2026-12-14 (Windows): readiness evidence in docs/test/test-plan.md covers REQ-065 through REQ-067 and references accepted T-162 and T-163. python -X utf8 -m unittest discover -s sdlc\\tools -v: 285 passed, no failures or skips; git diff --check: exit 0. Native POSIX publication, hosted governance CI on the final reviewed commit, and real client delivery were not run. No new gate approval or release is requested."
+    ],
+    "notes": [
+      "2026-12-14T13:28:10+00:00 2026-12-14: owner accepted the CR-019 final handover evidence and closure of the implementation batch. This is not G4, deployment, or GitHub sync approval."
+    ],
+    "created_at": "2026-12-14T11:54:34+00:00",
+    "updated_at": "2026-12-14T13:28:10+00:00",
+    "issue": 270
   }
 ]

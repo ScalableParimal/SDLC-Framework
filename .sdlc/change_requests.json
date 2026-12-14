@@ -343,5 +343,29 @@
     "note": "",
     "document_hash": "5fc6a821107d83e8411b92b35c17e9688fc7f61615b27dbd25516e72aa155ab8",
     "baseline": "BL-011"
+  },
+  {
+    "id": "CR-019",
+    "title": "Export a framework-free product snapshot for client handover",
+    "requester": "Parimal Shere",
+    "reason": "Enable a reviewed, non-destructive client delivery without sharing internal SDLC tooling or history. Normal urgency for an upcoming release.",
+    "requirements": [
+      "REQ-065",
+      "REQ-066",
+      "REQ-067"
+    ],
+    "document": "docs/requirements/changes/CR-019.md",
+    "status": "baselined",
+    "created_at": "2026-12-14T09:56:27+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-14T09:58:39+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-14T10:19:09+00:00",
+    "note": "",
+    "document_hash": "f5b6630f8f1833b33d042c8cf2172adae68b384a0301e9409289972e67cec25c",
+    "baseline": "BL-012"
   }
 ]

@@ -2,6 +2,18 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.12.0 - Candidate (not released)
+
+- Record applied installer changes in a versioned ownership manifest with content
+  fingerprints (CR-019, REQ-065).
+- Preview a local handover from a committed Git snapshot, with explicit file
+  classification and no source repository changes (CR-019, REQ-066).
+- Export a reviewed snapshot to a new destination after interactive confirmation and
+  staged integrity checks (CR-019, REQ-066).
+- Check exported inventory and hashes, flag framework dependencies, and write a local
+  verification report (CR-019, REQ-067).
+- Add `/sdlc-handover` guidance and the client delivery checklist (CR-019, REQ-066/067).
+
 ## 1.11.0 - Published (2026-12-14)
 
 - Add requirement maturity, owner assignment and endorsement commands, including deferral

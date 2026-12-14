@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-14T08:25:12+00:00 by `sdlc trace`.
+Generated 2026-12-14T14:18:59+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -66,6 +66,9 @@ Generated 2026-12-14T08:25:12+00:00 by `sdlc trace`.
 | REQ-062 Triage change requests before formal approval | must | baselined | T-143 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
 | REQ-063 Handle behavior-preserving wording clarifications without a new G1 | must | baselined | T-149 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
 | REQ-064 Summarize baseline changes in business language | must | baselined | T-151 (done), T-152 (done) | T-153 (done), T-154 (done) | yes |
+| REQ-065 Record installation ownership for handover | must | baselined | T-155 (done), T-156 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
+| REQ-066 Preview and export a framework-free product snapshot | must | baselined | T-157 (done), T-158 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
+| REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -81,3 +84,4 @@ Generated 2026-12-14T08:25:12+00:00 by `sdlc trace`.
 | D-008 | succeeded | github-release | 1.8.0 | BL-007 |
 | D-009 | succeeded | github-release | 1.9.0 | BL-009 |
 | D-010 | succeeded | github-release | 1.10.0 | BL-010 |
+| D-011 | succeeded | github-release | 1.11.0 | BL-011 |

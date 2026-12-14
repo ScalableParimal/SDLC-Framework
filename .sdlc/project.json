@@ -1,70 +1,74 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-018: eight Must requirements for iterative BA-led requirement management; questions answered and impact scope owner-confirmed; GitHub issues linked",
+      "summary": "CR-019: three agreed must-have requirements for local export-first client handover",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/requirements-analysis.md",
         "docs/requirements/open-questions.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-018.md",
+        "docs/requirements/changes/CR-019.md",
+        ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "38c195fbeef4015f598794a5e34367b3a4643a8ac9b0b8234dd4ef6b53a72201",
-        "docs/requirements/requirements-analysis.md": "4cb1a6463b570144fa0b49be74792754884ec2529af7a4b6534a38d1a87a1f07",
-        "docs/requirements/open-questions.md": "b4c8ed65f44eaa8c4b135a7505b838c36fb78af7353faa95fc31785b84650d95",
-        ".sdlc/requirements.json": "461658add31af39158f36c1aae30b57d16132a1d9b4d284e817975d6aebe4172",
-        "docs/requirements/changes/CR-018.md": "5fc6a821107d83e8411b92b35c17e9688fc7f61615b27dbd25516e72aa155ab8",
-        ".sdlc/change_requests.json": "35e1ed96c9b59bc945cb2220f649bd6f6c26bd163679edd8e040ee6416689f6d"
+        "docs/requirements/srs.md": "e512e800b8b0dab5dac4a4c8f44fedcc8447144687e12fd607c125214cabad70",
+        "docs/requirements/open-questions.md": "60718bcae85357de3cd2ba11e765fb39d655bde21b7e8285df76d3dca5270f53",
+        ".sdlc/requirements.json": "2a2174f0ac3484b0c64fcc2a6f871080c2f6dc5715abda06518aa4ad3b1a23e6",
+        "docs/requirements/changes/CR-019.md": "f5b6630f8f1833b33d042c8cf2172adae68b384a0301e9409289972e67cec25c",
+        ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
+        ".sdlc/change_requests.json": "0c3528812c4be51811b7fde6e4a26093722549ad15b955cfe7e9ce981ddd9b1b"
       },
-      "requested_at": "2026-12-13T16:05:36+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-13T16:06:54+00:00",
+      "requested_at": "2026-12-14T10:29:33+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-14T10:32:04+00:00",
       "note": "",
-      "baseline": "BL-011",
-      "manifest_sha256": "55cad38809f539aebdbd61b98ded720eeefe68c6201790dd0400fff1fc58b669",
+      "baseline": "BL-012",
+      "manifest_sha256": "3fa3cbcddba6717fce72a66a64244935ea7d7511d329f4e72ba041577227da67",
       "baselined_changes": [
-        "CR-018"
+        "CR-019"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-018: local BA requirements workspace, immutable discussion/clarification records, triage and affected-only work controls",
+      "summary": "CR-019: ownership manifest, two-step reviewed export and delivery verification",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-015-business-analyst-requirements-workspace.md"
+        "docs/adr/ADR-016-export-first-client-handover.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "08bede9fe8814226f6a00e5ac40d43b0959fda50dfbd3a861630cad148b83a02",
-        "docs/adr/ADR-015-business-analyst-requirements-workspace.md": "6f1d7012cfa9b196c27432b3f3f158cfe46459a3cf1a65123f5afb652388d4c9"
+        "docs/design/architecture.md": "b47c4eea55c3f320245c4f63e8971af4733e5a03d676848d319b751d3e9f41eb",
+        "docs/adr/ADR-016-export-first-client-handover.md": "172d841d425605e133feae657a130457dafea70120a8371d43054f8934ba2d17"
       },
-      "requested_at": "2026-12-13T16:20:27+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-13T16:23:23+00:00",
+      "requested_at": "2026-12-14T11:00:58+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-14T11:04:04+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "14 tasks over 4 iterations",
+      "summary": "CR-019: 10 tasks across 3 milestones and 3 one-week iterations; export-first client handover",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md"
+        "docs/pm/traceability.md",
+        "docs/business/proposal.md",
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "8961efe9b55f73172f9e90b09224faa1f10abe22980b64753f3a10455494e51c",
-        "docs/pm/traceability.md": "2427aab6a39323874d95d61d9acf9509e4c1e3e63bedd431c6ca4e3f4f721053"
+        "docs/plan/delivery-plan.md": "f9a43bf76781230690e1fa1079e220d0f261b703f5f4d338aa0b1d234d7c3c39",
+        "docs/pm/traceability.md": "8b749c4e20fbf89d5e36099e087dba539c72fc717e36f1bba06c8acf53269709",
+        "docs/business/proposal.md": "82facf974d6aa1c069b29a1824a85b03de7c4a0dd19f68709da5452377f9c4ca",
+        ".github/instructions/product.instructions.md": "fc87d22772ad51280687e175007026da65114eec52bb32c28a032f61d1baf953"
       },
-      "requested_at": "2026-12-13T16:47:57+00:00",
+      "requested_at": "2026-12-14T12:11:47+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-13T16:49:07+00:00",
+      "decided_at": "2026-12-14T12:16:33+00:00",
       "note": ""
     },
     "G4": {

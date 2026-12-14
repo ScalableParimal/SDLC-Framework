@@ -29,8 +29,13 @@ the GitHub CLI (`gh`) for Issues sync.
 
    Only framework files are copied. Running it again is safe: files you changed are skipped
    unless you pass `--force`, which upgrades them. Use `--dry-run` to preview. The installer
-   does not alter existing `docs/`, `.sdlc/` or requirement documents unless you explicitly
-   request requirement copies or project initialization.
+   leaves existing lifecycle records and product documents alone unless you explicitly
+   request requirement copies or project initialization. It records applied framework
+   changes in `.sdlc/installation-manifest.json`, using SHA-256 fingerprints rather than
+   retaining file contents. Commit the receipt with the installed changes. A dry run does
+   not create or update it, and identical pre-existing files and skipped collisions are
+   not claimed as framework additions. A receipt is evidence only for matching content;
+   missing records and modified or ambiguous entries need explicit ownership review.
 2. (Without the installer: copy the framework files and put your document in [requirements/](requirements/).)
 3. Open the repo in VS Code. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
 4. Start with discussion notes or a requirements document. Intake uses the
@@ -200,6 +205,7 @@ acceptance. See the
 | `/sdlc-fix` | Report, reproduce, fix and regression-test a defect |
 | `/sdlc-status` | Write status reports, update the backlog, review risks |
 | `/sdlc-docs` | Create a BRD, business case, project proposal (after G1), user guide or stakeholder update |
+| `/sdlc-handover` | Review, export, and verify a local product snapshot without transferring Git history |
 | `/sdlc-security` | Review the security profile and, only if you opt in, run security scans |
 
 Phases, gates and artifacts are described in [sdlc/core/lifecycle.md](sdlc/core/lifecycle.md).
@@ -220,6 +226,41 @@ target only. Results are normalized SARIF and Markdown reports with CycloneDX SB
 Enforcement mode, risk acceptance and DAST rules are in [security/README.md](security/README.md)
 and [ADR-002](docs/adr/ADR-002-opt-in-advisory-security-policy.md). A clean scan is limited
 evidence, not a security certification.
+
+## Client handover
+
+Use `/sdlc-handover` for [guided review and the client checklist](sdlc/workflows/handover.md),
+or run the CLI directly.
+
+From the product repository, preview a handover from committed `HEAD` without modifying
+the source or writing an export. Choose a new plan file and a new destination outside the
+repository, both under existing directories.
+
+```powershell
+python sdlc/tools/sdlc.py handover plan --out C:\Delivery\preview.json --destination C:\Delivery\Product --include "src/*" --include "README.md"
+```
+
+Repeat `--include` and `--exclude` to classify paths. Quote glob patterns and use forward
+slashes within Git paths. Files without matching ownership evidence require a choice;
+framework-owned files and private tracker state are not included automatically. Selected
+symlinks, submodules, and Git LFS pointers require explicit exclusion or offline
+resolution in a new commit. A preview with unresolved entries is saved but exits
+nonzero; review the reported paths and generate a new plan.
+
+After reviewing the saved plan, run `python sdlc/tools/sdlc.py handover export --plan
+C:\Delivery\preview.json` in an interactive terminal and type the displayed plan confirmation.
+Changed or edited plans are refused, and an existing destination is never replaced.
+Export uses a verified staging directory and does not include Git history or tracker state.
+
+Known references to excluded framework files in build or CI inputs block export. For an
+uncertain finding, inspect the cited file and regenerate the plan with
+`--review-reference <finding-id>` only after reviewing it. Static inspection cannot
+guarantee that indirect dependencies were found.
+
+Run `python sdlc/tools/sdlc.py handover verify --plan C:\Delivery\preview.json --report
+C:\Delivery\report.json` to check the delivered inventory and hashes. Keep the report
+outside the client copy and review confidentiality, reuse rights, and external services
+before sharing. The verifier does not run build or test commands.
 
 ## Tracker CLI
 

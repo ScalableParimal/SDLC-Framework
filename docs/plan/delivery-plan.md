@@ -1,7 +1,7 @@
-# Delivery plan — CR-007 through CR-018
+# Delivery plan — CR-007 through CR-019
 
-Status: CR-007–CR-017 planning entries and tasks are recorded; the CR-018 G3 plan is drafted and awaits owner review. A fresh G3 request is pending.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, and CR-018 REQ-057–REQ-064
+Status: CR-007–CR-018 planning entries and tasks are recorded; the CR-019 plan is owner-reviewed and its G3 request awaits human approval.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, and CR-019 REQ-065–REQ-067
 Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md)
 Schedule: Approval-based; no fixed calendar date
 
@@ -897,3 +897,109 @@ approval are required first.
 - The owner reviews this plan and
   [product.instructions.md](../../.github/instructions/product.instructions.md) before the fresh
   G3 request. G3 approval remains human-only.
+
+## CR-019 G3 plan — Export-first client handover
+
+This addendum plans [approved CR-019](../requirements/changes/CR-019.md), baselined in
+[BL-012](../requirements/baselines/BL-012/manifest.json), against the proposed handover design
+in [architecture.md](../design/architecture.md), section 23, and
+[ADR-016](../adr/ADR-016-export-first-client-handover.md). G1 and G2 are approved. The earlier
+G3 approval predates this plan and does not authorize implementation; a fresh G3 request and
+human approval are required.
+
+### Planning context and summary
+
+- Approval-based schedule with no committed calendar date. The owner selected three one-week
+  iterations; estimates are provisional person-days, not calendar or cost commitments.
+- Team: one developer; Parimal Shere is product owner and approver. No additional reviewer
+  capacity or availability is assumed.
+- Ten tasks, T-155–T-164, with 13.5 provisional person-days, excluding approval and review wait
+  time.
+- Critical dependency path: T-155 → T-156 → T-157 → T-158 → T-159 → T-160 → T-161 → T-162
+  → T-164 (approximately 12.5 person-days); T-163 must also finish before the final readiness
+  package.
+- Reuse the existing Python standard-library framework, test harness, documentation tests and
+  governance CI. No new project scaffold, test harness, CI pipeline, walking-skeleton deployment,
+  runtime dependency or UI surface is needed: this is a local export feature in the existing
+  framework, not a new product deployment.
+- The export remains local and non-destructive. The source repository and history are retained;
+  no GitHub, client account, remote, CI setting or deployment is changed.
+- The approved T2 verification tier requires focused tests, `validate`, hosted governance CI and
+  synthetic greenfield/adopted walkthroughs. Product commands remain separately authorized.
+- Implementation remains blocked until the fresh G3 request is approved by a human.
+
+### Milestones and iterations
+
+| Milestone | Scope | Iterations | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M44 — CR-019 installation ownership and export planning | REQ-065, REQ-066 | 1 | T-155–T-157 | 5 days | Applied installer actions are recorded and validated; legacy or changed ownership is explicit; committed-tree plans capture owner classifications without changing the source. |
+| M45 — CR-019 safe export and verification | REQ-066, REQ-067 | 2 | T-158–T-159 | 3.5 days | Stale plans and unsafe destinations fail closed; only explicitly confirmed plans export to new destinations; output hashes and known/uncertain framework references are reported. |
+| M46 — CR-019 integration, documentation and readiness | REQ-065–REQ-067 | 3 | T-160–T-164 | 5 days | User guidance, proposal, reviewed product instructions, client checklist, greenfield/adopted walkthroughs, traceability and G3/G4 readiness evidence are complete. |
+
+| Iteration | Milestone focus | Estimate | Tasks | Exit |
+|---|---|---:|---|---|
+| 1 | M44 — receipts, ownership validation and plan generation | 5 days | T-155–T-157 | Ownership evidence and reviewable plans handle fresh and legacy installations without guessing. |
+| 2 | M45 — safe export and copy verification | 3.5 days | T-158–T-159 | Export checks plan/source freshness, requires confirmation, preserves source, and verifies destination inventory and dependencies. |
+| 3 | M46 — documentation, integration and readiness | 5 days | T-160–T-164 | Proposal and owner-reviewed product instructions are current; handover documentation and checklist are complete; both repository modes are walked through; validation and G3 evidence are ready. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-155 — Record applied installer changes in a versioned ownership manifest | change | REQ-065 | 1.5d | — | M44 |
+| T-156 — Validate receipts and classify legacy or modified ownership | change | REQ-065 | 1.5d | T-155 | M44 |
+| T-157 — Generate committed-tree export plans with explicit file classification | change | REQ-066 | 2d | T-156 | M44 |
+| T-158 — Revalidate plans and safely stage explicitly confirmed exports | change | REQ-066 | 2d | T-157 | M45 |
+| T-159 — Verify export hashes and report excluded-framework dependencies | change | REQ-067 | 1.5d | T-158 | M45 |
+| T-160 — Document the handover workflow and client review checklist | doc | REQ-065, REQ-066, REQ-067 | 1d | T-158, T-159 | M46 |
+| T-161 — Exercise greenfield and adopted handover flows and edge cases | test | REQ-065, REQ-066, REQ-067 | 1.5d | T-156, T-159, T-160 | M46 |
+| T-162 — Complete CR-019 verification, traceability, and readiness evidence | test | REQ-065, REQ-066, REQ-067 | 1d | T-161 | M46 |
+| T-163 — Refresh proposal and product instructions from the CR-019 baseline and G2 design | doc | REQ-065, REQ-066, REQ-067 | 1d | T-159 | M46 |
+| T-164 — Prepare G3 readiness package and record owner review | test | REQ-065, REQ-066, REQ-067 | 0.5d | T-162, T-163 | M46 |
+
+### Definition of done
+
+- REQ-065–REQ-067 acceptance criteria are verified by focused tests and a synthetic walkthrough
+  for both greenfield and adopted repositories. The source working tree and Git history remain
+  unchanged by export.
+- Installation receipts are versioned, path-contained, content-fingerprinted and contain no
+  original file contents. Dry-run behavior and legacy/mismatched receipts are covered.
+- Plans identify the committed source revision, selections, transformations, destination and
+  hashes. Stale input, unresolved ownership, unsupported content, unsafe paths and existing
+  destinations fail closed; the exporter does not fetch, execute, overwrite, publish or mutate
+  remote resources.
+- The exported inventory and hashes are checked; dependency-reference findings, unrun checks
+  and owner responsibilities are reported without claiming static checks guarantee secrecy,
+  licensing or operational completeness.
+- Update README/user guidance and CHANGELOG for the user-facing workflow; record why no new
+  scaffold, CI template or dev deployment is required.
+- Reuse the standard-library tests and governance CI. Run focused tests, `validate`, traceability
+  and documentation checks; report failures, warnings and unrun checks explicitly.
+- Standard definition of done applies: reviewed code, passing relevant tests and CI, verified
+  acceptance criteria, updated docs, no new lint/security warnings, and evidence on completed
+  tasks. Do not start implementation before fresh G3 approval.
+- G4 and deployment approvals remain separate human decisions; no deployment is in scope.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-055 | Receipt/path assumptions misclassify customized or legacy files | Medium | High | Developer + product owner | Treat receipts as evidence, detect hash drift, and require explicit owner classification rather than path-only inference. |
+| R-056 | Source changes or a destination race invalidate a reviewed export | Low | High | Developer | Bind the plan to revision and content hashes; recheck immediately before confirmation; stage and publish only to a new destination. |
+| R-057 | Framework references or product dependencies remain after export | Medium | High | Developer + product owner | Block known build/CI/operational references; flag uncertain matches; state static-check limits and require owner review. |
+| R-058 | Confidential or restricted material is included in a client copy | Medium | High | Product owner | Review the full inclusion inventory, confidentiality checklist and reuse rights before sharing; do not claim automated scans guarantee clearance. |
+| R-059 | Submodules, LFS objects or symlinks are omitted or resolved unsafely | Medium | High | Developer | Block by default; require explicit exclusion or offline, owner-reviewed resolution with hashes; never fetch or follow paths outside the source. |
+
+### Dependencies, traceability and sync
+
+- CR-019 is approved and baselined in BL-012. REQ-065–REQ-067 are agreed Must requirements
+  with Parimal Shere as owner. ADR-016 and architecture section 23 are G2-approved.
+- The proposal and `.github/instructions/product.instructions.md` are refreshed from BL-012 and
+  the approved G2 design before G3; the owner reviews the product instructions before request.
+- Tasks T-155–T-164 map to REQ-065–REQ-067 in the tracker; the traceability report is generated
+  from tracker state.
+- GitHub Project preview proposes three milestone issues, three requirement issues, and ten
+  task issues, with their Project mappings. Synchronization remains pending because the owner
+  previously requested no live sync; no remote changes are authorized by this plan.
+- There is no committed calendar date. Iteration lengths and effort are planning assumptions
+  confirmed by the owner; they exclude review/approval waits.

@@ -35,6 +35,115 @@ class InstallTest(unittest.TestCase):
             for path in self.target.rglob("*")
         }
 
+    def test_req_065_receipt_records_only_applied_framework_changes(self):
+        workflows = self.target / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        identical = workflows / "sdlc-governance.yml"
+        identical.write_bytes((install.SOURCE / ".github" / "workflows" / identical.name).read_bytes())
+        collision = workflows / "security-scan.yml"
+        collision.write_bytes(b"Product workflow\n")
+        document = Path(self.tmp.name) / "product.md"
+        document.write_bytes(b"Product requirements\n")
+
+        self.assertEqual(self.run_install("--requirements", str(document)), 1, self.out)
+        path = self.target / install.INSTALLATION_MANIFEST
+        receipt = json.loads(path.read_bytes())
+        self.assertEqual(receipt["schema_version"], 1)
+        entries = receipt["entries"]
+        for relative in (
+            ".github/workflows/sdlc-governance.yml",
+            ".github/workflows/security-scan.yml",
+            "requirements/product.md",
+        ):
+            self.assertNotIn(relative, entries)
+        installed = entries["AGENTS.md"]
+        self.assertEqual(installed["action"], "added")
+        self.assertTrue(installed["installer_created"])
+        self.assertIsNone(installed["prior_sha256"])
+        self.assertEqual(installed["installed_sha256"], install.fingerprint(
+            (self.target / "AGENTS.md").read_bytes()
+        ))
+        self.assertRegex(installed["framework_version"], r"^sha256:[0-9a-f]{64}$")
+
+        before = self.tree_snapshot()
+        self.assertEqual(self.run_install("--force", "--dry-run"), 0, self.out)
+        self.assertEqual(self.tree_snapshot(), before)
+        self.assertEqual(self.run_install("--force"), 0, self.out)
+        replacement = json.loads(path.read_bytes())["entries"][".github/workflows/security-scan.yml"]
+        self.assertEqual(replacement["action"], "updated")
+        self.assertFalse(replacement["installer_created"])
+        self.assertEqual(replacement["prior_sha256"], install.fingerprint(b"Product workflow\n"))
+
+    def test_req_065_adoption_receipt_fingerprints_only_managed_instructions(self):
+        self.target.mkdir()
+        agents = self.target / "AGENTS.md"
+        agents.write_bytes(b"Product guidance\r\n")
+        self.assertEqual(self.run_install("--adopt"), 0, self.out)
+        path = self.target / install.INSTALLATION_MANIFEST
+        original = path.read_bytes()
+        entry = json.loads(original)["entries"]["AGENTS.md"]
+        self.assertEqual(entry["scope"], "managed-section")
+        self.assertEqual(entry["action"], "merged")
+        self.assertFalse(entry["installer_created"])
+        self.assertIsNone(entry["prior_sha256"])
+        text = agents.read_text(encoding="utf-8")
+        section = text[text.index(install.MARKER_BEGIN):]
+        self.assertEqual(entry["installed_sha256"], install.fingerprint(section.encode("utf-8")))
+        agents.write_bytes(agents.read_bytes().replace(b"Product guidance", b"Updated product guidance"))
+        self.assertEqual(self.run_install("--adopt"), 0, self.out)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_req_065_invalid_receipt_stops_before_installer_writes(self):
+        path = self.target / install.INSTALLATION_MANIFEST
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b'{"schema_version": 2, "entries": {}}')
+        before = self.tree_snapshot()
+        self.assertEqual(self.run_install(), 2, self.out)
+        self.assertIn("invalid installation manifest", self.out)
+        self.assertEqual(self.tree_snapshot(), before)
+
+    def test_req_065_classifies_changed_and_legacy_files_for_review(self):
+        self.assertEqual(self.run_install(), 0, self.out)
+        receipt = install.read_installation_manifest(self.target / install.INSTALLATION_MANIFEST)
+        content = (self.target / "AGENTS.md").read_bytes()
+        entry = receipt["entries"]["AGENTS.md"]
+        self.assertEqual(install.classify_ownership("AGENTS.md", content, entry)[0], "exclude")
+        self.assertEqual(install.classify_ownership("AGENTS.md", content + b"Product edit", entry)[0],
+                         "review")
+        self.assertEqual(install.classify_ownership("AGENTS.md", content, None)[0], "review")
+
+    def test_req_065_mixed_instruction_ownership_preserves_product_bytes(self):
+        self.target.mkdir()
+        agents = self.target / "AGENTS.md"
+        agents.write_bytes(b"Product prefix\r\n")
+        self.assertEqual(self.run_install("--adopt"), 0, self.out)
+        receipt = install.read_installation_manifest(self.target / install.INSTALLATION_MANIFEST)
+        entry = receipt["entries"]["AGENTS.md"]
+        content = agents.read_bytes() + b"Product suffix\n"
+        action, output, _ = install.classify_ownership("AGENTS.md", content, entry)
+        self.assertEqual(action, "transform")
+        self.assertEqual(output, b"Product prefix\r\n\r\nProduct suffix\n")
+        self.assertEqual(install.classify_ownership(
+            "AGENTS.md", content.replace(install.MARKER_END.encode(), b""), entry,
+        )[0], "review")
+
+    def test_req_065_receipt_rejects_noncanonical_entries(self):
+        entry = {"action": "added", "scope": "file", "installer_created": True,
+                 "framework_version": "sha256:" + "a" * 64, "installed_sha256": "b" * 64,
+                 "prior_sha256": None}
+        cases = (
+            {"../outside": entry},
+            {".sdlc/tasks.json": entry},
+            {"other/CON.txt": entry},
+            {"AGENTS.md": entry, "agents.md": entry},
+            {"AGENTS.md": {**entry, "installed_sha256": "not-a-hash"}},
+        )
+        for entries in cases:
+            with self.subTest(entries=entries), self.assertRaises(install.InstallerError):
+                install.parse_installation_manifest(
+                    json.dumps({"schema_version": 1, "entries": entries}).encode(), "test",
+                )
+
     def test_req_048_adopt_merges_instruction_markers_and_is_idempotent(self):
         self.target.mkdir()
         agents = self.target / "AGENTS.md"

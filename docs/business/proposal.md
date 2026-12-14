@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-018 G1, G2, and G3 approvals recorded; consult the tracker for task progress |
-| Version | 1.4 |
+| Status | CR-019 G1, G2, and G3 approvals recorded; consult the tracker for task progress |
+| Version | 1.5 |
 | Date | 2026-12-14 |
-| Source baseline | BL-008 for prior scope; CR-018 requirements baselined in BL-011 |
+| Source baseline | BL-008 for prior scope; CR-018 requirements baselined in BL-011; CR-019 requirements baselined in BL-012 |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -23,6 +23,10 @@ CR-018 extends the framework for iterative Business Analyst work: requirement ma
 endorsements, linked questions and decisions, immutable discussion rounds, change-request triage,
 affected-only work pauses, behavior-preserving clarification addenda, and business-readable
 baseline differences.
+CR-019 adds export-first client handover: versioned installation ownership receipts, a
+reviewable plan bound to a committed revision, a separately confirmed local export without Git
+history, and output verification. It preserves the source repository and does not automate
+remote changes, in-place removal, or client account transfers.
 CR-009 makes the existing one-way GitHub Project sync a required lifecycle action and adds local
 signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
 writes; `status` and offline `validate` expose the target and missing mappings without changing
@@ -88,6 +92,9 @@ Success means:
 - Brownfield teams can identify candidate code and regression impact, connect existing delivery
   evidence and selected backlog issues, and reconcile concurrent tracker work without losing
   records or approval history.
+- Product owners can create a locally verified product snapshot for client handover without
+  transferring framework tooling, private tracker state, or Git history, while reviewing
+  ambiguous ownership, unsupported files and remaining framework dependencies.
 
 ## 3. Scope
 
@@ -127,6 +134,11 @@ Success means:
 - Implement CR-018 within its approved G1/G2/G3 scope: provide the BA requirements workspace
   and post-baseline change flow described by REQ-057–REQ-064, without changing the existing
   standard-library, local-tracker architecture.
+- Implement approved CR-019 after fresh G3 approval: record installer ownership evidence,
+  plan and confirm a local export from a committed revision, verify the exported copy, and
+  require explicit review for legacy ownership and unsupported content. Do not remove files
+  in place, rewrite Git history, fetch assets, execute product commands automatically, or
+  mutate remote services.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
@@ -138,14 +150,15 @@ Traceability for CR-015: REQ-053 to REQ-055 (original requirements captured in B
 Traceability for CR-016: REQ-055 (preserve repeated audit event occurrences).
 Traceability for CR-018: REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063, and
 REQ-064 (baselined in BL-011).
+Traceability for CR-019: REQ-065, REQ-066, and REQ-067 (baselined in BL-012).
 The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
 REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, REQ-042, REQ-046, REQ-047, and
 REQ-048, REQ-049, REQ-050, REQ-051, REQ-052, REQ-053, REQ-054, and REQ-055. CR-018 adds the
 active must-have requirements REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063,
-and REQ-064. Should-priority requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035,
-REQ-037, REQ-041, and REQ-043.
+and REQ-064. CR-019 adds REQ-065, REQ-066 and REQ-067. Should-priority requirements are
+REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
 See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
 [CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md)
@@ -157,6 +170,8 @@ for requirement evolution and decisions.
 - An approver registry or identity provider; `--by` remains a human-entered name.
 - Automatic Word/PDF generation, electronic signatures, or certification claims.
 - Runtime deployment or changes to the published v1.1.0 release.
+- In-place framework removal, Git-history rewriting, remote publishing or cleanup, and
+  automatic transfer of client accounts or external services.
 
 ## 4. Proposed solution and architecture
 
@@ -196,6 +211,12 @@ validate the framework; no runtime service is added.
 **Technology:** existing Python 3.10+ standard library, JSON state, Markdown, Git, and GitHub
 Actions. No additional runtime dependency is proposed.
 
+For CR-019, the approved [architecture section 23](../design/architecture.md) and
+[ADR-016](../adr/ADR-016-export-first-client-handover.md) define a version-controlled
+installation manifest, an external reviewable plan bound to the committed tree, a separately
+confirmed local export, and integrity/dependency verification. Missing or changed ownership
+evidence requires explicit classification; no source, Git history, or remote service is mutated.
+
 ## 5. Deliverables
 
 1. Deployment requests linked to the latest approved requirement baseline.
@@ -224,15 +245,17 @@ Actions. No additional runtime dependency is proposed.
 15. A BA requirements workspace for maturity, endorsements, linked Q/D records, immutable
     discussion rounds, change triage, clarification addenda, affected-only pauses, and
     stakeholder-readable baseline differences.
+16. An ownership manifest and reviewed export/verification workflow for framework-free client
+    handover, preserving the original repository and explicitly resolving ambiguous files.
 
 ## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | Future release after CR-018 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
-| Schedule and target dates | CR-018: four planned iterations; approval-based, no fixed calendar date |
-| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks; CR-018: 18 provisional person-days across 14 tasks. Estimates are provisional and exclude approval/review wait time. |
-| Team and roles | Product owner/final approver: ScalableParimal; AI assistant supports implementation, tests, documentation and evidence after G3; additional capacity unknown |
+| Target release | Future release after CR-019 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
+| Schedule and target dates | CR-018: four planned iterations; CR-019: three planned one-week iterations; approval-based, no fixed calendar date |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks; CR-018: 18 across 14 tasks; CR-019: 13.5 across 10 tasks. Estimates are provisional and exclude approval/review wait time. |
+| Team and roles | One developer; Parimal Shere is product owner and approver; no additional capacity or reviewer availability is assumed |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
 The estimate covers only the CR-007 backlog T-061–T-070 in
@@ -240,7 +263,8 @@ The estimate covers only the CR-007 backlog T-061–T-070 in
 commitment. The three iterations are a planning cadence, not fixed dates. The CR-008 estimate
 is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in its approved plan.
 The CR-018 estimate and four-iteration sequencing are detailed in
-[delivery-plan.md](../plan/delivery-plan.md).
+[delivery-plan.md](../plan/delivery-plan.md). The CR-019 estimate and three-iteration sequencing
+are provisional and are detailed in the G3-approved plan.
 
 ## 7. Risks and mitigations
 
@@ -263,6 +287,9 @@ The CR-018 estimate and four-iteration sequencing are detailed in
 | Code impact matches are mistaken for confirmed blast radius | Affected code or regression coverage could be missed | Report candidates with evidence and uncertainty; require owner confirmation and preserve unresolved impacts as open |
 | Existing pipeline or issue integration changes adopter systems unexpectedly | Delivery may be disrupted or external backlog records modified | Link evidence and preview selected issue mappings before import; do not modify pipeline configuration or external issues |
 | Parallel tracker reconciliation overwrites records or approvals | Traceability and human decisions could be lost | Detect conflicts before acceptance, preserve audit history and approval records, and require human resolution for ambiguity |
+| Handover misclassifies framework or product files | Product content may be omitted or internal tooling may be transferred | Use a versioned ownership receipt as evidence; require explicit owner classification for missing or changed receipts; bind export to reviewed paths and hashes |
+| A handover plan becomes stale or writes to an unsafe destination | Delivered files may differ from reviewed scope or overwrite content | Recheck source revision and hashes, require a new destination, stage and verify before publishing, and require explicit confirmation |
+| Static checks miss an excluded framework dependency or restricted content | Client delivery may be incomplete or disclose material | Block known build/CI/operational references, flag uncertain matches, and require owner confidentiality and rights review; do not claim automated completeness |
 
 ## 8. Assumptions and dependencies
 
@@ -296,6 +323,9 @@ The CR-018 estimate and four-iteration sequencing are detailed in
   separate human approvals. The plan assumes one framework maintainer and the existing
   BA/product owner and reviewer availability as supplied; no fixed date or extra capacity is
   assumed.
+- CR-019 REQ-065–REQ-067 are baselined in BL-012, with G2 and G3 approvals recorded.
+  The selected delivery context is one developer, three one-week iterations,
+  no committed date, and the repository's standard definition of done.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -313,3 +343,5 @@ CR-014 requirements are baselined in BL-007; its affected G2/G3 reviews are appr
 release was published as v1.8.0. The tracker recorded G1, G2, and G3 approvals for CR-015
 before this revision. Those decisions do not cover CR-016. This proposal does not authorize
 a release or deployment.
+CR-019 requirements are baselined in BL-012 and its G1, G2, and G3 approvals are recorded.
+This proposal does not authorize release or deployment.

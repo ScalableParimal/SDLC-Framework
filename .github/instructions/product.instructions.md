@@ -20,6 +20,11 @@ applyTo: "**"
 - Keep installation in `sdlc/tools/install.py`, tracker behavior in `sdlc/tools/sdlc.py`, and
   workflow guidance in `sdlc/workflows/`; preserve the boundary between framework-owned files
   and product-owned content. [sdlc/tools/install.py; sdlc/tools/sdlc.py; ADR-010]
+- Record only actually applied installer changes in `.sdlc/installation-manifest.json`; never
+  infer ownership from a path alone. Export only from a reviewed plan bound to the committed
+  source revision, require confirmation after rechecking hashes, and write to a new destination
+  without altering source files or Git history. [REQ-065–REQ-067; architecture.md, section 23;
+  ADR-016]
 - Keep UX reference metadata in `docs/ux/references.json` and source assets under
   `docs/ux/references/<ref-id>/`; `ux reference add` records local metadata and never fetches
   URLs. [REQ-056; ADR-014; architecture.md, section 16]

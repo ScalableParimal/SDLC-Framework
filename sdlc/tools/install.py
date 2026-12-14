@@ -3,19 +3,25 @@
 
     python sdlc/tools/install.py <target-dir> [--requirements spec.md] [--name "Project"] [--git-init]
 
-Only framework files are copied. Your docs/, .sdlc/ state and requirement documents are
-never touched. Existing files that differ are skipped unless --force is given.
+Framework file changes are recorded in an installation manifest. Existing lifecycle state
+and product documents are preserved unless explicitly selected for initialization or copy.
+Existing files that differ are skipped unless --force is given.
 Standard library only.
 """
 from __future__ import annotations
 
 import argparse
 import filecmp
+import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import urlsplit
 
 SOURCE = Path(__file__).resolve().parents[2]
@@ -46,6 +52,7 @@ GITIGNORE_LINES = [
     "security-output/",
 ]
 SKIP_PARTS = {"__pycache__"}
+INSTALLATION_MANIFEST = ".sdlc/installation-manifest.json"
 
 
 class InstallerError(Exception):
@@ -59,6 +66,10 @@ class InstallPlan:
     requirement_copies: list[tuple[str, str, Path, Path]]
     gitignore_content: bytes | None
     gitignore_status: str
+
+
+def fingerprint(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
 def framework_files() -> list[Path]:
@@ -124,23 +135,11 @@ def destination_conflict(root: Path, relative: str) -> str | None:
     return None
 
 
-def managed_instruction_content(path: str, existing: bytes, framework: bytes) -> bytes:
-    try:
-        current_text = existing.decode("utf-8")
-        framework_text = framework.decode("utf-8").rstrip("\r\n").replace("\r\n", "\n")
-    except UnicodeError as exc:
-        raise InstallerError(f"{path} and its framework source must be UTF-8.") from exc
-
+def managed_section_bounds(path: str, current_text: str) -> tuple[int, int, int, int] | None:
     begin_count = current_text.count(MARKER_BEGIN)
     end_count = current_text.count(MARKER_END)
     if begin_count == 0 and end_count == 0:
-        newline = "\r\n" if "\r\n" in current_text else "\n"
-        section = framework_text.replace("\n", newline)
-        content = f"{MARKER_BEGIN}{newline}{section}{newline}{MARKER_END}{newline}"
-        if existing == framework:
-            return content.encode("utf-8")
-        separator = "" if not current_text else newline * (1 if current_text.endswith(("\n", "\r")) else 2)
-        return existing + separator.encode("utf-8") + content.encode("utf-8")
+        return None
     if begin_count != 1 or end_count != 1:
         raise InstallerError(f"{path} has missing or duplicate framework markers.")
 
@@ -156,14 +155,35 @@ def managed_instruction_content(path: str, existing: bytes, framework: bytes) ->
     end_line = current_text[end_line_start:end_line_end if end_line_end >= 0 else len(current_text)]
     if begin_line.strip() != MARKER_BEGIN or end_line.strip() != MARKER_END:
         raise InstallerError(f"{path} framework markers must each be on a separate line.")
+    return begin_line_start, begin_line_end + 1, end_line_start, (
+        end_line_end + 1 if end_line_end >= 0 else len(current_text)
+    )
+
+
+def managed_instruction_content(path: str, existing: bytes, framework: bytes) -> bytes:
+    try:
+        current_text = existing.decode("utf-8")
+        framework_text = framework.decode("utf-8").rstrip("\r\n").replace("\r\n", "\n")
+    except UnicodeError as exc:
+        raise InstallerError(f"{path} and its framework source must be UTF-8.") from exc
+    bounds = managed_section_bounds(path, current_text)
+    if bounds is None:
+        newline = "\r\n" if "\r\n" in current_text else "\n"
+        section = framework_text.replace("\n", newline)
+        content = f"{MARKER_BEGIN}{newline}{section}{newline}{MARKER_END}{newline}"
+        if existing == framework:
+            return content.encode("utf-8")
+        separator = "" if not current_text else newline * (1 if current_text.endswith(("\n", "\r")) else 2)
+        return existing + separator.encode("utf-8") + content.encode("utf-8")
+    start, body_start, end_marker, _ = bounds
     # Line endings follow the product-owned text outside the markers, never the framework source.
-    outside = current_text[:begin_line_start] + current_text[end_line_start:]
+    outside = current_text[:start] + current_text[end_marker:]
     newline = "\r\n" if "\r\n" in outside else "\n"
     content = (
-        current_text[:begin_line_end + 1]
+        current_text[:body_start]
         + framework_text.replace("\n", newline)
         + newline
-        + current_text[end_line_start:]
+        + current_text[end_marker:]
     )
     return content.encode("utf-8")
 
@@ -271,7 +291,8 @@ def plan_install(
 
     for document in requirements:
         destination_relative = (Path(requirements_dir) / document.name).as_posix()
-        if destination_relative in planned_destinations:
+        if (destination_relative in planned_destinations
+                or Path(destination_relative) == Path(INSTALLATION_MANIFEST)):
             requirement_copies.append(("collision", destination_relative, document, target))
             result["collisions"].append(
                 f"{destination_relative}: another planned file has the same destination"
@@ -299,20 +320,181 @@ def plan_install(
     return InstallPlan(result, writes, requirement_copies, gitignore_content, gitignore_status)
 
 
+def manifest_path_is_safe(relative: str) -> bool:
+    parts = relative.split("/")
+    windows = PureWindowsPath(relative)
+    return (
+        all(part and part not in {".", ".."} and not part.endswith((".", " "))
+            and not any(c in part for c in '\\\x00:<>|"*?') and not PureWindowsPath(part).is_reserved()
+            for part in parts)
+        and not windows.drive and not windows.root
+        and all(part.casefold() != ".git" for part in parts)
+        and parts[0].casefold() != ".sdlc"
+        and PurePosixPath(relative).as_posix() == relative
+    )
+
+
+def parse_installation_manifest(content: bytes, label: str) -> dict:
+    def unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key: {key}")
+            result[key] = value
+        return result
+
+    def digest(value: object, prefix: str = "") -> bool:
+        return isinstance(value, str) and re.fullmatch(prefix + r"[0-9a-f]{64}", value) is not None
+
+    try:
+        receipt = json.loads(content.decode("utf-8"), object_pairs_hook=unique_keys)
+    except (UnicodeError, ValueError) as exc:
+        raise InstallerError(f"Invalid installation manifest: {label}: {exc}") from exc
+    if (not isinstance(receipt, dict) or type(receipt.get("schema_version")) is not int
+            or receipt["schema_version"] != 1 or not isinstance(receipt.get("entries"), dict)):
+        raise InstallerError(f"Unsupported or invalid installation manifest: {label}")
+    seen = set()
+    for relative, entry in receipt["entries"].items():
+        if not manifest_path_is_safe(relative) or relative.casefold() in seen:
+            raise InstallerError(f"Invalid or ambiguous installation manifest path: {relative!r}")
+        seen.add(relative.casefold())
+        if (
+            not isinstance(entry, dict)
+            or entry.get("action") not in ("added", "updated", "merged")
+            or entry.get("scope") not in ("file", "managed-section")
+            or (entry["scope"] == "managed-section" and relative not in MANAGED_INSTRUCTIONS)
+            or type(entry.get("installer_created")) is not bool
+            or not digest(entry.get("framework_version"), "sha256:")
+            or not digest(entry.get("installed_sha256"))
+            or "prior_sha256" not in entry
+            or (entry["prior_sha256"] is not None and not digest(entry["prior_sha256"]))
+        ):
+            raise InstallerError(f"Invalid installation manifest entry: {relative!r}")
+    return receipt
+
+
+def read_installation_manifest(path: Path) -> dict:
+    if not path.exists():
+        return {"schema_version": 1, "entries": {}}
+    return parse_installation_manifest(path.read_bytes(), str(path))
+
+
+def classify_ownership(relative: str, content: bytes, entry: dict | None) -> tuple[str, bytes | None, str]:
+    if entry is None:
+        return "review", None, "no installer ownership record"
+    scope = entry["scope"]
+    try:
+        current_hash = applied_fingerprint(relative, content, scope)
+    except (UnicodeError, InstallerError):
+        return "review", None, "managed instruction section is invalid"
+    if current_hash != entry["installed_sha256"]:
+        return "review", None, "installed content fingerprint does not match"
+    if scope == "managed-section":
+        text = content.decode("utf-8")
+        bounds = managed_section_bounds(relative, text)
+        if bounds is not None:
+            start, _, _, end = bounds
+            outside = (text[:start] + text[end:]).encode("utf-8")
+            if outside or not entry["installer_created"]:
+                return "transform", outside, "remove only the recorded framework section"
+    if entry["installer_created"]:
+        return "exclude", None, "unchanged installer-created file"
+    return "review", None, "installer changed a pre-existing file"
+
+
+def write_installation_manifest(path: Path, receipt: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def applied_fingerprint(relative: str, content: bytes | None, scope: str) -> str | None:
+    if content is None:
+        return None
+    if scope == "managed-section":
+        text = content.decode("utf-8")
+        bounds = managed_section_bounds(relative, text)
+        if bounds is None:
+            return None
+        start, _, _, end = bounds
+        return fingerprint(text[start:end].replace("\r\n", "\n").encode("utf-8"))
+    return fingerprint(content)
+
+
 def apply_plan(target: Path, plan: InstallPlan) -> None:
+    if plan.writes or plan.gitignore_content is not None:
+        receipt_path = target_path(target, INSTALLATION_MANIFEST)
+        conflict = destination_conflict(target, INSTALLATION_MANIFEST)
+        if conflict or receipt_path.parent.is_symlink() or receipt_path.parent.resolve() != receipt_path.parent:
+            raise InstallerError(f"Unsafe installation manifest destination: {conflict or 'linked state directory'}")
+        receipt = read_installation_manifest(receipt_path)
+        entries = receipt["entries"]
+        keys = {relative.casefold(): relative for relative in entries}
+        for _, _, destination, _ in plan.writes:
+            relative = destination.relative_to(target).as_posix()
+            if not manifest_path_is_safe(relative) or keys.get(relative.casefold(), relative) != relative:
+                raise InstallerError(f"Cannot record unsafe or ambiguous installed path: {relative!r}")
+            keys[relative.casefold()] = relative
+        version = fingerprint(json.dumps([
+            (path.relative_to(SOURCE).as_posix(), fingerprint(path.read_bytes()))
+            for path in sorted(framework_files())
+        ], separators=(",", ":")).encode("utf-8"))
+        changed = False
+
+        def apply(destination: Path, action: str, scope: str, writer: Callable[[], object]) -> None:
+            nonlocal changed
+            relative = destination.relative_to(target).as_posix()
+            prior = destination.read_bytes() if destination.exists() else None
+            prior_hash = applied_fingerprint(relative, prior, scope)
+            original = entries.get(relative, {})
+            created = prior is None or (
+                original.get("installer_created") is True
+                and original.get("scope") == scope
+                and original.get("installed_sha256") == prior_hash
+            )
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            writer()
+            installed_hash = applied_fingerprint(relative, destination.read_bytes(), scope)
+            entries[relative] = {
+                "action": action,
+                "scope": scope,
+                "framework_version": f"sha256:{version}",
+                "prior_sha256": prior_hash,
+                "installed_sha256": installed_hash,
+                "installer_created": created,
+            }
+            changed = True
+
+        actions = {path: kind for kind in ("added", "updated", "merged") for path in plan.result[kind]}
+        try:
+            for operation, source, destination, content in plan.writes:
+                relative = destination.relative_to(target).as_posix()
+                if operation == "write" and content is not None:
+                    apply(destination, actions[relative], "managed-section",
+                          lambda: destination.write_bytes(content))
+                else:
+                    apply(destination, actions[relative], "file",
+                          lambda: shutil.copy2(source, destination))
+            if (ignore_content := plan.gitignore_content) is not None:
+                ignore = target / ".gitignore"
+                action = "merged" if ignore.exists() else "added"
+                apply(ignore, action, "file", lambda: ignore.write_bytes(ignore_content))
+        finally:
+            if changed:
+                write_installation_manifest(receipt_path, receipt)
     target.mkdir(parents=True, exist_ok=True)
-    for action, source, destination, content in plan.writes:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        if action == "write":
-            destination.write_bytes(content or b"")
-        else:
-            shutil.copy2(source, destination)
     for action, _, source, destination in plan.requirement_copies:
         if action == "copy":
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
-    if plan.gitignore_content is not None:
-        (target / ".gitignore").write_bytes(plan.gitignore_content)
 
 
 def install(

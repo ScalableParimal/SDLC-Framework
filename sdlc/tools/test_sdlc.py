@@ -181,6 +181,185 @@ class TrackerCase(unittest.TestCase):
         return plan
 
 
+class HandoverPlanTest(TrackerCase):
+    def setUp(self):
+        super().setUp()
+        workspace = Path(self.tmp.name).resolve()
+        self.root = workspace / "product"
+        self.root.mkdir()
+        self.plan = workspace / "preview.json"
+        self.destination = workspace / "delivery"
+        self.assertEqual(self.run_cli("init", "--name", "Handover fixture"), 0, self.err)
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True)
+
+    def preview(self, *selection):
+        return self.run_cli("handover", "plan", "--out", str(self.plan),
+                            "--destination", str(self.destination), *selection)
+
+    def test_req_066_plan_uses_committed_bytes_and_excludes_private_state(self):
+        product = self.root / "product.txt"
+        product.write_bytes(b"committed\n")
+        revision = self.git_commit_all(self.root)
+        product.write_bytes(b"working copy\n")
+        (self.root / "untracked.txt").write_bytes(b"untracked")
+        self.assertEqual(self.preview("--include", "*.txt"), 0, self.err)
+        plan = json.loads(self.plan.read_bytes())
+        files = {item["path"]: item for item in plan["files"]}
+        self.assertEqual(plan["commit"], revision)
+        self.assertEqual(files["product.txt"]["output_sha256"], hashlib.sha256(b"committed\n").hexdigest())
+        self.assertNotIn("untracked.txt", files)
+        self.assertEqual(files[".sdlc/project.json"]["decision"], "exclude")
+        self.assertEqual(product.read_bytes(), b"working copy\n")
+        self.assertFalse(self.destination.exists())
+
+    def test_req_066_lfs_and_conflicting_selection_require_new_plan(self):
+        (self.root / "asset.bin").write_bytes(
+            b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"a" * 64 + b"\nsize 99\n"
+        )
+        (self.root / "product.txt").write_bytes(b"product\n")
+        self.git_commit_all(self.root)
+        self.assertEqual(self.preview("--include", "*", "--exclude", "*.txt"), 1, self.err)
+        files = {item["path"]: item for item in json.loads(self.plan.read_bytes())["files"]}
+        self.assertEqual(files["asset.bin"]["decision"], "review")
+        self.assertIn("Git LFS", files["asset.bin"]["reason"])
+        self.assertEqual(files["product.txt"]["decision"], "review")
+        self.assertIn("conflicting", files["product.txt"]["reason"])
+        self.assertFalse(self.destination.exists())
+
+    def test_req_066_preview_refuses_in_repo_path_without_writing(self):
+        (self.root / "product.txt").write_bytes(b"product\n")
+        self.git_commit_all(self.root)
+        self.plan = self.root / "preview.json"
+        self.assertEqual(self.preview("--include", "*.txt"), 2, self.err)
+        self.assertIn("outside the source repository", self.err)
+        self.assertFalse(self.plan.exists())
+        self.assertFalse(self.destination.exists())
+
+    def test_req_066_export_requires_confirmation_and_preserves_source(self):
+        product = self.root / "product.txt"
+        product.write_bytes(b"committed\n")
+        self.git_commit_all(self.root)
+        product.write_bytes(b"local edits\n")
+        self.assertEqual(self.preview("--include", "*.txt"), 0, self.err)
+        args = ("handover", "export", "--plan", str(self.plan))
+        token = "EXPORT " + json.loads(self.plan.read_bytes())["plan_sha256"]
+        self.assertEqual(self.human(*args, typed="NO"), 2, self.err)
+        self.assertFalse(self.destination.exists())
+        self.assertEqual(self.human(*args, typed=token), 0, self.err)
+        self.assertEqual(list(self.destination.iterdir()), [self.destination / product.name])
+        self.assertEqual((self.destination / product.name).read_bytes(), b"committed\n")
+        self.assertEqual(product.read_bytes(), b"local edits\n")
+
+    def test_req_066_stale_plan_prevents_export(self):
+        product = self.root / "product.txt"
+        product.write_bytes(b"initial")
+        self.git_commit_all(self.root)
+        self.assertEqual(self.preview("--include", "*.txt"), 0, self.err)
+        product.write_bytes(b"new revision")
+        self.git_commit_all(self.root)
+        self.assertEqual(self.run_cli("handover", "export", "--plan", str(self.plan)), 2, self.err)
+        self.assertIn("stale or edited", self.err)
+        self.assertFalse(self.destination.exists())
+
+    def test_req_066_publish_never_replaces_existing_directory(self):
+        from handover import publish_new
+
+        stage = self.destination.with_name("staged")
+        stage.mkdir()
+        (stage / "product.txt").write_bytes(b"staged")
+        self.destination.mkdir()
+        with self.assertRaises(FileExistsError):
+            publish_new(stage, self.destination)
+        self.assertEqual(list(self.destination.iterdir()), [])
+        self.assertTrue((stage / "product.txt").is_file())
+
+    def test_req_067_blocks_known_ci_dependency_and_requires_uncertain_review(self):
+        helper = self.root / "sdlc" / "tools" / "helper.py"
+        helper.parent.mkdir(parents=True)
+        helper.write_bytes(b"fixture\n")
+        workflow = self.root / ".github" / "workflows" / "build.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_bytes(b"run: python sdlc/tools/helper.py\n")
+        (self.root / "README.md").write_bytes(b"See sdlc/tools/helper.py for the original process.\n")
+        self.git_commit_all(self.root)
+        self.assertEqual(self.preview("--include", ".github/*", "--include", "README.md",
+                                      "--exclude", "sdlc/*"), 1, self.err)
+        findings = json.loads(self.plan.read_bytes())["dependencies"]
+        self.assertEqual({item["severity"] for item in findings}, {"block", "review"})
+        self.assertEqual(self.run_cli("handover", "export", "--plan", str(self.plan)), 2, self.err)
+        self.assertFalse(self.destination.exists())
+
+        self.plan = self.plan.with_name("reviewed.json")
+        review_id = next(item["id"] for item in findings if item["severity"] == "review")
+        self.assertEqual(self.preview("--include", "README.md", "--exclude", "sdlc/*",
+                                      "--exclude", ".github/*", "--review-reference", review_id),
+                         0, self.err)
+
+    def test_req_067_verify_checks_delivered_copy_and_reports_unrun_product_tests(self):
+        (self.root / "product.txt").write_bytes(b"product\n")
+        self.git_commit_all(self.root)
+        self.assertEqual(self.preview("--include", "*.txt"), 0, self.err)
+        token = "EXPORT " + json.loads(self.plan.read_bytes())["plan_sha256"]
+        self.assertEqual(self.human("handover", "export", "--plan", str(self.plan), typed=token), 0, self.err)
+        report = self.plan.with_name("report.json")
+        self.assertEqual(self.run_cli("handover", "verify", "--plan", str(self.plan),
+                                      "--report", str(report)), 0, self.err)
+        result = json.loads(report.read_bytes())
+        self.assertEqual(result["inventory"]["status"], "passed")
+        self.assertIn("not run", result["product_checks"])
+        (self.destination / "product.txt").write_bytes(b"tampered\n")
+        report = report.with_name("failed-report.json")
+        self.assertEqual(self.run_cli("handover", "verify", "--plan", str(self.plan),
+                                      "--report", str(report)), 1, self.err)
+        self.assertIn("fingerprint does not match", json.loads(report.read_bytes())["inventory"]["error"])
+
+
+class HandoverWalkthroughTest(TrackerCase):
+    def test_req_065_066_067_installed_products_export_without_framework(self):
+        from install import INSTALLATION_MANIFEST, install
+
+        for adopt in (False, True):
+            with self.subTest(adopt=adopt):
+                root = self.root / ("adopted" if adopt else "greenfield")
+                root.mkdir()
+                (root / "app.py").write_bytes(b"print('fixture')\n")
+                if adopt:
+                    (root / "AGENTS.md").write_bytes(b"Product guidance.\n")
+                self.assertEqual(self.run_cli_at(root, "init", "--name", "Fixture",
+                                                *(["--adopt"] if adopt else [])), 0, self.err)
+                self.assertFalse(install(root, adopt=adopt)["collisions"])
+                subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+                subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=root, check=True)
+                revision = self.git_commit_all(root)
+                self.assertTrue((root / INSTALLATION_MANIFEST).is_file())
+                plan = root.with_suffix(".plan.json")
+                delivery = root.with_suffix(".delivery")
+                report = root.with_suffix(".report.json")
+                self.assertEqual(self.run_cli_at(
+                    root, "handover", "plan", "--out", str(plan), "--destination", str(delivery),
+                    "--include", "app.py",
+                ), 0, self.out + self.err)
+                token = "EXPORT " + json.loads(plan.read_bytes())["plan_sha256"]
+                self.assertEqual(self.human_at(
+                    root, "handover", "export", "--plan", str(plan), typed=token,
+                ), 0, self.out + self.err)
+                self.assertEqual(self.run_cli_at(
+                    root, "handover", "verify", "--plan", str(plan), "--report", str(report),
+                ), 0, self.out + self.err)
+                self.assertEqual(json.loads(report.read_bytes())["commit"], revision)
+                self.assertEqual(
+                    {path.name for path in delivery.iterdir()}, {"app.py", "AGENTS.md"} if adopt else {"app.py"},
+                )
+                if adopt:
+                    self.assertEqual((delivery / "AGENTS.md").read_bytes().strip(), b"Product guidance.")
+                self.assertEqual(subprocess.check_output(
+                    ["git", "status", "--porcelain"], cwd=root,
+                ), b"")
+                self.assertEqual(subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"], cwd=root, text=True,
+                ).strip(), revision)
+
+
 class SdlcCliTest(TrackerCase):
     def test_req_040_legacy_project_is_not_migrated_by_status_or_validate(self):
         project = self.root / ".sdlc" / "project.json"

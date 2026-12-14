@@ -289,3 +289,42 @@ acceptance evidence; both local suites pass without new failures; tracker valida
 traceability are reviewed; and any warnings, unrun hosted CI, or pending GitHub sync are stated.
 No G4 request or approval is part of T-154. Hosted governance CI on the final reviewed commit
 remains a separate G4 prerequisite.
+
+## CR-019 handover verification (T2)
+
+[CR-019](../requirements/changes/CR-019.md) adds an installer ownership receipt and guided
+local handover without a new lifecycle phase or gate.
+
+| Suite | Requirements / tasks | Coverage |
+|---|---|---|
+| `sdlc/tools/test_install.py` | REQ-065; T-155, T-156, T-162 | Record actual writes and force upgrades; do not claim identical or skipped files, write on dry run, or remove product guidance. Validate malformed paths and stale or missing ownership. |
+| `sdlc/tools/test_sdlc.py` | REQ-065–REQ-067; T-157–T-159, T-161, T-162 | Plan committed content, reject unresolved/LFS cases and stale plans, require confirmation, prevent overwrite, detect framework references, and report when delivery fingerprints fail. Run both installed greenfield and brownfield fixtures through plan, export and verify; assert the source commit and worktree are unchanged. |
+| `sdlc/tools/test_docs.py` | REQ-066, REQ-067; T-160, T-162 | Check the framework command table and guidance regressions. |
+| Tracker and governance checks | REQ-065–REQ-067; T-162, T-164 | Regenerate traceability, run tracker validation and whitespace checks, and capture hosted governance CI on the final reviewed commit before G4. |
+
+Walkthrough confirmations are synthetic: no real product, remote, deployment, or human
+SDLC gate is involved. No product build or test command is implied by inventory verification.
+
+### CR-019 final handover evidence (T-164)
+
+G3 was already approved for BL-012 before implementation. This evidence is for owner
+acceptance of the delivered work, not a new G3 request, a G4 release decision, or permission
+to share an export.
+
+On 2026-12-14 (Windows), `python -X utf8 -m unittest discover -s sdlc\tools -v`
+passed all 285 tests with no failures or skips, including the greenfield and brownfield
+walkthroughs. `python -X utf8 sdlc\tools\sdlc.py validate` exited 0 with warnings for
+16 pending GitHub mappings and two legacy deployments without baseline links.
+`git diff --check` exited 0. See [traceability](../pm/traceability.md) for the requirement
+and task mapping.
+
+Native Linux/macOS publication, hosted governance CI on the final reviewed commit, and
+real client delivery were not run. Before sharing an actual export, follow the
+[handover checklist](../../sdlc/workflows/handover.md), including reviewing the inventory
+for confidential or restricted material and validating the product from the exported copy.
+The owner approved one sync retry on 2026-12-14. It exited 0 and recorded the remaining
+hierarchy link, Project item and 69 field settings; local issue mappings are now present.
+The follow-up `issues sync --dry-run` exited 0 with `updated=9` and all other change counts
+at 0. `validate` exited 0 with only the two pre-existing legacy deployment baseline
+warnings. The nine remote issue-body updates remain pending; another live sync requires
+separate explicit authorization.

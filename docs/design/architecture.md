@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.8 · Status: CR-018 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015
+Version: 0.9 · Status: CR-019 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016
 
 ## 1. Overview and architectural style
 
@@ -1287,3 +1287,95 @@ approved requirement still requires an approved CR and, if normative, a new G1 b
 - Main risks are incorrect owner/impact links, treating a semantic edit as wording-only, and
   migration drift in legacy tracker data. Fail closed for unresolved impact or semantic
   ambiguity, preserve legacy records without implicit rewrites, and keep G1/G2/G3 human gates.
+
+## 23. CR-019: Export-first client handover
+
+This additive design supports REQ-065 through REQ-067 without adding a lifecycle phase,
+external service, runtime dependency, or approval gate. The source repository and its history
+remain intact. Decisions are proposed for G2 review in
+[ADR-016](../adr/ADR-016-export-first-client-handover.md).
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  installer[Framework installer / upgrade] -->|applied file actions and hashes| receipt[.sdlc/installation-manifest.json]
+  owner[Product owner] -->|select and classify committed files| plan[Handover plan outside source repo]
+  source[Committed Git tree] -->|revision and file hashes| plan
+  receipt -->|known ownership evidence| plan
+  plan -->|freshness and ownership checks| export[Explicitly confirmed local export]
+  export --> stage[New destination, no .git history]
+  stage --> verify[Inventory, hashes and dependency-reference checks]
+  verify --> report[Local handover report and owner checklist]
+```
+
+The workflow has three commands: `handover plan` inventories a committed revision, records
+the owner's inclusion/exclusion and transformation choices in a plan outside the source
+repository, and reports unresolved classifications. The owner reviews that plan. A separate
+`handover export --plan <path>` rechecks the plan digest, source commit, selected file hashes,
+ownership receipt and destination, then requires typed confirmation of the displayed plan ID
+before writing. `handover verify` compares the delivered inventory and checksums to the plan,
+checks selected CI, instruction and documentation files for references to excluded framework
+assets, and writes a local report. Exact option names and file formats are implementation
+details for G3.
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Installer ownership recorder | Record only applied additions, replacements and managed-section changes; record action, framework version, repository-relative path and content fingerprints, without retaining original file contents | Installer; `.sdlc/installation-manifest.json`, schema-versioned local JSON committed with repository state | REQ-065 |
+| Ownership reconciler | Validate receipt paths and fingerprints; distinguish unchanged framework-managed files from changed or unattributed files; never infer ownership solely from a path | Installer preflight and handover planner | REQ-065, REQ-066 |
+| Handover planner | Enumerate files from a committed Git revision; collect owner path/pattern inclusion, exclusion and transformation decisions; create a reviewable, hashed plan outside the source root | Standard-library tracker CLI and `/sdlc-handover`; plan file at an owner-selected external path | REQ-066 |
+| Export executor | Revalidate source revision and selected content hashes, plan identity, destination containment and nonexistence; require typed confirmation; stage output and publish only to a new destination | Local standard-library CLI plus existing Git executable for read-only tree metadata | REQ-066 |
+| Export verifier | Verify output inventory and hashes; detect known and uncertain framework dependencies in selected CI, instruction and documentation files; emit concise local evidence and owner checklist | Local standard-library CLI; no network or command execution | REQ-067 |
+
+### Data model
+
+| Record | Key fields | Storage and handling |
+|---|---|---|
+| Installation manifest | Schema version; framework version; applied action; repository-relative path; scope (`file` or managed instruction section); prior and installed fingerprints; receipt update | `.sdlc/installation-manifest.json`; version-controlled; no source-content copies or secrets; dry-run does not write |
+| Handover plan | Schema version; source repository identity and HEAD commit; selected file paths, Git modes and content hashes; include/exclude decisions and rationale; transformations; manifest fingerprint; destination; plan digest | Owner-selected file outside the source repository; never included in the exported product |
+| Export report | Plan digest, source revision, included/excluded paths, transformations, output hashes, dependency findings, checks run/not run, and owner-review checklist | Local Markdown/JSON report outside the source repository and export destination unless the owner explicitly selects it |
+
+The manifest is authoritative evidence only for paths and managed sections it records. A
+missing manifest (legacy install), invalid entry, changed framework-owned file, or
+unattributed path requires explicit include/exclude classification in a new plan. For managed
+instruction files, fingerprint only the framework-marked section; preserve product text
+outside valid markers. Do not save file contents in receipts.
+
+### Safety and security
+
+- Read the source from Git's committed tree; exclude Git metadata and history. Require a new
+  destination outside the source repository, reject path traversal and symlink escapes, and
+  fail if the destination already exists.
+- Treat submodules, Git LFS pointer files and symlinks as unsupported by default. The plan
+  must explicitly exclude them or record an owner-reviewed offline resolution and its
+  resulting content hash. Never fetch, dereference outside the repository, or contact remotes.
+- Generate the plan outside the source repository. On export, re-read it and recalculate its
+  digest; recheck HEAD, selected file hashes, receipt hash and destination before typed
+  confirmation. Any mismatch invalidates the plan and requires a new preview.
+- Stage into a new sibling temporary directory, verify the staged inventory, and publish by
+  renaming to the still-nonexistent destination. On failure, leave the source unchanged and
+  do not present a partial destination as successful.
+- Scan selected CI, instructions and documentation as untrusted text only. Block known build,
+  CI or operational dependencies on excluded framework assets; flag uncertain references for
+  owner review. Do not execute discovered commands or fetch linked resources.
+- The report is local and concise. The owner remains responsible for confidential-data,
+  licence/reuse-rights, client CI settings, and external-service ownership reviews. No
+  GitHub issue, Project, branch-protection, secret, cloud, or deployment mutation is made.
+
+### Verification strategy and risks
+
+Tests cover fresh installs, upgrades, force updates, marker-managed instructions, legacy
+installations without receipts, invalid or changed receipts, and dry-run purity. Export tests
+cover greenfield/adopted repositories, changed HEAD and file hashes, edited plans, missing or
+escaping destinations, existing destinations, symlinks, submodules, Git LFS pointers, explicit
+classification, dependency references, copy failures, staged inventory checks, and proof that
+the source tree and Git history are untouched. A targeted walkthrough verifies the two-step
+review and typed confirmation using synthetic repositories; product commands remain separately
+authorized.
+
+Primary risks are false ownership attribution, accidental exclusion of product files, stale
+plans, incomplete framework-reference detection, and leaking internal material. Fail closed on
+ambiguous ownership and stale inputs; report static-analysis limits and keep the client review
+checklist explicit. No automated scan is represented as a confidentiality or licence guarantee.

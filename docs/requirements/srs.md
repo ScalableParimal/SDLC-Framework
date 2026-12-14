@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.8 · Source: `requirements/security-testing.md`
+Version: 1.9 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -19,6 +19,7 @@ Version: 1.8 · Source: `requirements/security-testing.md`
 | 1.6 | Submitted for G1 review | 2026-12-11 | ScalableParimal | Clarifies REQ-055 audit event preservation under CR-016 and corrects stale CR-015 decision references. |
 | 1.7 | Submitted for G1 review | 2026-12-13 | ScalableParimal | Adds CR-017 requirement REQ-056 for reference design intake and updates REQ-039, REQ-041 and REQ-042 for single-direction strict references, reference and offline checks, and reference fidelity. |
 | 1.8 | Submitted for G1 review | 2026-12-13 | Parimal Shere | Adds CR-018 requirements REQ-057–REQ-064 for BA-led requirement maturity, decisions, discussion rounds, owner endorsements, triage, clarification addenda and affected-only work pauses. |
+| 1.9 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-019 requirements REQ-065 through REQ-067 for export-first client handover. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -62,6 +63,7 @@ without losing the distinction between an approved baseline and proposed work.
 - [CR-016](changes/CR-016.md)
 - [CR-017](changes/CR-017.md)
 - [CR-018](changes/CR-018.md)
+- [CR-019](changes/CR-019.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -234,6 +236,14 @@ without losing the distinction between an approved baseline and proposed work.
 | REQ-062 | Triage change requests before formal approval | must | `docs/requirements/changes/CR-018.md#REQ-062` | A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits. |
 | REQ-063 | Handle behavior-preserving wording clarifications without a new G1 | must | `docs/requirements/changes/CR-018.md#REQ-063` | A wording-only clarification still requires an approved CR and a recorded human review that confirms intent, scope and acceptance behavior are unchanged. Record the proposed clarification as a separate addendum linked to the approved baseline and requirement; do not modify the approved SRS, requirement register, baseline snapshot or baseline ID. Any change to normative requirement wording, acceptance behavior, scope, priority, or unresolved meaning follows the full CR and G1 re-baseline process. |
 | REQ-064 | Summarize baseline changes in business language | must | `docs/requirements/changes/CR-018.md#REQ-064` | For two approved baselines, produce a stakeholder-readable summary of requirements added, changed, deferred or removed, the business reason and linked CR, and the affected scope. The summary distinguishes requirement changes from wording-only clarification addenda, cites source requirement IDs, and does not invent impacts or estimates absent from approved evidence. |
+
+### 6.12 Export-first client handover
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-065 | Record installation ownership for handover | must | `docs/requirements/changes/CR-019.md` | Applied installs and upgrades record the framework version, repository-relative paths, action and installed content fingerprints for additions, replacements and managed-section changes. Pre-existing identical files and skipped collisions are not claimed as framework additions. Dry runs write neither files nor receipts. Missing, mismatched or ambiguous ownership is reported for owner review rather than inferred from a directory name. |
+| REQ-066 | Preview and export a framework-free product snapshot | must | `docs/requirements/changes/CR-019.md` | In greenfield and adopted Git projects, `/sdlc-handover` provides a read-only preview listing inclusions, exclusions and transformations. Export requires owner confirmation bound to the committed revision, file selection, transformations and a new destination outside the source repository; it refuses changed plans, unresolved ownership and unsafe or existing destinations. It preserves selected product source, tests, build and CI configuration, licences, approved documentation and product text outside valid managed markers. It excludes framework tooling, private tracker state and Git metadata/history and leaves the source unchanged. Selected submodules, Git LFS pointers and symlinks block export unless explicitly excluded or resolved offline and reviewed in a new plan. The exporter does not fetch or follow them automatically. |
+| REQ-067 | Verify and report on the exported product | must | `docs/requirements/changes/CR-019.md` | Check the delivered inventory and file checksums against the reviewed plan. Report remaining references to excluded framework assets in CI, instructions and documentation; block export on known build, CI or operational dependencies and require owner review of uncertain references. Report the source revision, exclusions, transformations and verification results locally. Run product checks on the export only when separately authorized and report unrun checks as unverified. Prompt the owner to review confidential material, reuse rights and external-service ownership before sharing. Do not push, transfer or change remote resources. |
 
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to

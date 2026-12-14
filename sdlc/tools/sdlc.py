@@ -8006,6 +8006,59 @@ def cmd_security_policy_check(args) -> int:
 
 # ------------------------------------------------------------------------ cli
 
+def cmd_handover_plan(args: argparse.Namespace) -> int:
+    from handover import HandoverError, plan_blocked, write_preview
+
+    store = open_store(args)
+    try:
+        path, plan = write_preview(
+            store.root, args.out, args.destination, args.include, args.exclude, args.review_reference,
+        )
+    except (HandoverError, OSError) as exc:
+        raise SdlcError(str(exc)) from exc
+    for item in plan["files"]:
+        print(f'{item["decision"]:9} {item["path"]!r}: {item["reason"]}')
+    print(f"Plan {plan['plan_sha256']} (commit {plan['commit']}) saved to {path}. No export written.")
+    if plan["receipt_issue"]:
+        print(plan["receipt_issue"])
+    if plan["unmatched_patterns"]:
+        print(f"Unmatched selection patterns: {plan['unmatched_patterns']!r}")
+    for item in plan["dependencies"]:
+        print(f'{item["severity"]}: {item["path"]!r} -> {item["reference"]!r} [{item["id"]}]')
+    if plan["unmatched_reviews"]:
+        print(f"Unmatched reference review IDs: {plan['unmatched_reviews']!r}")
+    if plan_blocked(plan):
+        print("Resolve the reported entries and generate a new plan before exporting.")
+        return 1
+    return 0
+
+
+def cmd_handover_export(args: argparse.Namespace) -> int:
+    from handover import HandoverError, export_plan
+
+    def confirm_export(expected: str) -> None:
+        print(f"Confirm the reviewed local handover plan at {args.plan}.")
+        confirm_human(expected)
+
+    try:
+        destination = export_plan(open_store(args).root, Path(args.plan), confirm_export)
+    except (HandoverError, OSError) as exc:
+        raise SdlcError(str(exc)) from exc
+    print(f"Exported the reviewed product snapshot to {destination}.")
+    return 0
+
+
+def cmd_handover_verify(args: argparse.Namespace) -> int:
+    from handover import HandoverError, verify_delivery
+
+    try:
+        report, passed = verify_delivery(open_store(args).root, Path(args.plan), args.report)
+    except (HandoverError, OSError) as exc:
+        raise SdlcError(str(exc)) from exc
+    print(f"Export inventory {'verified' if passed else 'failed verification'}; local report: {report}.")
+    return 0 if passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="sdlc", description="Agentic SDLC state tracker")
     parser.add_argument("--root", help="Project root (default: search upward for .sdlc/)")
@@ -8393,6 +8446,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write the validated conflict-free result to the worktree without staging it",
     )
     p.set_defaults(func=cmd_state_reconcile)
+
+    p = sub.add_parser("handover", help="Plan a local product handover")
+    handover_sub = p.add_subparsers(dest="action", required=True)
+    p = handover_sub.add_parser("plan", help="Preview a committed snapshot without exporting")
+    p.add_argument("--out", required=True, help="New plan file outside the source repository")
+    p.add_argument("--destination", required=True, help="New export directory outside the source repository")
+    p.add_argument("--include", action="append", default=[], help="Explicit include path or glob (repeatable)")
+    p.add_argument("--exclude", action="append", default=[], help="Explicit exclude path or glob (repeatable)")
+    p.add_argument("--review-reference", action="append", default=[],
+                   help="Owner-reviewed uncertain dependency ID from a prior preview (repeatable)")
+    p.set_defaults(func=cmd_handover_plan)
+    p = handover_sub.add_parser("export", help="Confirm and write a reviewed product snapshot")
+    p.add_argument("--plan", required=True, help="Reviewed external plan file")
+    p.set_defaults(func=cmd_handover_export)
+    p = handover_sub.add_parser("verify", help="Verify an exported product against its plan")
+    p.add_argument("--plan", required=True, help="Reviewed external plan file")
+    p.add_argument("--report", required=True, help="New report file outside the source and export")
+    p.set_defaults(func=cmd_handover_verify)
 
     p = sub.add_parser("trace", help="Requirement -> task -> test traceability matrix")
     p.add_argument("--out", help="Write markdown to this path (relative to project root)")

@@ -2790,5 +2790,395 @@
       }
     ],
     "issue": 237
+  },
+  {
+    "id": "REQ-065",
+    "title": "Record installation ownership for handover",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-14T10:29:31+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-019.md",
+    "acceptance": [
+      "Applied installs and upgrades record the framework version, repository-relative paths, action and installed content fingerprints for additions, replacements and managed-section changes. Pre-existing identical files and skipped collisions are not claimed as framework additions. Dry runs write neither files nor receipts. Missing, mismatched or ambiguous ownership is reported for owner review rather than inferred from a directory name."
+    ],
+    "created_at": "2026-12-14T10:26:36+00:00",
+    "rationale": "Distinguish framework additions from product files without guessing from path names.",
+    "verification": "test",
+    "area": "Client Handover",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:36+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Applied installs and upgrades record the framework version, repository-relative paths, action and installed content fingerprints for additions, replacements and managed-section changes. Pre-existing identical files and skipped collisions are not claimed as framework additions. Dry runs write neither files nor receipts. Missing, mismatched or ambiguous ownership is reported for owner review rather than inferred from a directory name."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Client Handover"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Distinguish framework additions from product files without guessing from path names."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-019.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Record installation ownership for handover"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:37+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:31+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T10:29:31+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:31+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 258
+  },
+  {
+    "id": "REQ-066",
+    "title": "Preview and export a framework-free product snapshot",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-14T10:29:32+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-019.md",
+    "acceptance": [
+      "In greenfield and adopted Git projects, `/sdlc-handover` provides a read-only preview listing inclusions, exclusions and transformations. Export requires owner confirmation bound to the committed revision, file selection, transformations and a new destination outside the source repository; it refuses changed plans, unresolved ownership and unsafe or existing destinations. It preserves selected product source, tests, build and CI configuration, licences, approved documentation and product text outside valid managed markers. It excludes framework tooling, private tracker state and Git metadata/history and leaves the source unchanged. Selected submodules, Git LFS pointers and symlinks block export unless explicitly excluded or resolved offline and reviewed in a new plan. The exporter does not fetch or follow them automatically."
+    ],
+    "created_at": "2026-12-14T10:26:37+00:00",
+    "rationale": "Deliver a reviewed product copy without changing the source or sharing internal history.",
+    "verification": "test",
+    "area": "Client Handover",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:37+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "In greenfield and adopted Git projects, `/sdlc-handover` provides a read-only preview listing inclusions, exclusions and transformations. Export requires owner confirmation bound to the committed revision, file selection, transformations and a new destination outside the source repository; it refuses changed plans, unresolved ownership and unsafe or existing destinations. It preserves selected product source, tests, build and CI configuration, licences, approved documentation and product text outside valid managed markers. It excludes framework tooling, private tracker state and Git metadata/history and leaves the source unchanged. Selected submodules, Git LFS pointers and symlinks block export unless explicitly excluded or resolved offline and reviewed in a new plan. The exporter does not fetch or follow them automatically."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Client Handover"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Deliver a reviewed product copy without changing the source or sharing internal history."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-019.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Preview and export a framework-free product snapshot"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:37+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:32+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T10:29:32+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:32+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 259
+  },
+  {
+    "id": "REQ-067",
+    "title": "Verify and report on the exported product",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-14T10:29:32+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-019.md",
+    "acceptance": [
+      "Check the delivered inventory and file checksums against the reviewed plan. Report remaining references to excluded framework assets in CI, instructions and documentation; block export on known build, CI or operational dependencies and require owner review of uncertain references. Report the source revision, exclusions, transformations and verification results locally. Run product checks on the export only when separately authorized and report unrun checks as unverified. Prompt the owner to review confidential material, reuse rights and external-service ownership before sharing. Do not push, transfer or change remote resources."
+    ],
+    "created_at": "2026-12-14T10:26:38+00:00",
+    "rationale": "Detect incomplete exports and report actual verification without authorizing external changes.",
+    "verification": "test",
+    "area": "Client Handover",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:38+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Check the delivered inventory and file checksums against the reviewed plan. Report remaining references to excluded framework assets in CI, instructions and documentation; block export on known build, CI or operational dependencies and require owner review of uncertain references. Report the source revision, exclusions, transformations and verification results locally. Run product checks on the export only when separately authorized and report unrun checks as unverified. Prompt the owner to review confidential material, reuse rights and external-service ownership before sharing. Do not push, transfer or change remote resources."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Client Handover"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Detect incomplete exports and report actual verification without authorizing external changes."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-019.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Verify and report on the exported product"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:26:38+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:32+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T10:29:32+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-019",
+        "at": "2026-12-14T10:29:33+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 260
   }
 ]
