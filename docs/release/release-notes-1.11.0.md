@@ -1,6 +1,6 @@
-# Release notes - v1.11.0 (proposed)
+# Release notes - v1.11.0
 
-Requirement baseline: BL-011 (to be recorded on deployment request; not yet deployed).
+Requirement baseline: BL-011 (deployment D-011).
 
 ## Highlights
 
@@ -34,8 +34,9 @@ No separate bug fixes are included in this release scope.
 
 ## Known issues
 
-- Local verification is complete, but hosted governance CI for the final release candidate and
-  fresh G4 review for CR-018 remain prerequisites before a deployment request.
+- No product issues were identified in local or hosted verification. Hosted governance run
+  49250340942 reported a non-blocking Node.js 20 deprecation notice for
+  `actions/checkout@v4` and `actions/setup-python@v5`.
 - Synthetic walkthrough confirmations are test fixtures and do not represent approvals in a
   real project.
 

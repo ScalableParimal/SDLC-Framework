@@ -1,11 +1,10 @@
 # Deployment plan - v1.11.0 to github-release
 
-Status: Proposed; deployment request, approval, tag, and release are not created.
-Deployment ID: Pending tracker request | Window: No service downtime | Owner: Parimal Shere
+Status: Succeeded; GitHub Release published.
+Deployment ID: D-011 | Window: No service downtime | Owner: Parimal Shere
 
-Requirements: REQ-057–REQ-064 | Requirement baseline: BL-011, verified with
-`python sdlc\tools\sdlc.py baseline list`. The deployment record must confirm the baseline
-after a deployment request is created; do not infer or manually assign a deployment ID.
+Requirements: REQ-057–REQ-064 | Requirement baseline: BL-011, verified in deployment
+record D-011.
 
 ## Prerequisites
 
@@ -13,14 +12,22 @@ after a deployment request is created; do not infer or manually assign a deploym
   previously used `github-release` method. No runtime service, database migration, or feature
   flag is involved.
 - The candidate scope is CR-018 and the eight requirements REQ-057–REQ-064, approved at G1
-  baseline BL-011. Release notes are proposed in
+  baseline BL-011. Release notes are in
   [release-notes-1.11.0.md](./release-notes-1.11.0.md).
-- The current G4 tracker status is approved, but that recorded approval predates BL-011 and
-  CR-018. Do not treat it as CR-018 release readiness. Run `/sdlc-review` against the final
-  candidate and obtain a fresh human G4 decision before requesting deployment.
-- The current worktree contains uncommitted changes. Finalize and review the candidate, commit
-  and push it, then require hosted governance CI to pass for that exact commit (`headSha`) before
-  proceeding. No candidate commit or CI result is asserted by this plan.
+- Candidate source commit `4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2` is pushed to
+  `release/R1.0-candidate`. Hosted governance run
+  [49250340942](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49250340942)
+  completed successfully on that exact `headSha`. The run reported a non-blocking Node.js 20
+  deprecation notice for `actions/checkout@v4` and `actions/setup-python@v5`.
+- Fresh G4 approval was recorded for CR-018 after review of
+  [review-1.11.0.md](../review/review-1.11.0.md) and
+  [test-report-1.11.0.md](../test/test-report-1.11.0.md).
+- This plan and the accompanying review/test evidence are being updated after CI as an
+  evidence-only working-tree overlay; no source or tracker changes have been made since the
+  hosted-tested candidate commit. If the release source changes, repeat CI for the new exact
+  commit and re-review it.
+- Deployment D-011 was approved, checked, and recorded as succeeded with BL-011. The annotated
+  tag and published release were verified against the candidate commit.
 - Confirm `gh` authentication and required repository permissions at execution time. Credentials
   must not be shared in chat.
 - The owner confirmed the GitHub Release draft-then-publish method, no service downtime, and
@@ -29,31 +36,31 @@ after a deployment request is created; do not infer or manually assign a deploym
 
 ## Steps
 
-Commands are proposed for execution from the repository root in PowerShell. No deployment
-commands have been run.
+All deployment steps were completed from the repository root. No runtime service was changed.
 
-| # | Step / command | Expected result | Who |
+| # | Step / command | Observed result | Status |
 |---|---|---|---|
-| 1 | Review the release scope, notes, changelog, test report and traceability. Run `/sdlc-review`; commit and push the final candidate. | Clean, reviewed source revision is available remotely; its exact SHA is recorded. | Owner and maintainers |
-| 2 | Run the governance workflow on that exact pushed commit and inspect the run's `headSha`. | Hosted governance CI succeeds on the same SHA intended for the release tag. | Maintainer |
-| 3 | Obtain a fresh G4 decision for this candidate. Confirm it through `python sdlc\tools\sdlc.py status` and `python sdlc\tools\sdlc.py gate check G4`. | G4 approval covers CR-018 review artifacts and the final candidate. | Human approver |
-| 4 | Run `python sdlc\tools\sdlc.py issues sync --dry-run`; review the full preview. Apply `python sdlc\tools\sdlc.py issues sync` only after a separate explicit confirmation if changes are proposed. | Tracker/GitHub projection is current, or any unapplied changes are recorded as pending. | Owner |
-| 5 | Run `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.11.0 --plan docs\release\deployment-plan-1.11.0.md`, then `python sdlc\tools\sdlc.py deploy list`. | A deployment record exists and is linked to BL-011; review any pending-change warnings. | Owner |
-| 6 | Ask the human approver to run `python sdlc\tools\sdlc.py deploy approve D-00x --by "<name>"` for the actual ID shown by `deploy list`; then verify `python sdlc\tools\sdlc.py deploy check D-00x`. | Explicit deployment approval is recorded and the deployment check exits 0. | Human approver |
-| 7 | After approval, create and push the annotated tag for the verified commit: `git tag -a v1.11.0 <reviewed-commit-sha> -m "Release v1.11.0"` and `git push origin v1.11.0`. | The remote tag resolves to the same commit that passed hosted CI and received review. | Maintainer; separate authorization required for remote writes |
-| 8 | Create the draft: `gh release create v1.11.0 --draft --verify-tag --title "v1.11.0" --notes-file docs\release\release-notes-1.11.0.md`. Verify with `gh release view v1.11.0 --json tagName,isDraft,targetCommitish,url`. | GitHub shows a draft for the verified tag and candidate commit. | Maintainer |
-| 9 | Publish only after a separate explicit owner authorization: `gh release edit v1.11.0 --draft=false --verify-tag`. Recheck with `gh release view v1.11.0 --json tagName,isDraft,targetCommitish,url`. | Release is published with the expected tag, notes, and reviewed candidate target. | Owner-authorized maintainer |
+| 1 | Review release scope, notes, changelog, test report, and traceability for candidate commit `4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2`. | Candidate pushed on `release/R1.0-candidate`. | Completed |
+| 2 | Verify hosted run with `gh run view 49250340942 --repo ScalableParimal/SDLC-Framework --json headSha,status,conclusion,url`. | Success on exact candidate SHA `4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2`. | Completed |
+| 3 | Request and approve fresh G4; verify with `python sdlc\tools\sdlc.py gate check G4`. | G4 approved by Parimal Shere on 2026-12-14 for CR-018. | Completed |
+| 4 | Preview Project sync before G4 and deployment requests; after each tracker update, preview with `python sdlc\tools\sdlc.py issues sync --dry-run`. | All previews reported 0 pending changes and 254 unchanged. | Completed |
+| 5 | Request deployment with `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.11.0 --plan docs\release\deployment-plan-1.11.0.md`; inspect `deploy list`. | D-011 recorded with baseline BL-011. | Completed |
+| 6 | Human-approved D-011; verify with `python sdlc\tools\sdlc.py deploy check D-011`. | D-011 approved; check exited 0. | Completed |
+| 7 | Create and push annotated tag `v1.11.0` on candidate SHA `4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2`. | Remote annotated tag peels to the approved candidate SHA. | Completed |
+| 8 | Create draft with `gh release create v1.11.0 --draft --verify-tag --title "v1.11.0" --notes-file docs\release\release-notes-1.11.0.md`; verify with `gh release view v1.11.0 --json tagName,isDraft,targetCommitish,url`. | Draft verified with `tagName=v1.11.0` and `isDraft=true`. | Completed |
+| 9 | After separate owner authorization, publish with `gh release edit v1.11.0 --draft=false --verify-tag`; verify release metadata. | Published with `tagName=v1.11.0`, `isDraft=false`, URL https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.11.0. | Completed |
 
 ## Smoke tests and health checks
 
-- There is no runtime health endpoint. Verify the release metadata and tag target against the
-  tracker deployment record, BL-011, hosted CI `headSha`, and reviewed notes.
-- Confirm `isDraft` is `true` before the separate publish authorization and `false` after
-  publication. Record exact observed results with the deployment outcome.
+- `gh release view v1.11.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url`
+  returned `tagName=v1.11.0`, `isDraft=false`, and the published release URL.
+- `git ls-remote --tags origin refs/tags/v1.11.0 refs/tags/v1.11.0^{}` showed the annotated tag
+  peels to `4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2`, matching hosted CI run 49250340942.
+- There is no runtime health endpoint; no runtime service was changed.
 
 ## Monitoring
 
-Governance CI and release metadata are the checks for this artifact-only deployment. No service
+Hosted governance CI succeeded and the published release/tag metadata were verified. No service
 monitoring window is applicable.
 
 ## Rollback
@@ -65,5 +72,7 @@ monitoring window is applicable.
 
 ## Communication
 
-After publication is verified, provide the owner with the release URL and the verified tag,
-commit SHA, CI run, and deployment record. Any wider public announcement requires owner direction.
+The verified release URL is
+https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.11.0. The tag, candidate SHA,
+hosted CI run, and deployment record are recorded above. Any wider public announcement requires
+owner direction.

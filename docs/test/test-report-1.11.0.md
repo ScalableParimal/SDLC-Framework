@@ -1,9 +1,10 @@
 # Test report - v1.11.0 candidate
 
 Date: 2026-12-14. Scope: CR-018, REQ-057–REQ-064, baseline BL-011.
-Environment: Windows, Python 3.14.7. Candidate revision is not finalized: `dc9c51c` is the
-current base revision and the worktree contains uncommitted candidate changes. This report is
-local verification evidence, not release approval or deployment authorization.
+Environment: Windows, Python 3.14.7. Candidate source commit:
+`4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2` on `release/R1.0-candidate`. This report is an
+evidence-only working-tree overlay updated after the hosted run; no source or tracker changes
+were made after that candidate commit. This is not release approval or deployment authorization.
 
 ## Summary
 
@@ -15,7 +16,7 @@ local verification evidence, not release approval or deployment authorization.
 | Tracker validation | — | — | 0 | — | `python sdlc\tools\sdlc.py validate`: exit 0; legacy D-001/D-002 warnings |
 | Traceability | — | — | 0 | — | `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: exit 0; REQ-057–REQ-064 covered |
 | Whitespace | — | — | 0 | — | `git diff --check`: clean |
-| Hosted governance CI | — | — | — | — | Not run on a final candidate commit |
+| Hosted governance CI | — | — | 0 | — | Run [49250340942](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49250340942): success; exact `headSha` matches candidate commit |
 
 ## Scope and evidence
 
@@ -37,8 +38,8 @@ run reported zero pending changes and 254 unchanged.
 - An initial full-suite run was stopped before completion and is not counted. The completed
   tracker and documentation suite runs passed with zero failures and zero skips.
 - Validation reports legacy/unlinked deployment warnings for D-001 and D-002; validation exits 0.
-- No hosted governance run was observed for the final candidate source revision because the
-  worktree remains uncommitted.
+- Hosted governance run 49250340942 succeeded on the exact candidate SHA. Its only reported
+  annotation was a non-blocking Node.js 20 deprecation notice for the pinned GitHub Actions.
 
 ## Requirement coverage
 
@@ -55,7 +56,7 @@ run reported zero pending changes and 254 unchanged.
 
 ## Exit criteria
 
-Local test, validation, documentation, traceability, and whitespace checks passed. The T3
-release exit criteria are **not met**: hosted governance CI must pass on the final reviewed
-candidate commit, and a fresh human G4 review must cover CR-018. The currently recorded G4
-approval predates BL-011 and is not treated as approval for this candidate.
+Local test, validation, documentation, traceability, whitespace, and hosted CI checks passed for
+the candidate source commit. The T3 verification evidence is complete. A fresh human G4 review
+for CR-018 remains a separate release-readiness decision; the currently recorded G4 approval
+predates BL-011 and is not treated as approval for this candidate.

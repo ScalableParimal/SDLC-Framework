@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.11.0 - Candidate (not released)
+## 1.11.0 - Published (2026-12-14)
 
 - Add requirement maturity, owner assignment and endorsement commands, including deferral
   metadata and read-only legacy defaults (CR-018, REQ-058/061).
