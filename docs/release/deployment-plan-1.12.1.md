@@ -1,6 +1,6 @@
 # Deployment plan - v1.12.1 to github-release
 
-Status: D-013 requested; human deployment approval is pending. No tag or release draft exists.
+Status: D-013 requested; human deployment approval is pending. Latest hosted governance CI passed. No tag or release draft exists.
 Deployment ID: D-013 | Window: No service downtime; no maintenance window required
 Owner: ScalableParimal, Owner
 
@@ -13,11 +13,12 @@ deployment request before execution.
   method, release owner `ScalableParimal, Owner`, and no required maintenance window.
 - CR-020 G4 was approved at `2026-12-14T16:04:19+00:00`; verify with
   `python -X utf8 sdlc\tools\sdlc.py gate check G4`.
-- Hosted governance CI run [49328297416](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49328297416)
-  passed on code commit `5f6bc920e56c7d3b99ad09b451db952919cda24f`. G4 approval and release
-  phase tracker changes occurred after that run. Following the v1.12.0 D-012 process, run
-  governance CI on the final release candidate commit and verify its exact SHA before creating
-  the tag or GitHub Release draft.
+- Hosted governance CI run [49331313477](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49331313477)
+  passed on exact release candidate commit `2814044a9eeecf692a14ae7e48b7cf82d43ed736`,
+  including the approved G4, release phase, and D-013 request. The earlier code-only run
+  [49328297416](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49328297416)
+  passed on `5f6bc920e56c7d3b99ad09b451db952919cda24f`. Create a tag or GitHub Release draft
+  only from the latest approved, CI-tested commit.
 - The fresh GitHub Project dry run proposes 1 issue creation, 94 updates, 25 closes,
   0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings (176 unchanged).
   The post-request preview has the same counts. It remains unapplied per the owner's request
@@ -36,7 +37,7 @@ deployment request before execution.
 |---|---|---|---|
 | 1 | Verify G4 with `python -X utf8 sdlc\tools\sdlc.py gate check G4` and review the current dry-run summary above. | G4 exits 0; the pending sync is understood and remains unapplied without separate authorization. | Completed |
 | 2 | Request deployment with `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version 1.12.1 --plan docs/release/deployment-plan-1.12.1.md`; verify with `python -X utf8 sdlc\tools\sdlc.py deploy list`. | D-013 is requested for `github-release` and records baseline BL-013. | Completed |
-| 3 | Commit and publish the reviewed release candidate, then run `.github/workflows/sdlc-governance.yml` via `workflow_dispatch` on its exact branch and SHA. | Hosted governance CI succeeds on the final candidate commit; record the run and SHA here before tag creation. | Operator |
+| 3 | Commit and publish the reviewed release candidate, then run `.github/workflows/sdlc-governance.yml` via `workflow_dispatch` on its exact branch and SHA. | Completed: run 49331313477 succeeded on `2814044a9eeecf692a14ae7e48b7cf82d43ed736`. | Operator |
 | 4 | Obtain human deployment approval and verify with `python -X utf8 sdlc\tools\sdlc.py deploy check D-xxx`. | Exit 0 before any release operation. | Owner |
 | 5 | Create an annotated `v1.12.1` tag on the approved, CI-tested commit; verify the remote tag target. | Tag resolves to the exact approved candidate commit. | Operator |
 | 6 | Create a GitHub Release draft from `docs/release/release-notes-1.12.1.md`; verify draft metadata and tag. | Draft references the approved tag and notes; do not publish yet. | Operator |
