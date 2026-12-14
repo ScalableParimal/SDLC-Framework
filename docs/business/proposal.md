@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-016 revision submitted for G1 review; consult the tracker for gate decisions |
-| Version | 1.2 |
-| Date | 2026-12-11 |
-| Source baseline | BL-008; CR-016 clarifies REQ-055 |
+| Status | CR-018 G1, G2, and G3 approvals recorded; consult the tracker for task progress |
+| Version | 1.4 |
+| Date | 2026-12-14 |
+| Source baseline | BL-008 for prior scope; CR-018 requirements baselined in BL-011 |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -18,6 +18,11 @@ historical imports for older CRs, and optional requirement areas. CR-008 adds ri
 verification tiers and a reusable synthetic sample project, replacing the expectation that every
 framework change needs a full temporary product walkthrough. Both changes extend the current
 tracker and workflows rather than introducing an external requirements service or runtime.
+
+CR-018 extends the framework for iterative Business Analyst work: requirement maturity and
+endorsements, linked questions and decisions, immutable discussion rounds, change-request triage,
+affected-only work pauses, behavior-preserving clarification addenda, and business-readable
+baseline differences.
 CR-009 makes the existing one-way GitHub Project sync a required lifecycle action and adds local
 signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
 writes; `status` and offline `validate` expose the target and missing mappings without changing
@@ -119,6 +124,9 @@ Success means:
   impact analysis, links to existing CI/CD evidence, preview-first selected GitHub issue imports,
   and safe parallel tracker reconciliation. Do not modify adopter product files, pipelines, or
   external issues during analysis or import.
+- Implement CR-018 within its approved G1/G2/G3 scope: provide the BA requirements workspace
+  and post-baseline change flow described by REQ-057–REQ-064, without changing the existing
+  standard-library, local-tracker architecture.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
@@ -128,12 +136,16 @@ Traceability for CR-013: REQ-046 to REQ-048 (baselined in BL-006).
 Traceability for CR-014: REQ-049 to REQ-052 (approved CR; pending G1 baseline).
 Traceability for CR-015: REQ-053 to REQ-055 (original requirements captured in BL-008).
 Traceability for CR-016: REQ-055 (preserve repeated audit event occurrences).
-The complete active must-have set is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
+Traceability for CR-018: REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063, and
+REQ-064 (baselined in BL-011).
+The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
 REQ-031, REQ-034, REQ-036, REQ-038, REQ-039, REQ-040, REQ-042, REQ-046, REQ-047, and
-REQ-048, REQ-049, REQ-050, REQ-051, REQ-052, REQ-053, REQ-054, and REQ-055. Should-priority
-requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035, REQ-037, REQ-041, and REQ-043.
+REQ-048, REQ-049, REQ-050, REQ-051, REQ-052, REQ-053, REQ-054, and REQ-055. CR-018 adds the
+active must-have requirements REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063,
+and REQ-064. Should-priority requirements are REQ-020, REQ-021, REQ-032, REQ-033, REQ-035,
+REQ-037, REQ-041, and REQ-043.
 See [CR-005](../requirements/changes/CR-005-requirement-lifecycle-governance.md),
 [CR-006](../requirements/changes/CR-006-exact-approval-hash.md), and
 [CR-007](../requirements/changes/CR-007.md) and [CR-008](../requirements/changes/CR-008.md)
@@ -209,14 +221,17 @@ Actions. No additional runtime dependency is proposed.
     evidence, and owner-configured verification commands.
 14. Read-only code impact and regression-scope analysis, existing CI/CD evidence links,
     preview-first GitHub backlog imports, and safe parallel tracker reconciliation.
+15. A BA requirements workspace for maturity, endorsements, linked Q/D records, immutable
+    discussion rounds, change triage, clarification addenda, affected-only pauses, and
+    stakeholder-readable baseline differences.
 
 ## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | Future release after CR-014 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
-| Schedule and target dates | Three one-week iterations; approval-based, no fixed calendar date |
-| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks. CR-014 effort is TBD pending design and planning. Estimates are provisional and exclude approval/review wait time. |
+| Target release | Future release after CR-018 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
+| Schedule and target dates | CR-018: four planned iterations; approval-based, no fixed calendar date |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks; CR-018: 18 provisional person-days across 14 tasks. Estimates are provisional and exclude approval/review wait time. |
 | Team and roles | Product owner/final approver: ScalableParimal; AI assistant supports implementation, tests, documentation and evidence after G3; additional capacity unknown |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
@@ -224,6 +239,8 @@ The estimate covers only the CR-007 backlog T-061–T-070 in
 [delivery-plan.md](../plan/delivery-plan.md); it is provisional, not a schedule or cost
 commitment. The three iterations are a planning cadence, not fixed dates. The CR-008 estimate
 is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in its approved plan.
+The CR-018 estimate and four-iteration sequencing are detailed in
+[delivery-plan.md](../plan/delivery-plan.md).
 
 ## 7. Risks and mitigations
 
@@ -257,8 +274,9 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 - CR-009 REQ-038 is baselined in BL-003 and its delivery plan has G3 approval. Work proceeds
   against the approved T-078–T-082 backlog; release remains subject to G4 and deployment approval.
 - Approval names remain human-entered and no allow-list is introduced.
-- The user selected approval-based scheduling, one-week iterations, and the standard definition
-  of done. ScalableParimal is the final approver; no additional team capacity is assumed.
+- The user selected approval-based scheduling and the standard definition of done. Iteration
+  cadence follows each approved delivery plan; no fixed calendar dates or additional team
+  capacity are assumed.
 - Costs, target dates, rates, and budget have not been supplied.
 - The prior v1.1.0 and v1.2.0 releases remain unlinked to a requirement baseline because none
   was recorded at release time.
@@ -273,6 +291,11 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
   appended audit event occurrence even when records have identical content. The follow-up
   affects G1 (requirements evidence), G2 (reconciliation design), and G3 (fix and regression plan);
   re-request them in that order.
+- CR-018 REQ-057–REQ-064 are baselined in BL-011, and the G2 design and G3 plan are approved.
+  Implementation progress and evidence remain in the tracker; G4 and deployment decisions are
+  separate human approvals. The plan assumes one framework maintainer and the existing
+  BA/product owner and reviewer availability as supplied; no fixed date or extra capacity is
+  assumed.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -283,6 +306,9 @@ tracker task evidence; this proposal does not authorize a release or deployment.
 is optional and does not replace G1, G2, or G3. CR-008 G1 is approved in BL-002, and its G2 and
 revised G3 plan are approved. Current CR-009 gate decisions and task progress are recorded in the
 tracker. CR-013 requirements are baselined in BL-006 and its release was published as v1.7.0.
+CR-018 requirements are baselined in BL-011, and its G1, G2, and G3 approvals are recorded.
+Implementation progress remains in the tracker; this proposal does not authorize a release or
+deployment.
 CR-014 requirements are baselined in BL-007; its affected G2/G3 reviews are approved and its
 release was published as v1.8.0. The tracker recorded G1, G2, and G3 approvals for CR-015
 before this revision. Those decisions do not cover CR-016. This proposal does not authorize

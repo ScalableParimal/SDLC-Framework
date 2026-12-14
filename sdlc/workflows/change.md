@@ -6,6 +6,10 @@ Use this workflow for new features, or for changes to requirements that are alre
    with `cr add --title "<title>" --requester "<name>" --reason "<why>" --req REQ-xxx` (repeat
    `--req` for each requirement, including a planned ID for an addition). Create the Markdown
    document at the path printed by the tracker from [`templates/change-request.md`](../templates/change-request.md).
+   New requests start as `submitted`. Before a formal decision, the BA records triage in the
+   tracker with `cr triage CR-xxx --by "<name>" --priority <priority> --urgency <urgency>`.
+   Deferred requests can return to triage; withdrawn requests are terminal. A deferral or
+   withdrawal requires a named decision owner and rationale.
    When the owner selects an existing GitHub issue, use
    `issues import --repo OWNER/REPO --number N` to preview a local mapping. Apply only after
    the owner confirms the mapping; preserve its `owner/repo#number` source identity and do not
@@ -13,7 +17,7 @@ Use this workflow for new features, or for changes to requirements that are alre
 2. **Impact analysis.** Identify everything the change touches:
    - affected REQ IDs
    - design components and ADRs
-   - tasks (done and open)
+   - tasks (done and open), including whether each is linked to an affected REQ or CR
    - tests
    - deployed environments
    - effort, schedule, and risk impact
@@ -28,15 +32,22 @@ Use this workflow for new features, or for changes to requirements that are alre
    Classify by what is affected, not by diff size. Record unresolved impact in the open
    questions and treat it as affected until resolved. Include applicable existing test
    suites and their proposed requirement/task mappings in the impact assessment.
+   During re-baselining, keep the last approved baseline effective. Pause affected or
+   unresolved work; unrelated existing work may continue only under its approved artifacts.
+   An owner may record that an unknown-impact task is unrelated with
+   `task impact T-xxx --cr CR-xxx --decision unrelated --by "<name>" --rationale "<why>"`.
    Record relevant existing CI/CD references with `evidence add`, including source revision
    and observed or unverified provenance. A link or source-reported result is not framework-
    verified test evidence; do not fetch raw logs or artifacts.
 3. **Decision.** Pause before edits. In their terminal, the stakeholder runs
    `python sdlc/tools/sdlc.py cr approve CR-xxx --by "<name>"` or
    `python sdlc/tools/sdlc.py cr reject CR-xxx --by "<name>" --note "<why>"`.
-   If rejected or deferred, stop. Do not edit the approved CR document; its hash is checked
-   when applying changes. Read the decision and approver from the tracker. The owner reviews
-   the proposed verification tier and any risk acceptance as part of the CR decision.
+   If rejected or deferred, stop. A triaged request can be deferred with
+   `cr defer CR-xxx --by "<name>" --rationale "<why>"`; it may later return to triage.
+   A triaged request can be withdrawn with `cr withdraw CR-xxx --by "<name>" --rationale "<why>"`.
+   Do not edit the approved CR document; its hash is checked when applying changes. Read
+   decisions and approvers from the tracker. The owner reviews the proposed verification tier
+   and any risk acceptance as part of the CR decision.
 4. **Update the baseline:**
    - For brownfield projects, after the CR is approved and before writing implementation
      code, use `cr impact CR-xxx --rationale "<artifact and risk assessment>"` with
@@ -48,6 +59,12 @@ Use this workflow for new features, or for changes to requirements that are alre
      actual changes, then update the SRS. Use `--status removed` for retirement and
      `--replace-acceptance` to replace acceptance criteria. Use `--area "<area>"` to set or
      change a subject area under the same CR authorization rules. `req history REQ-xxx` shows changes.
+   - Classify the approved change before applying it. Any change to normative wording, scope,
+     priority, acceptance behavior, or unresolved meaning requires the normal G1 re-baseline
+     route. Only a behavior-preserving wording clarification may use
+     `clarification add --cr CR-xxx --req REQ-xxx --baseline BL-n --by "<name>"`; it requires
+     human confirmation and records a separate immutable addendum without editing the SRS,
+     register, or approved snapshot.
    - Do not put current approval or pending status in the SRS header. Record status at
      submission in revision history and use the tracker/baseline manifest for decisions.
    - Update `architecture.md` and add an ADR if the design changes.
@@ -68,7 +85,9 @@ Use this workflow for new features, or for changes to requirements that are alre
    includes the registers and fully applied CR documents. Partially applied CRs prevent
    re-baselining. Linked tasks pause until the CR is baselined. Re-request affected
    G1/G2/G3 gates in order, updating only affected artifacts and waiting for each required
-   human approval. Leave unaffected approvals unchanged only when reviewed hashes and
-   relevant risks match. Keep G4 and deployment decisions separate and human-only.
+   human approval. Once both approved baselines exist, use
+   `baseline diff BL-a BL-b --format business` for the stakeholder summary. Leave unaffected
+   approvals unchanged only when reviewed hashes and relevant risks match. Keep G4 and
+   deployment decisions separate and human-only.
 6. Continue with [implement.md](implement.md) for the new tasks. Re-run [test.md](test.md) and
    [review.md](review.md) before the next release.

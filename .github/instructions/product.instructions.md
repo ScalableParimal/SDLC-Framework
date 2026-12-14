@@ -46,6 +46,28 @@ applyTo: "**"
   appended event occurrence from each worktree. Identical event content alone is not grounds
   for deduplication; duplicate-looking records may remain. Stop on conflicts and never
   renumber records or synthesize approvals. [REQ-055; architecture.md, section 21; ADR-013]
+- Keep requirement maturity (`proposed`, `in-discussion`, `agreed`) separate from the existing
+  lifecycle approval status. Only agreed active requirements enter G1; deferred requirements
+  remain traceable but outside the active baseline. Require owner endorsements before newly
+  created or materially changed requirements become agreed; never treat endorsements as G1
+  approval. [REQ-058, REQ-061; architecture.md, section 22; ADR-015]
+- Keep requirement, question, decision, triage, round and clarification state CLI-managed in
+  `.sdlc/`; Markdown remains the review format. Block G1 on open blocking questions and keep
+  unresolved questions visible. [REQ-059, REQ-062; architecture.md, section 22; ADR-015]
+- Preserve named discussion-round snapshots as drafts separate from immutable G1 baselines.
+  Never edit an approved baseline snapshot; record behavior-preserving clarifications as
+  separate CL addenda linked to their CR, REQ and baseline. [REQ-060, REQ-063; architecture.md,
+  section 22; ADR-015]
+- During G1 re-baselining, pause work linked to affected or unknown-impact requirements and
+  allow only unrelated existing work to continue under already-approved G1–G3 artifacts.
+  Require owner confirmation before treating unknown impact as unrelated. [REQ-057; architecture.md,
+  section 22; ADR-015]
+- Keep new change requests in BA triage before human approval; retain rationales for deferred
+  or withdrawn requests and preserve the existing human-only approval controls. [REQ-024,
+  REQ-062; architecture.md, section 22; ADR-015]
+- Generate business-readable baseline changes only from approved snapshots, linked CRs and
+  recorded rationale; do not invent impact, effort or schedule. [REQ-064; architecture.md,
+  section 22; ADR-015]
 
 ## Folder layout
 
@@ -62,6 +84,9 @@ applyTo: "**"
   and a timeout from 1 to 3600 seconds. [REQ-052; architecture.md, section 19; ADR-011]
 - For incremental brownfield G1 review, include the revised SRS at the configured requirements
   documentation path. Do not rewrite unaffected requirements. [REQ-050; architecture.md, section 19]
+- Store draft discussion bundles under `docs/requirements/discussions/` and immutable clarification
+  addenda under `docs/requirements/clarifications/`; neither path replaces
+  `docs/requirements/baselines/`. [REQ-060, REQ-063; architecture.md, section 22; ADR-015]
 
 ## Coding conventions
 
@@ -69,6 +94,9 @@ applyTo: "**"
   existing tools. [sdlc/tools/sdlc.py; sdlc/tools/install.py]
 - Keep CLI behavior explicit and testable; use the existing argparse entry points and tracker
   helpers rather than duplicating state logic. [sdlc/tools/sdlc.py]
+- Maintain the approved standard-library, local JSON and Markdown architecture; use CLI helpers
+  for all new state and keep legacy records readable without rewriting them on load. [ADR-015;
+  architecture.md, section 22]
 - Add focused tests named or tagged with the requirement ID being verified. [AGENTS.md; sdlc/tools/test_sdlc.py]
 
 ## Error handling and logging
@@ -77,6 +105,9 @@ applyTo: "**"
   non-zero exit; do not silently substitute success-shaped defaults. [sdlc/tools/sdlc.py]
 - Keep proposed commands distinct from verified commands, and record exact invocation and
   results before claiming verification. [sdlc/core/evidence-policy.md]
+- Refuse G1 when an in-scope requirement is not agreed or an open blocking question remains.
+  Treat unknown impact as affected until an owner confirms otherwise. [REQ-057–REQ-059;
+  architecture.md, section 22; ADR-015]
 
 ## Security and data rules
 
@@ -110,6 +141,10 @@ applyTo: "**"
 
 - Use the standard-library `unittest` suite under `sdlc/tools/` and temporary project roots for
   tracker and installer tests. [README.md; sdlc/tools/test_sdlc.py]
+- Add focused coverage for maturity/endorsement transitions, linked questions and blocking,
+  immutable round snapshots, CR triage, affected-only work pauses, clarification immutability,
+  business baseline summaries, and legacy-state compatibility. [REQ-057–REQ-064; ADR-015;
+  architecture.md, section 22]
 - Verify backward compatibility and no-write behavior when changing tracker state or installer
   paths. [ADR-010; architecture.md, section 18]
 - Map existing test suites to the requirements and tasks they verify. Keep product tests in place,

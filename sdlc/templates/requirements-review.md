@@ -44,3 +44,22 @@ below; use a source reference if a requirement ID has not yet been assigned.
 | Requirement ID or source | Quality issue | Question (Q-xxx) or resolution |
 |---|---|---|
 | | | |
+
+## Requirement agreement and scope readiness
+
+Use the tracker as the source of truth for maturity, deferral, owners, and endorsements.
+Complete this review table for candidate requirements before G1; an endorsement is stakeholder
+input, not formal baseline approval. Link every unresolved issue to an open question.
+
+| REQ ID | Scope (in / deferred / out) | Maturity | Owner(s) | Endorsements | Linked Q/D IDs | Rationale or target release |
+|---|---|---|---|---|---|---|
+| REQ-001 | | proposed / in-discussion / agreed | | | | |
+
+## Discussion-round record
+
+Capture each agreed discussion round with `req round capture --label "<round>"`. Keep the
+generated round ID and summary here for review; do not edit or reuse an earlier snapshot.
+
+| Round ID | Label | Date | REQ IDs reviewed | Linked Q/D IDs | Summary / next step |
+|---|---|---|---|---|---|
+| RD-001 | | | | | |

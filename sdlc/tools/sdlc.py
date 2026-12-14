@@ -33,6 +33,10 @@ REQUIREMENTS_ARTIFACT = f"{STATE_DIR}/requirements.json"
 SRS_ARTIFACT = "docs/requirements/srs.md"
 CR_FILENAME = "change_requests.json"
 CR_ARTIFACT = f"{STATE_DIR}/{CR_FILENAME}"
+DISCUSSION_FILENAME = "requirement_discussions.json"
+DISCUSSION_ARTIFACT = f"{STATE_DIR}/{DISCUSSION_FILENAME}"
+CLARIFICATION_FILENAME = "clarifications.json"
+CLARIFICATION_ARTIFACT = f"{STATE_DIR}/{CLARIFICATION_FILENAME}"
 CR_DOCS_DIR = "docs/requirements/changes"
 VERIFICATION_FILENAME = "verification-commands.json"
 EXTERNAL_EVIDENCE_FILENAME = "external-evidence.json"
@@ -42,6 +46,8 @@ RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/tasks.json": "records",
     f"{STATE_DIR}/milestones.json": "records",
     f"{STATE_DIR}/{CR_FILENAME}": "records",
+    f"{STATE_DIR}/{DISCUSSION_FILENAME}": "discussions",
+    CLARIFICATION_ARTIFACT: "records",
     f"{STATE_DIR}/{VERIFICATION_FILENAME}": "verification",
     f"{STATE_DIR}/{EXTERNAL_EVIDENCE_FILENAME}": "evidence",
     f"{STATE_DIR}/security-decisions.json": "security",
@@ -122,10 +128,13 @@ SAMPLE_DOCUMENTS = (
 REQ_PRIORITIES = ["must", "should", "could", "wont"]
 REQ_TYPES = ["functional", "non-functional", "constraint"]
 REQ_VERIFICATION_METHODS = ("test", "inspection", "analysis", "demonstration")
+REQ_MATURITIES = ("proposed", "in-discussion", "agreed")
+REQ_ENDORSEMENT_DECISIONS = ("endorsed", "changes-requested")
 VAGUE_REQ_TERMS = re.compile(r"\b(?:fast|user-friendly|etc|tbd|as appropriate|and/or)\b", re.IGNORECASE)
 REQ_STATUSES = ["draft", "baselined", "change-pending", "removed"]
 TASK_TYPES = ["feature", "change", "bug", "test", "doc", "chore", "deploy"]
 TASK_STATUSES = ["todo", "in-progress", "review", "done", "blocked", "cancelled"]
+TASK_IMPACT_DECISIONS = ("affected", "unrelated")
 CODE_TASK_TYPES = {"feature", "change", "bug"}
 DEPLOY_RESULTS = ["succeeded", "failed", "rolled-back"]
 GITHUB_PROJECT_REF = re.compile(r"[A-Za-z0-9-]+/[1-9]\d*")
@@ -220,6 +229,18 @@ class Store:
             self.change_requests = self._load(CR_FILENAME)
         except FileNotFoundError:
             self.change_requests = []
+        try:
+            self.discussions = self._load(DISCUSSION_FILENAME)
+        except FileNotFoundError:
+            self.discussions = {"questions": [], "decisions": []}
+        try:
+            self.clarifications = self._load(CLARIFICATION_FILENAME)
+        except FileNotFoundError:
+            self.clarifications = []
+        except (OSError, ValueError) as exc:
+            raise SdlcError(f"Cannot read {CLARIFICATION_FILENAME}: {exc}") from exc
+        if not isinstance(self.clarifications, list):
+            raise SdlcError(f"{CLARIFICATION_FILENAME} must contain a list of addenda.")
         milestones_path = self.dir / "milestones.json"
         self.milestones = (
             json.loads(milestones_path.read_text(encoding="utf-8"))
@@ -273,6 +294,12 @@ class Store:
         self._save("requirements.json", self.requirements)
         self._save("tasks.json", self.tasks)
         self._save("milestones.json", self.milestones)
+
+    def save_discussions(self) -> None:
+        self._save(DISCUSSION_FILENAME, self.discussions)
+
+    def save_clarifications(self) -> None:
+        self._save(CLARIFICATION_FILENAME, self.clarifications)
 
     def log(self, event: str, **details) -> None:
         with (self.dir / "history.jsonl").open("a", encoding="utf-8") as fh:
@@ -1458,6 +1485,53 @@ def verify_cr_document(cr: dict, data: bytes) -> None:
         raise SdlcError(f"{cr['id']} document changed after approval. Submit a new change request.")
 
 
+def require_g1_scope_controls(s: Store) -> None:
+    if issues := discussion_state_issues(s):
+        raise SdlcError(issues[0])
+    unresolved = []
+    for requirement in s.requirements:
+        if requirement.get("status") == "removed":
+            continue
+        deferred = all(
+            isinstance(requirement.get(field), str) and requirement[field].strip()
+            for field in ("deferral_reason", "target_release")
+        )
+        maturity = effective_requirement_maturity(requirement)
+        if maturity not in REQ_MATURITIES:
+            unresolved.append(requirement.get("id", "Unknown requirement"))
+            continue
+        if maturity == "agreed" and "maturity" in requirement:
+            owners = requirement_owners(requirement)
+            endorsements = requirement_endorsements(requirement)
+            latest = {}
+            for endorsement in endorsements:
+                owner_key = endorsement["owner"].casefold()
+                if owner_key in latest:
+                    raise SdlcError(
+                        f"{requirement['id']} has duplicate current endorsements for {endorsement['owner']}."
+                    )
+                latest[owner_key] = endorsement["decision"]
+            if not owners or any(latest.get(owner.casefold()) != "endorsed" for owner in owners):
+                unresolved.append(requirement.get("id", "Unknown requirement"))
+                continue
+        if maturity != "agreed" and not deferred:
+            unresolved.append(requirement.get("id", "Unknown requirement"))
+    if unresolved:
+        raise SdlcError(
+            "G1 requires every in-scope requirement to be agreed or explicitly deferred: "
+            + ", ".join(unresolved)
+        )
+    questions, _ = discussion_records(s)
+    blocking = [
+        question["id"] for question in questions
+        if question.get("status") == "open" and question.get("blocking") is True
+    ]
+    if blocking:
+        raise SdlcError(
+            "Open blocking questions prevent G1: " + ", ".join(blocking)
+        )
+
+
 def require_ux_for_g3(s: Store) -> None:
     if "ux" in s.project and not s.approved("UX"):
         raise SdlcError("UX must be approved for the current G1 baseline before G3.")
@@ -1535,8 +1609,24 @@ def cmd_gate_request(args) -> int:
             raise SdlcError("All tasks must be done or cancelled before G4. Open: " + ", ".join(open_tasks))
     if gate_id == "G1" and s.project.get("mode") == "brownfield":
         request_details["existing_code_commit"] = capture_existing_code_commit(s)
+    if gate_id == "G1":
+        effective_baseline = gate.get("effective_baseline")
+        if gate.get("status") == "approved":
+            effective_baseline = gate.get("baseline")
+        if effective_baseline:
+            if latest_baseline_id(s) != effective_baseline:
+                raise SdlcError("G1 effective baseline does not match the latest approved snapshot.")
+            request_details["effective_baseline"] = effective_baseline
     changes = changes_for_baseline(s) if gate_id == "G1" else []
-    sources = [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)] if gate_id == "G1" else args.artifact
+    if gate_id == "G1":
+        require_g1_scope_controls(s)
+    sources = (
+        [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)]
+        if gate_id == "G1"
+        else args.artifact
+    )
+    if gate_id == "G1" and (s.dir / DISCUSSION_FILENAME).is_file():
+        sources.append(DISCUSSION_ARTIFACT)
     artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
     if changes and s.project.get("mode") == "brownfield":
         srs = s.docs_relative("requirements", "srs.md")
@@ -1610,6 +1700,7 @@ def _decide(args, decision: str) -> int:
             raise SdlcError("UX must be requested again after G1 and G2 are approved for the current baseline.")
         contents = verify_gate_artifacts(s, gate_id, gate)
         if gate_id == "G1":
+            require_g1_scope_controls(s)
             if s.project.get("mode") == "brownfield" and not re.fullmatch(
                 r"(?:[0-9a-f]{40}|[0-9a-f]{64})",
                 gate.get("existing_code_commit", ""),
@@ -1621,6 +1712,12 @@ def _decide(args, decision: str) -> int:
                 raise SdlcError("G1 requirements changed while being read. Request G1 again.")
             if json.loads(contents[CR_ARTIFACT]) != s.change_requests:
                 raise SdlcError("G1 change requests changed while being read. Request G1 again.")
+            if (s.dir / DISCUSSION_FILENAME).is_file() and DISCUSSION_ARTIFACT not in contents:
+                raise SdlcError(
+                    "Requirement discussions were added after G1 was requested. Request G1 again."
+                )
+            if DISCUSSION_ARTIFACT in contents and json.loads(contents[DISCUSSION_ARTIFACT]) != s.discussions:
+                raise SdlcError("G1 requirement discussions changed while being read. Request G1 again.")
             changes = changes_for_baseline(s)
             for cr in changes:
                 if cr["document"] not in contents:
@@ -1643,6 +1740,7 @@ def _decide(args, decision: str) -> int:
             for cr in changes:
                 cr.update(status="baselined", baseline=baseline["baseline"])
             s._save(CR_FILENAME, s.change_requests)
+        gate.pop("effective_baseline", None)
     s._save("project.json", s.project)
     s.log(f"gate-{decision}", gate=gate_id, by=by, note=args.note or "", at=decided_at,
           artifact_hashes=gate.get("artifact_hashes"), **baseline)
@@ -2087,6 +2185,275 @@ def baseline_diff_markdown(
     return "\n".join(lines).rstrip() + "\n"
 
 
+def approved_baseline_change_requests(s: Store, manifest: dict) -> dict[str, dict]:
+    changes = manifest.get("change_requests", [])
+    if not isinstance(changes, list) or any(
+        not isinstance(change, dict) or not isinstance(change.get("id"), str)
+        for change in changes
+    ):
+        raise SdlcError(f"{manifest.get('id')} has invalid approved change-request links.")
+    if not changes:
+        return {}
+    if CR_ARTIFACT not in manifest.get("artifacts", {}):
+        raise SdlcError(
+            f"{manifest.get('id')} does not retain the change-request register needed for a business diff."
+        )
+    relative = (
+        f"{s.docs_relative('requirements', 'baselines')}/{manifest['id']}/files/{CR_ARTIFACT}"
+    )
+    try:
+        records = json.loads(artifact_bytes(s, relative))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"{manifest['id']} has invalid change-request snapshot data: {exc}") from exc
+    if not isinstance(records, list) or any(
+        not isinstance(record, dict) or not isinstance(record.get("id"), str)
+        for record in records
+    ):
+        raise SdlcError(f"{manifest['id']} has an invalid change-request register snapshot.")
+    result = {record["id"]: record for record in records}
+    linked_ids = {change["id"] for change in changes}
+    if not linked_ids.issubset(result):
+        missing = sorted(linked_ids - result.keys())
+        raise SdlcError(
+            f"{manifest['id']} is missing linked change-request details: {', '.join(missing)}."
+        )
+    return result
+
+
+def baseline_datetime(value: object, baseline_id: str) -> _dt.datetime:
+    if not isinstance(value, str):
+        raise SdlcError(f"{baseline_id} has no valid approval timestamp.")
+    try:
+        parsed = _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise SdlcError(f"{baseline_id} has an invalid approval timestamp.") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=_dt.timezone.utc)
+    return parsed.astimezone(_dt.timezone.utc)
+
+
+def business_baseline_diff_markdown(
+    s: Store,
+    old_manifest: dict,
+    old_register: list[dict],
+    new_manifest: dict,
+    new_register: list[dict],
+) -> str:
+    if issues := clarification_state_issues(s):
+        raise SdlcError(issues[0])
+    old_id, new_id = old_manifest["id"], new_manifest["id"]
+
+    def business_register(requirements: list[dict]) -> dict[str, dict]:
+        active = baseline_requirements(requirements)
+        return {
+            req_id: {
+                field: value for field, value in requirement.items()
+                if field != "issue"
+            }
+            for req_id, requirement in active.items()
+        }
+
+    before, after = business_register(old_register), business_register(new_register)
+    old_records = {record["id"]: record for record in old_register}
+    new_records = {record["id"]: record for record in new_register}
+    def is_deferred(requirement: dict) -> bool:
+        return bool(requirement.get("deferral_reason") and requirement.get("target_release"))
+
+    added_ids = sorted(
+        req_id for req_id in after.keys() - before.keys()
+        if not is_deferred(new_records[req_id])
+    )
+    deferred_ids = sorted(
+        req_id for req_id in after
+        if is_deferred(new_records[req_id])
+        and not is_deferred(old_records.get(req_id, {}))
+    )
+    removed_ids = sorted(before.keys() - after.keys())
+    changed_ids = sorted(
+        req_id for req_id in before.keys() & after.keys()
+        if req_id not in deferred_ids and before[req_id] != after[req_id]
+    )
+
+    old_number, new_number = baseline_number(old_id), baseline_number(new_id)
+    low_number, high_number = sorted((old_number, new_number))
+    old_time = baseline_datetime(old_manifest.get("approved_at"), old_id)
+    new_time = baseline_datetime(new_manifest.get("approved_at"), new_id)
+    low_time, high_time = sorted((old_time, new_time))
+    changes_by_id = {}
+    cr_records = {}
+    for baseline_id, event in sorted(
+        baseline_events(s).items(), key=lambda item: baseline_number(item[0])
+    ):
+        number = baseline_number(baseline_id)
+        if not low_number < number <= high_number:
+            continue
+        interval_manifest, _ = read_baseline(s, baseline_id, event)
+        interval_crs = approved_baseline_change_requests(s, interval_manifest)
+        for change in interval_manifest.get("change_requests", []):
+            cr_id = change["id"]
+            if cr_id in changes_by_id:
+                continue
+            changes_by_id[cr_id] = change
+            cr_records[cr_id] = interval_crs[cr_id]
+    new_changes = list(changes_by_id.values())
+    changes_by_requirement = {}
+    cr_deltas = {}
+    for change in new_changes:
+        cr_id = change["id"]
+        cr = cr_records[cr_id]
+        for req_id in cr.get("requirements", []):
+            if isinstance(req_id, str):
+                changes_by_requirement.setdefault(req_id, []).append(cr_id)
+        delta = baseline_cr_requirements(cr_id, old_records, new_records)
+        deferred_for_cr = set(delta["added"] + delta["changed"]) & set(deferred_ids)
+        delta["deferred"] = sorted(deferred_for_cr)
+        delta["added"] = [req_id for req_id in delta["added"] if req_id not in deferred_for_cr]
+        delta["changed"] = [req_id for req_id in delta["changed"] if req_id not in deferred_for_cr]
+        cr_deltas[cr_id] = delta
+
+    clarifications = []
+    for record in s.clarifications:
+        linked_baseline_number = baseline_number(record["baseline"])
+        reviewed_at = baseline_datetime(record["reviewed_at"], record["id"])
+        if (
+            low_number <= linked_baseline_number < high_number
+            and low_time <= reviewed_at <= high_time
+        ):
+            clarifications.append(record)
+    clarifications.sort(key=lambda item: (item["reviewed_at"], item["id"]))
+
+    def linked_requests(req_id: str) -> str:
+        ids = sorted(changes_by_requirement.get(req_id, []))
+        return ", ".join(ids) if ids else "No linked approved CR recorded"
+
+    def linked_rationale(req_id: str) -> object:
+        for cr_id in sorted(changes_by_requirement.get(req_id, [])):
+            reason = cr_records[cr_id].get("reason")
+            if isinstance(reason, str) and reason.strip():
+                return reason
+        return None
+
+    def rationale_text(value: object) -> str:
+        return (
+            markdown_table_cell(value)
+            if isinstance(value, str) and value.strip()
+            else "Not recorded in approved evidence"
+        )
+
+    def append_requirement_section(heading: str, ids: list[str], category: str) -> None:
+        lines.extend((f"## {heading}", ""))
+        if not ids:
+            lines.extend(("_None._", ""))
+            return
+        for req_id in ids:
+            current = new_records.get(req_id, {})
+            previous = old_records.get(req_id, {})
+            record = current or previous
+            title = markdown_table_cell(record.get("title", ""))
+            lines.append(f"- **{req_id} - {title}**")
+            if category == "changed":
+                changed_fields = [
+                    field for field in sorted(before[req_id].keys() | after[req_id].keys())
+                    if before[req_id].get(field) != after[req_id].get(field)
+                ]
+                for field in changed_fields:
+                    old_value = before[req_id].get(field)
+                    new_value = after[req_id].get(field)
+                    lines.append(
+                        f"  - {field.replace('_', ' ').capitalize()}: "
+                        f"{markdown_table_cell(old_value) if old_value is not None else 'Not recorded'} -> "
+                        f"{markdown_table_cell(new_value) if new_value is not None else 'Not recorded'}"
+                    )
+                lines.append(
+                    f"  - Business rationale: "
+                    f"{rationale_text(current.get('rationale') or linked_rationale(req_id))}"
+                )
+            elif category == "deferred":
+                lines.append(
+                    f"  - Target release: {markdown_table_cell(current.get('target_release', 'Not recorded'))}; "
+                    f"deferral rationale: {rationale_text(current.get('deferral_reason'))}"
+                )
+            elif category == "removed":
+                removal_reason = (
+                    current.get("rationale")
+                    or previous.get("rationale")
+                    or linked_rationale(req_id)
+                )
+                lines.append(f"  - Removal rationale: {rationale_text(removal_reason)}")
+            else:
+                lines.append(
+                    f"  - Business rationale: "
+                    f"{rationale_text(current.get('rationale') or linked_rationale(req_id))}"
+                )
+            lines.append(f"  - Linked CR(s): {linked_requests(req_id)}")
+        lines.append("")
+
+    lines = [
+        f"# Business baseline change summary: {old_id} -> {new_id}",
+        "",
+        f"- **Earlier baseline:** approved {old_manifest['approved_at']} by {markdown_table_cell(old_manifest['approved_by'])}",
+        f"- **Later baseline:** approved {new_manifest['approved_at']} by {markdown_table_cell(new_manifest['approved_by'])}",
+        "",
+        "This summary uses approved baseline snapshots and recorded change-request rationale only. "
+        "It does not infer cost, schedule, risk, or unrecorded business impact.",
+        "",
+    ]
+    append_requirement_section("Requirements added", added_ids, "added")
+    append_requirement_section("Requirements changed", changed_ids, "changed")
+    append_requirement_section("Requirements deferred", deferred_ids, "deferred")
+    append_requirement_section("Requirements removed", removed_ids, "removed")
+
+    lines.extend(("## Approved change requests", ""))
+    if not new_changes:
+        lines.extend(("_No new approved change requests are linked to the later baseline._", ""))
+    for change in sorted(new_changes, key=lambda item: item["id"]):
+        cr = cr_records[change["id"]]
+        delta = cr_deltas[change["id"]]
+        scope = sorted(
+            req_id for req_id in cr.get("requirements", [])
+            if isinstance(req_id, str)
+        )
+        affected = sorted({
+            req_id for ids in delta.values() for req_id in ids
+        })
+        lines.extend((
+            f"### {change['id']}: {markdown_table_cell(cr.get('title', 'Change request'))}",
+            "",
+            f"- Business reason: {rationale_text(cr.get('reason'))}",
+            f"- Approved by: {markdown_table_cell(change.get('decided_by', 'Not recorded'))}",
+            f"- Approved at: {markdown_table_cell(change.get('decided_at', 'Not recorded'))}",
+            f"- Affected scope: {', '.join(scope) if scope else 'Not recorded'}",
+            f"- Baseline delta scope: {', '.join(affected) if affected else 'No register delta recorded'}",
+        ))
+        for category in ("added", "changed", "deferred", "removed"):
+            lines.append(
+                f"- {category.capitalize()} requirements: "
+                f"{', '.join(delta[category]) if delta[category] else 'none'}"
+            )
+        lines.append("")
+
+    lines.extend((
+        "## Wording-only clarification addenda (not baseline changes)",
+        "",
+    ))
+    if not clarifications:
+        lines.extend(("_No clarification addenda are recorded between these baselines._", ""))
+    for record in clarifications:
+        lines.extend((
+            f"### {record['id']}",
+            "",
+            f"- Change request: {record['change_request']}",
+            f"- Approved baseline clarified: {record['baseline']}",
+            f"- Requirements: {', '.join(record['requirements'])}",
+            f"- Reviewed by: {markdown_table_cell(record['reviewed_by'])} at {markdown_table_cell(record['reviewed_at'])}",
+            f"- Original wording/context: {markdown_table_cell(record['original_context'])}",
+            f"- Clarifying wording: {markdown_table_cell(record['clarification'])}",
+            f"- No-behavior-change rationale: {markdown_table_cell(record['rationale'])}",
+            "",
+        ))
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def cmd_baseline_diff(args) -> int:
     s = open_store(args)
     old_manifest, old = load_baseline(s, args.old)
@@ -2096,6 +2463,11 @@ def cmd_baseline_diff(args) -> int:
                for rid in sorted(before.keys() | after.keys()) if before.get(rid) != after.get(rid)}
     if args.format == "md":
         print(baseline_diff_markdown(s, old_manifest, new_manifest, before, after), end="")
+    elif args.format == "business":
+        print(
+            business_baseline_diff_markdown(s, old_manifest, old, new_manifest, new),
+            end="",
+        )
     else:
         print(json.dumps(changes, indent=2))
     return 0
@@ -2119,12 +2491,71 @@ def cmd_cr_add(args) -> int:
     cr = {
         "id": cr_id, "title": title, "requester": requester, "reason": reason,
         "requirements": requirements, "document": f"{cr_docs_dir}/{cr_id}.md",
-        "status": "proposed", "created_at": now(), "verification_tier_required": True,
+        "status": "submitted", "created_at": now(), "verification_tier_required": True,
     }
     s.change_requests.append(cr)
     s._save(CR_FILENAME, s.change_requests)
     s.log("cr-add", **cr)
-    print(f"Added {cr_id} [proposed] {title}. Document: {cr['document']}")
+    print(f"Added {cr_id} [submitted] {title}. Document: {cr['document']}")
+    return 0
+
+
+def cmd_cr_triage(args) -> int:
+    s = open_store(args)
+    cr = s.find(s.change_requests, args.id, "change request")
+    by, priority, urgency = args.by.strip(), args.priority.strip(), args.urgency.strip()
+    if not by:
+        raise SdlcError(f"{cr['id']} requires a non-blank triage owner (--by).")
+    if not priority or not urgency:
+        raise SdlcError("Triage priority and urgency cannot be blank.")
+    if cr["status"] not in ("submitted", "proposed", "deferred"):
+        raise SdlcError(
+            f"{cr['id']} cannot be triaged from '{cr['status']}'; "
+            "only submitted, legacy proposed, or deferred requests can be triaged."
+        )
+    at = now()
+    cr.update(
+        status="triaged",
+        triage_owner=by,
+        triaged_at=at,
+        priority=priority,
+        urgency=urgency,
+    )
+    cr.pop("disposition_by", None)
+    cr.pop("disposition_at", None)
+    cr.pop("disposition_rationale", None)
+    s._save(CR_FILENAME, s.change_requests)
+    s.log(
+        "cr-triage", id=cr["id"], by=by, at=at, priority=priority, urgency=urgency,
+        requirements=cr["requirements"],
+    )
+    print(f"{cr['id']} triaged by {by}.")
+    return 0
+
+
+def cmd_cr_disposition(args) -> int:
+    s = open_store(args)
+    cr = s.find(s.change_requests, args.id, "change request")
+    by, rationale = args.by.strip(), args.rationale.strip()
+    if not by:
+        raise SdlcError(f"{cr['id']} requires a non-blank decision owner (--by).")
+    if not rationale:
+        raise SdlcError(f"{cr['id']} {args.action} requires a non-blank rationale.")
+    if cr["status"] != "triaged":
+        disposition = "deferred" if args.action == "defer" else "withdrawn"
+        raise SdlcError(f"{cr['id']} must be triaged before it can be {disposition}.")
+    at = now()
+    cr.update(
+        status="deferred" if args.action == "defer" else "withdrawn",
+        disposition_by=by,
+        disposition_at=at,
+        disposition_rationale=rationale,
+    )
+    s._save(CR_FILENAME, s.change_requests)
+    s.log(
+        f"cr-{args.action}", id=cr["id"], by=by, at=at, rationale=rationale,
+    )
+    print(f"{cr['id']} {cr['status']} by {by}.")
     return 0
 
 
@@ -2230,8 +2661,202 @@ def cmd_cr_list(args) -> int:
     for cr in s.change_requests:
         label = "historical - decision outside tracker" if cr["status"] == "historical" else cr["status"]
         print(f"{cr['id']} [{label}] {cr['title']}")
+        if cr["status"] not in ("historical",):
+            details = [f"scope={', '.join(cr.get('requirements', [])) or 'not recorded'}"]
+            if "priority" in cr:
+                details.extend((f"priority={cr['priority']}", f"urgency={cr['urgency']}"))
+            if cr.get("triage_owner"):
+                details.append(f"triaged by={cr['triage_owner']}")
+            if cr.get("disposition_rationale"):
+                details.append(f"rationale={cr['disposition_rationale']}")
+            print("  " + "; ".join(details))
     if not s.change_requests:
         print("No tracked change requests.")
+    return 0
+
+
+def clarification_document(record: dict) -> str:
+    return "\n".join((
+        f"# Clarification {record['id']}",
+        "",
+        f"- **Change request:** {record['change_request']}",
+        f"- **Approved baseline:** {record['baseline']}",
+        f"- **Requirements:** {', '.join(record['requirements'])}",
+        f"- **Reviewed by:** {record['reviewed_by']}",
+        f"- **Reviewed at:** {record['reviewed_at']}",
+        "",
+        "## Original wording and context",
+        "",
+        markdown_json_value(record["original_context"]),
+        "",
+        "## Clarifying wording",
+        "",
+        markdown_json_value(record["clarification"]),
+        "",
+        "## No-behavior-change rationale",
+        "",
+        markdown_json_value(record["rationale"]),
+        "",
+        "The reviewer explicitly confirmed that intent, scope, and acceptance behavior are unchanged.",
+        "This addendum does not modify the approved SRS, requirement register, or baseline snapshot.",
+        "",
+    ))
+
+
+def clarification_confirmation_phrase(
+    cr_id: str, requirements: list[str], baseline_id: str
+) -> str:
+    return f"CONFIRM NO BEHAVIOR CHANGE {cr_id} {' '.join(requirements)} {baseline_id}"
+
+
+def cmd_clarification_add(args) -> int:
+    s = open_store(args)
+    cr_id = args.cr.upper()
+    baseline_id = args.baseline.upper()
+    cr = s.find(s.change_requests, cr_id, "change request")
+    if cr.get("status") != "approved" or cr_audit_issues(cr, s.history(), s):
+        raise SdlcError(f"{cr_id} must have a valid human approval before clarification.")
+    if issues := clarification_state_issues(s):
+        raise SdlcError(issues[0])
+
+    requirements = unique_linked_ids(args.req, "requirement")
+    by = args.by.strip()
+    original_context = args.original_context.strip()
+    clarification = args.clarification.strip()
+    rationale = args.rationale.strip()
+    if not by or not original_context or not clarification or not rationale:
+        raise SdlcError(
+            "Clarification requires a reviewer, original wording/context, clarifying wording, "
+            "and no-behavior-change rationale."
+        )
+    cr_scope = cr.get("requirements")
+    if not isinstance(cr_scope, list) or any(
+        not isinstance(req_id, str) for req_id in cr_scope
+    ):
+        raise SdlcError(f"{cr_id} has invalid requirement scope.")
+    if set(requirements) != set(cr_scope):
+        raise SdlcError(
+            f"{cr_id} clarification must cover its full requirement scope: "
+            f"{', '.join(cr_scope)}."
+        )
+    if any(record.get("change_request") == cr_id for record in s.clarifications):
+        raise SdlcError(f"{cr_id} already has a clarification addendum.")
+
+    baseline_manifest, baseline_requirements = load_baseline(s, baseline_id)
+    baseline_scope = {
+        item.get("id") for item in baseline_requirements
+        if isinstance(item, dict) and item.get("status") != "removed"
+    }
+    if not set(requirements).issubset(baseline_scope):
+        raise SdlcError(f"Every clarified requirement must be active in {baseline_id}.")
+    if baseline_manifest.get("id") != baseline_id:
+        raise SdlcError(f"Verified snapshot does not match {baseline_id}.")
+
+    addendum_id = next_id(s.clarifications, "CL")
+    document = (
+        f"{s.docs_relative('requirements', 'clarifications')}/{addendum_id}.md"
+    )
+    target = s.project_path(document)
+    refuse_symlink_components(s.root, target, "Clarification document path")
+    if target.exists() or target.is_symlink():
+        raise SdlcError(f"Clarification document already exists and will not be overwritten: {document}")
+    confirmation = clarification_confirmation_phrase(cr_id, requirements, baseline_id)
+    reviewed_at = now()
+    record = {
+        "id": addendum_id,
+        "change_request": cr_id,
+        "baseline": baseline_id,
+        "requirements": requirements,
+        "original_context": original_context,
+        "clarification": clarification,
+        "rationale": rationale,
+        "no_behavior_change_confirmed": True,
+        "confirmation": confirmation,
+        "reviewed_by": by,
+        "reviewed_at": reviewed_at,
+        "document": document,
+    }
+    document_bytes = clarification_document(record).encode("utf-8")
+    record["document_hash"] = artifact_digest(document_bytes, document)
+
+    print(
+        f"Record {addendum_id} for {cr_id} against {baseline_id} "
+        f"({', '.join(requirements)}).\n"
+        f"Reviewer: {by}; addendum: {document}\n"
+        "This confirms no change to intent, scope, or acceptance behavior; "
+        "the approved SRS, register, and baseline will remain unchanged."
+    )
+    confirm_human(confirmation)
+
+    s.load_all()
+    current_cr = s.find(s.change_requests, cr_id, "change request")
+    if current_cr != cr:
+        raise SdlcError(f"{cr_id} changed during clarification review. Review it again.")
+    current_manifest, current_register = load_baseline(s, baseline_id)
+    if current_manifest != baseline_manifest or current_register != baseline_requirements:
+        raise SdlcError(f"{baseline_id} changed during clarification review. Review it again.")
+    if any(record.get("change_request") == cr_id for record in s.clarifications):
+        raise SdlcError(f"{cr_id} gained a clarification during review. Review the registry again.")
+    if next_id(s.clarifications, "CL") != addendum_id:
+        raise SdlcError("Clarification IDs changed during review. Review the registry again.")
+    if target.exists() or target.is_symlink():
+        raise SdlcError(f"Clarification document appeared during review: {document}")
+
+    document_created = False
+    registry_saved = False
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        refuse_symlink_components(s.root, target, "Clarification document path")
+        with target.open("x", encoding="utf-8", newline="\n") as stream:
+            document_created = True
+            stream.write(document_bytes.decode("utf-8"))
+        s.clarifications.append(record)
+        s.save_clarifications()
+        registry_saved = True
+        current_cr.update(
+            status="clarified",
+            clarification_id=addendum_id,
+            clarification_baseline=baseline_id,
+            clarification_by=by,
+            clarification_at=reviewed_at,
+        )
+        s._save(CR_FILENAME, s.change_requests)
+        s.log("clarification-add", id=addendum_id, record=record)
+        s.log(
+            "cr-clarified",
+            id=cr_id,
+            addendum=addendum_id,
+            baseline=baseline_id,
+            by=by,
+            at=reviewed_at,
+        )
+    except FileExistsError as exc:
+        raise SdlcError(f"Clarification document already exists and will not be overwritten: {document}") from exc
+    except OSError as exc:
+        if document_created and not registry_saved:
+            try:
+                target.unlink()
+            except OSError as cleanup_exc:
+                raise SdlcError(
+                    f"Cannot record clarification {addendum_id}: {exc}; "
+                    f"the incomplete document also could not be removed: {cleanup_exc}"
+                ) from exc
+        raise SdlcError(f"Cannot record clarification {addendum_id}: {exc}") from exc
+    print(f"Recorded {addendum_id}; {cr_id} is clarified. Approved baseline {baseline_id} is unchanged.")
+    return 0
+
+
+def cmd_clarification_list(args) -> int:
+    s = open_store(args)
+    if issues := clarification_state_issues(s):
+        raise SdlcError(issues[0])
+    for record in sorted(s.clarifications, key=lambda item: item["id"]):
+        print(
+            f"{record['id']} [{record['change_request']} / {record['baseline']}] "
+            f"{', '.join(record['requirements'])} - {record['document']}"
+        )
+    if not s.clarifications:
+        print("No clarification addenda.")
     return 0
 
 
@@ -2509,14 +3134,27 @@ def cmd_cr_impact(args) -> int:
     report = {
         "change_request": cr["id"],
         "requirements": {rid: known.get(rid, {"status": "not-registered"}) for rid in sorted(ids)},
-        "tasks_by_status": {status: [t["id"] for t in s.tasks if t["status"] == status
-                                     and ids.intersection(t["requirements"])] for status in TASK_STATUSES},
+        "tasks_by_status": {
+            status: [
+                t["id"] for t in s.tasks
+                if t["status"] == status
+                and (
+                    ids.intersection(t["requirements"])
+                    or cr["id"] in t.get("change_requests", [])
+                )
+            ]
+            for status in TASK_STATUSES
+        },
         "candidate_code": sorted(set(code)),
         "candidate_tests": sorted(set(tests)),
         "candidate_adrs": sorted(set(adrs)),
         "candidate_documents": sorted(set(docs)),
         "candidate_evidence": {name: evidence_by_path[name] for name in sorted(evidence_by_path)},
-        "owner_confirmed_impact": [],
+        "owner_confirmed_impact": [
+            {"task": task["id"], **assessment}
+            for task in s.tasks
+            if (assessment := latest_task_impact(task, cr["id"])) is not None
+        ],
         "unresolved_scope": ["Candidate matches are not a complete blast-radius claim; owner confirmation is required."],
         "risks": ["Indirect or unreferenced dependencies may not appear in static candidate matches."],
         "missing_evidence": sorted(set(missing_evidence)),
@@ -2537,8 +3175,11 @@ def cmd_cr_decide(args) -> int:
     by = args.by.strip()
     if not by:
         raise SdlcError(f"{cr['id']} requires a non-blank approver name (--by).")
-    if cr["status"] != "proposed":
-        raise SdlcError(f"{cr['id']} is '{cr['status']}', not proposed.")
+    if cr["status"] not in ("triaged", "proposed"):
+        raise SdlcError(
+            f"{cr['id']} must be triaged before human approval or rejection; "
+            "legacy proposed requests remain eligible."
+        )
     if args.action == "approve":
         document_hash = artifact_digest(artifact_bytes(s, cr["document"]), cr["document"])
     else:
@@ -2606,6 +3247,359 @@ def normalized_requirement_area(value: str | None) -> str | None:
     return area
 
 
+def effective_requirement_maturity(requirement: dict) -> str:
+    if "maturity" in requirement:
+        return requirement["maturity"]
+    return "agreed" if requirement.get("status") == "baselined" else "proposed"
+
+
+def requirement_owners(requirement: dict) -> list[str]:
+    owners = requirement.get("owners", [])
+    if not isinstance(owners, list) or any(
+        not isinstance(owner, str) or not owner.strip() for owner in owners
+    ):
+        raise SdlcError(f"{requirement['id']} has invalid owner records.")
+    normalized = [owner.strip() for owner in owners]
+    if len({owner.casefold() for owner in normalized}) != len(normalized):
+        raise SdlcError(f"{requirement['id']} has duplicate owners.")
+    return normalized
+
+
+def requirement_endorsements(requirement: dict) -> list[dict]:
+    endorsements = requirement.get("endorsements", [])
+    if not isinstance(endorsements, list) or any(not isinstance(item, dict) for item in endorsements):
+        raise SdlcError(f"{requirement['id']} has invalid endorsement records.")
+    owners = {owner.casefold() for owner in requirement_owners(requirement)}
+    for endorsement in endorsements:
+        owner = endorsement.get("owner")
+        decision = endorsement.get("decision")
+        recorded_at = endorsement.get("at")
+        if (
+            not isinstance(owner, str)
+            or owner.casefold() not in owners
+            or decision not in REQ_ENDORSEMENT_DECISIONS
+            or not isinstance(recorded_at, str)
+            or not recorded_at.strip()
+        ):
+            raise SdlcError(f"{requirement['id']} has an invalid owner endorsement.")
+    return endorsements
+
+
+def record_requirement_control_change(
+    s: Store, req: dict, old: dict, cr_id: str | None, event: str
+) -> None:
+    if cr_id and req["status"] == "baselined":
+        req["status"] = "change-pending"
+    changed = record_requirement_revision(s, req, old, cr_id, event)
+    print(f"Updated {req['id']} ({', '.join(changed)}) -> status {req['status']}")
+
+
+def cmd_req_maturity(args) -> int:
+    s = open_store(args)
+    req = s.find(s.requirements, args.id, "requirement")
+    cr_id = authorize_requirement_edit(s, req["id"], args.cr)
+    if args.clear_deferral and (
+        args.defer_reason is not None or args.target_release is not None
+    ):
+        raise SdlcError("--clear-deferral cannot be combined with deferral values.")
+    if (args.defer_reason is None) != (args.target_release is None):
+        raise SdlcError("--defer-reason and --target-release must be supplied together.")
+    reason = args.defer_reason.strip() if args.defer_reason is not None else None
+    target_release = args.target_release.strip() if args.target_release is not None else None
+    if args.defer_reason is not None and (not reason or not target_release):
+        raise SdlcError("Deferral reason and target release cannot be blank.")
+
+    old = req.copy()
+    if args.clear_deferral:
+        if not req.get("deferral_reason") and not req.get("target_release"):
+            raise SdlcError(f"{req['id']} is not deferred.")
+        req["deferral_reason"] = None
+        req["target_release"] = None
+    elif reason is not None:
+        req["deferral_reason"] = reason
+        req["target_release"] = target_release
+
+    if args.value == "agreed":
+        owners = requirement_owners(req)
+        if not owners:
+            raise SdlcError(f"{req['id']} needs at least one assigned owner before it can be agreed.")
+        endorsements = requirement_endorsements(req)
+        latest = {item["owner"].casefold(): item["decision"] for item in endorsements}
+        missing = [owner for owner in owners if latest.get(owner.casefold()) != "endorsed"]
+        if missing:
+            raise SdlcError(
+                f"{req['id']} cannot be agreed until every assigned owner endorses it: "
+                f"{', '.join(missing)}."
+            )
+    req["maturity"] = args.value
+    record_requirement_control_change(s, req, old, cr_id, "req-maturity")
+    return 0
+
+
+def cmd_req_owner(args) -> int:
+    s = open_store(args)
+    req = s.find(s.requirements, args.id, "requirement")
+    cr_id = authorize_requirement_edit(s, req["id"], args.cr)
+    owner = args.add if args.add is not None else args.remove
+    owner = owner.strip()
+    if not owner:
+        raise SdlcError("Owner name cannot be blank.")
+    old = req.copy()
+    owners = requirement_owners(req)
+    matched = next((name for name in owners if name.casefold() == owner.casefold()), None)
+    if args.add is not None:
+        if matched is not None:
+            raise SdlcError(f"{req['id']} already has owner {matched}.")
+        owners.append(owner)
+    else:
+        if matched is None:
+            raise SdlcError(f"{req['id']} does not have owner {owner}.")
+        owners.remove(matched)
+    req["owners"] = owners
+    req["endorsements"] = []
+    if effective_requirement_maturity(old) == "agreed":
+        req["maturity"] = "in-discussion"
+    record_requirement_control_change(s, req, old, cr_id, "req-owner")
+    return 0
+
+
+def cmd_req_endorse(args) -> int:
+    s = open_store(args)
+    req = s.find(s.requirements, args.id, "requirement")
+    cr_id = authorize_requirement_edit(s, req["id"], args.cr)
+    owner = args.by.strip()
+    if not owner:
+        raise SdlcError("Owner name cannot be blank.")
+    owners = requirement_owners(req)
+    assigned = next((name for name in owners if name.casefold() == owner.casefold()), None)
+    if assigned is None:
+        raise SdlcError(f"{owner} is not an assigned owner of {req['id']}.")
+
+    old = req.copy()
+    endorsements = requirement_endorsements(req)
+    endorsements = [
+        item for item in endorsements if item["owner"].casefold() != assigned.casefold()
+    ]
+    endorsements.append({"owner": assigned, "decision": args.decision, "at": now()})
+    req["endorsements"] = endorsements
+    if args.decision == "changes-requested":
+        req["maturity"] = "in-discussion"
+    record_requirement_control_change(s, req, old, cr_id, "req-endorse")
+    return 0
+
+
+def discussion_records(s: Store) -> tuple[list[dict], list[dict]]:
+    if not isinstance(s.discussions, dict):
+        raise SdlcError("Requirement discussion state must be an object.")
+    questions = s.discussions.get("questions")
+    decisions = s.discussions.get("decisions")
+    if not isinstance(questions, list) or not isinstance(decisions, list):
+        raise SdlcError("Requirement discussion state needs question and decision lists.")
+    return questions, decisions
+
+
+def unique_linked_ids(values: list[str], label: str) -> list[str]:
+    result = []
+    seen = set()
+    for value in values:
+        normalized = value.strip().upper()
+        if not normalized:
+            raise SdlcError(f"{label} IDs cannot be blank.")
+        if normalized in seen:
+            raise SdlcError(f"Duplicate {label} ID {normalized}.")
+        seen.add(normalized)
+        result.append(normalized)
+    return result
+
+
+def cmd_discussion_question_add(args) -> int:
+    s = open_store(args)
+    questions, _ = discussion_records(s)
+    requirements = unique_linked_ids(args.req, "requirement")
+    for req_id in requirements:
+        s.find(s.requirements, req_id, "requirement")
+    question_id = next_id(questions, "Q")
+    question = {
+        "id": question_id,
+        "text": args.text.strip(),
+        "blocking": args.blocking,
+        "requirements": requirements,
+        "source": args.source.strip(),
+        "recommended_default": args.default.strip() if args.default else None,
+        "owner": args.owner.strip(),
+        "status": "open",
+        "answer": None,
+        "responder": None,
+        "created_at": now(),
+        "answered_at": None,
+    }
+    if not question["text"] or not question["source"] or not question["owner"]:
+        raise SdlcError("Question text, source and owner cannot be blank.")
+    questions.append(question)
+    s.save_discussions()
+    s.log("discussion-question-add", record=question)
+    print(f"Added {question_id} [open] linked to {', '.join(requirements)}.")
+    return 0
+
+
+def cmd_discussion_question_answer(args) -> int:
+    s = open_store(args)
+    questions, _ = discussion_records(s)
+    question = s.find(questions, args.id.upper(), "question")
+    if question.get("status") != "open":
+        raise SdlcError(f"{question['id']} is not open; reopen it before recording another answer.")
+    answer = args.answer.strip()
+    responder = args.by.strip()
+    if not answer or not responder:
+        raise SdlcError("Question answer and responder cannot be blank.")
+    previous = question.copy()
+    question.update({
+        "status": "answered",
+        "answer": answer,
+        "responder": responder,
+        "answered_at": now(),
+    })
+    s.save_discussions()
+    s.log("discussion-question-answer", id=question["id"], previous=previous, record=question)
+    print(f"Answered {question['id']} by {responder}.")
+    return 0
+
+
+def cmd_discussion_question_reopen(args) -> int:
+    s = open_store(args)
+    questions, _ = discussion_records(s)
+    question = s.find(questions, args.id.upper(), "question")
+    if question.get("status") != "answered":
+        raise SdlcError(f"{question['id']} is not answered and cannot be reopened.")
+    by = args.by.strip()
+    rationale = args.rationale.strip()
+    if not by or not rationale:
+        raise SdlcError("Question reopening requires a named owner and rationale.")
+    previous = question.copy()
+    question.update({
+        "status": "open",
+        "answer": None,
+        "responder": None,
+        "answered_at": None,
+    })
+    s.save_discussions()
+    s.log(
+        "discussion-question-reopen",
+        id=question["id"],
+        by=by,
+        rationale=rationale,
+        previous=previous,
+        record=question,
+    )
+    print(f"Reopened {question['id']} by {by}.")
+    return 0
+
+
+def cmd_discussion_question_list(args) -> int:
+    s = open_store(args)
+    questions, _ = discussion_records(s)
+    for question in questions:
+        blocking = "blocking" if question.get("blocking") else "non-blocking"
+        print(
+            f"{question['id']} [{question['status']}, {blocking}] "
+            f"REQs: {', '.join(question.get('requirements', []))} - {question['text']}"
+        )
+        print(f"  Owner: {question.get('owner')}; source: {question.get('source')}")
+        if question.get("recommended_default"):
+            print(f"  Recommended default (not accepted): {question['recommended_default']}")
+        if question.get("answer"):
+            print(
+                f"  Answer: {question['answer']} "
+                f"({question.get('responder')}, {question.get('answered_at')})"
+            )
+    if not questions:
+        print("No requirement questions.")
+    return 0
+
+
+def cmd_discussion_decision_add(args) -> int:
+    s = open_store(args)
+    questions, decisions = discussion_records(s)
+    requirement_ids = unique_linked_ids(args.req, "requirement")
+    question_ids = unique_linked_ids(args.question, "question")
+    if not requirement_ids and not question_ids:
+        raise SdlcError("A decision must link to at least one question or requirement.")
+    for req_id in requirement_ids:
+        s.find(s.requirements, req_id, "requirement")
+    for question_id in question_ids:
+        s.find(questions, question_id, "question")
+    by = args.by.strip()
+    outcome = args.outcome.strip()
+    rationale = args.rationale.strip()
+    if not by or not outcome or not rationale:
+        raise SdlcError("Decision outcome, rationale and decision maker cannot be blank.")
+    timestamp = now()
+    decision = {
+        "id": next_id(decisions, "D"),
+        "outcome": outcome,
+        "rationale": rationale,
+        "requirements": requirement_ids,
+        "questions": question_ids,
+        "created_by": by,
+        "created_at": timestamp,
+        "updated_by": by,
+        "updated_at": timestamp,
+    }
+    decisions.append(decision)
+    s.save_discussions()
+    s.log("discussion-decision-add", record=decision)
+    print(f"Added {decision['id']} linked to questions/requirements.")
+    return 0
+
+
+def cmd_discussion_decision_update(args) -> int:
+    s = open_store(args)
+    _, decisions = discussion_records(s)
+    decision = s.find(decisions, args.id.upper(), "decision")
+    if args.outcome is None and args.rationale is None:
+        raise SdlcError("Provide --outcome or --rationale to update the decision.")
+    by = args.by.strip()
+    if not by:
+        raise SdlcError("Decision maker cannot be blank.")
+    previous = decision.copy()
+    if args.outcome is not None:
+        outcome = args.outcome.strip()
+        if not outcome:
+            raise SdlcError("Decision outcome cannot be blank.")
+        decision["outcome"] = outcome
+    if args.rationale is not None:
+        rationale = args.rationale.strip()
+        if not rationale:
+            raise SdlcError("Decision rationale cannot be blank.")
+        decision["rationale"] = rationale
+    decision["updated_by"] = by
+    decision["updated_at"] = now()
+    s.save_discussions()
+    s.log(
+        "discussion-decision-update",
+        id=decision["id"],
+        previous=previous,
+        record=decision,
+    )
+    print(f"Updated {decision['id']} by {by}.")
+    return 0
+
+
+def cmd_discussion_decision_list(args) -> int:
+    s = open_store(args)
+    _, decisions = discussion_records(s)
+    for decision in decisions:
+        links = [*decision.get("questions", []), *decision.get("requirements", [])]
+        print(
+            f"{decision['id']} [{', '.join(links)}] {decision['outcome']} "
+            f"(updated by {decision.get('updated_by')} at {decision.get('updated_at')})"
+        )
+        print(f"  Rationale: {decision['rationale']}")
+    if not decisions:
+        print("No requirement decisions.")
+    return 0
+
+
 def cmd_req_add(args) -> int:
     s = open_store(args)
     req_id = args.id.upper() if args.id else next_id(s.requirements, "REQ")
@@ -2618,6 +3612,11 @@ def cmd_req_add(args) -> int:
         "type": args.type,
         "priority": args.priority,
         "status": "change-pending" if cr_id else "draft",
+        "maturity": "proposed",
+        "owners": [],
+        "endorsements": [],
+        "deferral_reason": None,
+        "target_release": None,
         "source": args.source or "",
         "acceptance": args.acceptance or [],
         "created_at": now(),
@@ -2656,6 +3655,13 @@ def cmd_req_update(args) -> int:
         req["status"] = args.status
     elif cr_id and req != old and req["status"] == "baselined":
         req["status"] = "change-pending"
+    if (
+        req != old
+        and req["status"] != "removed"
+        and effective_requirement_maturity(old) == "agreed"
+    ):
+        req["maturity"] = "in-discussion"
+        req["endorsements"] = []
     changed = record_requirement_revision(s, req, old, cr_id, "req-update")
     print(f"Updated {req['id']} ({', '.join(changed)}) -> status {req['status']}")
     return 0
@@ -2669,7 +3675,16 @@ def cmd_req_list(args) -> int:
             continue
         if area is not None and (r.get("area") or "").casefold() != area.casefold():
             continue
-        print(f"{r['id']:<8} {r['priority']:<6} {r['status']:<14} {r['type']:<14} {r['title']}")
+        owners = ", ".join(requirement_owners(r)) or "-"
+        deferred = (
+            f"; deferred to {r.get('target_release') or 'unspecified'}"
+            f" (reason: {r.get('deferral_reason')})"
+            if r.get("deferral_reason") else ""
+        )
+        print(
+            f"{r['id']:<8} {r['priority']:<6} {r['status']:<14} {r['type']:<14} "
+            f"{r['title']} | maturity={effective_requirement_maturity(r)}; owners={owners}{deferred}"
+        )
     return 0
 
 
@@ -2907,10 +3922,474 @@ def cmd_req_report(args) -> int:
     return 0
 
 
+def discussion_round_root(s: Store) -> Path:
+    root = s.project_path(s.docs_relative("requirements", "discussions"))
+    refuse_symlink_components(s.root, root, "Discussion-round path")
+    return root
+
+
+def refuse_symlink_components(root: Path, target: Path, label: str) -> None:
+    try:
+        relative = target.relative_to(root)
+    except ValueError as exc:
+        raise SdlcError(f"{label} must remain inside the project.") from exc
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise SdlcError(f"{label} must not contain symlinks: {current}")
+    if not target.resolve().is_relative_to(root.resolve()):
+        raise SdlcError(f"{label} must remain inside the project.")
+
+
+def round_source_bytes(s: Store, source: str, *, optional: bool = False) -> bytes | None:
+    path = s.project_path(source)
+    refuse_symlink_components(s.root, path, "Discussion-round source")
+    if not path.exists():
+        if optional:
+            return None
+        raise SdlcError(f"Required discussion-round source is missing: {source}")
+    if not path.is_file():
+        raise SdlcError(f"Discussion-round source must be a regular file: {source}")
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        raise SdlcError(f"Cannot read discussion-round source {source}: {exc}") from exc
+
+
+def round_manifest_ids(values: object, label: str, prefix: str) -> list[str]:
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or not re.fullmatch(rf"{prefix}-\d+", value)
+        for value in values
+    ):
+        raise SdlcError(f"Discussion-round manifest has invalid {label} IDs.")
+    if len(set(values)) != len(values):
+        raise SdlcError(f"Discussion-round manifest has duplicate {label} IDs.")
+    return values
+
+
+def load_discussion_round(
+    s: Store, round_id: str
+) -> tuple[dict, list[dict], dict]:
+    round_id = round_id.upper()
+    if not re.fullmatch(r"RD-\d+", round_id):
+        raise SdlcError(f"Invalid discussion-round ID {round_id!r}; expected RD-<number>.")
+    rounds_root = discussion_round_root(s)
+    directory = rounds_root / round_id
+    refuse_symlink_components(s.root, directory, "Discussion-round directory")
+    if not directory.is_dir():
+        raise SdlcError(f"Unknown discussion round {round_id}.")
+    manifest_path = directory / "manifest.json"
+    refuse_symlink_components(s.root, manifest_path, "Discussion-round manifest")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"Cannot read discussion-round manifest {round_id}: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise SdlcError(f"{round_id} manifest must be an object.")
+    if manifest.get("version") != 1 or manifest.get("id") != round_id:
+        raise SdlcError(f"{round_id} manifest has an unsupported version or mismatched ID.")
+    for field in ("label", "captured_at"):
+        if not isinstance(manifest.get(field), str) or not manifest[field].strip():
+            raise SdlcError(f"{round_id} manifest needs a non-empty {field}.")
+    if not isinstance(manifest.get("summary"), str):
+        raise SdlcError(f"{round_id} manifest has an invalid summary.")
+
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict):
+        raise SdlcError(f"{round_id} manifest needs an artifact hash map.")
+    contents = {}
+    for source, metadata in artifacts.items():
+        source_path = Path(source) if isinstance(source, str) else Path()
+        if (
+            not isinstance(source, str)
+            or not source
+            or source_path.is_absolute()
+            or PureWindowsPath(source).drive
+            or source_path.as_posix() != source
+            or any(part in ("", ".", "..") for part in source_path.parts)
+        ):
+            raise SdlcError(f"{round_id} contains an unsafe artifact path {source!r}.")
+        if (
+            not isinstance(metadata, dict)
+            or not isinstance(metadata.get("sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", metadata["sha256"])
+        ):
+            raise SdlcError(f"{round_id} has invalid hash metadata for {source}.")
+        artifact_path = directory / "files" / source_path
+        refuse_symlink_components(directory, artifact_path, "Discussion-round artifact")
+        if not artifact_path.is_file():
+            raise SdlcError(f"{round_id} artifact is missing: {source}.")
+        try:
+            content = artifact_path.read_bytes()
+        except OSError as exc:
+            raise SdlcError(f"Cannot read {round_id} artifact {source}: {exc}") from exc
+        if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+            raise SdlcError(f"{round_id} artifact changed: {source}.")
+        contents[source] = content
+    for required in (REQUIREMENTS_ARTIFACT, DISCUSSION_ARTIFACT):
+        if required not in contents:
+            raise SdlcError(f"{round_id} is missing required artifact {required}.")
+    try:
+        requirements = json.loads(contents[REQUIREMENTS_ARTIFACT])
+        discussions = json.loads(contents[DISCUSSION_ARTIFACT])
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SdlcError(f"{round_id} contains invalid JSON snapshot data: {exc}") from exc
+    if not isinstance(requirements, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("id"), str)
+        for item in requirements
+    ):
+        raise SdlcError(f"{round_id} has an invalid requirement-register snapshot.")
+    if (
+        not isinstance(discussions, dict)
+        or not isinstance(discussions.get("questions"), list)
+        or not isinstance(discussions.get("decisions"), list)
+        or any(
+            not isinstance(item, dict) or not isinstance(item.get("id"), str)
+            for item in discussions["questions"] + discussions["decisions"]
+        )
+    ):
+        raise SdlcError(f"{round_id} has an invalid question/decision snapshot.")
+    req_ids = round_manifest_ids(manifest.get("requirements"), "requirement", "REQ")
+    question_ids = round_manifest_ids(manifest.get("questions"), "question", "Q")
+    decision_ids = round_manifest_ids(manifest.get("decisions"), "decision", "D")
+    if req_ids != sorted(item["id"] for item in requirements):
+        raise SdlcError(f"{round_id} requirement links do not match its register snapshot.")
+    if question_ids != sorted(
+        item.get("id") for item in discussions["questions"] if isinstance(item, dict)
+    ):
+        raise SdlcError(f"{round_id} question links do not match its discussion snapshot.")
+    if decision_ids != sorted(
+        item.get("id") for item in discussions["decisions"] if isinstance(item, dict)
+    ):
+        raise SdlcError(f"{round_id} decision links do not match its discussion snapshot.")
+    return manifest, requirements, discussions
+
+
+def discussion_round_issues(s: Store) -> list[str]:
+    errors = []
+    try:
+        rounds_root = discussion_round_root(s)
+    except SdlcError as exc:
+        return [str(exc)]
+    if not rounds_root.exists():
+        return errors
+    if not rounds_root.is_dir():
+        return [f"Discussion-round path is not a directory: {rounds_root.relative_to(s.root).as_posix()}."]
+    manifests = []
+    try:
+        directories = sorted(rounds_root.iterdir())
+    except OSError as exc:
+        return [f"Cannot read discussion-round directory {rounds_root}: {exc}"]
+    for directory in directories:
+        if not directory.name.startswith("RD-"):
+            continue
+        if not re.fullmatch(r"RD-\d+", directory.name):
+            errors.append(f"Invalid discussion-round directory name {directory.name!r}.")
+            continue
+        try:
+            manifest, _, _ = load_discussion_round(s, directory.name)
+        except SdlcError as exc:
+            errors.append(str(exc))
+            continue
+        manifests.append(manifest)
+    labels = {}
+    for manifest in manifests:
+        key = manifest["label"].casefold()
+        if key in labels:
+            errors.append(
+                f"Discussion rounds {labels[key]} and {manifest['id']} have duplicate labels."
+            )
+        else:
+            labels[key] = manifest["id"]
+    return errors
+
+
+def cmd_req_round_capture(args) -> int:
+    s = open_store(args)
+    label = args.label.strip()
+    summary = args.summary.strip() if args.summary is not None else ""
+    if not label:
+        raise SdlcError("Discussion-round label cannot be blank.")
+    if args.summary is not None and not summary:
+        raise SdlcError("Discussion-round summary cannot be blank when supplied.")
+    if issues := discussion_round_issues(s):
+        raise SdlcError(issues[0])
+    rounds_root = discussion_round_root(s)
+    existing = []
+    if rounds_root.is_dir():
+        for directory in rounds_root.iterdir():
+            if re.fullmatch(r"RD-\d+", directory.name):
+                manifest, _, _ = load_discussion_round(s, directory.name)
+                existing.append(manifest)
+    if any(manifest["label"].casefold() == label.casefold() for manifest in existing):
+        raise SdlcError(f"Discussion-round label {label!r} is already in use.")
+    if issues := discussion_state_issues(s):
+        raise SdlcError(issues[0])
+
+    questions, decisions = discussion_records(s)
+    if any(not isinstance(item.get("id"), str) for item in s.requirements):
+        raise SdlcError("Cannot capture a register with invalid requirement IDs.")
+    round_id = next_id([{"id": item["id"]} for item in existing], "RD")
+    if (rounds_root / round_id).exists() or (rounds_root / round_id).is_symlink():
+        raise SdlcError(f"Discussion round {round_id} already exists; it was not overwritten.")
+
+    contents = {}
+    srs_source = s.docs_relative("requirements", "srs.md")
+    srs_bytes = round_source_bytes(s, srs_source, optional=True)
+    if srs_bytes is not None:
+        contents[srs_source] = srs_bytes
+    contents[REQUIREMENTS_ARTIFACT] = round_source_bytes(s, REQUIREMENTS_ARTIFACT)
+    discussion_bytes = round_source_bytes(s, DISCUSSION_ARTIFACT, optional=True)
+    contents[DISCUSSION_ARTIFACT] = (
+        discussion_bytes
+        if discussion_bytes is not None
+        else (json.dumps(s.discussions, indent=2) + "\n").encode("utf-8")
+    )
+    manifest = {
+        "version": 1,
+        "id": round_id,
+        "label": label,
+        "summary": summary,
+        "captured_at": now(),
+        "requirements": sorted(item["id"] for item in s.requirements),
+        "questions": sorted(item["id"] for item in questions),
+        "decisions": sorted(item["id"] for item in decisions),
+        "artifacts": {
+            source: {"sha256": hashlib.sha256(data).hexdigest()}
+            for source, data in sorted(contents.items())
+        },
+    }
+    try:
+        rounds_root.mkdir(parents=True, exist_ok=True)
+        refuse_symlink_components(s.root, rounds_root, "Discussion-round path")
+        target = rounds_root / round_id
+        if target.exists() or target.is_symlink():
+            raise SdlcError(
+                f"Discussion round {round_id} already exists; it was not overwritten."
+            )
+        with tempfile.TemporaryDirectory(prefix=".staging-", dir=rounds_root) as temporary:
+            staged = Path(temporary) / round_id
+            staged.mkdir()
+            for source, data in contents.items():
+                destination = staged / "files" / Path(source)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(data)
+            (staged / "manifest.json").write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            staged.rename(target)
+    except SdlcError:
+        raise
+    except OSError as exc:
+        raise SdlcError(f"Cannot capture discussion round {round_id}: {exc}") from exc
+    print(f"Captured {round_id} ({label}) at {target.relative_to(s.root).as_posix()}.")
+    return 0
+
+
+def round_requirement_map(records: list[dict]) -> dict[str, dict]:
+    return {record["id"]: record for record in records}
+
+
+def round_linked_ids(requirement_id: str, discussions: dict) -> tuple[list[str], list[str]]:
+    questions = [
+        item["id"] for item in discussions["questions"]
+        if requirement_id in item.get("requirements", [])
+    ]
+    question_ids = set(questions)
+    decisions = [
+        item["id"] for item in discussions["decisions"]
+        if requirement_id in item.get("requirements", [])
+        or question_ids.intersection(item.get("questions", []))
+    ]
+    return sorted(questions), sorted(decisions)
+
+
+def discussion_round_diff_markdown(
+    old_manifest: dict,
+    old_requirements: list[dict],
+    old_discussions: dict,
+    new_manifest: dict,
+    new_requirements: list[dict],
+    new_discussions: dict,
+) -> str:
+    before = round_requirement_map(old_requirements)
+    after = round_requirement_map(new_requirements)
+    lines = [
+        f"# Discussion round diff: {old_manifest['id']} -> {new_manifest['id']}",
+        "",
+        f"- **Earlier round:** {old_manifest['label']} ({old_manifest['captured_at']})",
+        f"- **Later round:** {new_manifest['label']} ({new_manifest['captured_at']})",
+        "",
+    ]
+    missing = object()
+
+    def is_deferred(requirement: dict) -> bool:
+        return bool(requirement.get("deferral_reason") and requirement.get("target_release"))
+
+    added_ids = sorted(after.keys() - before.keys())
+    removed_ids = sorted(
+        (before.keys() - after.keys())
+        | {req_id for req_id, req in after.items() if req.get("status") == "removed"}
+    )
+    deferred_ids = sorted(
+        req_id for req_id in before.keys() & after.keys()
+        if is_deferred(after[req_id]) and not is_deferred(before[req_id])
+        and req_id not in removed_ids
+    )
+    ignored_fields = {"id", "created_at", "updated_at", "revision", "history", "status"}
+
+    def requirement_fields(req_id: str) -> set[str]:
+        return (before[req_id].keys() | after[req_id].keys()) - ignored_fields
+
+    changed_ids = sorted(
+        req_id for req_id in before.keys() & after.keys()
+        if req_id not in removed_ids and req_id not in deferred_ids
+        and any(
+            before[req_id].get(field) != after[req_id].get(field)
+            for field in requirement_fields(req_id)
+        )
+    )
+    lines.extend(("## Requirements added", ""))
+    if not added_ids:
+        lines.extend(("_None._", ""))
+    for req_id in added_ids:
+        record = after[req_id]
+        lines.append(f"- **{req_id}**: {markdown_json_value(record.get('title'))}")
+        if is_deferred(record):
+            lines.append(
+                f"  - Deferred to {markdown_json_value(record.get('target_release'))}; "
+                f"rationale: {markdown_json_value(record.get('deferral_reason'))}"
+            )
+    lines.extend(("## Requirements changed", ""))
+    if not changed_ids:
+        lines.extend(("_None._", ""))
+    for req_id in changed_ids:
+        lines.extend((f"### {req_id}", ""))
+        for field in sorted(requirement_fields(req_id)):
+            old_value, new_value = before[req_id].get(field, missing), after[req_id].get(field, missing)
+            if old_value == new_value:
+                continue
+            old_text = "`(not set)`" if old_value is missing else markdown_json_value(old_value)
+            new_text = "`(not set)`" if new_value is missing else markdown_json_value(new_value)
+            lines.append(f"- **{field}**: old {old_text} -> new {new_text}")
+        linked_questions, linked_decisions = round_linked_ids(req_id, new_discussions)
+        if linked_questions:
+            lines.append(f"- **Linked questions:** {', '.join(linked_questions)}")
+        if linked_decisions:
+            lines.append(f"- **Linked decisions:** {', '.join(linked_decisions)}")
+        lines.append("")
+    lines.extend(("## Requirements deferred", ""))
+    if not deferred_ids:
+        lines.extend(("_None._", ""))
+    for req_id in deferred_ids:
+        record = after[req_id]
+        lines.append(
+            f"- **{req_id}** to {markdown_json_value(record.get('target_release'))}; "
+            f"rationale: {markdown_json_value(record.get('deferral_reason'))}"
+        )
+        linked_questions, linked_decisions = round_linked_ids(req_id, new_discussions)
+        if linked_questions:
+            lines.append(f"  - Linked questions: {', '.join(linked_questions)}")
+        if linked_decisions:
+            lines.append(f"  - Linked decisions: {', '.join(linked_decisions)}")
+    lines.extend(("## Requirements removed", ""))
+    if not removed_ids:
+        lines.extend(("_None._", ""))
+    for req_id in removed_ids:
+        record = after.get(req_id, before.get(req_id, {}))
+        rationale = record.get("rationale") or "Not recorded"
+        lines.append(f"- **{req_id}**: {markdown_json_value(record.get('title'))}")
+        lines.append(f"  - Rationale: {markdown_json_value(rationale)}")
+
+    def append_record_changes(
+        title: str, old_records: list[dict], new_records: list[dict], id_field: str
+    ) -> None:
+        old_map = {item[id_field]: item for item in old_records}
+        new_map = {item[id_field]: item for item in new_records}
+        additions = sorted(new_map.keys() - old_map.keys())
+        removals = sorted(old_map.keys() - new_map.keys())
+        changes = sorted(
+            record_id for record_id in old_map.keys() & new_map.keys()
+            if old_map[record_id] != new_map[record_id]
+        )
+        lines.extend((f"## {title}", ""))
+        if not additions and not removals and not changes:
+            lines.extend(("_None._", ""))
+            return
+        for record_id in additions:
+            lines.append(f"- **{record_id}** added: {markdown_json_value(new_map[record_id])}")
+        for record_id in removals:
+            lines.append(f"- **{record_id}** removed: {markdown_json_value(old_map[record_id])}")
+        for record_id in changes:
+            lines.append(f"- **{record_id}** changed:")
+            for field in sorted(old_map[record_id].keys() | new_map[record_id].keys()):
+                old_value = old_map[record_id].get(field, missing)
+                new_value = new_map[record_id].get(field, missing)
+                if old_value == new_value:
+                    continue
+                old_text = "`(not set)`" if old_value is missing else markdown_json_value(old_value)
+                new_text = "`(not set)`" if new_value is missing else markdown_json_value(new_value)
+                lines.append(f"  - **{field}**: old {old_text} -> new {new_text}")
+        lines.append("")
+
+    append_record_changes(
+        "Questions", old_discussions["questions"], new_discussions["questions"], "id"
+    )
+    append_record_changes(
+        "Decisions", old_discussions["decisions"], new_discussions["decisions"], "id"
+    )
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def cmd_req_round_diff(args) -> int:
+    s = open_store(args)
+    old_manifest, old_requirements, old_discussions = load_discussion_round(s, args.old)
+    new_manifest, new_requirements, new_discussions = load_discussion_round(s, args.new)
+    print(
+        discussion_round_diff_markdown(
+            old_manifest, old_requirements, old_discussions,
+            new_manifest, new_requirements, new_discussions,
+        ),
+        end="",
+    )
+    return 0
+
+
 # ---------------------------------------------------------------------- tasks
 
-def require_requirements_approval(s: Store, action: str) -> None:
-    if not s.approved("G1"):
+def retained_g1_baseline(s: Store) -> str | None:
+    gate = s.gate("G1")
+    if gate["status"] == "approved":
+        return gate.get("baseline")
+    if gate["status"] not in ("pending", "rejected"):
+        return None
+    baseline_id = gate.get("effective_baseline")
+    if not baseline_id:
+        return None
+    if latest_baseline_id(s) != baseline_id:
+        raise SdlcError("Retained G1 baseline does not match the latest approved snapshot.")
+    latest_request = next(
+        (
+            event for event in reversed(s.history())
+            if event["event"] == "gate-request" and event.get("gate") == "G1"
+        ),
+        None,
+    )
+    if latest_request is None or latest_request.get("effective_baseline") != baseline_id:
+        raise SdlcError("Retained G1 baseline does not match the pending request history.")
+    return baseline_id
+
+
+def require_requirements_approval(
+    s: Store, action: str, allow_retained_baseline: bool = False
+) -> None:
+    can_use_retained_baseline = (
+        allow_retained_baseline
+        and retained_g1_baseline(s)
+        and any(cr["status"] == "approved" for cr in s.change_requests)
+    )
+    if not s.approved("G1") and not can_use_retained_baseline:
         raise SdlcError(f"Cannot {action}: G1 (requirements baseline) must be approved.")
 
 
@@ -2973,6 +4452,9 @@ def cmd_task_add(args) -> int:
     reqs = [s.find(s.requirements, r, "requirement")["id"] for r in (args.req or [])]
     if args.type in ("feature", "change") and not reqs:
         raise SdlcError("Feature/change tasks must trace to at least one requirement (--req).")
+    change_requests = list(dict.fromkeys(
+        s.find(s.change_requests, cr_id, "change request")["id"] for cr_id in (args.cr or [])
+    ))
     deps = [s.find(s.tasks, d, "task")["id"] for d in (args.depends or [])]
     milestone_id = (
         s.find(s.milestones, args.milestone, "milestone")["id"]
@@ -2984,6 +4466,8 @@ def cmd_task_add(args) -> int:
         "type": args.type,
         "status": "todo",
         "requirements": reqs,
+        "change_requests": change_requests,
+        "impact_assessments": [],
         "depends_on": deps,
         "milestone": milestone_id,
         "estimate": args.estimate or "",
@@ -2996,18 +4480,38 @@ def cmd_task_add(args) -> int:
     task.update(ui_details)
     s.tasks.append(task)
     s.save_all()
-    s.log("task-add", id=task["id"], title=args.title, **ui_details)
+    s.log(
+        "task-add", id=task["id"], title=args.title,
+        requirements=task["requirements"], change_requests=task["change_requests"], **ui_details,
+    )
     print(f"Added {task['id']} [{args.type}] {args.title}")
     return 0
 
 
 def cmd_task_update(args) -> int:
     s = open_store(args)
-    if args.milestone or args.status in ("in-progress", "review", "done"):
-        require_requirements_approval(s, "update task planning or work status")
+    if args.milestone or args.cr or args.status in ("in-progress", "review", "done"):
+        require_requirements_approval(
+            s, "update task planning or work status",
+            allow_retained_baseline=(
+                args.status in ("in-progress", "review", "done") and not args.cr and not args.milestone
+            ),
+        )
     task = s.find(s.tasks, args.id, "task")
     ui_details = {"ui": args.ui} if args.ui is not None else {}
     task.update(ui_details)
+    linked = task.get("change_requests", [])
+    if not isinstance(linked, list) or any(not isinstance(cr_id, str) for cr_id in linked):
+        raise SdlcError(f"{task['id']} has invalid change-request links.")
+    added_change_requests = []
+    if args.cr:
+        added_change_requests = list(dict.fromkeys(
+            s.find(s.change_requests, cr_id, "change request")["id"] for cr_id in args.cr
+        ))
+        for cr_id in added_change_requests:
+            if cr_id not in linked:
+                linked.append(cr_id)
+        task["change_requests"] = linked
     if args.milestone:
         task["milestone"] = s.find(s.milestones, args.milestone, "milestone")["id"]
     if args.evidence:
@@ -3020,11 +4524,32 @@ def cmd_task_update(args) -> int:
                 raise SdlcError("G3 (delivery plan) must be approved before code work starts.")
         if args.status in ("in-progress", "review", "done"):
             pending = {r["id"] for r in s.requirements if r["status"] == "change-pending"}
-            pending.update(rid for cr in s.change_requests if cr["status"] == "approved"
-                           for rid in cr["requirements"])
+            pending_crs = [cr for cr in s.change_requests if cr["status"] == "approved"]
+            pending.update(rid for cr in pending_crs for rid in cr["requirements"])
             affected = sorted(pending.intersection(task["requirements"]))
             if affected:
                 raise SdlcError(f"{task['id']} is paused until G1 baselines changes to {', '.join(affected)}.")
+            linked_changes = sorted(
+                cr_id for cr_id in task.get("change_requests", [])
+                if any(cr["id"] == cr_id for cr in pending_crs)
+            )
+            if linked_changes:
+                raise SdlcError(
+                    f"{task['id']} is paused until G1 baselines linked change request(s): "
+                    + ", ".join(linked_changes) + "."
+                )
+            for cr in pending_crs:
+                assessment = latest_task_impact(task, cr["id"])
+                if assessment is None:
+                    raise SdlcError(
+                        f"{task['id']} is paused because impact from {cr['id']} is unresolved; "
+                        "record an owner impact assessment first."
+                    )
+                if assessment.get("decision") != "unrelated":
+                    raise SdlcError(
+                        f"{task['id']} is paused because impact from {cr['id']} is "
+                        f"{assessment.get('decision', 'unresolved')}."
+                    )
         if args.status == "in-progress":
             if "ux" in s.project:
                 if task["type"] in CODE_TASK_TYPES and "ui" not in task:
@@ -3044,9 +4569,67 @@ def cmd_task_update(args) -> int:
     s.save_all()
     s.log(
         "task-update", id=task["id"], status=task["status"],
-        milestone=task.get("milestone"), evidence=args.evidence or [], **ui_details,
+        milestone=task.get("milestone"), evidence=args.evidence or [],
+        change_requests=added_change_requests, **ui_details,
     )
     print(f"{task['id']} -> {task['status']}")
+    return 0
+
+
+def latest_task_impact(task: dict, cr_id: str) -> dict | None:
+    assessments = task.get("impact_assessments", [])
+    if not isinstance(assessments, list) or any(
+        not isinstance(assessment, dict) for assessment in assessments
+    ):
+        raise SdlcError(f"{task['id']} has invalid impact assessment records.")
+    return next(
+        (
+            assessment for assessment in reversed(assessments)
+            if assessment.get("change_request") == cr_id
+        ),
+        None,
+    )
+
+
+def cmd_task_impact(args) -> int:
+    s = open_store(args)
+    task = s.find(s.tasks, args.id, "task")
+    cr = s.find(s.change_requests, args.cr, "change request")
+    by, rationale = args.by.strip(), args.rationale.strip()
+    if not by:
+        raise SdlcError("Impact assessment requires a non-blank owner (--by).")
+    if not rationale:
+        raise SdlcError("Impact assessment requires a non-blank rationale.")
+    if cr["status"] != "approved":
+        raise SdlcError(f"{cr['id']} must be approved and awaiting G1 before task impact can be assessed.")
+    linked_changes = task.get("change_requests", [])
+    if not isinstance(linked_changes, list) or any(
+        not isinstance(change_id, str) for change_id in linked_changes
+    ):
+        raise SdlcError(f"{task['id']} has invalid change-request links.")
+    if args.decision == "unrelated" and (
+        cr["id"] in linked_changes
+        or set(cr["requirements"]).intersection(task["requirements"])
+    ):
+        raise SdlcError(
+            f"{task['id']} is directly linked to {cr['id']} or one of its requirements "
+            "and cannot be confirmed unrelated."
+        )
+    at = now()
+    assessment = {
+        "change_request": cr["id"],
+        "decision": args.decision,
+        "by": by,
+        "rationale": rationale,
+        "at": at,
+    }
+    assessments = task.setdefault("impact_assessments", [])
+    if not isinstance(assessments, list):
+        raise SdlcError(f"{task['id']} has invalid impact assessment records.")
+    assessments.append(assessment)
+    s.save_all()
+    s.log("task-impact", id=task["id"], **assessment)
+    print(f"{task['id']} impact from {cr['id']} recorded as {args.decision} by {by}.")
     return 0
 
 
@@ -3056,12 +4639,19 @@ def cmd_task_list(args) -> int:
         if args.status and t["status"] != args.status:
             continue
         reqs = ",".join(t["requirements"]) or "-"
+        change_requests = ",".join(t.get("change_requests", [])) or "-"
+        impacts = ",".join(
+            f"{item['change_request']}={item['decision']}"
+            for item in t.get("impact_assessments", [])
+            if isinstance(item, dict)
+        ) or "-"
         milestone = t.get("milestone") or "-"
         issue = f"  (#{t['issue']})" if t.get("issue") else ""
         source_issue = f"  [source: {t['source_issue']}]" if t.get("source_issue") else ""
         print(
             f"{t['id']:<6} {t['status']:<12} {t['type']:<8} {reqs:<16} "
-            f"{milestone:<6} {t['title']}{issue}{source_issue}"
+            f"{milestone:<6} {t['title']}{issue}{source_issue} "
+            f"[CRs: {change_requests}; impact: {impacts}]"
         )
     return 0
 
@@ -4237,6 +5827,133 @@ def product_instruction_warnings(s: Store) -> list[str]:
     return warnings
 
 
+def discussion_state_issues(s: Store) -> list[str]:
+    errors = []
+    try:
+        questions, decisions = discussion_records(s)
+    except SdlcError as exc:
+        return [str(exc)]
+
+    requirement_ids = {req.get("id") for req in s.requirements if isinstance(req, dict)}
+    question_ids = set()
+    decision_ids = set()
+
+    def valid_links(record: dict, key: str, valid_ids: set[str], label: str) -> None:
+        links = record.get(key)
+        if not isinstance(links, list) or not links:
+            errors.append(f"{record.get('id', 'Discussion record')} needs linked {label} IDs.")
+            return
+        if any(not isinstance(value, str) or not value.strip() for value in links):
+            errors.append(f"{record.get('id', 'Discussion record')} has invalid {label} links.")
+            return
+        if len({value.casefold() for value in links}) != len(links):
+            errors.append(f"{record.get('id', 'Discussion record')} has duplicate {label} links.")
+        for value in links:
+            if value not in valid_ids:
+                errors.append(f"{record.get('id', 'Discussion record')} links unknown {label} {value}.")
+
+    for record in questions:
+        if not isinstance(record, dict):
+            errors.append("Requirement discussion contains an invalid question record.")
+            continue
+        question_id = record.get("id")
+        if not isinstance(question_id, str) or not re.fullmatch(r"Q-\d+", question_id):
+            errors.append(f"Question has invalid ID {question_id!r}; expected Q-<number>.")
+        elif question_id in question_ids:
+            errors.append(f"Duplicate question ID {question_id}.")
+        else:
+            question_ids.add(question_id)
+        for field in ("text", "source", "owner", "created_at"):
+            if not isinstance(record.get(field), str) or not record[field].strip():
+                errors.append(f"{question_id or 'Question'} needs a non-empty {field}.")
+        if not isinstance(record.get("blocking"), bool):
+            errors.append(f"{question_id or 'Question'} has an invalid blocking flag.")
+        valid_links(record, "requirements", requirement_ids, "requirement")
+        default = record.get("recommended_default")
+        if default is not None and (not isinstance(default, str) or not default.strip()):
+            errors.append(f"{question_id or 'Question'} has an invalid recommended default.")
+        status = record.get("status")
+        if status not in ("open", "answered"):
+            errors.append(f"{question_id or 'Question'} has invalid status {status!r}.")
+        if status == "open":
+            if any(record.get(field) is not None for field in ("answer", "responder", "answered_at")):
+                errors.append(f"{question_id or 'Question'} is open but contains answer metadata.")
+        elif status == "answered":
+            for field in ("answer", "responder", "answered_at"):
+                if not isinstance(record.get(field), str) or not record[field].strip():
+                    errors.append(f"{question_id or 'Question'} is answered but has no {field}.")
+
+    for record in decisions:
+        if not isinstance(record, dict):
+            errors.append("Requirement discussion contains an invalid decision record.")
+            continue
+        decision_id = record.get("id")
+        if not isinstance(decision_id, str) or not re.fullmatch(r"D-\d+", decision_id):
+            errors.append(f"Decision has invalid ID {decision_id!r}; expected D-<number>.")
+        elif decision_id in decision_ids:
+            errors.append(f"Duplicate decision ID {decision_id}.")
+        else:
+            decision_ids.add(decision_id)
+        for field in ("outcome", "rationale", "created_by", "created_at", "updated_by", "updated_at"):
+            if not isinstance(record.get(field), str) or not record[field].strip():
+                errors.append(f"{decision_id or 'Decision'} needs a non-empty {field}.")
+        if not record.get("requirements") and not record.get("questions"):
+            errors.append(f"{decision_id or 'Decision'} needs a linked question or requirement.")
+        if record.get("requirements"):
+            valid_links(record, "requirements", requirement_ids, "requirement")
+        if record.get("questions"):
+            valid_links(record, "questions", question_ids, "question")
+
+    events = s.history()
+    for records, prefix, label in (
+        (questions, "discussion-question-", "question"),
+        (decisions, "discussion-decision-", "decision"),
+    ):
+        by_id = {
+            record.get("id"): record for record in records
+            if isinstance(record, dict) and isinstance(record.get("id"), str)
+        }
+        grouped = {}
+        for event in events:
+            event_type = event.get("event", "")
+            if not isinstance(event_type, str) or not event_type.startswith(prefix):
+                continue
+            snapshot = event.get("record")
+            record_id = event.get("id")
+            if record_id is None and isinstance(snapshot, dict):
+                record_id = snapshot.get("id")
+            if not isinstance(record_id, str):
+                errors.append(f"History contains a {label} event with an invalid ID.")
+                continue
+            grouped.setdefault(record_id, []).append(event)
+        for record_id, record in by_id.items():
+            record_events = grouped.pop(record_id, [])
+            if not record_events or record_events[0].get("event") != f"{prefix}add":
+                errors.append(f"{record_id} has no matching {label} creation history event.")
+                continue
+            prior = None
+            seen_events = []
+            for index, event in enumerate(record_events):
+                if event in seen_events:
+                    continue
+                seen_events.append(event)
+                snapshot = event.get("record")
+                if not isinstance(snapshot, dict) or snapshot.get("id") != record_id:
+                    errors.append(f"{record_id} has an invalid {label} history snapshot.")
+                    break
+                if prior is None:
+                    if "previous" in event:
+                        errors.append(f"{record_id} creation history unexpectedly has a previous snapshot.")
+                elif event.get("previous") != prior:
+                    errors.append(f"{record_id} {label} history does not preserve its prior snapshot.")
+                prior = snapshot
+            if prior is not None and prior != record:
+                errors.append(f"{record_id} does not match its latest {label} history snapshot.")
+        for record_id in grouped:
+            errors.append(f"History contains {label} {record_id} that is missing from the registry.")
+    return errors
+
+
 def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -4279,7 +5996,16 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                     "run `issues sync` to reconcile it."
                 )
     gate_id = PHASE_GATE.get(p["phase"])
-    if gate_id and not s.approved(gate_id):
+    phase_approved = s.approved(gate_id) if gate_id else True
+    if gate_id == "G1" and not phase_approved:
+        try:
+            phase_approved = (
+                retained_g1_baseline(s) is not None
+                and any(cr["status"] == "approved" for cr in s.change_requests)
+            )
+        except SdlcError as exc:
+            errors.append(str(exc))
+    if gate_id and not phase_approved:
         errors.append(f"Phase '{p['phase']}' requires {gate_id} approval, which is '{p['gates'][gate_id]['status']}'.")
     if warning := ux_classification_warning(s):
         warnings.append(warning)
@@ -4296,6 +6022,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                 if not s.project_path(a).exists():
                     errors.append(f"{gid} artifact missing: {a}")
     req_ids = {r["id"] for r in s.requirements}
+    cr_ids = {cr["id"] for cr in s.change_requests}
     milestone_ids = set()
     for milestone in s.milestones:
         milestone_id = milestone.get("id", "")
@@ -4321,6 +6048,32 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         for r in t["requirements"]:
             if r not in req_ids:
                 errors.append(f"{t['id']} references unknown requirement {r}")
+        task_crs = t.get("change_requests", [])
+        if not isinstance(task_crs, list) or any(
+            not isinstance(cr_id, str) or cr_id not in cr_ids for cr_id in task_crs
+        ):
+            errors.append(f"{t['id']} has invalid change-request links.")
+            task_crs = []
+        if len({cr_id.casefold() for cr_id in task_crs}) != len(task_crs):
+            errors.append(f"{t['id']} has duplicate change-request links.")
+        assessments = t.get("impact_assessments", [])
+        if not isinstance(assessments, list):
+            errors.append(f"{t['id']} has invalid impact assessment records.")
+            assessments = []
+        for assessment in assessments:
+            if not isinstance(assessment, dict):
+                errors.append(f"{t['id']} has an invalid impact assessment.")
+                continue
+            if assessment.get("change_request") not in cr_ids:
+                errors.append(f"{t['id']} impact assessment references an unknown change request.")
+            if assessment.get("decision") not in TASK_IMPACT_DECISIONS:
+                errors.append(f"{t['id']} has an invalid impact decision.")
+            if not str(assessment.get("by") or "").strip():
+                errors.append(f"{t['id']} impact assessment has no owner.")
+            if not str(assessment.get("rationale") or "").strip():
+                errors.append(f"{t['id']} impact assessment has no rationale.")
+            if not str(assessment.get("at") or "").strip():
+                errors.append(f"{t['id']} impact assessment has no timestamp.")
         source_issue = t.get("source_issue")
         if source_issue is not None:
             match = (
@@ -4341,6 +6094,66 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     for r in s.requirements:
         if r["status"] == "removed":
             continue
+        maturity = r.get("maturity")
+        if "maturity" in r and (
+            not isinstance(maturity, str) or maturity not in REQ_MATURITIES
+        ):
+            errors.append(f"{r['id']} has invalid maturity {maturity!r}.")
+        owners = r.get("owners", [])
+        if not isinstance(owners, list) or any(
+            not isinstance(owner, str) or not owner.strip() for owner in owners
+        ):
+            errors.append(f"{r['id']} has invalid owner records.")
+            owners = []
+        normalized_owners = [owner.strip() for owner in owners]
+        if len({owner.casefold() for owner in normalized_owners}) != len(normalized_owners):
+            errors.append(f"{r['id']} has duplicate owners.")
+        endorsements = r.get("endorsements", [])
+        if not isinstance(endorsements, list):
+            errors.append(f"{r['id']} has invalid endorsement records.")
+            endorsements = []
+        latest_endorsements = {}
+        for endorsement in endorsements:
+            if not isinstance(endorsement, dict):
+                errors.append(f"{r['id']} has an invalid owner endorsement.")
+                continue
+            owner = endorsement.get("owner")
+            decision = endorsement.get("decision")
+            recorded_at = endorsement.get("at")
+            if (
+                not isinstance(owner, str)
+                or owner.casefold() not in {name.casefold() for name in normalized_owners}
+                or decision not in REQ_ENDORSEMENT_DECISIONS
+                or not isinstance(recorded_at, str)
+                or not recorded_at.strip()
+            ):
+                errors.append(f"{r['id']} has an invalid owner endorsement.")
+                continue
+            owner_key = owner.casefold()
+            if owner_key in latest_endorsements:
+                errors.append(f"{r['id']} has duplicate current endorsements for {owner}.")
+            latest_endorsements[owner_key] = decision
+        reason = r.get("deferral_reason")
+        target_release = r.get("target_release")
+        if (reason is None) != (target_release is None) or (
+            reason is not None
+            and (
+                not isinstance(reason, str) or not reason.strip()
+                or not isinstance(target_release, str) or not target_release.strip()
+            )
+        ):
+            errors.append(f"{r['id']} has incomplete deferral metadata.")
+        if "maturity" in r and maturity == "agreed":
+            missing = [
+                owner for owner in normalized_owners
+                if latest_endorsements.get(owner.casefold()) != "endorsed"
+            ]
+            if not normalized_owners:
+                errors.append(f"{r['id']} cannot be agreed without an assigned owner.")
+            elif missing:
+                errors.append(
+                    f"{r['id']} is agreed without endorsements from: {', '.join(missing)}."
+                )
         if r["status"] == "change-pending":
             warnings.append(f"{r['id']} has an unapproved change; re-request G1.")
         acceptance = r.get("acceptance") or []
@@ -4374,6 +6187,9 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         if warning := approved_edition_drift_warning(s, baseline_id):
             warnings.append(warning)
     errors.extend(audit_issues(s))
+    errors.extend(discussion_state_issues(s))
+    errors.extend(discussion_round_issues(s))
+    errors.extend(clarification_state_issues(s))
     return errors, warnings
 
 
@@ -4438,10 +6254,64 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
         added.get("verification_tier_required") != cr.get("verification_tier_required")
     ):
         errors.append(f"{cr_id} verification-tier policy does not match its registration event.")
-    if cr["status"] == "proposed":
+    if cr["status"] in ("proposed", "submitted"):
+        registered_status = added.get("status", "proposed")
+        if cr["status"] != registered_status:
+            errors.append(f"{cr_id} submission status does not match its registration event.")
+        if any(e["event"] == "cr-triage" and e.get("id") == cr_id for e in events):
+            errors.append(f"{cr_id} has triage history but remains in a submission status.")
         return errors
-    if cr["status"] not in ("approved", "rejected", "baselined"):
+    if cr["status"] not in (
+        "triaged", "deferred", "withdrawn", "approved", "rejected", "baselined", "clarified"
+    ):
         return [*errors, f"{cr_id} has invalid status {cr['status']!r}."]
+
+    triage_events = [
+        e for e in events if e["event"] == "cr-triage" and e.get("id") == cr_id
+    ]
+    triage_fields = ("triage_owner", "triaged_at", "priority", "urgency")
+    if cr["status"] in ("triaged", "deferred", "withdrawn") and not triage_events:
+        errors.append(f"{cr_id} is {cr['status']} but history.jsonl has no triage record.")
+    if (
+        cr["status"] in ("approved", "rejected", "baselined", "clarified")
+        and added.get("status", "proposed") == "submitted"
+        and not triage_events
+    ):
+        errors.append(f"{cr_id} has a formal decision without a preceding triage record.")
+    if triage_events:
+        latest_triage = triage_events[-1]
+        if any(
+            latest_triage.get(event_field) != cr.get(record_field)
+            for event_field, record_field in zip(
+                ("by", "at", "priority", "urgency"), triage_fields
+            )
+        ):
+            errors.append(f"{cr_id} triage details do not match history.jsonl.")
+        if latest_triage.get("requirements") != cr.get("requirements"):
+            errors.append(f"{cr_id} triage scope does not match history.jsonl.")
+
+    disposition_event = {"deferred": "cr-defer", "withdrawn": "cr-withdraw"}.get(cr["status"])
+    if disposition_event:
+        if not str(cr.get("disposition_by") or "").strip():
+            errors.append(f"{cr_id} {cr['status']} status has no decision owner.")
+        if not str(cr.get("disposition_rationale") or "").strip():
+            errors.append(f"{cr_id} {cr['status']} status has no rationale.")
+        if not any(
+            e["event"] == disposition_event
+            and e.get("id") == cr_id
+            and e.get("by") == cr.get("disposition_by")
+            and e.get("at") == cr.get("disposition_at")
+            and e.get("rationale") == cr.get("disposition_rationale")
+            for e in events
+        ):
+            errors.append(f"{cr_id} is {cr['status']} but history.jsonl has no matching disposition.")
+        return errors
+
+    if cr["status"] == "triaged":
+        if not all(str(cr.get(field) or "").strip() for field in triage_fields):
+            errors.append(f"{cr_id} is triaged without complete triage details.")
+        return errors
+
     if not str(cr.get("decided_by") or "").strip():
         errors.append(f"{cr_id} has no approver name.")
     decision = "cr-reject" if cr["status"] == "rejected" else "cr-approve"
@@ -4449,6 +6319,155 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
                and e["at"] == cr.get("decided_at") and e.get("note") == cr.get("note")
                and e.get("document_hash") == cr.get("document_hash") for e in events):
         errors.append(f"{cr_id} is {cr['status']} but history.jsonl has no matching human change decision.")
+    if cr["status"] == "clarified":
+        if not str(cr.get("clarification_id") or "").strip():
+            errors.append(f"{cr_id} is clarified without a linked addendum.")
+        if not str(cr.get("clarification_by") or "").strip():
+            errors.append(f"{cr_id} is clarified without a reviewer.")
+        if not str(cr.get("clarification_at") or "").strip():
+            errors.append(f"{cr_id} is clarified without a review timestamp.")
+        if not any(
+            event["event"] == "cr-clarified"
+            and event.get("id") == cr_id
+            and event.get("addendum") == cr.get("clarification_id")
+            and event.get("by") == cr.get("clarification_by")
+            and event.get("at") == cr.get("clarification_at")
+            and event.get("baseline") == cr.get("clarification_baseline")
+            for event in events
+        ):
+            errors.append(f"{cr_id} is clarified but history.jsonl has no matching addendum closure.")
+    return errors
+
+
+def clarification_state_issues(s: Store) -> list[str]:
+    errors = []
+    events = s.history()
+    addenda_by_id = {}
+    addenda_by_cr = {}
+    for record in s.clarifications:
+        if not isinstance(record, dict):
+            errors.append("Clarification registry contains an invalid addendum record.")
+            continue
+        addendum_id = record.get("id")
+        if not isinstance(addendum_id, str) or not re.fullmatch(r"CL-\d+", addendum_id):
+            errors.append(f"Clarification has invalid ID {addendum_id!r}; expected CL-<number>.")
+            continue
+        if addendum_id in addenda_by_id:
+            errors.append(f"Duplicate clarification ID {addendum_id}.")
+            continue
+        addenda_by_id[addendum_id] = record
+        cr_id = record.get("change_request")
+        baseline_id = record.get("baseline")
+        requirements = record.get("requirements")
+        if not isinstance(cr_id, str) or not re.fullmatch(r"CR-\d{3,}", cr_id):
+            errors.append(f"{addendum_id} has an invalid change-request link.")
+            continue
+        addenda_by_cr.setdefault(cr_id, []).append(record)
+        if not isinstance(baseline_id, str) or not re.fullmatch(r"BL-\d+", baseline_id):
+            errors.append(f"{addendum_id} has an invalid baseline link.")
+        if not isinstance(requirements, list) or not requirements or any(
+            not isinstance(req_id, str) or not re.fullmatch(r"REQ-\d{3,}", req_id)
+            for req_id in requirements
+        ):
+            errors.append(f"{addendum_id} needs valid linked requirement IDs.")
+            requirements = []
+        elif len(set(requirements)) != len(requirements):
+            errors.append(f"{addendum_id} has duplicate requirement links.")
+        for field in ("original_context", "clarification", "rationale", "reviewed_by", "reviewed_at"):
+            if not isinstance(record.get(field), str) or not record[field].strip():
+                errors.append(f"{addendum_id} needs a non-empty {field}.")
+        if record.get("no_behavior_change_confirmed") is not True:
+            errors.append(f"{addendum_id} has no recorded no-behavior-change confirmation.")
+        expected_confirmation = clarification_confirmation_phrase(
+            cr_id, requirements, baseline_id
+        )
+        if record.get("confirmation") != expected_confirmation:
+            errors.append(f"{addendum_id} has an invalid human confirmation record.")
+
+        cr = next((item for item in s.change_requests if item.get("id") == cr_id), None)
+        if cr is None:
+            errors.append(f"{addendum_id} references unknown change request {cr_id}.")
+        else:
+            if cr.get("status") != "clarified":
+                errors.append(f"{addendum_id} exists but {cr_id} is not closed as clarified.")
+            if cr.get("clarification_id") != addendum_id:
+                errors.append(f"{addendum_id} does not match the clarification linked by {cr_id}.")
+            if cr.get("clarification_baseline") != baseline_id:
+                errors.append(f"{addendum_id} baseline does not match {cr_id}.")
+            cr_scope = cr.get("requirements")
+            if not isinstance(cr_scope, list) or any(
+                not isinstance(req_id, str) for req_id in cr_scope
+            ):
+                errors.append(f"{cr_id} has invalid requirement scope.")
+            elif set(requirements) != set(cr_scope):
+                errors.append(f"{addendum_id} does not cover the full scope of {cr_id}.")
+
+        if isinstance(baseline_id, str) and re.fullmatch(r"BL-\d+", baseline_id):
+            try:
+                _, baseline_requirements = load_baseline(s, baseline_id)
+                baseline_req_ids = {
+                    item.get("id") for item in baseline_requirements
+                    if isinstance(item, dict) and item.get("status") != "removed"
+                }
+                if not set(requirements).issubset(baseline_req_ids):
+                    errors.append(f"{addendum_id} links requirements outside {baseline_id}.")
+            except (SdlcError, OSError, ValueError, KeyError, TypeError) as exc:
+                errors.append(f"{addendum_id} has an invalid approved baseline: {exc}")
+
+        docs_dir = s.docs_relative("requirements", "clarifications")
+        expected_document = f"{docs_dir}/{addendum_id}.md"
+        document = record.get("document")
+        if document != expected_document:
+            errors.append(f"{addendum_id} document path must be {expected_document}.")
+        elif isinstance(record.get("document_hash"), str):
+            try:
+                document_path = s.project_path(document)
+                refuse_symlink_components(s.root, document_path, "Clarification document path")
+                if artifact_digest(artifact_bytes(s, document), document) != record["document_hash"]:
+                    errors.append(f"{addendum_id} document hash does not match its registry record.")
+            except SdlcError as exc:
+                errors.append(str(exc))
+        else:
+            errors.append(f"{addendum_id} has no document hash.")
+
+        add_events = [
+            event for event in events
+            if event.get("event") == "clarification-add" and event.get("id") == addendum_id
+        ]
+        if not add_events or any(event.get("record") != record for event in add_events):
+            errors.append(f"{addendum_id} has no matching creation event in history.jsonl.")
+        if cr is not None and not any(
+            event.get("event") == "cr-clarified"
+            and event.get("id") == cr_id
+            and event.get("addendum") == addendum_id
+            and event.get("by") == record.get("reviewed_by")
+            and event.get("at") == record.get("reviewed_at")
+            and event.get("baseline") == baseline_id
+            for event in events
+        ):
+            errors.append(f"{addendum_id} has no matching CR closure event in history.jsonl.")
+
+    for cr in s.change_requests:
+        linked_addenda = addenda_by_cr.get(cr.get("id"), [])
+        if cr.get("status") == "clarified" and len(linked_addenda) != 1:
+            errors.append(f"{cr['id']} is clarified but does not have exactly one registered addendum.")
+        if len(linked_addenda) > 1:
+            errors.append(f"{cr['id']} has multiple clarification addenda.")
+
+    try:
+        docs_root = s.project_path(s.docs_relative("requirements", "clarifications"))
+        refuse_symlink_components(s.root, docs_root, "Clarification document directory")
+        if docs_root.exists() and not docs_root.is_dir():
+            errors.append(f"Clarification document path is not a directory: {docs_root.relative_to(s.root).as_posix()}.")
+        elif docs_root.is_dir():
+            try:
+                for path in docs_root.glob("CL-*.md"):
+                    if re.fullmatch(r"CL-\d+\.md", path.name) and path.stem not in addenda_by_id:
+                        errors.append(f"Unregistered clarification document: {path.relative_to(s.root).as_posix()}.")
+            except OSError as exc:
+                errors.append(f"Cannot inspect clarification documents under {docs_root}: {exc}")
+    except SdlcError as exc:
+        errors.append(str(exc))
     return errors
 
 
@@ -4465,6 +6484,27 @@ def audit_issues(s: Store) -> list[str]:
 
     events = s.history()
     errors = []
+    for task in s.tasks:
+        assessments = task.get("impact_assessments", [])
+        if not isinstance(assessments, list):
+            continue
+        for assessment in assessments:
+            if not isinstance(assessment, dict):
+                continue
+            if not any(
+                event["event"] == "task-impact"
+                and event.get("id") == task["id"]
+                and event.get("change_request") == assessment.get("change_request")
+                and event.get("decision") == assessment.get("decision")
+                and event.get("by") == assessment.get("by")
+                and event.get("rationale") == assessment.get("rationale")
+                and event.get("at") == assessment.get("at")
+                for event in events
+            ):
+                errors.append(
+                    f"{task['id']} impact assessment for {assessment.get('change_request')} "
+                    "has no matching history.jsonl event."
+                )
     ux_events = [event for event in events if event["event"] in (
         "ux-enable", "ux-set-level", "ux-disable",
     )]
@@ -4498,6 +6538,27 @@ def audit_issues(s: Store) -> list[str]:
     for gid in [*GATE_ORDER, *(["UX"] if "UX" in s.project["gates"] else [])]:
         gate = s.project["gates"][gid]
         status = gate["status"]
+        if "effective_baseline" in gate:
+            if gid != "G1" or status not in ("pending", "rejected"):
+                errors.append(f"{gid} has an effective baseline outside a pending G1 re-baseline.")
+            elif not isinstance(gate["effective_baseline"], str) or not gate["effective_baseline"]:
+                errors.append("G1 has an invalid retained effective baseline.")
+            else:
+                try:
+                    latest = latest_baseline_id(s)
+                    latest_request = next(
+                        (
+                            event for event in reversed(events)
+                            if event["event"] == "gate-request" and event.get("gate") == "G1"
+                        ),
+                        None,
+                    )
+                    if latest != gate["effective_baseline"]:
+                        errors.append("G1 retained effective baseline is not the latest approved snapshot.")
+                    if latest_request is None or latest_request.get("effective_baseline") != gate["effective_baseline"]:
+                        errors.append("G1 retained effective baseline does not match request history.")
+                except SdlcError as exc:
+                    errors.append(str(exc))
         synthetic_event = gate_has_synthetic_decision(gid, gate, events)
         if synthetic_event and gate.get("synthetic") is not True:
             errors.append(f"{gid} has a synthetic decision in history.jsonl but is not marked synthetic in state.")
@@ -4586,7 +6647,9 @@ def audit_issues(s: Store) -> list[str]:
         entries = [
             {key: event[key] for key in ("revision", "cr", "at", "changes")}
             for event in events
-            if event["event"] in ("req-add", "req-update") and event.get("id") == req_id and "revision" in event
+            if event["event"] in (
+                "req-add", "req-update", "req-maturity", "req-owner", "req-endorse"
+            ) and event.get("id") == req_id and "revision" in event
         ]
         if requirement.get("history", []) != entries or (
             entries and requirement.get("revision") != entries[-1]["revision"]
@@ -5143,6 +7206,53 @@ def _reconcile_merge_json(
             base, ours, theirs, path, conflicts,
             atomic=path == f"{STATE_DIR}/{CR_FILENAME}",
         )
+    if kind == "discussions":
+        if _reconcile_same(ours, theirs):
+            return ours
+        if _reconcile_same(ours, base):
+            return theirs
+        if _reconcile_same(theirs, base):
+            return ours
+        states = (base, ours, theirs)
+        base_map = {} if base is _RECONCILE_MISSING else base
+        ours_map = {} if ours is _RECONCILE_MISSING else ours
+        theirs_map = {} if theirs is _RECONCILE_MISSING else theirs
+        if not all(isinstance(value, dict) for value in (base_map, ours_map, theirs_map)):
+            conflicts.append(f"{path} is not a supported discussion registry.")
+            return ours
+        for state in states:
+            if state is not _RECONCILE_MISSING and any(
+                not isinstance(state.get(field), list)
+                for field in ("questions", "decisions")
+            ):
+                conflicts.append(
+                    f"{path} must contain question and decision lists."
+                )
+                return ours
+        merged = {}
+        keys = dict.fromkeys((*base_map, *ours_map, *theirs_map))
+        keys.update(dict.fromkeys(("questions", "decisions")))
+        for field in keys:
+            before = (
+                [] if base is _RECONCILE_MISSING else base_map.get(field, _RECONCILE_MISSING)
+            )
+            left = (
+                [] if ours is _RECONCILE_MISSING else ours_map.get(field, _RECONCILE_MISSING)
+            )
+            right = (
+                [] if theirs is _RECONCILE_MISSING else theirs_map.get(field, _RECONCILE_MISSING)
+            )
+            if field in ("questions", "decisions"):
+                value = _reconcile_merge_records(
+                    before, left, right, f"{path}.{field}", conflicts
+                )
+            else:
+                value = _reconcile_merge_value(
+                    before, left, right, f"{path}.{field}", conflicts
+                )
+            if value is not _RECONCILE_MISSING:
+                merged[field] = value
+        return merged
     if kind == "project":
         if _reconcile_same(ours, theirs):
             return ours
@@ -5991,7 +8101,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = baseline.add_parser("diff")
     p.add_argument("old")
     p.add_argument("new")
-    p.add_argument("--format", choices=("json", "md"), default="json")
+    p.add_argument("--format", choices=("json", "md", "business"), default="json")
     p.set_defaults(func=cmd_baseline_diff)
 
     cr = sub.add_parser("cr", help="Track and review requirement changes").add_subparsers(
@@ -6012,6 +8122,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_cr_import)
     p = cr.add_parser("list")
     p.set_defaults(func=cmd_cr_list)
+    p = cr.add_parser("triage", help="Record BA triage for a submitted or deferred request")
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Named BA triage owner")
+    p.add_argument("--priority", required=True, help="Triage priority label")
+    p.add_argument("--urgency", required=True, help="Triage urgency label")
+    p.set_defaults(func=cmd_cr_triage)
+    for action in ("defer", "withdraw"):
+        p = cr.add_parser(action, help=f"{action.capitalize()} a triaged change request")
+        p.add_argument("id")
+        p.add_argument("--by", required=True, help="Named disposition owner")
+        p.add_argument("--rationale", required=True, help="Why the request is deferred or withdrawn")
+        p.set_defaults(func=cmd_cr_disposition, action=action)
     p = cr.add_parser("impact")
     p.add_argument("id")
     p.add_argument("--path", action="append", default=[], metavar="REPO_PATH",
@@ -6026,6 +8148,21 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--by", required=True)
         p.add_argument("--note", required=action == "reject")
         p.set_defaults(func=cmd_cr_decide)
+
+    clarification = sub.add_parser(
+        "clarification", help="Record behavior-preserving requirement addenda"
+    ).add_subparsers(dest="action", required=True)
+    p = clarification.add_parser("add", help="Record an immutable, human-confirmed addendum")
+    p.add_argument("--cr", required=True, help="Human-approved clarification-only change request")
+    p.add_argument("--req", action="append", required=True, help="Requirement in the complete CR scope")
+    p.add_argument("--baseline", required=True, help="Approved baseline containing the requirements")
+    p.add_argument("--original-context", required=True, help="Original wording and context")
+    p.add_argument("--clarification", required=True, help="Clarifying wording that preserves behavior")
+    p.add_argument("--rationale", required=True, help="Why intent, scope and acceptance behavior are unchanged")
+    p.add_argument("--by", required=True, help="Named human reviewer")
+    p.set_defaults(func=cmd_clarification_add)
+    p = clarification.add_parser("list", help="List integrity-verified clarification addenda")
+    p.set_defaults(func=cmd_clarification_list)
 
     req = sub.add_parser("req", help="Requirements register").add_subparsers(dest="action", required=True)
     p = req.add_parser("add")
@@ -6055,6 +8192,27 @@ def build_parser() -> argparse.ArgumentParser:
     acceptance.add_argument("--acceptance", action="append", help="Append an acceptance criterion (repeatable)")
     acceptance.add_argument("--replace-acceptance", action="append", help="Replace acceptance criteria (repeatable)")
     p.set_defaults(func=cmd_req_update)
+    p = req.add_parser("maturity", help="Set requirement maturity and deferral metadata")
+    p.add_argument("id")
+    p.add_argument("--value", choices=REQ_MATURITIES, required=True)
+    p.add_argument("--defer-reason", help="Rationale for deferring the requirement")
+    p.add_argument("--target-release", help="Target release for the deferred requirement")
+    p.add_argument("--clear-deferral", action="store_true", help="Reactivate a deferred requirement")
+    p.add_argument("--cr", help="Approved change request ID (required after first G1)")
+    p.set_defaults(func=cmd_req_maturity)
+    p = req.add_parser("owner", help="Assign or remove a requirement owner")
+    p.add_argument("id")
+    owner_action = p.add_mutually_exclusive_group(required=True)
+    owner_action.add_argument("--add", help="Add an owner")
+    owner_action.add_argument("--remove", help="Remove an owner")
+    p.add_argument("--cr", help="Approved change request ID (required after first G1)")
+    p.set_defaults(func=cmd_req_owner)
+    p = req.add_parser("endorse", help="Record an assigned owner's endorsement or change request")
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Assigned requirement owner")
+    p.add_argument("--decision", choices=REQ_ENDORSEMENT_DECISIONS, required=True)
+    p.add_argument("--cr", help="Approved change request ID (required after first G1)")
+    p.set_defaults(func=cmd_req_endorse)
     p = req.add_parser("list")
     p.add_argument("--status", choices=REQ_STATUSES)
     p.add_argument("--area", help="Filter by subject area (case-insensitive)")
@@ -6066,6 +8224,64 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=REQUIREMENTS_HISTORY_REPORT,
                    help=f"Markdown output path relative to the project root (default: {REQUIREMENTS_HISTORY_REPORT})")
     p.set_defaults(func=cmd_req_report)
+    rounds = req.add_parser(
+        "round", help="Capture immutable requirement discussion rounds and compare them"
+    ).add_subparsers(dest="round_action", required=True)
+    p = rounds.add_parser("capture", help="Capture the current requirements discussion state")
+    p.add_argument("--label", required=True, help="Unique, human-readable discussion-round label")
+    p.add_argument("--summary", help="Optional summary of the discussion round")
+    p.set_defaults(func=cmd_req_round_capture)
+    p = rounds.add_parser("diff", help="Compare two integrity-verified discussion rounds")
+    p.add_argument("old", help="Earlier round ID, for example RD-001")
+    p.add_argument("new", help="Later round ID, for example RD-002")
+    p.set_defaults(func=cmd_req_round_diff)
+
+    discussion = sub.add_parser(
+        "discussion", help="Manage requirement questions and decisions"
+    ).add_subparsers(dest="discussion_type", required=True)
+    questions = discussion.add_parser("question", help="Manage linked requirement questions").add_subparsers(
+        dest="action", required=True
+    )
+    p = questions.add_parser("add")
+    p.add_argument("--text", required=True)
+    p.add_argument("--req", action="append", required=True, help="Affected requirement ID (repeatable)")
+    p.add_argument("--source", required=True, help="Source of the question, e.g. meeting or workshop")
+    p.add_argument("--owner", required=True, help="Named person responsible for resolving the question")
+    blocking = p.add_mutually_exclusive_group(required=True)
+    blocking.add_argument("--blocking", dest="blocking", action="store_true")
+    blocking.add_argument("--non-blocking", dest="blocking", action="store_false")
+    p.add_argument("--default", help="Optional recommended answer; not an accepted assumption")
+    p.set_defaults(func=cmd_discussion_question_add)
+    p = questions.add_parser("answer")
+    p.add_argument("id")
+    p.add_argument("--answer", required=True)
+    p.add_argument("--by", required=True, help="Named responder")
+    p.set_defaults(func=cmd_discussion_question_answer)
+    p = questions.add_parser("reopen")
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Named owner reopening the question")
+    p.add_argument("--rationale", required=True)
+    p.set_defaults(func=cmd_discussion_question_reopen)
+    p = questions.add_parser("list")
+    p.set_defaults(func=cmd_discussion_question_list)
+    decisions = discussion.add_parser("decision", help="Manage linked requirement decisions").add_subparsers(
+        dest="action", required=True
+    )
+    p = decisions.add_parser("add")
+    p.add_argument("--outcome", required=True)
+    p.add_argument("--rationale", required=True)
+    p.add_argument("--by", required=True, help="Named decision maker")
+    p.add_argument("--req", action="append", default=[], help="Affected requirement ID (repeatable)")
+    p.add_argument("--question", action="append", default=[], help="Related question ID (repeatable)")
+    p.set_defaults(func=cmd_discussion_decision_add)
+    p = decisions.add_parser("update")
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Named decision maker recording the update")
+    p.add_argument("--outcome")
+    p.add_argument("--rationale")
+    p.set_defaults(func=cmd_discussion_decision_update)
+    p = decisions.add_parser("list")
+    p.set_defaults(func=cmd_discussion_decision_list)
 
     milestone = sub.add_parser("milestone", help="Delivery milestone tracking").add_subparsers(
         dest="action", required=True
@@ -6083,6 +8299,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--title", required=True)
     p.add_argument("--type", choices=TASK_TYPES, default="feature")
     p.add_argument("--req", action="append", help="Requirement id (repeatable)")
+    p.add_argument("--cr", action="append", help="Related change request ID (repeatable)")
     p.add_argument("--depends", action="append", help="Task id this depends on (repeatable)")
     p.add_argument("--milestone", help="Delivery milestone ID")
     p.add_argument("--estimate")
@@ -6091,11 +8308,19 @@ def build_parser() -> argparse.ArgumentParser:
     p = task.add_parser("update")
     p.add_argument("id")
     p.add_argument("--status", choices=TASK_STATUSES)
+    p.add_argument("--cr", action="append", help="Add a related change request ID (repeatable)")
     p.add_argument("--milestone", help="Assign the task to a delivery milestone")
     p.add_argument("--evidence", action="append", help="Verification evidence, e.g. test command + result")
     p.add_argument("--note")
     p.add_argument("--ui", action=argparse.BooleanOptionalAction, help="Classify as UI or non-UI work")
     p.set_defaults(func=cmd_task_update)
+    p = task.add_parser("impact", help="Record an owner assessment of a task and approved change request")
+    p.add_argument("id")
+    p.add_argument("--cr", required=True, help="Approved change request ID")
+    p.add_argument("--decision", choices=TASK_IMPACT_DECISIONS, required=True)
+    p.add_argument("--by", required=True, help="Named owner making the impact assessment")
+    p.add_argument("--rationale", required=True, help="Reason for the assessment")
+    p.set_defaults(func=cmd_task_impact)
     p = task.add_parser("list")
     p.add_argument("--status", choices=TASK_STATUSES)
     p.set_defaults(func=cmd_task_list)

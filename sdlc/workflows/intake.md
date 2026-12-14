@@ -5,6 +5,9 @@ baseline that a human approves.
 
 If G1 is already approved, use [change.md](change.md) to propose edits instead of overwriting
 the approved SRS or changing the requirements register in intake.
+Use the tracker as the source of truth for question, decision, maturity, ownership, and
+endorsement state. The Markdown analysis and question log are review documents; they do not
+replace tracker records or count as approval.
 
 ## 1. Analyse (no questions yet)
 
@@ -25,12 +28,24 @@ the approved SRS or changing the requirements register in intake.
 - Ask the user the **3–5 highest-impact questions** at a time. Number them, and give a
   recommended default and the reason for it. Prioritize scope, users, technology
   constraints, and deployment target.
-- Record each answer and date in the question log. If the user says "use your default",
-  record it as an *assumption accepted by the user*. Update the analysis with the outcome
-  or a reference to the logged decision.
+- Record each question and answer in the tracker, linked to affected requirement IDs. A
+  recommended default is not an accepted assumption; record an assumption only when the user
+  explicitly accepts it. Update the Markdown question log as a review summary, not a second
+  state store. Record material decisions with their rationale and linked question or requirement.
+- Capture each coherent discussion round with `req round capture --label "<round>"`, then use
+  `req round diff RD-001 RD-002` to review additions, changes, deferrals, removals, and linked
+  question or decision changes. These immutable drafts do not replace or approve a G1 baseline.
 - Repeat until no blocking questions remain. Keep unresolved non-blocking questions
   visible as open items; do not turn an unanswered question into an accepted assumption
   or a requirement.
+
+  Example tracker records:
+
+  ```
+  python sdlc/tools/sdlc.py discussion question add --text "Which account types are in scope?" --req REQ-001 --source "Stakeholder workshop" --owner "Alice" --blocking --default "Business accounts only"
+  python sdlc/tools/sdlc.py discussion question answer Q-001 --answer "Business and personal accounts" --by "Bob"
+  python sdlc/tools/sdlc.py discussion decision add --outcome "Support business accounts first" --rationale "The first release is limited to business customers" --by "Pat" --question Q-001 --req REQ-001
+  ```
 
 ## 3. Write the baseline
 
@@ -52,8 +67,22 @@ the approved SRS or changing the requirements register in intake.
   python sdlc/tools/sdlc.py req add --id REQ-001 --title "User can sign in with email" --priority must --type functional --source "requirements/spec.md#2.1" --rationale "Restrict the dashboard to registered users" --verification test --acceptance "Given a registered user When valid credentials are entered Then the dashboard is shown"
   ```
 
+- After registering each requirement, assign at least one owner and record every assigned
+  owner's endorsement before marking it agreed. If an item is out of scope for this baseline,
+  record its deferral rationale and target release; do not treat it as agreed in-scope work.
+
+  ```
+  python sdlc/tools/sdlc.py req owner REQ-001 --add "Alice"
+  python sdlc/tools/sdlc.py req endorse REQ-001 --by "Alice" --decision endorsed
+  python sdlc/tools/sdlc.py req maturity REQ-001 --value agreed
+  python sdlc/tools/sdlc.py req maturity REQ-002 --value proposed --defer-reason "Outside this release" --target-release v2
+  ```
+
 - Run `python sdlc/tools/sdlc.py validate`. Fix missing acceptance criteria and review vague-term
   warnings with the stakeholder; the wording check is advisory.
+- Before requesting G1, confirm each non-removed requirement is agreed or explicitly deferred,
+  all open blocking questions are answered, and unresolved non-blocking questions remain visible.
+  Owner endorsements are stakeholder input; they do not replace the human G1 decision.
 - Run `python sdlc/tools/sdlc.py phase requirements`.
 
 ## 4. Request the gate

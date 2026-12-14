@@ -318,5 +318,30 @@
     "note": "",
     "document_hash": "b6169de1731a1b710e843bf9135ddb5f7e44f2da1a6a66c4c7e3e581e9e5b238",
     "baseline": "BL-010"
+  },
+  {
+    "id": "CR-018",
+    "title": "Business-analyst requirements evolution and iterative change management",
+    "requester": "Parimal Shere",
+    "reason": "Improve the framework for iterative BA-led requirement discovery before implementation and controlled requirement additions or changes after implementation begins, covering maturity and deferral, question and decision traceability, discussion-round snapshots, stakeholder endorsements, change triage, lightweight behavior-preserving clarifications, and pausing only affected work.",
+    "requirements": [
+      "REQ-057",
+      "REQ-058",
+      "REQ-059",
+      "REQ-060",
+      "REQ-061",
+      "REQ-062",
+      "REQ-063",
+      "REQ-064"
+    ],
+    "document": "docs/requirements/changes/CR-018.md",
+    "status": "baselined",
+    "created_at": "2026-12-13T15:35:15+00:00",
+    "verification_tier_required": true,
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-13T15:42:08+00:00",
+    "note": "",
+    "document_hash": "5fc6a821107d83e8411b92b35c17e9688fc7f61615b27dbd25516e72aa155ab8",
+    "baseline": "BL-011"
   }
 ]

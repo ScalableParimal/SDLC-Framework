@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-13T15:17:06+00:00 by `sdlc trace`.
+Generated 2026-12-14T08:25:12+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -58,6 +58,14 @@ Generated 2026-12-13T15:17:06+00:00 by `sdlc trace`.
 | REQ-054 Integrate existing delivery evidence and issue backlogs | must | baselined | T-118 (done), T-120 (done), T-124 (done) | T-119 (done), T-121 (done), T-125 (done), T-126 (done) | yes |
 | REQ-055 Reconcile parallel tracker work safely | must | baselined | T-122 (done), T-124 (done), T-127 (done), T-129 (done), T-131 (done) | T-123 (done), T-125 (done), T-126 (done), T-128 (done), T-130 (done) | yes |
 | REQ-056 Accept reference designs for the UX prototype | should | baselined | T-132 (done), T-134 (done), T-136 (done), T-137 (done), T-138 (done) | T-133 (done), T-135 (done), T-139 (done), T-140 (done) | yes |
+| REQ-057 Keep unrelated work moving during requirement re-baselining | must | baselined | T-144 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-058 Track requirement maturity and defer out-of-scope items | must | baselined | T-141 (done), T-142 (done), T-147 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-059 Link questions and decisions to requirements | must | baselined | T-146 (done), T-147 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
+| REQ-060 Record and compare requirement discussion rounds | must | baselined | T-148 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
+| REQ-061 Record requirement ownership and stakeholder endorsements | must | baselined | T-141 (done), T-142 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-062 Triage change requests before formal approval | must | baselined | T-143 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-063 Handle behavior-preserving wording clarifications without a new G1 | must | baselined | T-149 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
+| REQ-064 Summarize baseline changes in business language | must | baselined | T-151 (done), T-152 (done) | T-153 (done), T-154 (done) | yes |
 
 ## Deployment baseline traceability
 

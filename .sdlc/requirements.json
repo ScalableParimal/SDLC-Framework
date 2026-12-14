@@ -2278,5 +2278,517 @@
       }
     ],
     "issue": 220
+  },
+  {
+    "id": "REQ-057",
+    "title": "Keep unrelated work moving during requirement re-baselining",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-057",
+    "acceptance": [
+      "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals."
+    ],
+    "created_at": "2026-12-13T15:56:12+00:00",
+    "rationale": "Prevent proposed changes from freezing unrelated delivery while protecting affected work from proceeding on unapproved scope.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:12+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Prevent proposed changes from freezing unrelated delivery while protecting affected work from proceeding on unapproved scope."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-057"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Keep unrelated work moving during requirement re-baselining"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 230
+  },
+  {
+    "id": "REQ-058",
+    "title": "Track requirement maturity and defer out-of-scope items",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-058",
+    "acceptance": [
+      "Requirement maturity (proposed, in discussion, agreed) is tracked separately from approval/baseline status. Only agreed, in-scope requirements may enter the active G1 baseline; proposed and in-discussion requirements remain visible but are excluded. Deferred requirements remain traceable with their rationale and target release, are excluded from the active baseline, and do not block G1. Before G1 request, every in-scope requirement is agreed or explicitly deferred; unresolved blocking questions prevent the request. Reactivating a deferred requirement after G1 requires an approved CR."
+    ],
+    "created_at": "2026-12-13T15:56:12+00:00",
+    "rationale": "Make progress through iterative elicitation visible and keep deferred scope out of the active approved baseline.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:12+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Requirement maturity (proposed, in discussion, agreed) is tracked separately from approval/baseline status. Only agreed, in-scope requirements may enter the active G1 baseline; proposed and in-discussion requirements remain visible but are excluded. Deferred requirements remain traceable with their rationale and target release, are excluded from the active baseline, and do not block G1. Before G1 request, every in-scope requirement is agreed or explicitly deferred; unresolved blocking questions prevent the request. Reactivating a deferred requirement after G1 requires an approved CR."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make progress through iterative elicitation visible and keep deferred scope out of the active approved baseline."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-058"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Track requirement maturity and defer out-of-scope items"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 231
+  },
+  {
+    "id": "REQ-059",
+    "title": "Link questions and decisions to requirements",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-059",
+    "acceptance": [
+      "Questions and decisions receive stable Q-xxx and D-xxx IDs and link to affected REQ IDs, source, answer or outcome, responsible person and date. Open questions remain visibly open and are never treated as accepted assumptions. An open blocking question prevents G1 request; open non-blocking questions remain visible in the G1 evidence. A decision that changes an approved requirement is applied only through an approved CR and the required baseline process."
+    ],
+    "created_at": "2026-12-13T15:56:13+00:00",
+    "rationale": "Keep stakeholder answers, decisions and unresolved issues traceable to the requirements they affect.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:13+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Questions and decisions receive stable Q-xxx and D-xxx IDs and link to affected REQ IDs, source, answer or outcome, responsible person and date. Open questions remain visibly open and are never treated as accepted assumptions. An open blocking question prevents G1 request; open non-blocking questions remain visible in the G1 evidence. A decision that changes an approved requirement is applied only through an approved CR and the required baseline process."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Keep stakeholder answers, decisions and unresolved issues traceable to the requirements they affect."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-059"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Link questions and decisions to requirements"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 232
+  },
+  {
+    "id": "REQ-060",
+    "title": "Record and compare requirement discussion rounds",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-060",
+    "acceptance": [
+      "Each elicitation round has a unique label and date, records the affected requirements and questions or decisions, and preserves a named draft snapshot. Earlier snapshots are not overwritten. The BA can review a readable difference between rounds, including added, changed, deferred and removed requirements and the linked rationale or decision."
+    ],
+    "created_at": "2026-12-13T15:56:13+00:00",
+    "rationale": "Help a BA and stakeholders review what changed between iterative requirement discussions without losing earlier proposals.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:13+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Each elicitation round has a unique label and date, records the affected requirements and questions or decisions, and preserves a named draft snapshot. Earlier snapshots are not overwritten. The BA can review a readable difference between rounds, including added, changed, deferred and removed requirements and the linked rationale or decision."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Help a BA and stakeholders review what changed between iterative requirement discussions without losing earlier proposals."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-060"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Record and compare requirement discussion rounds"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 233
+  },
+  {
+    "id": "REQ-061",
+    "title": "Record requirement ownership and stakeholder endorsements",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-061",
+    "acceptance": [
+      "Each in-scope requirement has one or more assigned owners before it can be marked agreed. Each assigned owner can record an endorsement or request changes, with person and date, against that requirement. A requirement cannot become agreed until all assigned owners endorse it. Endorsements are recorded as stakeholder input and do not replace or simulate the single human G1 approval."
+    ],
+    "created_at": "2026-12-13T15:56:13+00:00",
+    "rationale": "Make requirement accountability and stakeholder agreement visible without replacing the formal G1 approval.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:13+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Each in-scope requirement has one or more assigned owners before it can be marked agreed. Each assigned owner can record an endorsement or request changes, with person and date, against that requirement. A requirement cannot become agreed until all assigned owners endorse it. Endorsements are recorded as stakeholder input and do not replace or simulate the single human G1 approval."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make requirement accountability and stakeholder agreement visible without replacing the formal G1 approval."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-061"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Record requirement ownership and stakeholder endorsements"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 234
+  },
+  {
+    "id": "REQ-062",
+    "title": "Triage change requests before formal approval",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-062",
+    "acceptance": [
+      "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits."
+    ],
+    "created_at": "2026-12-13T15:56:13+00:00",
+    "rationale": "Give the BA a visible intake and triage queue while retaining human authority over change approval.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:13+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Give the BA a visible intake and triage queue while retaining human authority over change approval."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-062"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Triage change requests before formal approval"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 235
+  },
+  {
+    "id": "REQ-063",
+    "title": "Handle behavior-preserving wording clarifications without a new G1",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-063",
+    "acceptance": [
+      "A wording-only clarification still requires an approved CR and a recorded human review that confirms intent, scope and acceptance behavior are unchanged. Record the proposed clarification as a separate addendum linked to the approved baseline and requirement; do not modify the approved SRS, requirement register, baseline snapshot or baseline ID. Any change to normative requirement wording, acceptance behavior, scope, priority, or unresolved meaning follows the full CR and G1 re-baseline process."
+    ],
+    "created_at": "2026-12-13T15:56:14+00:00",
+    "rationale": "Allow genuinely non-normative clarifications to be documented without rewriting a frozen SRS snapshot or weakening approval control.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "A wording-only clarification still requires an approved CR and a recorded human review that confirms intent, scope and acceptance behavior are unchanged. Record the proposed clarification as a separate addendum linked to the approved baseline and requirement; do not modify the approved SRS, requirement register, baseline snapshot or baseline ID. Any change to normative requirement wording, acceptance behavior, scope, priority, or unresolved meaning follows the full CR and G1 re-baseline process."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Allow genuinely non-normative clarifications to be documented without rewriting a frozen SRS snapshot or weakening approval control."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-063"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Handle behavior-preserving wording clarifications without a new G1"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 236
+  },
+  {
+    "id": "REQ-064",
+    "title": "Summarize baseline changes in business language",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "source": "docs/requirements/changes/CR-018.md#REQ-064",
+    "acceptance": [
+      "For two approved baselines, produce a stakeholder-readable summary of requirements added, changed, deferred or removed, the business reason and linked CR, and the affected scope. The summary distinguishes requirement changes from wording-only clarification addenda, cites source requirement IDs, and does not invent impacts or estimates absent from approved evidence."
+    ],
+    "created_at": "2026-12-13T15:56:14+00:00",
+    "rationale": "Provide stakeholders a concise and accurate account of approved requirement changes between baselines.",
+    "verification": "test",
+    "area": "Requirements lifecycle",
+    "revision": 1,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-018",
+        "at": "2026-12-13T15:56:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "For two approved baselines, produce a stakeholder-readable summary of requirements added, changed, deferred or removed, the business reason and linked CR, and the affected scope. The summary distinguishes requirement changes from wording-only clarification addenda, cites source requirement IDs, and does not invent impacts or estimates absent from approved evidence."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Requirements lifecycle"
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Provide stakeholders a concise and accurate account of approved requirement changes between baselines."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-018.md#REQ-064"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Summarize baseline changes in business language"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      }
+    ],
+    "issue": 237
   }
 ]

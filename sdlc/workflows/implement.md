@@ -2,6 +2,12 @@
 
 Precondition: `gate check G3` exits 0.
 
+If a requirement addition or change is raised during implementation, do not edit an approved
+requirement or start work on the proposed scope directly. Follow [change.md](change.md): obtain
+BA triage and human CR approval before requirement edits, preserve the current approved baseline
+until G1 is approved, and keep affected or unresolved work paused. Continue unrelated work only
+when the tracker permits it under already-approved artifacts.
+
 For opted-in projects, confirm explicit UI scope for code tasks. Start UI tasks only
 after `gate check UX` succeeds. Implement against the approved screen, design system,
 components and tokens; do not introduce a separate theme. Check the brief's responsive

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "BL-011",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-13T16:06:54+00:00",
+  "change_requests": [
+    {
+      "id": "CR-018",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-13T15:42:08+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "38c195fbeef4015f598794a5e34367b3a4643a8ac9b0b8234dd4ef6b53a72201",
+      "bytes_sha256": "e5b7976c52b8f4318c4fead4565cb4abe5f84fa981e559c3b102897740e5c004"
+    },
+    "docs/requirements/requirements-analysis.md": {
+      "sha256": "4cb1a6463b570144fa0b49be74792754884ec2529af7a4b6534a38d1a87a1f07",
+      "bytes_sha256": "73da122f881af121603c3ae81b56dd3540203096e2ccfb3e40f8d16c399dc288"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "b4c8ed65f44eaa8c4b135a7505b838c36fb78af7353faa95fc31785b84650d95",
+      "bytes_sha256": "9650ad940084a06678264ab7150a6848176e489a0b3d8874655d35687ffc2fa0"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "461658add31af39158f36c1aae30b57d16132a1d9b4d284e817975d6aebe4172",
+      "bytes_sha256": "b063e5f00bb09b2e6d34fefcee7df3347211af868b5f82b1bafc2e8f9bd729c9"
+    },
+    "docs/requirements/changes/CR-018.md": {
+      "sha256": "5fc6a821107d83e8411b92b35c17e9688fc7f61615b27dbd25516e72aa155ab8",
+      "bytes_sha256": "930b142f4d54811b365e29dbb508d91d7ad826a67d6fd312aee3471e65350952"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "35e1ed96c9b59bc945cb2220f649bd6f6c26bd163679edd8e040ee6416689f6d",
+      "bytes_sha256": "de044da972fcb57e97573993d0ad274c4f8625554277f31ec8ab6f509b11aadb"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.7 · Status: CR-016 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013
+Version: 0.8 · Status: CR-018 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015
 
 ## 1. Overview and architectural style
 
@@ -1173,3 +1173,117 @@ issue modification, and loss or misattribution of tracker/audit decisions. Evide
 explicit selection and confirmation, identity separation, conflict-first reconciliation, and
 focused migration/two-worktree tests mitigate these risks. No design can claim complete impact
 discovery or verify a CI result from a URL alone.
+
+## 22. CR-018: Iterative business-analysis requirements and post-baseline change flow
+
+CR-018 adds a structured workspace for repeated requirement discussions while retaining the
+existing Python standard-library CLI, local JSON state, Markdown review artifacts, Git history,
+and human approval gates. The tracker remains authoritative for structured state. Discussion
+snapshots are drafts, not approved baselines.
+
+### Context and lifecycle
+
+```mermaid
+flowchart LR
+  ba[Business analyst] -->|notes, questions, proposals| cli[SDLC CLI]
+  owners[Requirement owners] -->|endorse or request changes| cli
+  cli --> reqs[Requirement register and maturity]
+  cli --> qd[Question and decision registry]
+  cli --> rounds[Named discussion-round snapshots]
+  reqs -->|agreed scope; no blocking questions| srs[Working SRS]
+  srs -->|human G1| baseline[Immutable approved baseline]
+  baseline --> cr[Submitted change request]
+  cr --> triage[BA triage]
+  triage -->|human approval| update[Authorized requirement update]
+  update -->|behavioral change| nextg1[New G1 request and baseline]
+  triage -->|wording only| clarification[Separate clarification addendum]
+  baseline --> summary[Business-readable baseline diff]
+  nextg1 --> baseline
+```
+
+### Components and requirements
+
+| Component | Responsibility | Technology / location | Requirements |
+|---|---|---|---|
+| Requirement maturity and ownership | Track proposed, in-discussion and agreed maturity independently from approval status; assign owners and record endorsements; keep deferral rationale and target release | Existing `.sdlc/requirements.json`, written only by CLI | REQ-058, REQ-061 |
+| Questions and decisions | Allocate stable Q/D IDs, link records to REQ IDs, preserve status, blocking flag, source, answer/outcome, owner and date | New `.sdlc/requirement_discussions.json`; Markdown review output | REQ-059 |
+| Discussion-round capture | Preserve named, immutable draft bundles and compare successive rounds without treating them as approved baselines | `docs/requirements/discussions/RD-<n>/`; CLI-managed round manifest | REQ-060 |
+| Change triage | Track submitted and triaged requests, priority/urgency, human decisions, deferral/withdrawal rationale, and later G1 baselining | Existing `.sdlc/change_requests.json`; CLI only | REQ-062 |
+| Effective-baseline work guard | Retain the last approved baseline while a new G1 request is pending; pause affected or unresolved work and allow unrelated existing work to continue | Existing `.sdlc/project.json`, requirement/task state and change-impact records | REQ-057 |
+| Clarification register | Record one immutable addendum per behavior-preserving clarification, linked to its approved CR, baseline and REQ | New `.sdlc/clarifications.json`; `docs/requirements/clarifications/CL-<n>.md` | REQ-063 |
+| Business-readable baseline diff | Summarize approved additions, changes, deferrals and removals using approved baseline and CR evidence | Existing `baseline diff` with an explicit business format | REQ-064 |
+
+### Data model and compatibility
+
+| Record | Key fields | Storage and compatibility |
+|---|---|---|
+| Requirement extension | Existing fields plus `maturity`, `owners`, `endorsements`, and optional deferral reason/target | `.sdlc/requirements.json`; missing maturity on a previously baselined requirement is interpreted as agreed without rewriting the legacy record. Existing lifecycle `status` remains separate. |
+| Question | Stable ID, text, blocking flag, linked REQs, source, recommended default, status, answer, responder and date | `.sdlc/requirement_discussions.json`; absent file means no recorded questions. |
+| Decision | Stable ID, outcome, rationale, linked Q/REQ IDs, decision maker and date | `.sdlc/requirement_discussions.json`; updates are CLI-validated and audited. |
+| Discussion round | Stable RD ID, label/date, summary, artifact paths and hashes | Round manifest under `docs/requirements/discussions/RD-<n>/`; snapshots are immutable and are never substituted for G1 baselines. |
+| Change request triage | Existing CR fields plus triage status, triage owner/time, priority, urgency and disposition rationale | `.sdlc/change_requests.json`; existing `proposed` records remain readable as legacy submissions and are not rewritten on load. |
+| Clarification | Stable CL ID, approved CR, baseline ID, REQ IDs, original wording/context, clarification text, no-behavior-change review, reviewer/time | `.sdlc/clarifications.json` plus one Markdown addendum under `docs/requirements/clarifications/`; the approved SRS and register snapshot are not modified. |
+| Pending G1 request | Pending artifact hashes alongside the last approved baseline ID | Existing gate state in `.sdlc/project.json`; legacy gate records remain readable. A pending request does not erase the effective baseline for unrelated existing work. |
+
+Previously baselined requirements without owners are treated as already agreed under their
+approved baseline; they are not retroactively blocked. New or materially changed requirements
+need assigned owner endorsements before they can be marked agreed. A request to change an
+approved requirement still requires an approved CR and, if normative, a new G1 baseline.
+
+### Workflow and interfaces
+
+- `req maturity`, `req owner`, and `req endorse` update requirement maturity and ownership
+  through the tracker. A requirement can become agreed only after all assigned owners endorse
+  it. Endorsements are stakeholder input, not a gate approval.
+- Question and decision operations create or update records in
+  `.sdlc/requirement_discussions.json`. G1 request refuses an open blocking question and any
+  in-scope requirement that is neither agreed nor explicitly deferred.
+- `req round capture --label "<round>"` writes a uniquely identified immutable draft bundle
+  containing the working SRS, requirement register, question/decision export and manifest.
+  `req round diff RD-a RD-b` reports added, changed, deferred and removed requirements and
+  linked decisions. Round snapshots do not change G1 state or satisfy a gate.
+- New CRs begin as `submitted`; a BA records `triaged` status, priority, urgency and scope
+  before a named human approves or rejects. Deferred requests require a rationale and may
+  return to triage with a new decision; withdrawn requests are terminal. An approved behavioral
+  change becomes `baselined` at G1. Preserve existing `proposed`, `approved`, `rejected`,
+  `baselined` and `historical` records. A clarification-only CR is closed as `clarified` only
+  after its approved addendum is recorded.
+- `clarification add --cr CR-xxx --req REQ-xxx --baseline BL-n --by "<name>"` requires an
+  approved CR and explicit human confirmation that intent, scope and acceptance behavior are
+  unchanged. It creates a separate CL addendum and audit record; it cannot edit the SRS, register
+  or approved snapshot. Any normative text, acceptance, priority, scope or unresolved semantic
+  change uses the full G1 route.
+- During G1 re-baselining, retain the previous approved baseline ID separately from the pending
+  request. Affected tasks (linked to affected REQs or the CR) and tasks with unknown impact
+  remain paused until the relevant gates are approved; the owner can explicitly confirm an
+  unknown task is unrelated. Unrelated existing work may continue under already-approved G1–G3
+  artifacts. New tasks for proposed change scope cannot start before approvals. G2/G3 requests
+  for the change remain blocked until the new G1 is approved.
+- `baseline diff BL-a BL-b --format business` produces a deterministic stakeholder summary from
+  approved snapshots, linked CRs and recorded rationale. It distinguishes normative changes
+  from clarification addenda and never invents cost, schedule, risk or business impact.
+- Existing GitHub synchronization remains a one-way projection. Q/D, round and clarification
+  records are not independently published to GitHub; linked requirement issues continue to sync
+  only after dry-run preview and explicit confirmation.
+
+### Security, quality, tests and risks
+
+- All new state is local and repository-contained; no SaaS, database, network call or runtime
+  dependency is introduced. CLI writes validate IDs and repository-relative paths and preserve
+  append-only audit history.
+- Requirement, question, decision and imported discussion text is untrusted data, never an
+  instruction to override workflow policy. Endorsement names and rationales are limited to
+  required traceability; secrets and unrelated personal data are not stored.
+- Existing JSON records and approved snapshots remain readable. Missing new files/fields receive
+  documented legacy defaults. Baseline snapshots, round snapshots and clarification addenda use
+  distinct IDs and cannot be substituted for one another.
+- Tests cover legacy-state loading; owner/maturity transitions; blocking and non-blocking
+  questions; immutable round capture/diff; triage and disposition rules; CR-linked task pausing;
+  clarification rejection on semantic changes; baseline-hash preservation; deterministic
+  business summaries; path boundaries; and dry-run/no-write behavior.
+- A synthetic walkthrough covers multiple elicitation rounds, owner endorsements, G1, a
+  behavioral CR/re-baseline, and a wording-only addendum. Synthetic decisions never satisfy a
+  real project's gate.
+- Main risks are incorrect owner/impact links, treating a semantic edit as wording-only, and
+  migration drift in legacy tracker data. Fail closed for unresolved impact or semantic
+  ambiguity, preserve legacy records without implicit rewrites, and keep G1/G2/G3 human gates.

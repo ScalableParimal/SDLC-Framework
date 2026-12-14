@@ -2,7 +2,33 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.10.0 - Unreleased
+## 1.11.0 - Candidate (not released)
+
+- Add requirement maturity, owner assignment and endorsement commands, including deferral
+  metadata and read-only legacy defaults (CR-018, REQ-058/061).
+- Add BA change-request triage, deferred/withdrawn dispositions and legacy `proposed` state
+  compatibility (CR-018, REQ-062).
+- Preserve the effective G1 baseline during re-baselining and gate task work on requirement,
+  CR-link and owner-recorded impact assessments (CR-018, REQ-057).
+- Add CLI-managed requirement questions and decisions with stable IDs, requirement links,
+  named owners/responders, validated audit history, and three-way reconciliation support
+  (CR-018, REQ-059).
+- Require agreed or explicitly deferred requirements at G1, block open blocking questions,
+  and bind discussion records into G1 evidence (CR-018, REQ-058/059).
+- Reopen agreement after approved-CR requirement edits by clearing old endorsements and
+  requiring owners to endorse the revised content (CR-018, REQ-061).
+- Add immutable, labeled `req round capture` snapshots and integrity-verified Markdown
+  comparisons for requirement, question, and decision changes (CR-018, REQ-060).
+- Add human-confirmed, immutable clarification addenda linked to approved CRs, baselines and
+  requirements, with audit, hash validation and `clarified` CR closure (CR-018, REQ-063).
+- Add deterministic `baseline diff --format business` summaries of approved requirement
+  changes, linked CR rationale and scope, and separate wording-only clarification addenda
+  without inferred impacts or estimates (CR-018, REQ-064).
+- Document BA-led multi-round intake, owner endorsements, CR triage, affected-only work pauses,
+  and the normative-change versus clarification routes across workflows, templates, README,
+  and the refreshed proposal (CR-018, REQ-057–REQ-064).
+
+## 1.10.0 - Published
 
 - Add offline UX reference registration and listing with local asset paths, source, licence,
   fidelity, requirement and screen links; strict references may use one design direction and

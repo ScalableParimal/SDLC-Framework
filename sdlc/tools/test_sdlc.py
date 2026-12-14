@@ -66,10 +66,69 @@ class TrackerCase(unittest.TestCase):
         ).stdout.strip()
 
     def approve(self, gate):
+        if gate == "G1":
+            self.prepare_g1_requirements(self.root)
         doc = self.root / "docs" / f"{gate}.md"
         doc.write_text("evidence\n", encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "request", gate, "--artifact", str(doc), "--summary", "s"), 0, self.err)
         self.assertEqual(self.human("gate", "approve", gate, "--by", "Pat", typed=f"APPROVE {gate}"), 0, self.err)
+
+    def prepare_g1_requirements(self, root):
+        store = sdlc.Store(root).load_all()
+        for requirement in store.requirements:
+            if requirement["status"] == "removed":
+                continue
+            deferred = requirement.get("deferral_reason") and requirement.get("target_release")
+            if (
+                sdlc.effective_requirement_maturity(requirement) == "agreed"
+                or deferred
+            ):
+                continue
+            change = next(
+                (
+                    cr for cr in store.change_requests
+                    if cr.get("status") == "approved"
+                    and requirement["id"] in cr.get("requirements", [])
+                ),
+                None,
+            )
+            change_flags = ["--cr", change["id"]] if change else []
+            owners = sdlc.requirement_owners(requirement)
+            if not owners:
+                self.assertEqual(
+                    self.run_cli_at(
+                        root,
+                        "req", "owner", requirement["id"], "--add", "Test Owner",
+                        *change_flags,
+                    ),
+                    0,
+                    self.err,
+                )
+                owners = ["Test Owner"]
+            endorsed = {
+                item["owner"].casefold(): item["decision"]
+                for item in sdlc.requirement_endorsements(requirement)
+            }
+            for owner in owners:
+                if endorsed.get(owner.casefold()) != "endorsed":
+                    self.assertEqual(
+                        self.run_cli_at(
+                            root,
+                            "req", "endorse", requirement["id"], "--by", owner,
+                            "--decision", "endorsed", *change_flags,
+                        ),
+                        0,
+                        self.err,
+                    )
+            self.assertEqual(
+                self.run_cli_at(
+                    root,
+                    "req", "maturity", requirement["id"], "--value", "agreed",
+                    *change_flags,
+                ),
+                0,
+                self.err,
+            )
 
     def approve_planning_fixture(self):
         self.assertEqual(self.run_cli("req", "add", "--title", "Deliver the project", "--priority", "should"), 0)
@@ -84,6 +143,10 @@ class TrackerCase(unittest.TestCase):
         doc.parent.mkdir(exist_ok=True)
         doc.write_text("Reviewed change: " + ", ".join(req_ids), encoding="utf-8")
         cr_id = change["id"]
+        self.assertEqual(
+            self.run_cli("cr", "triage", cr_id, "--by", "BA", "--priority", "high", "--urgency", "normal"),
+            0, self.err,
+        )
         self.assertEqual(self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"), 0, self.err)
         return cr_id
 
@@ -155,6 +218,7 @@ class SdlcCliTest(TrackerCase):
             artifact = root / "docs" / "requirements" / "srs.md"
             artifact.parent.mkdir(parents=True, exist_ok=True)
             artifact.write_text("# Initial SRS\n", encoding="utf-8")
+            self.prepare_g1_requirements(root)
             subprocess.run(
                 ["git", "init", "-q"], cwd=root, check=True, capture_output=True, text=True
             )
@@ -288,6 +352,7 @@ class SdlcCliTest(TrackerCase):
                 0,
                 self.err,
             )
+            self.prepare_g1_requirements(root)
             srs = root / "product-docs" / "requirements" / "srs.md"
             srs.write_text("# Product SRS\n", encoding="utf-8")
             expected_commit = self.git_commit_all(root)
@@ -452,6 +517,7 @@ class SdlcCliTest(TrackerCase):
                 sdlc.Store(root).load_all().requirements[0]["source"],
                 "requirements/confirmed-capabilities.md",
             )
+            self.prepare_g1_requirements(root)
             existing_code_commit = self.git_commit_all(root)
             self.assertEqual(
                 self.run_cli_at(
@@ -1598,6 +1664,7 @@ class SdlcCliTest(TrackerCase):
 
     def test_approval_refused_without_interactive_human(self):
         self.run_cli("req", "add", "--title", "Login")
+        self.prepare_g1_requirements(self.root)
         (self.root / "docs" / "srs.md").write_text("x", encoding="utf-8")
         self.run_cli("gate", "request", "G1", "--artifact", "docs/srs.md", "--summary", "s")
         with mock.patch.object(sys.stdin, "isatty", return_value=False):
@@ -1608,6 +1675,7 @@ class SdlcCliTest(TrackerCase):
 
     def test_req_023_gate_hashes_normalize_line_endings(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
+        self.prepare_g1_requirements(self.root)
         artifact = self.root / "docs" / "srs.md"
         artifact.write_bytes(b"First\r\nSecond\rThird\n")
         self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
@@ -1620,6 +1688,7 @@ class SdlcCliTest(TrackerCase):
 
     def test_req_023_gate_refuses_stale_or_missing_artifact_before_prompt(self):
         self.run_cli("req", "add", "--title", "Login")
+        self.prepare_g1_requirements(self.root)
         artifact = self.root / "docs" / "srs.md"
         artifact.write_text("original", encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
@@ -1635,6 +1704,7 @@ class SdlcCliTest(TrackerCase):
 
     def test_req_023_gate_rechecks_artifacts_after_confirmation(self):
         self.run_cli("req", "add", "--title", "Login")
+        self.prepare_g1_requirements(self.root)
         artifact = self.root / "docs" / "srs.md"
         artifact.write_text("original", encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
@@ -1654,6 +1724,7 @@ class SdlcCliTest(TrackerCase):
 
     def test_req_023_req_028_g1_snapshot_preserves_reviewed_bytes_and_approval(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "Valid credentials open dashboard")
+        self.prepare_g1_requirements(self.root)
         artifact = self.root / "docs" / "srs.md"
         reviewed = b"Reviewed SRS\r\n"
         artifact.write_bytes(reviewed)
@@ -1690,6 +1761,7 @@ class SdlcCliTest(TrackerCase):
         )
         self.assertEqual(self.run_cli("req", "add", "--title", "Legacy login"), 0, self.err)
         self.assertEqual(self.run_cli("req", "update", "REQ-002", "--status", "removed"), 0, self.err)
+        self.prepare_g1_requirements(self.root)
 
         srs_path = self.root / "docs" / "requirements" / "srs.md"
         srs_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1723,6 +1795,7 @@ class SdlcCliTest(TrackerCase):
             self.run_cli("req", "update", "REQ-001", "--title", "Secure login", "--cr", cr_id),
             0, self.err,
         )
+        self.prepare_g1_requirements(self.root)
         evidence.write_text("Updated requirements review\n", encoding="utf-8")
         self.assertEqual(
             self.run_cli(
@@ -1891,17 +1964,297 @@ class SdlcCliTest(TrackerCase):
         }
         self.assertEqual(state_after, state_before)
 
+    def test_req_060_discussion_round_capture_and_diff_show_requirement_and_decision_changes(self):
+        for req_id, title in (
+            ("REQ-001", "Remove this item"),
+            ("REQ-002", "Revise this item"),
+            ("REQ-003", "Defer this item"),
+        ):
+            self.assertEqual(
+                self.run_cli("req", "add", "--id", req_id, "--title", title),
+                0,
+                self.err,
+            )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add", "--text", "Which export format?",
+                "--req", "REQ-002", "--source", "Workshop", "--owner", "Pat", "--blocking",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "add", "--outcome", "Use CSV",
+                "--rationale", "Initial direction", "--by", "Pat", "--question", "Q-001",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "round", "capture", "--label", "Workshop 1", "--summary", "Initial scope"),
+            0,
+            self.err,
+        )
+        self.assertIn("RD-001", self.out)
+
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-002", "--title", "Revise export behavior",
+                "--rationale", "Stakeholder clarified the expected output",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--status", "removed"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-003", "--value", "proposed",
+                "--defer-reason", "Not needed for the first release", "--target-release", "v2",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "add", "--id", "REQ-004", "--title", "New export audit"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "answer", "Q-001",
+                "--answer", "CSV", "--by", "Pat",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "update", "D-001", "--by", "Pat",
+                "--outcome", "Use CSV with UTF-8", "--rationale", "Confirmed in workshop",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(self.run_cli("req", "round", "capture", "--label", "Workshop 2"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "round", "diff", "RD-001", "RD-002"), 0, self.err)
+        diff = self.out
+        self.assertIn("## Requirements added", diff)
+        self.assertIn("**REQ-004**", diff)
+        self.assertIn("## Requirements changed", diff)
+        self.assertIn("### REQ-002", diff)
+        self.assertIn("## Requirements deferred", diff)
+        self.assertIn("**REQ-003**", diff)
+        self.assertIn("Not needed for the first release", diff)
+        self.assertIn("## Requirements removed", diff)
+        self.assertIn("**REQ-001**", diff)
+        self.assertIn("## Questions", diff)
+        self.assertIn("**Q-001** changed", diff)
+        self.assertIn("## Decisions", diff)
+        self.assertIn("**D-001** changed", diff)
+        self.assertIn("Confirmed in workshop", diff)
+        self.assertEqual(self.run_cli("req", "round", "diff", "RD-001", "RD-002"), 0, self.err)
+        self.assertEqual(self.out, diff)
+        self.assertEqual(sdlc.discussion_round_issues(sdlc.Store(self.root).load_all()), [])
+
+    def test_req_060_discussion_round_labels_are_unique_and_artifacts_are_verified(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Track export"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "round", "capture", "--label", "Planning"), 0, self.err)
+        round_dir = self.root / "docs" / "requirements" / "discussions" / "RD-001"
+        manifest_path = round_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        register_source = self.root / "docs" / "requirements" / "discussions" / "RD-001" / "files" / ".sdlc" / "requirements.json"
+        self.assertEqual(
+            hashlib.sha256(register_source.read_bytes()).hexdigest(),
+            manifest["artifacts"][".sdlc/requirements.json"]["sha256"],
+        )
+        self.assertEqual(self.run_cli("req", "round", "capture", "--label", "planning"), 2)
+        self.assertIn("already in use", self.err)
+        self.assertFalse((round_dir.parent / "RD-002").exists())
+
+        register_source.write_text("tampered\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("RD-001 artifact changed: .sdlc/requirements.json", self.out)
+        self.assertEqual(self.run_cli("req", "round", "diff", "RD-001", "RD-001"), 2)
+        self.assertIn("artifact changed", self.err)
+
+        manifest["artifacts"]["../outside.json"] = manifest["artifacts"].pop(
+            ".sdlc/requirements.json"
+        )
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("unsafe artifact path", self.out)
+
+    def test_req_063_clarification_requires_human_review_and_preserves_approved_baseline(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Account export format", "--acceptance", "CSV export is available"),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+        cr_id = self.approve_change("REQ-001")
+        register_path = self.root / ".sdlc" / "requirements.json"
+        register_before = register_path.read_bytes()
+        baseline_dir = self.root / "docs" / "requirements" / "baselines" / "BL-001"
+        baseline_before = {
+            path.relative_to(baseline_dir): path.read_bytes()
+            for path in baseline_dir.rglob("*") if path.is_file()
+        }
+        srs_path = self.root / "docs" / "requirements" / "srs.md"
+        srs_before = srs_path.read_bytes() if srs_path.is_file() else None
+        project_before = json.loads((self.root / ".sdlc" / "project.json").read_text(encoding="utf-8"))
+        args = (
+            "clarification", "add", "--cr", cr_id, "--req", "REQ-001",
+            "--baseline", "BL-001", "--original-context", "Export in the requested format.",
+            "--clarification", "Export a comma-separated UTF-8 file.",
+            "--rationale", "This explains the existing CSV behavior without changing scope or acceptance.",
+            "--by", "Pat",
+        )
+        self.assertEqual(
+            self.human(*args, typed="NOT THE CONFIRMATION"),
+            2,
+            self.err,
+        )
+        self.assertFalse((self.root / ".sdlc" / "clarifications.json").exists())
+        self.assertFalse(
+            (self.root / "docs" / "requirements" / "clarifications").exists()
+        )
+        self.assertEqual(sdlc.Store(self.root).load_all().change_requests[0]["status"], "approved")
+
+        self.assertEqual(
+            self.human(
+                *args,
+                typed="CONFIRM NO BEHAVIOR CHANGE CR-001 REQ-001 BL-001",
+            ),
+            0,
+            self.err,
+        )
+        state = sdlc.Store(self.root).load_all()
+        self.assertEqual(state.clarifications[0]["id"], "CL-001")
+        self.assertEqual(state.change_requests[0]["status"], "clarified")
+        self.assertEqual(register_path.read_bytes(), register_before)
+        self.assertEqual(
+            {
+                path.relative_to(baseline_dir): path.read_bytes()
+                for path in baseline_dir.rglob("*") if path.is_file()
+            },
+            baseline_before,
+        )
+        self.assertEqual(
+            srs_path.read_bytes() if srs_path.is_file() else None,
+            srs_before,
+        )
+        self.assertEqual(
+            json.loads((self.root / ".sdlc" / "project.json").read_text(encoding="utf-8"))["gates"],
+            project_before["gates"],
+        )
+        document = self.root / state.clarifications[0]["document"]
+        self.assertTrue(document.is_file())
+        self.assertEqual(self.run_cli("clarification", "list"), 0, self.err)
+        self.assertIn("CL-001", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        clarification_registry = self.root / ".sdlc" / "clarifications.json"
+        registry_bytes = clarification_registry.read_bytes()
+        registry = json.loads(registry_bytes)
+        registry[0]["clarification"] = "Silently changed wording"
+        clarification_registry.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("CL-001 has no matching creation event", self.out)
+        clarification_registry.write_bytes(registry_bytes)
+
+        document.write_text("changed after review\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("CL-001 document hash does not match", self.out)
+
+    def test_req_063_unapproved_change_request_cannot_be_clarified(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Account export format"), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli(
+                "cr", "add", "--title", "Clarify export wording", "--requester", "Pat",
+                "--reason", "Clarify existing behavior", "--req", "REQ-001",
+            ),
+            0,
+            self.err,
+        )
+        cr = sdlc.Store(self.root).load_all().change_requests[0]
+        self.assertEqual(
+            self.run_cli(
+                "clarification", "add", "--cr", cr["id"], "--req", "REQ-001",
+                "--baseline", "BL-001", "--original-context", "Original wording",
+                "--clarification", "Clarified wording", "--rationale", "Same acceptance behavior",
+                "--by", "Pat",
+            ),
+            2,
+        )
+        self.assertIn("must have a valid human approval", self.err)
+        self.assertFalse((self.root / ".sdlc" / "clarifications.json").exists())
+        self.assertFalse(
+            (self.root / "docs" / "requirements" / "clarifications").exists()
+        )
+
+    def test_req_063_clarification_legacy_load_and_reconcile_are_supported(self):
+        clarification_path = self.root / ".sdlc" / "clarifications.json"
+        self.assertFalse(clarification_path.exists())
+        state = sdlc.Store(self.root).load_all()
+        self.assertEqual(state.clarifications, [])
+        self.assertFalse(clarification_path.exists())
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertFalse(clarification_path.exists())
+
+        self.assertEqual(
+            sdlc.RECONCILE_STATE_FILES[sdlc.CLARIFICATION_ARTIFACT],
+            "records",
+        )
+        conflicts = []
+        merged = sdlc._reconcile_merge_json(
+            sdlc.CLARIFICATION_ARTIFACT,
+            "records",
+            [],
+            [{"id": "CL-001", "change_request": "CR-001"}],
+            [{"id": "CL-002", "change_request": "CR-002"}],
+            conflicts,
+        )
+        self.assertEqual(conflicts, [])
+        self.assertEqual([item["id"] for item in merged], ["CL-001", "CL-002"])
+
     def test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes(self):
         self.run_cli("req", "add", "--title", "Login", "--acceptance", "Login succeeds")
         self.run_cli("req", "add", "--title", "Unchanged", "--acceptance", "Export succeeds")
         self.approve("G1")
-        cr_id = self.approve_change("REQ-001", "REQ-002", "REQ-003")
+        cr_id = self.approve_change("REQ-001", "REQ-002", "REQ-003", "REQ-004")
         self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr_id), 0, self.err)
         self.assertEqual(self.run_cli("req", "update", "REQ-002", "--status", "removed", "--cr", cr_id), 0, self.err)
         self.assertEqual(
             self.run_cli("req", "add", "--id", "REQ-003", "--title", "Export", "--cr", cr_id),
             0, self.err,
         )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--id", "REQ-004", "--title", "Archive old exports", "--cr", cr_id,
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-004", "--value", "proposed",
+                "--defer-reason", "Archive support is planned for a later release",
+                "--target-release", "Release 2", "--cr", cr_id,
+            ),
+            0, self.err,
+        )
+        requirements_path = self.root / ".sdlc" / "requirements.json"
+        requirements = json.loads(requirements_path.read_text(encoding="utf-8"))
+        next(item for item in requirements if item["id"] == "REQ-001")["issue"] = 777
+        requirements_path.write_text(
+            json.dumps(requirements, indent=2) + "\n", encoding="utf-8"
+        )
+        self.prepare_g1_requirements(self.root)
         artifact = self.root / "docs" / "G1.md"
         artifact.write_text("updated evidence\n", encoding="utf-8")
         self.assertEqual(
@@ -1912,13 +2265,15 @@ class SdlcCliTest(TrackerCase):
 
         self.assertEqual(self.run_cli("baseline", "diff", "BL-001", "BL-002"), 0, self.err)
         changes = json.loads(self.out)
-        self.assertEqual(list(changes), ["REQ-001", "REQ-002", "REQ-003"])
+        self.assertEqual(list(changes), ["REQ-001", "REQ-002", "REQ-003", "REQ-004"])
         self.assertEqual(changes["REQ-001"]["old"]["title"], "Login")
         self.assertEqual(changes["REQ-001"]["new"]["title"], "Sign in")
         self.assertIsNotNone(changes["REQ-002"]["old"])
         self.assertIsNone(changes["REQ-002"]["new"])
         self.assertIsNone(changes["REQ-003"]["old"])
         self.assertEqual(changes["REQ-003"]["new"]["title"], "Export")
+        self.assertIsNone(changes["REQ-004"]["old"])
+        self.assertEqual(changes["REQ-004"]["new"]["title"], "Archive old exports")
 
         self.assertEqual(
             self.run_cli("baseline", "diff", "BL-001", "BL-002", "--format", "md"),
@@ -1934,6 +2289,316 @@ class SdlcCliTest(TrackerCase):
         self.assertIn("--- BL-001/docs/G1.md", self.out)
         self.assertIn("+++ BL-002/docs/G1.md", self.out)
         self.assertIn("+updated evidence", self.out)
+
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-002", "--format", "business",
+            ),
+            0, self.err,
+        )
+        business_diff = self.out
+        self.assertIn("## Requirements added", business_diff)
+        self.assertIn("REQ-003 - Export", business_diff)
+        self.assertIn("## Requirements changed", business_diff)
+        self.assertIn("REQ-001 - Sign in", business_diff)
+        self.assertIn("## Requirements deferred", business_diff)
+        self.assertIn("REQ-004 - Archive old exports", business_diff)
+        self.assertIn("Release 2", business_diff)
+        self.assertIn("## Requirements removed", business_diff)
+        self.assertIn("REQ-002 - Unchanged", business_diff)
+        self.assertNotIn("Issue:", business_diff)
+        self.assertIn("CR-001: Revise scope", business_diff)
+        self.assertIn("Business reason: Update the requirement", business_diff)
+        self.assertIn("REQ-001, REQ-002, REQ-003, REQ-004", business_diff)
+        self.assertIn("It does not infer cost, schedule, risk", business_diff)
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-002", "--format", "business",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.out, business_diff)
+
+    def test_req_064_business_baseline_diff_separates_clarification_addenda(self):
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Account export format",
+                "--acceptance", "CSV export is available",
+            ),
+            0, self.err,
+        )
+        self.approve("G1")
+        clarification_cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.human(
+                "clarification", "add", "--cr", clarification_cr, "--req", "REQ-001",
+                "--baseline", "BL-001", "--original-context", "Export in the requested format.",
+                "--clarification", "Export a comma-separated UTF-8 file.",
+                "--rationale", "This explains existing behavior without changing scope or acceptance.",
+                "--by", "Pat",
+                typed=f"CONFIRM NO BEHAVIOR CHANGE {clarification_cr} REQ-001 BL-001",
+            ),
+            0, self.err,
+        )
+
+        change_cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-001", "--title", "Account export file format",
+                "--cr", change_cr,
+            ),
+            0, self.err,
+        )
+        self.approve("G1")
+
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-002", "--format", "business",
+            ),
+            0, self.err,
+        )
+        business_diff = self.out
+        self.assertIn("REQ-001 - Account export file format", business_diff)
+        self.assertIn("CR-002: Revise scope", business_diff)
+        self.assertIn("## Wording-only clarification addenda (not baseline changes)", business_diff)
+        self.assertIn("### CL-001", business_diff)
+        self.assertIn("Approved baseline clarified: BL-001", business_diff)
+        self.assertIn("Export a comma-separated UTF-8 file.", business_diff)
+        self.assertIn("not baseline changes", business_diff)
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-002", "--format", "business",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.out, business_diff)
+
+        later_change_cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-001", "--rationale",
+                "Also record the behavior for the next release", "--cr", later_change_cr,
+            ),
+            0, self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-003", "--format", "business",
+            ),
+            0, self.err,
+        )
+        spanning_diff = self.out
+        self.assertIn("CR-002: Revise scope", spanning_diff)
+        self.assertIn("CR-003: Revise scope", spanning_diff)
+        self.assertIn("Linked CR(s): CR-002, CR-003", spanning_diff)
+        self.assertIn("### CL-001", spanning_diff)
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-003", "--format", "business",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.out, spanning_diff)
+
+    def test_req_057_064_cr018_synthetic_ba_walkthrough(self):
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Account export format",
+                "--acceptance", "CSV export is available",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Export audit trail",
+                "--acceptance", "Each export is recorded",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Archive exports"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-003", "--value", "proposed",
+                "--defer-reason", "Outside the first release",
+                "--target-release", "v2",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add", "--text", "Which export format?",
+                "--req", "REQ-001", "--source", "Stakeholder workshop",
+                "--owner", "Product Owner", "--blocking",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "add", "--outcome", "CSV",
+                "--rationale", "Initial workshop direction", "--by", "Product Owner",
+                "--question", "Q-001",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "round", "capture", "--label", "Workshop 1",
+                "--summary", "Initial export scope",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "answer", "Q-001",
+                "--answer", "UTF-8 CSV", "--by", "Product Owner",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "update", "D-001",
+                "--by", "Product Owner", "--outcome", "UTF-8 CSV",
+                "--rationale", "Encoding confirmed in the second workshop",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-001",
+                "--replace-acceptance", "UTF-8 CSV export is available",
+                "--rationale", "Stakeholders confirmed the encoding",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "round", "capture", "--label", "Workshop 2"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "round", "diff", "RD-001", "RD-002"), 0, self.err)
+        round_diff = self.out
+        self.assertIn("### REQ-001", round_diff)
+        self.assertIn("**Q-001** changed", round_diff)
+        self.assertIn("**D-001** changed", round_diff)
+
+        for req_id, owner in (("REQ-001", "Product Owner"), ("REQ-002", "Audit Owner")):
+            self.assertEqual(
+                self.run_cli("req", "owner", req_id, "--add", owner),
+                0, self.err,
+            )
+            self.assertEqual(
+                self.run_cli(
+                    "req", "endorse", req_id, "--by", owner, "--decision", "endorsed",
+                ),
+                0, self.err,
+            )
+            self.assertEqual(
+                self.run_cli("req", "maturity", req_id, "--value", "agreed"),
+                0, self.err,
+            )
+        state = sdlc.Store(self.root).load_all()
+        for req_id, owner in (("REQ-001", "Product Owner"), ("REQ-002", "Audit Owner")):
+            requirement = state.find(state.requirements, req_id, "requirement")
+            self.assertEqual(sdlc.effective_requirement_maturity(requirement), "agreed")
+            self.assertIn(owner, sdlc.requirement_owners(requirement))
+            endorsement = next(
+                item for item in sdlc.requirement_endorsements(requirement)
+                if item["owner"] == owner
+            )
+            self.assertEqual(endorsement["decision"], "endorsed")
+        self.approve("G1")
+        self.assertEqual(sdlc.Store(self.root).load_all().gate("G1")["baseline"], "BL-001")
+
+        self.assertEqual(
+            self.run_cli(
+                "task", "add", "--title", "Update export guide", "--type", "doc",
+                "--req", "REQ-001",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "task", "add", "--title", "Update audit guide", "--type", "doc",
+                "--req", "REQ-002",
+            ),
+            0, self.err,
+        )
+        clarification_cr = self.approve_change("REQ-002")
+        self.assertEqual(
+            self.human(
+                "clarification", "add", "--cr", clarification_cr, "--req", "REQ-002",
+                "--baseline", "BL-001", "--original-context", "Each export is recorded.",
+                "--clarification", "Record the export event with its actor and timestamp.",
+                "--rationale", "Clarifies the existing audit record without changing scope.",
+                "--by", "Pat",
+                typed=f"CONFIRM NO BEHAVIOR CHANGE {clarification_cr} REQ-002 BL-001",
+            ),
+            0, self.err,
+        )
+        state = sdlc.Store(self.root).load_all()
+        self.assertEqual(state.clarifications[0]["baseline"], "BL-001")
+        self.assertEqual(state.gate("G1")["baseline"], "BL-001")
+
+        change_cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "review"),
+            2,
+        )
+        self.assertIn("paused until G1 baselines changes to REQ-001", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-001", "--cr", change_cr,
+                "--decision", "unrelated", "--by", "Pat",
+                "--rationale", "Attempt to override the directly affected requirement.",
+            ),
+            2,
+        )
+        self.assertIn("cannot be confirmed unrelated", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-002", "--cr", change_cr,
+                "--decision", "unrelated", "--by", "Pat",
+                "--rationale", "This task covers REQ-002 only.",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("task", "update", "T-002", "--status", "review"),
+            0, self.err,
+        )
+        tasks = {task["id"]: task for task in sdlc.Store(self.root).load_all().tasks}
+        self.assertEqual(tasks["T-001"]["status"], "todo")
+        self.assertEqual(tasks["T-002"]["status"], "review")
+        self.assertEqual(tasks["T-002"]["impact_assessments"][-1]["decision"], "unrelated")
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-001", "--title", "Account export file format",
+                "--cr", change_cr,
+            ),
+            0, self.err,
+        )
+        self.approve("G1")
+        state = sdlc.Store(self.root).load_all()
+        self.assertEqual(state.gate("G1")["baseline"], "BL-002")
+        self.assertEqual(state.change_requests[0]["status"], "clarified")
+        self.assertEqual(state.change_requests[1]["status"], "baselined")
+
+        self.assertEqual(
+            self.run_cli(
+                "baseline", "diff", "BL-001", "BL-002", "--format", "business",
+            ),
+            0, self.err,
+        )
+        business_diff = self.out
+        self.assertIn("REQ-001 - Account export file format", business_diff)
+        self.assertIn(f"{change_cr}: Revise scope", business_diff)
+        self.assertIn("### CL-001", business_diff)
+        self.assertIn("Record the export event with its actor and timestamp.", business_diff)
+        self.assertIn("not baseline changes", business_diff)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_023_req_028_validate_detects_altered_baseline_approval_manifest(self):
         self.run_cli("req", "add", "--title", "Login")
@@ -1992,11 +2657,19 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("req", "update", "REQ-001", "--status", "removed", "--cr", cr), 0, self.err)
         self.assertEqual(self.run_cli("req", "history", "REQ-001"), 0, self.err)
         history = json.loads(self.out)
-        self.assertEqual(history["revision"], 3)
-        self.assertEqual(history["history"][1]["changes"]["acceptance"],
+        self.assertEqual(history["revision"], len(history["history"]))
+        acceptance_change = next(
+            item for item in history["history"]
+            if item.get("changes", {}).get("acceptance", {}).get("new") == ["New criterion"]
+        )
+        status_change = next(
+            item for item in history["history"]
+            if item.get("changes", {}).get("status", {}).get("new") == "removed"
+        )
+        self.assertEqual(acceptance_change["changes"]["acceptance"],
                          {"old": ["Old criterion"], "new": ["New criterion"]})
-        self.assertEqual(history["history"][2]["changes"]["status"], {"old": "change-pending", "new": "removed"})
-        self.assertEqual(history["history"][2]["cr"], cr)
+        self.assertEqual(status_change["changes"]["status"], {"old": "change-pending", "new": "removed"})
+        self.assertEqual(status_change["cr"], cr)
         self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_024_pending_g1_and_changed_cr_do_not_authorize_edits(self):
@@ -2021,6 +2694,7 @@ class SdlcCliTest(TrackerCase):
             subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
             for title in ("Affected", "Unchanged"):
                 self.assertEqual(run("req", "add", "--title", title, "--priority", "should"), 0, self.err)
+            self.prepare_g1_requirements(root)
             srs = root / "product-docs" / "requirements" / "srs.md"
             srs.write_text("REQ-001 Affected\nREQ-002 Unchanged\n", encoding="utf-8")
             git_commit = self.git_commit_all(root)
@@ -2035,11 +2709,16 @@ class SdlcCliTest(TrackerCase):
             cr_path = root / store.change_requests[0]["document"]
             cr_path.parent.mkdir(exist_ok=True)
             cr_path.write_text("Revise REQ-001 only.", encoding="utf-8")
+            self.assertEqual(
+                run("cr", "triage", "CR-001", "--by", "BA", "--priority", "high", "--urgency", "normal"),
+                0, self.err,
+            )
             self.assertEqual(self.human_at(root, "cr", "approve", "CR-001", "--by", "Pat",
                                            typed="APPROVE CR-001"), 0, self.err)
             self.assertEqual(run("req", "update", "REQ-001", "--cr", "CR-001",
                                  "--title", "Revised"), 0, self.err)
             self.assertEqual(sdlc.Store(root).load_all().requirements[0]["status"], "change-pending")
+            self.prepare_g1_requirements(root)
             srs.write_text("REQ-001 Revised\nREQ-002 Unchanged\n", encoding="utf-8")
             self.git_commit_all(root)
             self.assertEqual(run(*request, "--artifact", str(cr_path)), 2)
@@ -2064,6 +2743,21 @@ class SdlcCliTest(TrackerCase):
         cr = self.approve_change("REQ-001", "REQ-002")
         self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "review"), 2)
         self.assertIn("paused until G1 baselines changes to REQ-001", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-001", "--cr", cr, "--decision", "unrelated",
+                "--by", "Pat", "--rationale", "Attempt to override an affected requirement link.",
+            ),
+            2,
+        )
+        self.assertIn("cannot be confirmed unrelated", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-002", "--cr", cr, "--decision", "unrelated",
+                "--by", "Pat", "--rationale", "The task is limited to an unaffected requirement.",
+            ),
+            0, self.err,
+        )
         self.assertEqual(self.run_cli("task", "update", "T-002", "--status", "review"), 0)
         self.assertEqual(self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr), 0)
 
@@ -2080,6 +2774,113 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(store.requirements[1]["status"], "removed")
         baseline = self.root / "docs" / "requirements" / "baselines" / "BL-002"
         self.assertEqual((baseline / "files" / ".sdlc" / "change_requests.json").read_bytes(), archived_crs)
+
+    def test_req_057_rebaseline_retains_effective_baseline_and_pauses_unknown_impact(self):
+        for title in ("Affected", "Unrelated"):
+            self.assertEqual(
+                self.run_cli("req", "add", "--title", title, "--acceptance", "Work is verified"),
+                0, self.err,
+            )
+        self.approve("G1")
+        previous_baseline = sdlc.Store(self.root).load_all().gate("G1")["baseline"]
+        self.assertEqual(
+            self.run_cli("task", "add", "--title", "Unresolved task", "--type", "doc", "--req", "REQ-002"),
+            0, self.err,
+        )
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli(
+                "task", "add", "--title", "CR-linked task", "--type", "doc", "--req", "REQ-002",
+                "--cr", cr,
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--title", "Revised affected scope", "--cr", cr),
+            0, self.err,
+        )
+        self.prepare_g1_requirements(self.root)
+        g1_document = self.root / "docs" / "G1.md"
+        self.assertEqual(
+            self.run_cli("gate", "request", "G1", "--artifact", str(g1_document), "--summary", "Re-baseline"),
+            0, self.err,
+        )
+        store = sdlc.Store(self.root).load_all()
+        self.assertFalse(store.approved("G1"))
+        self.assertEqual(store.gate("G1")["effective_baseline"], previous_baseline)
+        self.assertEqual(sdlc.retained_g1_baseline(store), previous_baseline)
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "review"),
+            2,
+        )
+        self.assertIn("impact from CR-001 is unresolved", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-001", "--cr", cr, "--decision", "unrelated",
+                "--by", "Pat", "--rationale", "This document task covers REQ-002 only.",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "review"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "task", "impact", "T-002", "--cr", cr, "--decision", "unrelated",
+                "--by", "Pat", "--rationale", "It is unrelated.",
+            ),
+            2,
+        )
+        self.assertIn("cannot be confirmed unrelated", self.err)
+        self.assertEqual(
+            self.run_cli("task", "update", "T-002", "--status", "review"),
+            2,
+        )
+        self.assertIn("linked change request", self.err)
+        self.assertEqual(
+            self.run_cli("task", "add", "--title", "Not allowed while pending", "--type", "doc", "--req", "REQ-002"),
+            2,
+        )
+        self.assertIn("G1 (requirements baseline) must be approved", self.err)
+        self.assertEqual(self.run_cli("cr", "impact", cr), 0, self.err)
+        impact = json.loads(self.out)
+        self.assertEqual(impact["tasks_by_status"]["review"], [])
+        self.assertEqual(impact["tasks_by_status"]["todo"], ["T-002"])
+        self.assertEqual(impact["owner_confirmed_impact"][0]["task"], "T-001")
+        self.assertEqual(impact["owner_confirmed_impact"][0]["decision"], "unrelated")
+        self.assertEqual(self.run_cli("task", "list"), 0, self.err)
+        self.assertIn("CR-001=unrelated", self.out)
+        impact_record = sdlc.Store(self.root).load_all().tasks[0]["impact_assessments"][0]
+        impact_events = [
+            event for event in sdlc.Store(self.root).history()
+            if event["event"] == "task-impact" and event.get("id") == "T-001"
+        ]
+        self.assertEqual(len(impact_events), 1)
+        self.assertEqual(impact_events[0]["change_request"], impact_record["change_request"])
+        self.assertEqual(impact_events[0]["decision"], impact_record["decision"])
+        self.assertEqual(impact_events[0]["by"], impact_record["by"])
+        self.assertEqual(impact_events[0]["rationale"], impact_record["rationale"])
+        self.assertEqual(impact_events[0]["at"], impact_record["at"])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        self.assertEqual(
+            self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+            0, self.err,
+        )
+        approved = sdlc.Store(self.root).load_all().gate("G1")
+        self.assertEqual(approved["baseline"], "BL-002")
+        self.assertNotIn("effective_baseline", approved)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        task_state = self.root / ".sdlc" / "tasks.json"
+        tasks = json.loads(task_state.read_text(encoding="utf-8"))
+        original_rationale = tasks[0]["impact_assessments"][0]["rationale"]
+        tasks[0]["impact_assessments"][0]["rationale"] = "tampered"
+        task_state.write_text(json.dumps(tasks, indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("no matching history.jsonl event", self.out)
+        tasks[0]["impact_assessments"][0]["rationale"] = original_rationale
+        task_state.write_text(json.dumps(tasks, indent=2) + "\n", encoding="utf-8")
         self.assertEqual(self.run_cli("baseline", "show", "BL-002"), 0, self.err)
         self.assertEqual(json.loads(self.out)["change_requests"], [
             {"id": cr, "decided_by": "Pat", "decided_at": store.change_requests[0]["decided_at"]}
@@ -2126,6 +2927,379 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(updated["verification"], "analysis")
         self.assertEqual(updated["rationale"], "Meet retention policy")
         self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_058_061_new_requirement_defaults_and_legacy_maturity_are_read_only(self):
+        path = self.root / ".sdlc" / "requirements.json"
+        self.assertEqual(self.run_cli("req", "add", "--title", "New scope"), 0, self.err)
+        requirement = json.loads(path.read_text(encoding="utf-8"))[0]
+        self.assertEqual(requirement["maturity"], "proposed")
+        self.assertEqual(requirement["owners"], [])
+        self.assertEqual(requirement["endorsements"], [])
+        self.assertIsNone(requirement["deferral_reason"])
+        self.assertIsNone(requirement["target_release"])
+
+        legacy_fields = {"maturity", "owners", "endorsements", "deferral_reason", "target_release"}
+        legacy = {key: value for key, value in requirement.items() if key not in legacy_fields}
+        legacy["status"] = "baselined"
+        path.write_text(json.dumps([legacy], indent=2) + "\n", encoding="utf-8")
+        original = path.read_bytes()
+
+        loaded = sdlc.Store(self.root).load_all()
+        self.assertEqual(sdlc.effective_requirement_maturity(loaded.requirements[0]), "agreed")
+        self.assertEqual(sdlc.effective_requirement_maturity({"status": "draft"}), "proposed")
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_req_059_discussion_records_are_audited_and_legacy_load_is_read_only(self):
+        discussion_path = self.root / ".sdlc" / "requirement_discussions.json"
+        self.assertFalse(discussion_path.exists())
+        self.assertEqual(self.run_cli("status"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertFalse(discussion_path.exists())
+
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Provide account access"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which account types are in scope?",
+                "--req", "REQ-001",
+                "--source", "Stakeholder workshop",
+                "--owner", "Alice",
+                "--blocking",
+                "--default", "Business accounts only",
+            ),
+            0, self.err,
+        )
+        question = sdlc.Store(self.root).load_all().discussions["questions"][0]
+        self.assertEqual(question["id"], "Q-001")
+        self.assertEqual(question["status"], "open")
+        self.assertEqual(question["requirements"], ["REQ-001"])
+        self.assertEqual(question["recommended_default"], "Business accounts only")
+
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "answer", "Q-001",
+                "--answer", "Business and personal accounts",
+                "--by", "Bob",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "reopen", "Q-001",
+                "--by", "Alice", "--rationale", "A stakeholder challenged the answer",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "add",
+                "--outcome", "Support business accounts first",
+                "--rationale", "The first release is limited to business customers",
+                "--by", "Pat",
+                "--question", "Q-001",
+                "--req", "REQ-001",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "update", "D-001",
+                "--by", "Pat", "--rationale", "Confirmed at the follow-up workshop",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("discussion", "question", "list"), 0, self.err)
+        self.assertIn("Q-001 [open, blocking]", self.out)
+        self.assertIn("Owner: Alice; source: Stakeholder workshop", self.out)
+        self.assertIn("Recommended default (not accepted): Business accounts only", self.out)
+        self.assertEqual(self.run_cli("discussion", "decision", "list"), 0, self.err)
+        self.assertIn("D-001 [Q-001, REQ-001]", self.out)
+
+        state = json.loads(discussion_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["questions"][0]["status"], "open")
+        self.assertEqual(state["decisions"][0]["id"], "D-001")
+        self.assertEqual(state["decisions"][0]["created_by"], "Pat")
+        self.assertEqual(state["decisions"][0]["updated_by"], "Pat")
+        events = sdlc.Store(self.root).load_all().history()
+        self.assertEqual(
+            [event["event"] for event in events if event["event"].startswith("discussion-")],
+            [
+                "discussion-question-add",
+                "discussion-question-answer",
+                "discussion-question-reopen",
+                "discussion-decision-add",
+                "discussion-decision-update",
+            ],
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_059_discussion_rejects_bad_links_and_detects_state_audit_drift(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Provide account access"), 0, self.err)
+        discussion_path = self.root / ".sdlc" / "requirement_discussions.json"
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which account types are in scope?",
+                "--req", "REQ-999",
+                "--source", "Stakeholder workshop",
+                "--owner", "Alice",
+                "--non-blocking",
+            ),
+            2,
+        )
+        self.assertIn("REQ-999", self.err)
+        self.assertFalse(discussion_path.exists())
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "decision", "add",
+                "--outcome", "Use business accounts",
+                "--rationale", "The first release is limited",
+                "--by", "Pat",
+            ),
+            2,
+        )
+        self.assertIn("must link", self.err)
+
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which account types are in scope?",
+                "--req", "REQ-001",
+                "--source", "Stakeholder workshop",
+                "--owner", "Alice",
+                "--non-blocking",
+            ),
+            0, self.err,
+        )
+        state = json.loads(discussion_path.read_text(encoding="utf-8"))
+        state["questions"][0]["text"] = "Silently changed question"
+        discussion_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1, self.out)
+        self.assertIn("does not match its latest question history snapshot", self.out)
+
+    def test_req_058_059_g1_requires_agreement_or_deferral_and_exports_questions(self):
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Provide account access"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "add", "--title", "Offer data export"),
+            0, self.err,
+        )
+        evidence = self.root / "docs" / "G1.md"
+        evidence.write_text("Requirements reviewed\n", encoding="utf-8")
+        request = ("gate", "request", "G1", "--artifact", str(evidence), "--summary", "Baseline")
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("REQ-001, REQ-002", self.err)
+
+        self.assertEqual(self.run_cli("req", "owner", "REQ-001", "--add", "Alice"), 0, self.err)
+        self.assertEqual(
+            self.run_cli("req", "endorse", "REQ-001", "--by", "Alice", "--decision", "endorsed"),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("REQ-002", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-002", "--value", "proposed",
+                "--defer-reason", "Outside this release", "--target-release", "v2",
+            ),
+            0, self.err,
+        )
+
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which account types are in scope?",
+                "--req", "REQ-001", "--source", "Stakeholder workshop",
+                "--owner", "Alice", "--blocking",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("Open blocking questions prevent G1: Q-001", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "answer", "Q-001",
+                "--answer", "Business and personal accounts", "--by", "Bob",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Should the export include a timestamp?",
+                "--req", "REQ-002", "--source", "Stakeholder workshop",
+                "--owner", "Bob", "--non-blocking",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+        gate = sdlc.Store(self.root).load_all().gate("G1")
+        self.assertIn(".sdlc/requirement_discussions.json", gate["artifacts"])
+
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which export format is required?",
+                "--req", "REQ-002", "--source", "Follow-up workshop",
+                "--owner", "Bob", "--blocking",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+            2,
+        )
+        self.assertIn("requirement_discussions.json", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "answer", "Q-003",
+                "--answer", "CSV", "--by", "Bob",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+        self.assertEqual(
+            self.human("gate", "approve", "G1", "--by", "Pat", typed="APPROVE G1"),
+            0, self.err,
+        )
+        baseline_discussions = (
+            self.root / "docs" / "requirements" / "baselines" / "BL-001"
+            / "files" / ".sdlc" / "requirement_discussions.json"
+        )
+        archived = json.loads(baseline_discussions.read_text(encoding="utf-8"))
+        self.assertEqual(archived["questions"][1]["status"], "open")
+        self.assertFalse(archived["questions"][1]["blocking"])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_058_061_material_requirement_edit_requires_new_owner_endorsement(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Provide account access"), 0, self.err)
+        self.approve("G1")
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli(
+                "req", "update", "REQ-001", "--title", "Provide secure account access",
+                "--cr", cr,
+            ),
+            0, self.err,
+        )
+        requirement = sdlc.Store(self.root).load_all().requirements[0]
+        self.assertEqual(requirement["maturity"], "in-discussion")
+        self.assertEqual(requirement["endorsements"], [])
+
+        evidence = self.root / "docs" / "G1.md"
+        request = ("gate", "request", "G1", "--artifact", str(evidence), "--summary", "Re-baseline")
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("REQ-001", self.err)
+        self.assertIn("agreed or explicitly deferred", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "req", "endorse", "REQ-001", "--by", "Test Owner",
+                "--decision", "endorsed", "--cr", cr,
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            self.run_cli("req", "maturity", "REQ-001", "--value", "agreed", "--cr", cr),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli(*request), 0, self.err)
+
+    def test_req_058_061_maturity_requires_current_owner_endorsements(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "New scope"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "owner", "REQ-001", "--add", "Alice"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "owner", "REQ-001", "--add", "Bob"), 0, self.err)
+        self.assertEqual(
+            self.run_cli("req", "endorse", "REQ-001", "--by", "Mallory", "--decision", "endorsed"),
+            2,
+        )
+        self.assertIn("not an assigned owner", self.err)
+        self.assertEqual(self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"), 2)
+        self.assertIn("Alice, Bob", self.err)
+
+        self.assertEqual(
+            self.run_cli("req", "endorse", "REQ-001", "--by", "Alice", "--decision", "endorsed"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"), 2)
+        self.assertIn("Bob", self.err)
+        self.assertEqual(
+            self.run_cli("req", "endorse", "REQ-001", "--by", "Bob", "--decision", "endorsed"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"), 0, self.err)
+
+        self.assertEqual(
+            self.run_cli(
+                "req", "endorse", "REQ-001", "--by", "Bob", "--decision", "changes-requested"
+            ),
+            0, self.err,
+        )
+        self.assertEqual(
+            sdlc.Store(self.root).load_all().requirements[0]["maturity"],
+            "in-discussion",
+        )
+        self.assertEqual(self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"), 2)
+        self.assertIn("Bob", self.err)
+        self.assertEqual(
+            self.run_cli("req", "endorse", "REQ-001", "--by", "Bob", "--decision", "endorsed"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "maturity", "REQ-001", "--value", "agreed"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "list"), 0, self.err)
+        self.assertIn("maturity=agreed; owners=Alice, Bob", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_058_deferral_metadata_and_reactivation(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Later scope"), 0, self.err)
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-001", "--value", "proposed",
+                "--defer-reason", "Outside current release", "--target-release", "v2",
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("req", "list"), 0, self.err)
+        self.assertIn("deferred to v2", self.out)
+        self.assertIn("reason: Outside current release", self.out)
+        self.assertEqual(
+            self.run_cli("req", "maturity", "REQ-001", "--value", "proposed", "--clear-deferral"),
+            0, self.err,
+        )
+        requirement = sdlc.Store(self.root).load_all().requirements[0]
+        self.assertIsNone(requirement["deferral_reason"])
+        self.assertIsNone(requirement["target_release"])
+        self.assertEqual(requirement["maturity"], "proposed")
+        self.assertEqual(
+            self.run_cli(
+                "req", "maturity", "REQ-001", "--value", "proposed",
+                "--defer-reason", " ", "--target-release", "v2",
+            ),
+            2,
+        )
+        self.assertIn("cannot be blank", self.err)
+
+    def test_req_061_owner_changes_after_g1_require_an_approved_cr(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Scoped requirement"), 0, self.err)
+        self.approve("G1")
+        self.assertEqual(self.run_cli("req", "owner", "REQ-001", "--add", "Alice"), 2)
+        self.assertIn("requires --cr", self.err)
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("req", "owner", "REQ-001", "--add", "Alice", "--cr", cr),
+            0, self.err,
+        )
+        req = sdlc.Store(self.root).load_all().requirements[0]
+        self.assertEqual(req["status"], "change-pending")
+        self.assertIn("Alice", req["owners"])
 
     def test_req_035_areas_are_optional_cr_authorized_and_case_insensitive(self):
         self.assertEqual(
@@ -2264,6 +3438,10 @@ class SdlcCliTest(TrackerCase):
         cr_document.write_text(
             "Reviewed change: REQ-001\nExplicit source: `src/from_cr.py`\n",
             encoding="utf-8",
+        )
+        self.assertEqual(
+            self.run_cli("cr", "triage", cr_id, "--by", "BA", "--priority", "high", "--urgency", "normal"),
+            0, self.err,
         )
         self.assertEqual(
             self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"),
@@ -2721,6 +3899,13 @@ class SdlcCliTest(TrackerCase):
         for title in ("Export", "Import"):
             self.assertEqual(self.run_cli("cr", "add", "--title", title, "--requester", "Pat",
                                          "--reason", "Support audits", "--req", "REQ-001"), 0, self.err)
+        for cr_id in ("CR-001", "CR-002"):
+            self.assertEqual(
+                self.run_cli(
+                    "cr", "triage", cr_id, "--by", "BA", "--priority", "normal", "--urgency", "normal"
+                ),
+                0, self.err,
+            )
         doc = self.root / "docs" / "requirements" / "changes" / "CR-001.md"
         doc.parent.mkdir()
         doc.write_text("Add REQ-001.", encoding="utf-8")
@@ -2743,6 +3928,148 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("validate"), 1, self.out)
         self.assertIn("CR-001 has no approver name", self.out)
         self.assertIn("no matching human change decision", self.out)
+
+    def test_req_062_triage_dispositions_and_retriage_are_audited(self):
+        self.assertEqual(
+            self.run_cli(
+                "cr", "add", "--title", "Revise scope", "--requester", "Pat",
+                "--reason", "Update the requirement", "--req", "REQ-001",
+            ),
+            0, self.err,
+        )
+        path = self.root / ".sdlc" / "change_requests.json"
+        cr = json.loads(path.read_text(encoding="utf-8"))[0]
+        self.assertEqual(cr["status"], "submitted")
+        cr_id = cr["id"]
+        self.assertEqual(
+            self.human("cr", "approve", cr_id, "--by", "Pat", typed=f"APPROVE {cr_id}"),
+            2,
+        )
+        self.assertIn("must be triaged", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "cr", "triage", cr_id, "--by", " ", "--priority", "high", "--urgency", "immediate"
+            ),
+            2,
+        )
+        self.assertIn("non-blank triage owner", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "cr", "triage", cr_id, "--by", "BA", "--priority", " ", "--urgency", "immediate"
+            ),
+            2,
+        )
+        self.assertIn("cannot be blank", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "cr", "triage", cr_id, "--by", "BA", "--priority", "high", "--urgency", "immediate"
+            ),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("cr", "list"), 0, self.err)
+        self.assertIn("scope=REQ-001; priority=high; urgency=immediate; triaged by=BA", self.out)
+        self.assertEqual(
+            self.run_cli("cr", "defer", cr_id, "--by", "BA", "--rationale", "Awaiting stakeholder input"),
+            0, self.err,
+        )
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))[0]["status"], "deferred")
+        self.assertEqual(
+            self.run_cli(
+                "cr", "triage", cr_id, "--by", "BA", "--priority", "urgent", "--urgency", "high"
+            ),
+            0, self.err,
+        )
+        cr = json.loads(path.read_text(encoding="utf-8"))[0]
+        self.assertEqual(cr["status"], "triaged")
+        self.assertNotIn("disposition_rationale", cr)
+        self.assertEqual(
+            self.run_cli("cr", "withdraw", cr_id, "--by", "Pat", "--rationale", "No longer needed"),
+            0, self.err,
+        )
+        cr = json.loads(path.read_text(encoding="utf-8"))[0]
+        self.assertEqual(cr["status"], "withdrawn")
+        self.assertEqual(cr["disposition_rationale"], "No longer needed")
+        self.assertEqual(
+            self.run_cli(
+                "cr", "triage", cr_id, "--by", "BA", "--priority", "high", "--urgency", "normal"
+            ),
+            2,
+        )
+        self.assertIn("cannot be triaged from 'withdrawn'", self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(
+            [event["event"] for event in events if event.get("id") == cr_id and event["event"].startswith("cr-")],
+            ["cr-add", "cr-triage", "cr-defer", "cr-triage", "cr-withdraw"],
+        )
+        cr["disposition_rationale"] = "tampered"
+        path.write_text(json.dumps([cr], indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("no matching disposition", self.out)
+
+    def test_req_062_audit_rejects_formal_decision_without_triage(self):
+        self.assertEqual(
+            self.run_cli(
+                "cr", "add", "--title", "Revise scope", "--requester", "Pat",
+                "--reason", "Update the requirement", "--req", "REQ-001",
+            ),
+            0, self.err,
+        )
+        path = self.root / ".sdlc" / "change_requests.json"
+        cr = json.loads(path.read_text(encoding="utf-8"))[0]
+        cr.update(status="approved", decided_by="Pat", decided_at="2026-12-14T00:00:00Z",
+                  note="", document_hash=None)
+        path.write_text(json.dumps([cr], indent=2) + "\n", encoding="utf-8")
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        events.append({
+            "event": "cr-approve", "id": cr["id"], "by": "Pat",
+            "at": cr["decided_at"], "note": "", "document_hash": None,
+        })
+        history.write_text(
+            "".join(json.dumps(event, sort_keys=True) + "\n" for event in events),
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("formal decision without a preceding triage record", self.out)
+
+    def test_req_062_legacy_proposed_change_requests_remain_readable_without_rewrite(self):
+        self.assertEqual(
+            self.run_cli(
+                "cr", "add", "--title", "Legacy request", "--requester", "Pat",
+                "--reason", "Existing request", "--req", "REQ-001",
+            ),
+            0, self.err,
+        )
+        path = self.root / ".sdlc" / "change_requests.json"
+        crs = json.loads(path.read_text(encoding="utf-8"))
+        crs[0]["status"] = "proposed"
+        path.write_text(json.dumps(crs, indent=2) + "\n", encoding="utf-8")
+
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        next(event for event in events if event["event"] == "cr-add")["status"] = "proposed"
+        history.write_text(
+            "".join(json.dumps(event, sort_keys=True) + "\n" for event in events),
+            encoding="utf-8",
+        )
+        original_registry = path.read_bytes()
+        original_history = history.read_bytes()
+        self.assertEqual(sdlc.Store(self.root).load_all().change_requests[0]["status"], "proposed")
+        self.assertEqual(path.read_bytes(), original_registry)
+        self.assertEqual(history.read_bytes(), original_history)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        document = self.root / "docs" / "requirements" / "changes" / "CR-001.md"
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("Legacy proposal.", encoding="utf-8")
+        self.assertEqual(
+            self.human("cr", "approve", "CR-001", "--by", "Pat", typed="APPROVE CR-001"),
+            0, self.err,
+        )
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_034_historical_import_is_confirmed_audited_and_non_authorizing(self):
         self.assertEqual(self.run_cli("req", "add", "--title", "Login"), 0, self.err)
@@ -3635,8 +4962,33 @@ class StateReconcileWorktreeTest(TrackerCase):
             )
             self.assertEqual(
                 self.run_cli_at(
+                    local,
+                    "discussion", "question", "add",
+                    "--text", "Which account types are in scope?",
+                    "--req", "REQ-001",
+                    "--source", "Stakeholder workshop",
+                    "--owner", "Alice",
+                    "--blocking",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
                     incoming,
                     "milestone", "add", "--id", "M6", "--title", "Incoming milestone",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.run_cli_at(
+                    incoming,
+                    "discussion", "decision", "add",
+                    "--outcome", "Support business accounts first",
+                    "--rationale", "The first release is limited to business customers",
+                    "--by", "Pat",
+                    "--req", "REQ-001",
                 ),
                 0,
                 self.err,
@@ -3647,7 +4999,7 @@ class StateReconcileWorktreeTest(TrackerCase):
             self.assertTrue(local_bytes.startswith(base_history))
             local_tail = local_bytes[len(base_history):]
             local_events = [line for line in local_tail.splitlines() if line.strip()]
-            self.assertEqual(len(local_events), 1)
+            self.assertEqual(len(local_events), 2)
             with incoming_history.open("ab") as history_file:
                 history_file.write(local_tail)
             self.git_commit_all(local)
@@ -3691,6 +5043,7 @@ class StateReconcileWorktreeTest(TrackerCase):
             before_preview = tracker_snapshot()
             self.assertEqual(self.run_cli_at(local, "state", "reconcile"), 0, self.err)
             self.assertIn("Preview only", self.out)
+            self.assertIn("Plan: reconcile .sdlc/requirement_discussions.json", self.out)
             self.assertEqual(tracker_snapshot(), before_preview)
 
             self.assertEqual(
@@ -3699,12 +5052,21 @@ class StateReconcileWorktreeTest(TrackerCase):
                 self.err,
             )
             self.assertIn("Reconciled .sdlc/history.jsonl", self.out)
+            self.assertIn(".sdlc/requirement_discussions.json", self.out)
 
             state = sdlc.Store(local).load_all()
             self.assertEqual([task["title"] for task in state.tasks], ["Local task"])
             self.assertEqual(
                 [milestone["id"] for milestone in state.milestones],
                 ["M6"],
+            )
+            self.assertEqual(
+                [question["id"] for question in state.discussions["questions"]],
+                ["Q-001"],
+            )
+            self.assertEqual(
+                [decision["id"] for decision in state.discussions["decisions"]],
+                ["D-001"],
             )
             events = [
                 json.loads(line)
@@ -3730,6 +5092,16 @@ class StateReconcileWorktreeTest(TrackerCase):
             self.assertEqual(
                 sum(event.get("event") == "milestone-add" and event.get("id") == "M6"
                     for event in events),
+                1,
+            )
+            self.assertEqual(
+                sum(event.get("event") == "discussion-question-add"
+                    and event.get("record", {}).get("id") == "Q-001" for event in events),
+                2,
+            )
+            self.assertEqual(
+                sum(event.get("event") == "discussion-decision-add"
+                    and event.get("record", {}).get("id") == "D-001" for event in events),
                 1,
             )
 
@@ -3837,6 +5209,7 @@ class Cr015WalkthroughTest(TrackerCase):
                 0,
                 self.err,
             )
+            self.prepare_g1_requirements(root)
             self.git_commit_all(root)
             self.assertEqual(
                 self.run_cli_at(

@@ -160,6 +160,14 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-053 | `test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; explicit-path candidates are not owner-confirmed impact |
 | REQ-054 | `test_req_054_*` in `test_sdlc.py`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; GitHub issue behavior uses a fake CLI, no live source issue is requested |
 | REQ-055 | `StateReconcileUnitTest.test_req_055_*`; `StateReconcileWorktreeTest.test_req_055_real_worktrees_merge_independent_records_and_preserve_audit`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; two temporary Git worktrees and synthetic approval history |
+| REQ-057 | `test_req_057_rebaseline_retains_effective_baseline_and_pauses_unknown_impact`; `test_req_022_req_024_apply_changes_before_baselining_and_resume_linked_work`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; fixture-only confirmations |
+| REQ-058 | `test_req_058_061_new_requirement_defaults_and_legacy_maturity_are_read_only`; `test_req_058_059_g1_requires_agreement_or_deferral_and_exports_questions`; `test_req_058_061_maturity_requires_current_owner_endorsements`; `test_req_058_deferral_metadata_and_reactivation`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-059 | `test_req_059_discussion_records_are_audited_and_legacy_load_is_read_only`; `test_req_059_discussion_rejects_bad_links_and_detects_state_audit_drift`; `test_req_058_059_g1_requires_agreement_or_deferral_and_exports_questions`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-060 | `test_req_060_discussion_round_capture_and_diff_show_requirement_and_decision_changes`; `test_req_060_discussion_round_labels_are_unique_and_artifacts_are_verified`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-061 | `test_req_058_061_material_requirement_edit_requires_new_owner_endorsement`; `test_req_058_061_maturity_requires_current_owner_endorsements`; `test_req_061_owner_changes_after_g1_require_an_approved_cr`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-062 | `test_req_062_triage_dispositions_and_retriage_are_audited`; `test_req_062_audit_rejects_formal_decision_without_triage`; `test_req_062_legacy_proposed_change_requests_remain_readable_without_rewrite`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-063 | `test_req_063_clarification_requires_human_review_and_preserves_approved_baseline`; `test_req_063_unapproved_change_request_cannot_be_clarified`; `test_req_063_clarification_legacy_load_and_reconcile_are_supported`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; confirmations are test fixtures |
+| REQ-064 | `test_req_064_business_baseline_diff_separates_clarification_addenda`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; deterministic output is asserted |
 
 ## CR-014 test scope and existing-suite mapping (T3)
 
@@ -260,3 +268,24 @@ No product-specific verification command or external design-tool dependency is a
 governance CI passed on candidate commit `d446bba9d2a7676c692992125ed30970a055276f`
 ([run 49123889187](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49123889187));
 any subsequent source change requires a new run on the final reviewed commit before G4.
+
+## CR-018 test scope and existing-suite mapping (T3)
+
+CR-018 adds the Business Analyst requirements-discussion and post-baseline change workflow.
+T3 evidence combines the full local tracker and documentation suites with the isolated
+multi-round walkthrough, tracker validation, regenerated traceability, and whitespace checks.
+The walkthrough uses disposable test roots and test-harness confirmations only; it does not
+approve this project's gates, contact GitHub, or execute product commands.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Planned cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-057–REQ-064 | T-145, T-150, T-153, T-154 | Maturity, owner endorsements, linked questions and decisions, rounds, triage, affected/unrelated work, clarification immutability, deterministic business diff, legacy compatibility, and the CR-018 synthetic walkthrough. Fixture decisions are not human approvals. | `python sdlc\tools\test_sdlc.py`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-057–REQ-064 | T-152, T-154 | Verify BA workflows, templates, proposal, README, changelog, and product instructions against the approved CR-018 scope. | `python sdlc\tools\test_docs.py`; Windows |
+| Tracker validation and traceability | REQ-057–REQ-064 | T-154 | Validate tracker and baseline integrity, regenerate requirement/task mapping, and inspect warnings and current gate status. | `python sdlc\tools\sdlc.py validate` and `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`; Windows |
+| Diff whitespace | REQ-057–REQ-064 | T-154 | Check the final worktree diff for whitespace errors. | `git diff --check`; Windows |
+
+Exit criteria for CR-018: all eight active must requirements remain mapped to verified
+acceptance evidence; both local suites pass without new failures; tracker validation and
+traceability are reviewed; and any warnings, unrun hosted CI, or pending GitHub sync are stated.
+No G4 request or approval is part of T-154. Hosted governance CI on the final reviewed commit
+remains a separate G4 prerequisite.

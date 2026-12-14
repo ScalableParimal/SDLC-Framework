@@ -3216,5 +3216,358 @@
     "updated_at": "2026-12-13T14:28:27+00:00",
     "ui": false,
     "issue": 229
+  },
+  {
+    "id": "T-141",
+    "title": "Extend requirement records for maturity, deferral, owners and endorsements",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-058",
+      "REQ-061"
+    ],
+    "depends_on": [],
+    "milestone": "M41",
+    "estimate": "0.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py SdlcCliTest.test_req_058_061_new_requirement_defaults_and_legacy_maturity_are_read_only: 1 passed; git diff --check: clean",
+      "python sdlc/tools/test_sdlc.py SdlcCliTest.test_req_058_061_new_requirement_defaults_and_legacy_maturity_are_read_only: 1 passed; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:06+00:00",
+    "updated_at": "2026-12-13T16:57:38+00:00",
+    "ui": false,
+    "issue": 241
+  },
+  {
+    "id": "T-142",
+    "title": "Implement maturity transitions and owner endorsement validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-058",
+      "REQ-061"
+    ],
+    "depends_on": [
+      "T-141"
+    ],
+    "milestone": "M41",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py [5 focused REQ-058/061 tests]: 5 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:06+00:00",
+    "updated_at": "2026-12-13T17:09:51+00:00",
+    "ui": false,
+    "issue": 242
+  },
+  {
+    "id": "T-143",
+    "title": "Add BA change-request triage states and disposition handling",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-062"
+    ],
+    "depends_on": [
+      "T-141"
+    ],
+    "milestone": "M41",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 148 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:06+00:00",
+    "updated_at": "2026-12-13T17:20:48+00:00",
+    "ui": false,
+    "issue": 243
+  },
+  {
+    "id": "T-144",
+    "title": "Retain the effective baseline and pause only affected or unresolved work",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-057"
+    ],
+    "depends_on": [
+      "T-143"
+    ],
+    "milestone": "M41",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 149 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:06+00:00",
+    "updated_at": "2026-12-14T04:25:11+00:00",
+    "ui": false,
+    "issue": 244
+  },
+  {
+    "id": "T-145",
+    "title": "Test REQ-057/058/061/062 legacy state, G1 eligibility and work guards",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-058",
+      "REQ-061",
+      "REQ-062"
+    ],
+    "depends_on": [
+      "T-142",
+      "T-144"
+    ],
+    "milestone": "M41",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py [10 focused REQ-057/058/061/062 legacy, G1 and guard tests]: 10 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:07+00:00",
+    "updated_at": "2026-12-14T04:32:35+00:00",
+    "ui": false,
+    "issue": 245
+  },
+  {
+    "id": "T-146",
+    "title": "Add CLI-managed question and decision records with stable requirement links",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-059"
+    ],
+    "depends_on": [
+      "T-141"
+    ],
+    "milestone": "M42",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 151 passed; python -m unittest discover -s sdlc/tools -p test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0, legacy D-001/D-002 warnings only; git diff --check: clean; README and CHANGELOG updated",
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 151 passed, including REQ-055 two-worktree reconciliation; python -m unittest discover -s sdlc/tools -p test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0, legacy D-001/D-002 warnings only; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [
+      "2026-12-14T05:42:05+00:00 Including requirement discussion state in three-way reconciliation"
+    ],
+    "created_at": "2026-12-13T16:31:07+00:00",
+    "updated_at": "2026-12-14T05:50:16+00:00",
+    "ui": false,
+    "issue": 246
+  },
+  {
+    "id": "T-147",
+    "title": "Enforce blocking-question and maturity checks at G1",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-058",
+      "REQ-059"
+    ],
+    "depends_on": [
+      "T-142",
+      "T-146"
+    ],
+    "milestone": "M42",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 153 passed; python -m unittest discover -s sdlc/tools -p test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0, legacy D-001/D-002 warnings only; git diff --check: clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:07+00:00",
+    "updated_at": "2026-12-14T06:15:36+00:00",
+    "ui": false,
+    "issue": 247
+  },
+  {
+    "id": "T-148",
+    "title": "Capture immutable discussion-round bundles and readable comparisons",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-060"
+    ],
+    "depends_on": [
+      "T-146"
+    ],
+    "milestone": "M42",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 155 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py: passed; git diff --check: clean; README and CHANGELOG updated for REQ-060",
+      "Owner accepted T-148 after review; final verification: tracker tests 155 passed, docs tests 17 passed, validate exit 0 with only legacy D-001/D-002 warnings, py_compile passed, git diff --check clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:08+00:00",
+    "updated_at": "2026-12-14T06:33:20+00:00",
+    "ui": false,
+    "issue": 248
+  },
+  {
+    "id": "T-149",
+    "title": "Add approved clarification-addendum registry and CLI",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-063"
+    ],
+    "depends_on": [
+      "T-143"
+    ],
+    "milestone": "M42",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 158 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py: passed; git diff --check: clean; README and CHANGELOG updated for REQ-063",
+      "Owner accepted T-149 after review; final verification: tracker tests 158 passed, docs tests 17 passed, validate exit 0 with only legacy D-001/D-002 warnings, py_compile passed, git diff --check clean; README and CHANGELOG updated"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:08+00:00",
+    "updated_at": "2026-12-14T06:56:08+00:00",
+    "ui": false,
+    "issue": 249
+  },
+  {
+    "id": "T-150",
+    "title": "Test Q/D linkage, blocking questions, round snapshots and clarification immutability",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-059",
+      "REQ-060",
+      "REQ-063"
+    ],
+    "depends_on": [
+      "T-147",
+      "T-148",
+      "T-149"
+    ],
+    "milestone": "M42",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 158 passed; python sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py: passed; git diff --check: clean; added REQ-063 registry-tamper audit regression; REQ-059/060/063 coverage reviewed",
+      "Owner accepted T-150 after review; final verification: tracker tests 158 passed, docs tests 17 passed, validate exit 0 with only legacy D-001/D-002 warnings, py_compile passed, git diff --check clean; REQ-059/060/063 test coverage reviewed and clarification registry tamper regression added"
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:08+00:00",
+    "updated_at": "2026-12-14T07:07:21+00:00",
+    "ui": false,
+    "issue": 250
+  },
+  {
+    "id": "T-151",
+    "title": "Add deterministic stakeholder-readable baseline diff format",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-064"
+    ],
+    "depends_on": [
+      "T-150"
+    ],
+    "milestone": "M43",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py: 159 passed; focused REQ-064 tests after final edits: 2 passed; python sdlc\\tools\\test_docs.py: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); python -m py_compile sdlc\\tools\\sdlc.py sdlc\\tools\\test_sdlc.py: passed; git diff --check: clean; read-only baseline diff BL-010 BL-011 --format business rendered approved CR-018 evidence; README and CHANGELOG updated.",
+      "Owner accepted T-151. python sdlc\\tools\\test_sdlc.py: 159 passed; focused REQ-064 tests after final edits: 2 passed; python sdlc\\tools\\test_docs.py: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); python -m py_compile sdlc\\tools\\sdlc.py sdlc\\tools\\test_sdlc.py: passed; git diff --check: clean; read-only baseline diff BL-010 BL-011 --format business verified; README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:09+00:00",
+    "updated_at": "2026-12-14T07:26:05+00:00",
+    "ui": false,
+    "issue": 251
+  },
+  {
+    "id": "T-152",
+    "title": "Update BA workflows, templates, user documentation and changelog",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-058",
+      "REQ-059",
+      "REQ-060",
+      "REQ-061",
+      "REQ-062",
+      "REQ-063",
+      "REQ-064"
+    ],
+    "depends_on": [
+      "T-150",
+      "T-151"
+    ],
+    "milestone": "M43",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc\\tools\\test_docs.py: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean; updated intake, change and implement workflows; requirements-review, open-questions and change-request templates; README and CHANGELOG; refreshed proposal from BL-011 and approved G3 status.",
+      "Owner accepted T-152. python sdlc\\tools\\test_docs.py: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean; workflows, templates, README, CHANGELOG, and proposal refreshed as approved."
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:09+00:00",
+    "updated_at": "2026-12-14T07:44:45+00:00",
+    "ui": false,
+    "issue": 252
+  },
+  {
+    "id": "T-153",
+    "title": "Run CR-018 synthetic multi-round and change-management walkthrough",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-058",
+      "REQ-059",
+      "REQ-060",
+      "REQ-061",
+      "REQ-062",
+      "REQ-063",
+      "REQ-064"
+    ],
+    "depends_on": [
+      "T-145",
+      "T-150",
+      "T-151",
+      "T-152"
+    ],
+    "milestone": "M43",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py SdlcCliTest.test_req_057_064_cr018_synthetic_ba_walkthrough: 1 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; report docs/test/test-report-CR-018.md; fixture-only confirmations."
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:09+00:00",
+    "updated_at": "2026-12-14T08:09:42+00:00",
+    "ui": false,
+    "issue": 253
+  },
+  {
+    "id": "T-154",
+    "title": "Complete CR-018 validation, traceability and G3/G4 readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-058",
+      "REQ-059",
+      "REQ-060",
+      "REQ-061",
+      "REQ-062",
+      "REQ-063",
+      "REQ-064"
+    ],
+    "depends_on": [
+      "T-153"
+    ],
+    "milestone": "M43",
+    "estimate": "1d",
+    "evidence": [
+      "Owner accepted T-154 evidence. python sdlc\\tools\\test_sdlc.py: 160 passed; python sdlc\\tools\\test_docs.py: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; gate check G3/G4: approved existing decisions; 9 bug tasks, 0 open; see docs/test/test-report-CR-018.md. Hosted CI not run; live Project sync not authorized.",
+      "Final post-completion trace: python sdlc\\tools\\sdlc.py trace --out docs\\pm\\traceability.md exited 0; REQ-057 through REQ-064 show covered=yes. python sdlc\\tools\\sdlc.py validate exited 0 with legacy D-001/D-002 warnings; git diff --check clean. Hosted CI was not run; Project sync remains pending explicit authorization."
+    ],
+    "notes": [],
+    "created_at": "2026-12-13T16:31:09+00:00",
+    "updated_at": "2026-12-14T08:26:18+00:00",
+    "ui": false,
+    "issue": 254
   }
 ]

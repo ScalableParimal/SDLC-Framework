@@ -1,7 +1,7 @@
-# Delivery plan — CR-007 through CR-016
+# Delivery plan — CR-007 through CR-018
 
-Status: CR-007–CR-015 plans and tasks are complete; CR-016 G3 plan is drafted and awaits owner review. Use tracker history for gate decisions.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, and CR-016 REQ-055
+Status: CR-007–CR-017 planning entries and tasks are recorded; the CR-018 G3 plan is drafted and awaits owner review. A fresh G3 request is pending.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, and CR-018 REQ-057–REQ-064
 Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md)
 Schedule: Approval-based; no fixed calendar date
 
@@ -792,3 +792,108 @@ refresh also supports REQ-044 and REQ-045. The generated traceability report map
 requirements to T-132–T-140. GitHub synchronization remains pending because the owner declined
 the current preview; no GitHub write has been performed for these milestones/tasks. A later sync
 requires a fresh preview and explicit owner confirmation.
+
+## CR-018 G3 plan — Business Analyst requirements workspace
+
+This addendum plans [approved CR-018](../requirements/changes/CR-018.md), baselined in
+[BL-011](../requirements/baselines/BL-011/manifest.json), and the approved design in
+[ADR-015](../adr/ADR-015-business-analyst-requirements-workspace.md) and
+[architecture.md](../design/architecture.md), section 22. G1 and G2 are approved. The prior G3
+approval predates this plan and does not authorize implementation; a fresh G3 request and human
+approval are required first.
+
+### Planning context and summary
+
+- Approval-based schedule with no fixed calendar date. The owner selected four one-week
+  iterations grouped into three logical milestones; all eight Must requirements ship together.
+- Team: ScalableParimal is BA/product owner and final approver; one framework maintainer is
+  assumed for implementation, with reviewer availability as supplied. No additional capacity is
+  assumed.
+- Fourteen tasks, T-141–T-154, with 18 provisional person-days of effort, excluding approval and
+  review wait time.
+- Critical dependency path: T-141 → T-146 → T-147 → T-150 → T-151 → T-152 → T-153 → T-154
+  (approximately 9.5 person-days). The single-maintainer resource-loaded estimate is 18
+  person-days across four iterations.
+- The existing standard-library tracker, test harness, governance CI, documentation pipeline and
+  project scaffold are reused. No new runtime dependency, cloud service or UI work is proposed.
+- The owner must review the refreshed product-specific instructions before G3 is requested.
+  Implementation remains blocked until fresh G3 approval.
+
+### Milestones and iterations
+
+| Milestone | Scope | Iterations | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M41 — CR-018 requirement state, ownership and change controls | REQ-057, REQ-058, REQ-061, REQ-062 | 1–2 | T-141–T-145 | 6 days | Legacy records remain readable; maturity, endorsement and triage transitions are explicit; only affected or unresolved work pauses; focused regression tests cover the guards. |
+| M42 — CR-018 discussion rounds and clarification records | REQ-058–REQ-060, REQ-063 | 2–3 | T-146–T-150 | 7 days | Linked Q/D records, blocking-question checks, immutable round comparisons and separate clarification addenda are covered by tests. |
+| M43 — CR-018 business reporting and integrated readiness | REQ-057–REQ-064 | 4 | T-151–T-154 | 5 days | Business diff uses approved evidence; proposal and user-facing documentation are current; synthetic walkthrough, validation and G3 readiness evidence are recorded. |
+
+| Iteration | Milestone focus | Estimate | Tasks | Exit |
+|---|---|---:|---|---|
+| 1 | M41 — requirement records and core transitions | 4.5 days | T-141–T-144 | Requirement metadata, maturity, owner endorsements, triage and affected-work handling are implemented. |
+| 2 | M41 completion and M42 foundations | 4 days | T-145–T-147 | State/gate regression tests pass; linked question and decision records exist; G1 rejects blocking questions and unagreed in-scope requirements. |
+| 3 | M42 — rounds, addenda and coverage | 4.5 days | T-148–T-150 | Immutable round snapshots and clarification addenda are implemented and covered by focused tests. |
+| 4 | M43 — reporting and readiness | 5 days | T-151–T-154 | Business-readable diffs, refreshed proposal/docs, T3 walkthrough and final G3 evidence are complete. |
+
+### Backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-141 — Extend requirement records for maturity, deferral, owners and endorsements | change | REQ-058, REQ-061 | 0.5d | — | M41 |
+| T-142 — Implement maturity transitions and owner endorsement validation | change | REQ-058, REQ-061 | 1.5d | T-141 | M41 |
+| T-143 — Add BA change-request triage states and disposition handling | change | REQ-062 | 1d | T-141 | M41 |
+| T-144 — Retain the effective baseline and pause only affected or unresolved work | change | REQ-057 | 1.5d | T-143 | M41 |
+| T-145 — Test REQ-057/058/061/062 legacy state, G1 eligibility and work guards | test | REQ-057, REQ-058, REQ-061, REQ-062 | 1.5d | T-142, T-144 | M41 |
+| T-146 — Add CLI-managed question and decision records with stable requirement links | change | REQ-059 | 1.5d | T-141 | M42 |
+| T-147 — Enforce blocking-question and maturity checks at G1 | change | REQ-058, REQ-059 | 1d | T-142, T-146 | M42 |
+| T-148 — Capture immutable discussion-round bundles and readable comparisons | change | REQ-060 | 1.5d | T-146 | M42 |
+| T-149 — Add approved clarification-addendum registry and CLI | change | REQ-063 | 1.5d | T-143 | M42 |
+| T-150 — Test Q/D linkage, blocking questions, round snapshots and clarification immutability | test | REQ-059, REQ-060, REQ-063 | 1.5d | T-147, T-148, T-149 | M42 |
+| T-151 — Add deterministic stakeholder-readable baseline diff format | change | REQ-064 | 1d | T-150 | M43 |
+| T-152 — Update BA workflows, templates, user documentation and changelog | doc | REQ-057–REQ-064 | 1.5d | T-150, T-151 | M43 |
+| T-153 — Run CR-018 synthetic multi-round and change-management walkthrough | test | REQ-057–REQ-064 | 1.5d | T-145, T-150, T-151, T-152 | M43 |
+| T-154 — Complete CR-018 validation, traceability and G3/G4 readiness evidence | test | REQ-057–REQ-064 | 1d | T-153 | M43 |
+
+### Definition of done
+
+- Every acceptance criterion for REQ-057–REQ-064 is verified by focused tests or documented
+  inspection/demonstration evidence; all eight Must requirements are delivered together.
+- Legacy tracker state remains readable without rewrite-on-load. Approved G1 snapshots remain
+  immutable, draft discussion rounds remain distinct from baselines, and clarification addenda
+  never modify approved SRS/register content.
+- Tests cover maturity and endorsements, blocking/non-blocking questions, round comparisons,
+  triage and disposition rules, affected-work pausing, clarification immutability, deterministic
+  business summaries and legacy-state compatibility.
+- The business proposal, BA workflow/templates, README or user guide, and CHANGELOG describe the
+  approved scope and current plan; the owner reviews product-specific instructions before G3.
+- The synthetic T3 walkthrough demonstrates multiple discussion rounds, endorsements, G1,
+  post-baseline triage, affected versus unrelated work, clarification addenda, and business diffs.
+- Reuse the existing test harness and CI; run relevant tests, tracker validation, traceability
+  generation and whitespace checks. Report warnings, failures and unrun checks distinctly.
+- Standard definition of done applies: reviewed code, passing local/CI tests, verified criteria,
+  updated docs, no new lint/security warnings, and evidence on completed tasks.
+- No implementation task starts before fresh G3 approval. G4 and deployment remain separate
+  human decisions.
+
+### Risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-050 | Legacy requirement/CR records break when new fields and states are introduced | Medium | High | Implementer | Preserve safe defaults without rewriting on load; test representative legacy and malformed fixtures. |
+| R-051 | Stakeholder endorsements are mistaken for formal G1 approval | Medium | High | Product owner + implementer | Keep endorsement records separate from gate decisions and test the human-only G1 boundary. |
+| R-052 | Work guards either pause unrelated work or allow affected work to proceed | Medium | High | Product owner + implementer | Fail closed on unknown impact, require owner confirmation for unrelated status, and test affected/unaffected cases. |
+| R-053 | Discussion or clarification records mutate approved content or escape repository boundaries | Low | High | Implementer | Use distinct IDs and paths, integrity checks, atomic writes and no-write/containment tests. |
+| R-054 | Proposal, instructions or GitHub projection drift from the approved CR-018 plan | Medium | Medium | Product owner | Refresh proposal/docs from BL-011 and ADR-015, require owner review, and reconcile GitHub only through preview plus explicit confirmation. |
+
+### Dependencies, traceability and sync
+
+- CR-018 requirements REQ-057–REQ-064 are approved in BL-011; architecture section 22 and
+  ADR-015 are G2-approved. This plan does not authorize code changes or deployment.
+- The final tracker dry run after the owner-authorized GitHub sync reported zero pending changes.
+  Milestones M41–M43 and tasks T-141–T-154 are mapped to REQ-057–REQ-064 in
+  [traceability.md](../pm/traceability.md).
+- `validate` reports legacy warnings for D-001 and D-002, which have no recorded requirement
+  baseline. Proposal coverage for REQ-057–REQ-064 is included in this planning addendum and the
+  proposal refresh is part of T-152; no unsupported schedule, cost or impact is inferred.
+- The owner reviews this plan and
+  [product.instructions.md](../../.github/instructions/product.instructions.md) before the fresh
+  G3 request. G3 approval remains human-only.

@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.7 · Source: `requirements/security-testing.md`
+Version: 1.8 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -18,6 +18,7 @@ Version: 1.7 · Source: `requirements/security-testing.md`
 | 1.5 | Submitted for G1 review | 2026-12-10 | ScalableParimal | Adds CR-015 requirements REQ-053–REQ-055 for code impact analysis, existing delivery/backlog integration and safe parallel tracker work. |
 | 1.6 | Submitted for G1 review | 2026-12-11 | ScalableParimal | Clarifies REQ-055 audit event preservation under CR-016 and corrects stale CR-015 decision references. |
 | 1.7 | Submitted for G1 review | 2026-12-13 | ScalableParimal | Adds CR-017 requirement REQ-056 for reference design intake and updates REQ-039, REQ-041 and REQ-042 for single-direction strict references, reference and offline checks, and reference fidelity. |
+| 1.8 | Submitted for G1 review | 2026-12-13 | Parimal Shere | Adds CR-018 requirements REQ-057–REQ-064 for BA-led requirement maturity, decisions, discussion rounds, owner endorsements, triage, clarification addenda and affected-only work pauses. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -26,7 +27,8 @@ REQ-036–REQ-037 are baselined in BL-002; CR-009 requirement REQ-038 is baselin
 and CR-010/CR-011 requirements REQ-039–REQ-043 are baselined in BL-004. CR-012 requirements
 REQ-044–REQ-045 are baselined in BL-005, CR-013 requirements REQ-046–REQ-048 are baselined
 in BL-006, CR-014 requirements REQ-049–REQ-052 are baselined in BL-007, and the original
-CR-015 requirements REQ-053–REQ-055 are captured in BL-008.
+CR-015 requirements REQ-053–REQ-055 are captured in BL-008. CR-017 requirement REQ-056 is
+baselined in BL-010.
 
 ## 2. Purpose and business goals
 
@@ -35,7 +37,9 @@ software security risks, and optionally derive and validate user interfaces from
 requirements before implementation. The framework must provide useful automation without
 implying that automated scans prove software is secure. For existing products, it also supports
 proportionate change and defect workflows, incremental requirement baselines, and evidence from
-owner-authorized existing verification commands.
+owner-authorized existing verification commands. Business analysts can also refine requirements
+through multiple discussion rounds, record stakeholder decisions, and manage post-baseline changes
+without losing the distinction between an approved baseline and proposed work.
 
 ## 3. References
 
@@ -56,6 +60,8 @@ owner-authorized existing verification commands.
 - [CR-014](changes/CR-014.md)
 - [CR-015](changes/CR-015.md)
 - [CR-016](changes/CR-016.md)
+- [CR-017](changes/CR-017.md)
+- [CR-018](changes/CR-018.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -91,6 +97,9 @@ owner-authorized existing verification commands.
   baselines, mapping of existing tests to requirements, and owner-configured verification commands.
 - Read-only code impact and regression-scope analysis, links to existing CI/CD evidence, previewed
   imports from existing GitHub backlogs, and safe reconciliation of parallel tracker work.
+- Iterative business-analysis support: requirement maturity and deferral, linked questions and
+  decisions, reviewable discussion rounds, requirement-owner endorsements, change triage,
+  behavior-preserving clarification addenda, and business-readable baseline changes.
 
 ### Out of scope
 
@@ -104,6 +113,8 @@ owner-authorized existing verification commands.
 | Developer | Builds and changes the project | Actionable findings, remediation guidance, useful local checks |
 | Security reviewer | Reviews risk and exceptions | Traceable findings, ASVS coverage, evidence, and limitations |
 | Project owner | Approves delivery decisions | Clear CI policy, security report, and release risk summary |
+| Business analyst | Elicits and refines requirements across stakeholder discussions | Visible maturity, decisions, unresolved questions, scope changes, and reviewable drafts |
+| Requirement owner | Owns the intent and acceptance of assigned requirements | A clear way to endorse or request changes without replacing formal G1 approval |
 
 ## 6. Functional requirements
 
@@ -211,6 +222,19 @@ owner-authorized existing verification commands.
 | REQ-054 | Integrate existing delivery evidence and issue backlogs | must | `docs/requirements/changes/CR-015.md#REQ-054` | Given existing CI/CD evidence, when it is linked to a change or release, then the source, revision and observed or unverified status are recorded without replacing the existing pipeline. Given explicitly selected existing GitHub issues, when an import preview is requested, then the selected source identities and proposed mappings are shown before import; repeated imports do not create duplicates. Import does not modify external issues or pipeline configuration. Governance enforcement remains opt-in for adopters and does not weaken human approval requirements. |
 | REQ-055 | Reconcile parallel tracker work safely | must | `docs/requirements/changes/CR-015.md#REQ-055` | Given two Git worktrees with independently created tracker work, when they are reconciled using the documented workflow, then independent records and their traceability are retained. When tracker edits or identifiers conflict, the workflow detects and reports the conflict before accepting combined state; it does not silently discard or renumber records. Human approvals and audit events are preserved. Ambiguous conflicts require explicit human resolution, and existing tracker state remains compatible. When reconciliation succeeds, keep the common audit history prefix once and preserve every event occurrence appended by either worktree, including identical records within or across worktrees. Identical content alone is not grounds for deduplication. |
 
+### 6.11 Iterative requirements and business-analysis workflow
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-057 | Keep unrelated work moving during requirement re-baselining | must | `docs/requirements/changes/CR-018.md#REQ-057` | Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1–G3 artifacts. Work implementing the proposed change cannot start before the required approvals. |
+| REQ-058 | Track requirement maturity and defer out-of-scope items | must | `docs/requirements/changes/CR-018.md#REQ-058` | Requirement maturity (`proposed`, `in discussion`, `agreed`) is tracked separately from approval/baseline status. Only agreed, in-scope requirements may enter the active G1 baseline; proposed and in-discussion requirements remain visible but are excluded. Deferred requirements remain traceable with their rationale and target release, are excluded from the active baseline, and do not block G1. Before G1 request, every in-scope requirement is agreed or explicitly deferred; unresolved blocking questions prevent the request. Reactivating a deferred requirement after G1 requires an approved CR. |
+| REQ-059 | Link questions and decisions to requirements | must | `docs/requirements/changes/CR-018.md#REQ-059` | Questions and decisions receive stable Q-xxx and D-xxx IDs and link to affected REQ IDs, source, answer or outcome, responsible person and date. Open questions remain visibly open and are never treated as accepted assumptions. An open blocking question prevents G1 request; open non-blocking questions remain visible in the G1 evidence. A decision that changes an approved requirement is applied only through an approved CR and the required baseline process. |
+| REQ-060 | Record and compare requirement discussion rounds | must | `docs/requirements/changes/CR-018.md#REQ-060` | Each elicitation round has a unique label and date, records the affected requirements and questions or decisions, and preserves a named draft snapshot. Earlier snapshots are not overwritten. The BA can review a readable difference between rounds, including added, changed, deferred and removed requirements and the linked rationale or decision. |
+| REQ-061 | Record requirement ownership and stakeholder endorsements | must | `docs/requirements/changes/CR-018.md#REQ-061` | Each in-scope requirement has one or more assigned owners before it can be marked agreed. Each assigned owner can record an endorsement or request changes, with person and date, against that requirement. A requirement cannot become agreed until all assigned owners endorse it. Endorsements are recorded as stakeholder input and do not replace or simulate the single human G1 approval. |
+| REQ-062 | Triage change requests before formal approval | must | `docs/requirements/changes/CR-018.md#REQ-062` | A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits. |
+| REQ-063 | Handle behavior-preserving wording clarifications without a new G1 | must | `docs/requirements/changes/CR-018.md#REQ-063` | A wording-only clarification still requires an approved CR and a recorded human review that confirms intent, scope and acceptance behavior are unchanged. Record the proposed clarification as a separate addendum linked to the approved baseline and requirement; do not modify the approved SRS, requirement register, baseline snapshot or baseline ID. Any change to normative requirement wording, acceptance behavior, scope, priority, or unresolved meaning follows the full CR and G1 re-baseline process. |
+| REQ-064 | Summarize baseline changes in business language | must | `docs/requirements/changes/CR-018.md#REQ-064` | For two approved baselines, produce a stakeholder-readable summary of requirements added, changed, deferred or removed, the business reason and linked CR, and the affected scope. The summary distinguishes requirement changes from wording-only clarification addenda, cites source requirement IDs, and does not invent impacts or estimates absent from approved evidence. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
@@ -218,7 +242,7 @@ and CR-011 requirements REQ-039 to REQ-043 are baselined in BL-004. The CR-012 r
 REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to REQ-048 are
 baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007. The
 original CR-015 requirements REQ-053 to REQ-055 are captured in BL-008. This revision
-clarifies only REQ-055 under CR-016.
+clarifies REQ-055 under CR-016 and adds REQ-056 under CR-017, baselined in BL-010.
 
 ### Retired requirement
 
@@ -299,11 +323,20 @@ questions.
 - [CR-015](changes/CR-015.md) adds REQ-053 to REQ-055 for code impact analysis, existing
   delivery and backlog integration, and safe parallel tracker work; BL-008 captures that
   requirements baseline.
+- [CR-018](changes/CR-018.md) adds REQ-057 to REQ-064 for BA-led requirements maturity,
+  questions and decisions, discussion rounds, owner endorsements, change triage, clarification
+  addenda, and business-readable baseline summaries, working alongside existing requirements
+  REQ-022, REQ-024 and REQ-050 without changing their registered criteria. The requester
+  confirmed that only agreed requirements enter G1, all eight capabilities are Must and delivered together, owner endorsements are required before
+  agreement, and CR triage is recorded by the BA while formal approval remains human-only.
 - [Q-017 and Q-018](open-questions.md) were addressed in the CR-015
   [design decision](../adr/ADR-012-brownfield-impact-integrations-and-parallel-delivery.md).
   [CR-016](changes/CR-016.md) clarifies audit event preservation for REQ-055 without changing
   the existing human approval and conflict-resolution requirements.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
+- For CR-018, a wording-only clarification is recorded as a separate addendum so an approved
+  SRS snapshot and requirement register remain immutable; any normative text change requires
+  a new G1 baseline.
 
 See [open-questions.md](open-questions.md).
 

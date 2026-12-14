@@ -57,13 +57,21 @@ the GitHub CLI (`gh`) for Issues sync.
    `docs/requirements/baselines/`. Use `baseline list`, `baseline show BL-001`, or
    `baseline diff BL-001 BL-002` to inspect approved versions without editing them. JSON is the
    default; add `--format md` for added, removed, and field-by-field requirement changes plus
-   unified text diffs of changed snapshot artifacts. Run `baseline edition BL-001` to generate
+   unified text diffs of changed snapshot artifacts, or `--format business` for a stakeholder
+   summary of additions, changes, deferrals, removals, linked CR rationale, and wording-only
+   clarification addenda. Run `baseline edition BL-001` to generate
    `docs/requirements/approved/SRS-BL-001.md` from the integrity-verified snapshot; validation
    warns if an existing edition has drifted and does not regenerate it automatically.
    Run `req report` to generate `docs/requirements/requirements-history.md`, combining source
    documents, approved baselines and their change requests, historical imports, linked
    deployments, and the current requirements grouped by area. Use `req report --out <path>` to
    choose another project-relative output path.
+   During iterative BA discussions, use `req round capture --label "Workshop 1"` to save an
+   immutable, hash-verified requirements register and question/decision snapshot under
+   `docs/requirements/discussions/`. Compare snapshots with
+   `req round diff RD-001 RD-002`; the Markdown report groups added, changed, deferred and
+   removed requirements, and includes linked question and decision changes with rationale.
+   `validate` checks round manifest paths and artifact hashes without changing snapshots.
    The tracker requires G1 to be approved before adding tasks or milestones or moving tasks
    into progress, review, or done.
 
@@ -221,14 +229,22 @@ python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated wa
 python sdlc/tools/sdlc.py status                            # mode, phase, GitHub Project, gates, counts, next step
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
+python sdlc/tools/sdlc.py req round capture --label LABEL   # immutable BA discussion snapshot
+python sdlc/tools/sdlc.py req round diff RD-001 RD-002      # readable discussion-round comparison
 python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestones and status counts
 python sdlc/tools/sdlc.py task add|update|list ...          # backlog; "done" requires --evidence
+python sdlc/tools/sdlc.py task impact T-001 --cr CR-001 --decision unrelated --by NAME --rationale "..."
 python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, humans decide
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py cr list
+python sdlc/tools/sdlc.py cr triage CR-001 --by NAME --priority high --urgency immediate
+python sdlc/tools/sdlc.py cr defer CR-001 --by NAME --rationale "Awaiting stakeholder input"
+python sdlc/tools/sdlc.py cr withdraw CR-001 --by NAME --rationale "No longer needed"
 python sdlc/tools/sdlc.py cr impact CR-001
 python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
+python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
+python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
@@ -236,6 +252,18 @@ python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
+
+New change requests start as `submitted`. A BA must record triage owner, priority and urgency
+before a request can be approved or rejected. Deferred requests can return to triage with an
+updated decision; withdrawn requests are terminal. Legacy `proposed` requests remain readable
+and retain their existing human decision path.
+
+Link task work directly to a change request with `task add --cr CR-001` or
+`task update T-001 --cr CR-001`. During a pending G1 re-baseline, the previous approved baseline
+remains effective for existing work. Tasks linked to the change request or affected requirements
+remain paused; other existing tasks require a recorded owner impact assessment before they can
+resume. Confirm unrelated work explicitly with `task impact`; new task planning and requirement
+edits remain gated until the new G1 is approved.
 
 `issues import` fetches one explicitly selected GitHub issue and previews a local task mapping
 without changing tracker or GitHub state. Review candidate requirement links, then apply with an
@@ -245,15 +273,16 @@ managed `issue` mapping. Repeated imports return the existing local task. Import
 GitHub; a later `issues sync --dry-run` previews any adoption or update, and live sync remains a
 separate explicitly confirmed action.
 
-During a Git merge, `state reconcile` previews a three-way merge of tracker records and
-append-only audit events. It retains the shared history prefix once and preserves every appended
-event occurrence, including identical records, while keeping each branch's append order and
-ordering tails by timestamp (local before incoming on ties). It retains independent records and
-disjoint field edits, but stops on ID collisions, conflicting edits, approval-scope conflicts,
-unsupported state, or invalid references. Preview does not modify the tracker or Git index. Use
-`--apply` only after reviewing a conflict-free plan; the command validates all merged state before
-writing and does not stage or commit the result. Review and stage the resulting `.sdlc/` files
-with Git, then run `validate`. The command has no GitHub or other network writes.
+During a Git merge, `state reconcile` previews a three-way merge of tracker records, including
+requirement questions and decisions, and append-only audit events. It retains the shared history
+prefix once and preserves every appended event occurrence, including identical records, while
+keeping each branch's append order and ordering tails by timestamp (local before incoming on ties).
+It retains independent records and disjoint field edits, but stops on ID collisions, conflicting
+edits, approval-scope conflicts, unsupported state, or invalid references. Preview does not modify
+the tracker or Git index. Use `--apply` only after reviewing a conflict-free plan; the command
+validates all merged state before writing and does not stage or commit the result. Review and stage
+the resulting `.sdlc/` files with Git, then run `validate`. The command has no GitHub or other
+network writes.
 
 After the first G1 approval, requirement additions, edits, and removals require `--cr CR-xxx`
 for a human-approved change covering that requirement. Use `req update --replace-acceptance`
@@ -326,6 +355,114 @@ Requirements may have an optional subject area, set with `req add --area "Securi
 `req update REQ-001 --area "Security"`. Use `req list --area security` to filter by area
 (case-insensitive); requirements without an area remain valid and can be grouped as General
 in generated documents. Post-G1 area changes require an approved CR like other requirement edits.
+
+### Requirement maturity and ownership
+
+New requirements start as `proposed`. Assign owners and record each owner's position:
+
+```
+python sdlc/tools/sdlc.py req owner REQ-001 --add "Alice"
+python sdlc/tools/sdlc.py req endorse REQ-001 --by "Alice" --decision endorsed
+python sdlc/tools/sdlc.py req maturity REQ-001 --value agreed
+```
+
+Agreement requires at least one assigned owner and an endorsement from every current owner.
+`changes-requested` returns the requirement to `in-discussion`. `req list` shows maturity, owners,
+and any deferral target. A material requirement edit under an approved CR clears prior
+endorsements and returns it to `in-discussion` until its owners endorse the revised content.
+Defer and reactivate an item with:
+
+```
+python sdlc/tools/sdlc.py req maturity REQ-002 --value proposed --defer-reason "Outside this release" --target-release v2
+python sdlc/tools/sdlc.py req maturity REQ-002 --value in-discussion --clear-deferral
+```
+
+Previously baselined requirements without owner fields remain effectively agreed and are not
+rewritten on load. After G1, requirement metadata changes require an approved CR supplied with
+`--cr CR-xxx`; owner endorsements do not replace human G1 approval.
+
+### Requirement discussion questions and decisions
+
+Record questions with a named owner, source, affected requirements, and an explicit blocking
+classification. A recommended default is only a suggestion; it is not an accepted assumption.
+Answers require a named responder, and reopening an answered question requires a rationale:
+
+```
+python sdlc/tools/sdlc.py discussion question add --text "Which account types are in scope?" --req REQ-001 --source "Stakeholder workshop" --owner "Alice" --blocking --default "Business accounts only"
+python sdlc/tools/sdlc.py discussion question answer Q-001 --answer "Business and personal accounts" --by "Bob"
+python sdlc/tools/sdlc.py discussion question reopen Q-001 --by "Alice" --rationale "A stakeholder challenged the answer"
+python sdlc/tools/sdlc.py discussion question list
+```
+
+Decisions receive stable IDs and must link to at least one question or requirement. Their outcome,
+rationale, decision maker, and update history are retained:
+
+```
+python sdlc/tools/sdlc.py discussion decision add --outcome "Support business accounts first" --rationale "The first release is limited to business customers" --by "Pat" --question Q-001 --req REQ-001
+python sdlc/tools/sdlc.py discussion decision update D-001 --by "Pat" --rationale "Confirmed at the follow-up workshop"
+python sdlc/tools/sdlc.py discussion decision list
+```
+
+Questions and decisions are stored in `.sdlc/requirement_discussions.json`; absent state is read
+as empty without creating a file. `validate` checks IDs, requirement/question links, and the
+append-only audit snapshots. Recording a decision does not edit an approved requirement or
+bypass an approved CR and G1 re-baseline. Before G1, each non-removed requirement must be agreed
+or explicitly deferred, and an open blocking question prevents the request. Open non-blocking
+questions remain in the G1 evidence; changes to discussion records after a request require a new
+G1 request.
+
+### Behavior-preserving clarifications
+
+A wording clarification still requires a human-approved CR. The reviewer must supply the original
+wording/context, the clarification, a rationale, the approved baseline and the complete CR
+requirement scope:
+
+```
+python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "Original wording and context" --clarification "Clarified wording" --rationale "Why intent, scope and acceptance behavior are unchanged" --by "Reviewer Name"
+```
+
+The command requires an interactive typed confirmation
+(`CONFIRM NO BEHAVIOR CHANGE CR-001 REQ-001 BL-001`),
+then writes an immutable `CL-<n>` addendum under `docs/requirements/clarifications/` and closes
+the CR as `clarified`. The `.sdlc/clarifications.json` registry links the addendum to its CR,
+baseline and requirements. `validate` checks the links, audit records, repository-contained
+paths and document hash. The approved SRS, requirement register, baseline ID and baseline snapshot
+remain unchanged. Any change to normative text, scope, priority, acceptance behavior, or unresolved
+meaning must use the normal approved-CR and G1 re-baseline process.
+
+### Change triage and post-baseline changes
+
+New change requests start as `submitted`. The BA records priority, urgency, and scope through
+triage before a named human decides whether to approve or reject:
+
+```
+python sdlc/tools/sdlc.py cr add --title "Update export rules" --requester "Name" --reason "Business need" --req REQ-001
+python sdlc/tools/sdlc.py cr triage CR-001 --by "BA" --priority high --urgency normal
+python sdlc/tools/sdlc.py cr approve CR-001 --by "Approver Name"  # HUMAN ONLY; interactive
+```
+
+Only an approved CR authorizes edits to baselined requirements. Use `req add` or `req update`
+with `--cr CR-xxx`, then request G1 for normative changes. The last approved baseline remains
+effective until G1 approval; affected or unresolved tasks stay paused. An owner may confirm an
+unknown-impact task is unrelated with:
+
+```
+python sdlc/tools/sdlc.py task impact T-001 --cr CR-001 --decision unrelated --by "Owner Name" --rationale "Evidence that the task is unaffected"
+```
+
+A triaged request can be deferred or withdrawn with a recorded rationale; deferred requests may
+return to triage, while withdrawn requests are terminal.
+
+```
+python sdlc/tools/sdlc.py cr defer CR-001 --by "BA" --rationale "Move to a later release"
+python sdlc/tools/sdlc.py cr withdraw CR-002 --by "BA" --rationale "No longer needed"
+```
+
+After both approved baselines are available, use
+`baseline diff BL-001 BL-002 --format business` for a deterministic stakeholder summary of
+added, changed, deferred, and removed requirements, linked CR rationale and scope, and separate
+wording-only clarification addenda. The report uses approved evidence and does not infer impacts
+or estimates.
 
 Each new deployment request records the latest approved G1 requirement baseline in the
 deployment list and traceability matrix. Existing deployments without that link remain explicitly
