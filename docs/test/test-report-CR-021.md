@@ -13,6 +13,7 @@ Tier: T2, because assistant-facing product instructions were updated.
 | Tracker validation | Exit 0; missing GitHub mappings and two legacy deployments without baseline links remain warnings | `python -X utf8 sdlc\tools\sdlc.py validate` |
 | Patch whitespace | Exit 0 | `git diff --check` |
 | T2 synthetic adopter | Exit 0; see steps below | `python -X utf8 -`, with a disposable fixture and the installer invocations below |
+| Hosted governance CI | Passed on commit `c863bda1f46287d606347325492f7679119934b1` | [Run 49359785947](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49359785947) |
 
 The initial full run found two handover fixture errors: tracker initialization alone was
 incorrectly classified as an existing framework installation. This was fixed in T-171; the
@@ -49,7 +50,8 @@ task list contains no open bug tasks.
   `sdlc/VERSION`.
 - T-173: local targeted walkthrough and [execution traceability](../pm/traceability-CR-021.md).
   Local exit criteria are met, and the owner accepted the local evidence on 2026-12-14.
-  T-173 remains in review pending hosted governance CI on the reviewed commit; no new
-  G4 or deployment approval is implied.
+  Hosted governance CI passed on the reviewed code commit and was recorded as observed
+  external evidence EV-006. The owner accepted the CI evidence and T-173 was marked done
+  on 2026-12-14. No new G4 or deployment approval is implied.
 - Product verification commands, live GitHub synchronization, and native Linux/macOS
   walkthroughs were not run. No gates were approved in the fixture.

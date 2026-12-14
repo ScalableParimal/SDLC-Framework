@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-14T18:18:29+00:00 by `sdlc trace`.
+Generated 2026-12-14T18:27:20+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Generated 2026-12-14T18:18:29+00:00 by `sdlc trace`.
 | REQ-065 Record installation ownership for handover | must | baselined | T-155 (done), T-156 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-066 Preview and export a framework-free product snapshot | must | baselined | T-157 (done), T-158 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
-| REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (review) | no |
+| REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
 
 ## Deployment baseline traceability
 
