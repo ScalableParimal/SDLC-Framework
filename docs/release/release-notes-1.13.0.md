@@ -30,11 +30,11 @@ No separate BUG IDs are included.
 
 ## Known issues
 
-- The GitHub Project dry-run reports 12 creates, 12 closes, and 9 links; live synchronization
-  remains pending owner review and authorization.
-- Hosted governance CI passed on implementation commit
-  `c863bda1f46287d606347325492f7679119934b1`. The final release-candidate commit still needs
-  hosted verification before release actions.
+- GitHub Project synchronization completed after explicit owner authorization. The final
+  dry-run reports 0 creates, updates, closes, reopens, or links; 283 items are unchanged.
+- Hosted governance CI passed on candidate commit
+  `9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0` in run
+  [49363067852](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49363067852).
 - No fresh G4 or deployment approval has been recorded. No tag or release has been created.
 
 ## Upgrade / migration notes

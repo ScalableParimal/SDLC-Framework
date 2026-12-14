@@ -1,8 +1,8 @@
 # Test report - CR-021 framework upgrades
 
 Date: 2026-12-14. Environment: Windows, Python 3.14.7. Candidate version: `1.13.0`.
-The candidate is an uncommitted working tree based on task/evidence commit `eddbffb`;
-installer code is unchanged from implementation commit `c863bda1f46287d606347325492f7679119934b1`.
+Candidate commit: `9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0`; installer code is unchanged from
+implementation commit `c863bda1f46287d606347325492f7679119934b1`.
 Requirement: REQ-068 (BL-014).
 Tier: T2, because assistant-facing product instructions were updated.
 
@@ -12,10 +12,10 @@ Tier: T2, because assistant-facing product instructions were updated.
 |---|---|---|
 | Framework regression suite | 295 passed, 0 failed, 0 skipped with `sdlc/VERSION` set to `1.13.0` | `python -X utf8 -m unittest discover -s sdlc\tools` |
 | Documentation tests | 17 passed, 0 failed, 0 skipped with v1.13.0 release notes and deployment plan | `python -X utf8 -m unittest discover -s sdlc\tools -p 'test_docs.py'` |
-| Tracker validation | Exit 0; missing GitHub mappings and two legacy deployments without baseline links remain warnings | `python -X utf8 sdlc\tools\sdlc.py validate` |
+| Tracker validation | Exit 0; two legacy deployment records without baseline links remain warnings | `python -X utf8 sdlc\tools\sdlc.py validate` |
 | Patch whitespace | Exit 0 | `git diff --check` |
 | T2 synthetic adopter | Full walkthrough and v1.13.0 release-identity smoke passed; see steps below | `python -X utf8 -` with disposable fixtures |
-| Hosted governance CI | Passed on implementation commit `c863bda1f46287d606347325492f7679119934b1`; exact v1.13.0 candidate commit is pending | [Run 49359785947](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49359785947) |
+| Hosted governance CI | Passed on exact v1.13.0 candidate commit `9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0`; observed as EV-007 | [Run 49363067852](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49363067852) |
 
 The initial full run found two handover fixture errors: tracker initialization alone was
 incorrectly classified as an existing framework installation. This was fixed in T-171; the
@@ -56,9 +56,9 @@ task list contains no open bug tasks.
   `sdlc/VERSION`.
 - T-173: local targeted walkthrough and [execution traceability](../pm/traceability-CR-021.md).
   Local exit criteria are met, and the owner accepted the local evidence on 2026-12-14.
-  Hosted governance CI passed on the implementation commit and was recorded as observed
-  external evidence EV-006. The owner accepted that evidence and T-173 was marked done on
-  2026-12-14. The v1.13.0 candidate still needs hosted CI on its exact final commit before
-  requesting G4. No new G4 or deployment approval is implied.
+  Hosted governance run 49359785947 passed on the implementation commit and was recorded as
+  EV-006. Run 49363067852 passed on the exact v1.13.0 candidate commit and was recorded as
+  observed external evidence EV-007. T-173 was marked done after owner acceptance of its
+  original evidence; neither run constitutes G4 or deployment approval.
 - Product verification commands, live GitHub synchronization, and native Linux/macOS
   walkthroughs were not run. No gates were approved in the fixture.

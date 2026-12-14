@@ -14,10 +14,11 @@ deployment request before execution.
   CR-021 and is not sufficient.
 - Commit and publish the reviewed candidate only after explicit authorization. Run hosted
   governance CI on that exact candidate commit and stop on failure.
-- Review a fresh `issues sync --dry-run` before requesting deployment. The latest preview
-  proposed 12 creates, 12 closes, and 9 links (271 unchanged). No live sync was run; live
-  synchronization requires separate explicit owner authorization. Pending sync does not by
-  itself block a deployment request.
+- GitHub Project synchronization was completed after the owner reviewed and authorized the
+  preview. The initial sync created and closed 12 issues, added 9 hierarchy links, added 4
+  Project items, and set 54 Project fields. A separately authorized follow-up updated 7 task
+  issues. The final dry-run reports 0 creates, updates, closes, reopens, or links; 283 items
+  are unchanged.
 - Confirm the deployment request records BL-014. Verify `gh` authentication and repository
   permissions at execution time; do not copy credentials into the plan or chat.
 - No runtime service, database migration, feature flag, application endpoint, or maintenance
@@ -28,7 +29,7 @@ deployment request before execution.
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
 | 1 | Review the release-readiness report and obtain a fresh human G4 decision for CR-021 / BL-014. | The tracker records a current G4 approval; the older approval is not reused. | Owner |
-| 2 | From the reviewed candidate, run `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run`; show the full preview. Run `issues sync` only after separate explicit authorization. | Owner has reviewed the proposed GitHub changes; if live sync is declined, record it as pending. | Operator / Owner |
+| 2 | Run `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run`; after owner authorization, apply the reviewed sync and verify with a fresh dry-run. | Completed: both previews were reviewed; approved syncs applied; final dry-run reports 0 changes and 283 unchanged. | Operator / Owner |
 | 3 | After fresh G4, request with `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version 1.13.0 --plan docs/release/deployment-plan-1.13.0.md`; verify with `deploy list`. | A deployment record exists and records the intended approved baseline. | Operator |
 | 4 | Obtain human deployment approval and verify `python -X utf8 sdlc\tools\sdlc.py deploy check D-00x` exits 0. | The deployment is authorized; stop if the check fails. | Owner / Operator |
 | 5 | Verify hosted governance CI passed on the exact approved candidate commit. Create an annotated `v1.13.0` tag on that commit and create a GitHub Release draft from `docs/release/release-notes-1.13.0.md`. | Tag target and draft metadata match the approved, CI-tested commit and notes. | Operator |
