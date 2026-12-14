@@ -13,8 +13,10 @@ deployment request before execution.
   release owner before creating a deployment request.
 - Fresh CR-020 G4 approval is required. The existing G4 approval is for the prior release and
   is not reused.
-- The selected version is v1.12.1. The candidate commit and hosted governance CI result are
-  pending; record the exact commit and successful CI run before requesting deployment.
+- The selected version is v1.12.1. Hosted governance CI passed on candidate code commit
+  `5f6bc920e56c7d3b99ad09b451db952919cda24f` in run
+  [49328297416](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49328297416).
+  Confirm the release commit and successful CI evidence before requesting deployment.
 - The current GitHub Project dry run is nonzero and remains unapplied by owner instruction.
   Re-run it before any deployment request; obtain separate explicit authorization before a
   live sync.

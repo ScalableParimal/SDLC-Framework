@@ -30,7 +30,8 @@ No new feature is introduced.
 - The CR-020 GitHub Project synchronization is pending. The current dry run proposes 1 issue
   creation, 94 issue updates, 25 closes, 0 reopens, 1 hierarchy link, 1 Project item addition,
   and 28 field settings (176 unchanged); no live sync has been applied.
-- Hosted governance CI on the CR-020 candidate commit is required before fresh G4 review.
+- Hosted governance CI passed for candidate commit `5f6bc920e56c7d3b99ad09b451db952919cda24f`
+  in run [49328297416](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49328297416).
 - No live GitHub write or deployment is authorized by these notes.
 
 ## Upgrade / migration notes
