@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.12.0 - Candidate (not released)
+## 1.12.0 - Published (2026-12-14)
 
 - Record applied installer changes in a versioned ownership manifest with content
   fingerprints (CR-019, REQ-065).

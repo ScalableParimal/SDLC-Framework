@@ -1,6 +1,6 @@
-# Release notes - v1.12.0 (candidate)
+# Release notes - v1.12.0
 
-Requirement baseline: BL-012 (deployment record not yet requested).
+Requirement baseline: BL-012 (deployment D-012).
 
 ## Highlights
 
@@ -31,9 +31,9 @@ No separate bug fixes are included in this release scope.
 
 ## Known issues and verification limits
 
-- Local Windows tests use synthetic repositories; hosted governance CI on the final candidate
-  commit is not yet verified.
-- Native Linux/macOS publication behavior and a real client delivery have not been tested.
+- Local Windows tests use synthetic repositories. [Hosted governance CI](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49309489758)
+  also passed on the release commit.
+- No real client delivery or dedicated native macOS publication check was performed.
 - Inventory verification does not guarantee dependency completeness, confidentiality,
   licensing clearance or operational readiness. Review each export before sharing.
 

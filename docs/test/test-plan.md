@@ -318,13 +318,13 @@ walkthroughs. `python -X utf8 sdlc\tools\sdlc.py validate` exited 0 with warning
 `git diff --check` exited 0. See [traceability](../pm/traceability.md) for the requirement
 and task mapping.
 
-Native Linux/macOS publication, hosted governance CI on the final reviewed commit, and
-real client delivery were not run. Before sharing an actual export, follow the
+Hosted governance CI run [49309489758](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49309489758)
+passed on candidate SHA `71264f0fa582981f4dfd9fa88982121760bf0caa`. Native Linux/macOS
+publication and real client delivery were not run. Before sharing an actual export, follow the
 [handover checklist](../../sdlc/workflows/handover.md), including reviewing the inventory
 for confidential or restricted material and validating the product from the exported copy.
-The owner approved one sync retry on 2026-12-14. It exited 0 and recorded the remaining
-hierarchy link, Project item and 69 field settings; local issue mappings are now present.
-The follow-up `issues sync --dry-run` exited 0 with `updated=9` and all other change counts
-at 0. `validate` exited 0 with only the two pre-existing legacy deployment baseline
-warnings. The nine remote issue-body updates remain pending; another live sync requires
-separate explicit authorization.
+The owner-approved sync retry on 2026-12-14 recorded the remaining hierarchy link, Project
+item and 69 field settings. Its follow-up dry run found nine issue-body updates. After
+separate owner authorization, `issues sync` updated those nine issues; a final
+`issues sync --dry-run` exited 0 with all change counts at 0 and 270 unchanged.
+`validate` exited 0 with only the two pre-existing legacy deployment baseline warnings.

@@ -73,18 +73,18 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.11.0 release readiness: Go",
+      "summary": "v1.12.0 CR-019 release readiness: Go",
       "artifacts": [
-        "docs/review/review-1.11.0.md",
-        "docs/test/test-report-1.11.0.md"
+        "docs/review/review-1.12.0.md",
+        "docs/test/test-report-1.12.0.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.11.0.md": "1cad5262c771cd62cd1b01d64d648fe92770bd0fb34304cd47067e9f3dbb64cd",
-        "docs/test/test-report-1.11.0.md": "87b9e3320f72f9adffc21e7da7abc06fc87eea7a108b68be69dc83abc748058a"
+        "docs/review/review-1.12.0.md": "914eae06b45308ffec54df56204afcd6906e14660453c31e8da05a1863037fc9",
+        "docs/test/test-report-1.12.0.md": "43a0bf3f6388e16a1738b2a49932ed9b2958f83acd3e8380a257743fda1359db"
       },
-      "requested_at": "2026-12-14T09:13:11+00:00",
+      "requested_at": "2026-12-14T14:34:39+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T09:17:49+00:00",
+      "decided_at": "2026-12-14T14:35:56+00:00",
       "note": ""
     }
   },
@@ -229,6 +229,19 @@
       "approved_at": "2026-12-14T09:23:00+00:00",
       "evidence": "gh release view v1.11.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url: isDraft=false, tagName=v1.11.0, url=https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.11.0; git ls-remote --tags origin refs/tags/v1.11.0 refs/tags/v1.11.0^{}: annotated tag peels to 4afa5b1fdb2db9c6ea0d9cf724b49123f06adbc2; hosted governance run 49250340942 succeeded on exact SHA.",
       "finished_at": "2026-12-14T09:32:26+00:00"
+    },
+    {
+      "id": "D-012",
+      "env": "github-release",
+      "version": "1.12.0",
+      "plan": "docs/release/deployment-plan-1.12.0.md",
+      "baseline_id": "BL-012",
+      "status": "succeeded",
+      "requested_at": "2026-12-14T14:37:13+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-14T14:38:15+00:00",
+      "evidence": "gh release view v1.12.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url: isDraft=false, tagName=v1.12.0, targetCommitish=release/R1.0-candidate, URL=https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.12.0; git ls-remote annotated tag peel: 71264f0fa582981f4dfd9fa88982121760bf0caa; hosted governance run 49309489758 succeeded on exact SHA.",
+      "finished_at": "2026-12-14T14:48:02+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"
