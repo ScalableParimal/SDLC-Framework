@@ -1003,3 +1003,42 @@ human approval are required.
   previously requested no live sync; no remote changes are authorized by this plan.
 - There is no committed calendar date. Iteration lengths and effort are planning assumptions
   confirmed by the owner; they exclude review/approval waits.
+
+## CR-020 G3 plan — GitHub parent delivery roll-ups
+
+[CR-020](../requirements/changes/CR-020.md) is baselined in BL-013, and its G2 design is
+approved. Re-request G3 before starting implementation. The change remains one focused task:
+T-165 (bug, REQ-017, CR-020), with no dependencies or new delivery milestone.
+
+- Owner-selected estimate: 0.5 developer-day. Schedule in the first available one-week
+  iteration after G3 approval; no calendar date is committed. Approval and review waits are
+  excluded.
+- Implement tracker-based roll-up membership in `sdlc/tools/sdlc.py` without changing the
+  GitHub single-parent hierarchy, task-level status, one-way sync, or dry-run behavior.
+- Add simulated-GitHub regressions for milestone assignments that differ from issue parents,
+  secondary requirement links, empty/cancelled-only and mixed task statuses, consistent issue
+  body/Project Status/close-reopen behavior, and an unchanged second sync.
+- Update the issue-sync README guidance and CHANGELOG as appropriate. No schema migration,
+  new dependency, UI work, deployment, or live GitHub write is planned.
+- Planned verification: focused REQ-017 tests in `sdlc/tools/test_sdlc.py`, the existing
+  `sdlc/tools/test_docs.py` suite, tracker `validate`, regenerated traceability, and
+  `git diff --check`. Observed local results are recorded below.
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Roll-up membership still follows GitHub parents or different outputs disagree | Medium | High | Exercise cross-milestone and secondary-link fixtures; assert the same derived result in issue body, Project Status, close/reopen behavior, and repeat-sync output. |
+
+The GitHub Project sync remains pending until the owner's requested consolidated sync at the
+end. With T-165 complete, the post-implementation dry run proposes 1 issue creation, 94 issue
+updates, 25 closes, 0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings
+(176 unchanged). These proposals are unapplied; no live write is authorized by this plan.
+
+### T-165 implementation evidence (2026-12-14)
+
+- `python -X utf8 sdlc\tools\test_sdlc.py`: 171 tests passed.
+- `python -X utf8 sdlc\tools\test_docs.py`: 17 tests passed.
+- `python -X utf8 sdlc\tools\sdlc.py validate`: exit 0; warnings are limited to T-165's
+  missing GitHub issue mapping and legacy deployments D-001/D-002 without baseline links.
+- `git diff --check`: exit 0.
+- Hosted governance CI has not run on this change. Live GitHub synchronization remains
+  deferred for the consolidated end-of-work sync.

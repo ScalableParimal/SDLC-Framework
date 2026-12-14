@@ -240,11 +240,11 @@ flowchart LR
 | Component | Responsibility | Technology | Requirements |
 |---|---|---|---|
 | Milestone tracker | Store stable milestone IDs, title, optional due date; assign tasks; validate references and report status counts | Existing Python CLI and `.sdlc` JSON state | REQ-014 |
-| Issue hierarchy reconciler | Upsert milestone Epic, requirement Feature, and tracker task issues; preserve identities and parent/child links | Existing `issues sync`, `gh` CLI, GraphQL sub-issue mutations; stable body markers | REQ-015, REQ-018 |
+| Issue hierarchy reconciler | Upsert milestone Epic, requirement Feature, and tracker task issues; derive roll-up membership from tracker assignments and requirement links, independently of GitHub parents; preserve identities and parent/child links | Existing `issues sync`, `gh` CLI, GraphQL sub-issue mutations; stable body markers | REQ-015, REQ-017, REQ-018 |
 | Label and milestone adapter | Apply one `type:` label, derived `priority:` labels, `sdlc`; mirror tracker milestones | GitHub Issues labels and milestone endpoints | REQ-016 |
 | Project v2 adapter | Add issues to a Project and update Status, Tracker Type, Priority, Milestone, Estimate and Requirement | GitHub GraphQL API through `gh api graphql` | REQ-017, REQ-018 |
 | Dry-run planner | Read GitHub state and print all proposed mutations without changing GitHub or tracker state | Existing `--dry-run` option, expanded action model | REQ-018 |
-| Simulated GitHub integration tests | Verify identity matching, idempotency, mappings, auth errors, partial failure reporting and dry-run purity | Python `unittest` with simulated `gh` | REQ-015–REQ-018 |
+| Simulated GitHub integration tests | Verify identity matching, tracker-based Epic/Feature roll-ups across alternate GitHub parents and secondary requirement links, idempotency, mappings, auth errors, partial failure reporting and dry-run purity | Python `unittest` with simulated `gh` | REQ-015–REQ-018 |
 
 ### Data model additions
 
@@ -271,15 +271,19 @@ issue levels: tracker milestone → Epic; active requirement → Feature; task �
 task-type issue. A task with requirements is parented under its first Feature; a task without
 requirements is parented under its assigned Epic. A Feature is parented under the Epic for the
 milestone of its earliest assigned task. Entities without enough assignment data remain
-unparented. Body markers are `<!-- sdlc:M-... -->`, `<!-- sdlc:REQ-... -->` and
-`<!-- sdlc:T-... -->`.
+unparented. This single-parent GitHub hierarchy is for presentation and linking; it does not
+define which tracker tasks contribute to Epic or Feature delivery status. Body markers are
+`<!-- sdlc:M-... -->`, `<!-- sdlc:REQ-... -->` and `<!-- sdlc:T-... -->`.
 
 Tracker task types `feature` and `change` map to `type:task`; `bug`, `test`, `doc`, `chore`,
-and `deploy` map to matching type labels. Feature and Epic statuses roll up from descendant
-tasks: no assigned tasks means Todo; all terminal tasks with at least one done task means Done;
-otherwise precedence is Blocked, In progress, In review, then Todo. Cancelled tasks map to a
-distinct Project status `Cancelled` and closed issue state. Parent issues close when derived Done
-and reopen when their derived status becomes non-Done.
+and `deploy` map to matching type labels. For roll-ups, an Epic uses every tracker task assigned
+to its milestone; a Feature for an active requirement uses every task linked to that requirement,
+including secondary requirement links. These sets come from tracker state, not GitHub descendants.
+No applicable tasks or cancelled-only tasks yields Todo. If all applicable tasks are terminal
+(`done` or `cancelled`) and at least one is `done`, the result is Done. Otherwise precedence is
+Blocked, In progress, In review, then Todo. Cancelled tasks map to a distinct Project status
+`Cancelled` and closed task issue state. The same derived parent status is used in the issue body,
+Project Status field, and parent close/reopen decision.
 
 The adapter ensures custom single-select fields for Status, Tracker Type and Priority and text
 fields for Milestone, Estimate and Requirement. It preserves estimate strings (for example `1h`)

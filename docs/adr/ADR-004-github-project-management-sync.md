@@ -107,3 +107,25 @@ Real sync persists issue numbers on milestone, active requirement and task recor
 records without mappings remain valid, and dry runs do not persist mappings. Issue and Project
 state remains a one-way projection from the tracker. This addendum is proposed under CR-009 and
 takes effect only after G2 approval.
+
+## CR-020 proposed decision addendum (G2 re-approval required)
+
+REQ-017 changes Feature and Epic delivery roll-ups to use tracker relationships rather than
+GitHub's single-parent sub-issue hierarchy. The hierarchy remains unchanged: a task has one
+GitHub parent, a Feature remains under the Epic for its earliest assigned milestone, and task
+issues remain linked according to the existing first-requirement rule. These links are a
+presentation hierarchy and do not determine roll-up membership.
+
+- An Epic's applicable task set is every tracker task assigned to its milestone.
+- An active requirement Feature's applicable task set is every tracker task linked to that
+  requirement, including when it is a task's secondary requirement link.
+- No applicable tasks or a cancelled-only set derives `Todo`. If all applicable tasks are
+  terminal (`done` or `cancelled`) and at least one is `done`, derive `Done`. Otherwise use
+  `Blocked`, `In progress`, `In review`, then `Todo`, in that precedence.
+- Use the derived status consistently in the parent issue body, Project Status field, and
+  parent close/reopen decision. Task-level status and the one-way tracker-to-GitHub sync remain
+  unchanged.
+
+The implementation must cover cross-milestone task assignments and secondary requirement links,
+including parent status, body and Project field consistency, close/reopen behavior, and
+idempotency. This addendum takes effect only after G2 approval.

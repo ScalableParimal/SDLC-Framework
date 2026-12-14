@@ -4899,12 +4899,12 @@ def issue_parent_map(s: Store) -> dict[str, str]:
     return parents
 
 
-def descendant_tasks(s: Store, entity_id: str, parents: dict[str, str]) -> list[dict]:
-    return [
-        task for task in s.tasks
-        if parents.get(task["id"]) == entity_id
-        or parents.get(parents.get(task["id"], "")) == entity_id
-    ]
+def milestone_rollup_tasks(s: Store, milestone_id: str) -> list[dict]:
+    return [task for task in s.tasks if task.get("milestone") == milestone_id]
+
+
+def requirement_rollup_tasks(s: Store, requirement_id: str) -> list[dict]:
+    return [task for task in s.tasks if requirement_id in task["requirements"]]
 
 
 def issue_rollup_status(tasks: list[dict]) -> str:
@@ -4933,9 +4933,9 @@ def project_task_status(task_status: str) -> str:
     }[task_status]
 
 
-def milestone_issue_body(s: Store, milestone: dict, parents: dict[str, str]) -> str:
+def milestone_issue_body(s: Store, milestone: dict) -> str:
     milestone_id = milestone["id"]
-    tasks = descendant_tasks(s, milestone_id, parents)
+    tasks = milestone_rollup_tasks(s, milestone_id)
     status = issue_rollup_status(tasks)
     lines = [
         issue_marker(milestone_id),
@@ -4959,10 +4959,10 @@ def milestone_issue_body(s: Store, milestone: dict, parents: dict[str, str]) -> 
 
 
 def requirement_issue_body(
-    s: Store, requirement: dict, parents: dict[str, str]
+    s: Store, requirement: dict
 ) -> str:
     req_id = requirement["id"]
-    tasks = descendant_tasks(s, req_id, parents)
+    tasks = requirement_rollup_tasks(s, req_id)
     status = issue_rollup_status(tasks)
     lines = [
         issue_marker(req_id),
@@ -5149,10 +5149,12 @@ def cmd_issues_sync(args) -> int:
         {
             "id": milestone["id"],
             "title": issue_title(milestone["id"], milestone["title"]),
-            "body": milestone_issue_body(s, milestone, parents),
+            "body": milestone_issue_body(s, milestone),
             "task": None,
             "tracker_record": milestone,
-            "closed": issue_rollup_status(descendant_tasks(s, milestone["id"], parents)) == "Done",
+            "closed": issue_rollup_status(
+                milestone_rollup_tasks(s, milestone["id"])
+            ) == "Done",
             "labels": [ISSUE_LABEL, issue_type_label("epic")],
             "milestone": None,
         }
@@ -5162,10 +5164,12 @@ def cmd_issues_sync(args) -> int:
         {
             "id": requirement["id"],
             "title": issue_title(requirement["id"], requirement["title"]),
-            "body": requirement_issue_body(s, requirement, parents),
+            "body": requirement_issue_body(s, requirement),
             "task": None,
             "tracker_record": requirement,
-            "closed": issue_rollup_status(descendant_tasks(s, requirement["id"], parents)) == "Done",
+            "closed": issue_rollup_status(
+                requirement_rollup_tasks(s, requirement["id"])
+            ) == "Done",
             "labels": [
                 ISSUE_LABEL,
                 issue_type_label("feature"),
@@ -5209,7 +5213,7 @@ def cmd_issues_sync(args) -> int:
         elif record["id"] in milestone_by_id:
             record["project_values"] = {
                 "Status": issue_rollup_status(
-                    descendant_tasks(s, record["id"], parents)
+                    milestone_rollup_tasks(s, record["id"])
                 ),
                 "Type": "epic",
                 "Priority": None,
@@ -5223,7 +5227,7 @@ def cmd_issues_sync(args) -> int:
             )
             record["project_values"] = {
                 "Status": issue_rollup_status(
-                    descendant_tasks(s, record["id"], parents)
+                    requirement_rollup_tasks(s, record["id"])
                 ),
                 "Type": "feature",
                 "Priority": requirement["priority"],

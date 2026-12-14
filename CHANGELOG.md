@@ -2,6 +2,11 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.12.1 - Candidate (not released)
+
+- Derive GitHub Epic and Feature delivery status from tracker task assignments and requirement
+  links, independently of the single-parent issue hierarchy (CR-020, REQ-017).
+
 ## 1.12.0 - Published (2026-12-14)
 
 - Record applied installer changes in a versioned ownership manifest with content

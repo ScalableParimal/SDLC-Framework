@@ -8,67 +8,69 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-019: three agreed must-have requirements for local export-first client handover",
+      "summary": "Re-baseline the approved CR-020 change to REQ-017: derive Epic and Feature delivery status from all tracker-assigned/linked tasks while preserving GitHub hierarchy.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/open-questions.md",
+        "docs/requirements/changes/CR-020.md",
+        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-019.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "e512e800b8b0dab5dac4a4c8f44fedcc8447144687e12fd607c125214cabad70",
-        "docs/requirements/open-questions.md": "60718bcae85357de3cd2ba11e765fb39d655bde21b7e8285df76d3dca5270f53",
-        ".sdlc/requirements.json": "2a2174f0ac3484b0c64fcc2a6f871080c2f6dc5715abda06518aa4ad3b1a23e6",
-        "docs/requirements/changes/CR-019.md": "f5b6630f8f1833b33d042c8cf2172adae68b384a0301e9409289972e67cec25c",
+        "docs/requirements/srs.md": "6fe54842dc4f2c8d088c1fd1762390d3fad01f733e12a7aaadce386a1ddd9eae",
+        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
+        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md": "e1bab0325baa30881ba3f9e1369ff4fdd741e381885cfde86dded994f26c6ce1",
+        ".sdlc/requirements.json": "aee2ae133091b6bacbd9d27444aeea49f1459d3812f4f2ffc5fe023dbeb2d5c0",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "0c3528812c4be51811b7fde6e4a26093722549ad15b955cfe7e9ce981ddd9b1b"
+        ".sdlc/change_requests.json": "13371bfc952ca088a39a6b35693d6d5b4f7d676a309ce4f278422c54678d5fec"
       },
-      "requested_at": "2026-12-14T10:29:33+00:00",
+      "requested_at": "2026-12-14T15:06:44+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T10:32:04+00:00",
+      "decided_at": "2026-12-14T15:08:03+00:00",
       "note": "",
-      "baseline": "BL-012",
-      "manifest_sha256": "3fa3cbcddba6717fce72a66a64244935ea7d7511d329f4e72ba041577227da67",
+      "baseline": "BL-013",
+      "manifest_sha256": "c47c4217495a574e9b269b70f0088583ad8c4d0b27e0cc9a8f49e6a7836a1857",
       "baselined_changes": [
-        "CR-019"
+        "CR-020"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-019: ownership manifest, two-step reviewed export and delivery verification",
+      "summary": "CR-020 G2 re-approval: preserve GitHub's single-parent hierarchy while deriving Epic and Feature delivery roll-ups from tracker assignments and all requirement links.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-016-export-first-client-handover.md"
+        "docs/adr/ADR-004-github-project-management-sync.md",
+        "docs/requirements/changes/CR-020.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "b47c4eea55c3f320245c4f63e8971af4733e5a03d676848d319b751d3e9f41eb",
-        "docs/adr/ADR-016-export-first-client-handover.md": "172d841d425605e133feae657a130457dafea70120a8371d43054f8934ba2d17"
+        "docs/design/architecture.md": "97f9410c250052ac3ea3a017e1f01e2f7b9c5d52fd92391e6223206b250475f6",
+        "docs/adr/ADR-004-github-project-management-sync.md": "3b6901a6765c89bb921cef2f2d704a52530dae884add24fdf568a02ea47db0f3",
+        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d"
       },
-      "requested_at": "2026-12-14T11:00:58+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T11:04:04+00:00",
+      "requested_at": "2026-12-14T15:10:14+00:00",
+      "decided_by": "SCalableParimal",
+      "decided_at": "2026-12-14T15:11:13+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-019: 10 tasks across 3 milestones and 3 one-week iterations; export-first client handover",
+      "summary": "CR-020 G3 re-approval: one T-165 task, estimated 0.5 developer-day, first available one-week iteration after approval; owner reviewed product instructions; no calendar date or live GitHub write.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
-        "docs/business/proposal.md",
+        "docs/test/test-plan.md",
         ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "f9a43bf76781230690e1fa1079e220d0f261b703f5f4d338aa0b1d234d7c3c39",
-        "docs/pm/traceability.md": "8b749c4e20fbf89d5e36099e087dba539c72fc717e36f1bba06c8acf53269709",
-        "docs/business/proposal.md": "82facf974d6aa1c069b29a1824a85b03de7c4a0dd19f68709da5452377f9c4ca",
-        ".github/instructions/product.instructions.md": "fc87d22772ad51280687e175007026da65114eec52bb32c28a032f61d1baf953"
+        "docs/plan/delivery-plan.md": "5f157f70a5e730d6bf259dbe7a8ee1539e7cac407eae1dbb6b39dde4d435d8f8",
+        "docs/pm/traceability.md": "f97e8833e23e71aadaaaf1259f299eb00bd9868aa5429abd083be73bf8190975",
+        "docs/test/test-plan.md": "dad894865195d6921b7052e0fa4700b7de8fcaa178f7089717cc150d2f8791f2",
+        ".github/instructions/product.instructions.md": "d8f642dad0c40ee7a7480313e447ec8892a80af81823bb077e32493f2d0870a8"
       },
-      "requested_at": "2026-12-14T12:11:47+00:00",
+      "requested_at": "2026-12-14T15:24:24+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T12:16:33+00:00",
+      "decided_at": "2026-12-14T15:28:29+00:00",
       "note": ""
     },
     "G4": {

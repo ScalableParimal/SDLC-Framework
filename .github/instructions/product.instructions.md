@@ -17,6 +17,10 @@ applyTo: "**"
   `python sdlc/tools/sdlc.py` commands, never by editing its JSON files directly. [AGENTS.md; architecture.md, sections 12 and 18]
 - Keep GitHub Issues and Projects as one-way projections of tracker state. Preview with
   `issues sync --dry-run` and obtain explicit confirmation before a live sync. [REQ-038; architecture.md, section 15]
+- Derive Epic delivery status from all tasks assigned to its tracker milestone and active Feature
+  status from every task linked to the requirement, including secondary links. Treat GitHub's
+  single-parent hierarchy as presentation only, and use the derived status consistently in the
+  issue body, Project Status, and parent close/reopen behavior. [REQ-017; ADR-004]
 - Keep installation in `sdlc/tools/install.py`, tracker behavior in `sdlc/tools/sdlc.py`, and
   workflow guidance in `sdlc/workflows/`; preserve the boundary between framework-owned files
   and product-owned content. [sdlc/tools/install.py; sdlc/tools/sdlc.py; ADR-010]

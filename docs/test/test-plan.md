@@ -122,7 +122,7 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-014 | `test_req_014_milestones_track_task_assignments_and_status_counts`; `test_req_014_milestone_input_is_validated`; `test_req_014_validate_rejects_unknown_task_milestone`; backward-compatibility check in `test_req_014_existing_project_without_milestones_file_loads` | Unit | Yes |
 | REQ-015 | `test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues`; `test_req_015_parent_status_rollup_and_reopen`; `test_req_015_sync_moves_feature_to_earliest_assigned_milestone`; migration/no-duplicate check in `test_sync_relinks_existing_issue_instead_of_duplicating` | Integration (simulated `gh`) | Yes |
 | REQ-016 | `test_req_016_syncs_type_priority_labels_and_github_milestones`; `test_req_016_migrates_legacy_type_label_and_clears_stale_milestone` | Integration (simulated `gh`) | Yes |
-| REQ-017 | Project target/scope tests and `test_req_017_syncs_project_items_and_fields_idempotently`; incompatible-field and missing-scope failure tests | Integration (simulated `gh`) | Yes |
+| REQ-017 | Project target/scope tests and `test_req_017_syncs_project_items_and_fields_idempotently`; `test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links`; `test_req_017_parent_rollup_empty_and_cancelled_only_are_todo`; status precedence remains covered by `test_req_015_parent_status_rollup_and_reopen`; incompatible-field and missing-scope failure tests | Integration (simulated `gh`) | Yes; local tracker suite passed; hosted governance CI pending |
 | REQ-018 | `test_req_018_project_read_failure_is_reported_without_mutation`; migration/dry-run purity and repeat-sync assertions in `test_sync_relinks_existing_issue_instead_of_duplicating` and `test_req_017_syncs_project_items_and_fields_idempotently`; review README and workflow guidance | Integration, documentation review | Yes |
 | REQ-019 | Temporary install and inspection of the completeness checklist, SRS and question templates, and intake G1 artifact paths | Installation and workflow inspection | Partial |
 | REQ-020 | `test_req_020_*` in `test_sdlc.py` | CLI integration | Yes |
@@ -328,3 +328,43 @@ item and 69 field settings. Its follow-up dry run found nine issue-body updates.
 separate owner authorization, `issues sync` updated those nine issues; a final
 `issues sync --dry-run` exited 0 with all change counts at 0 and 270 unchanged.
 `validate` exited 0 with only the two pre-existing legacy deployment baseline warnings.
+
+## CR-020 test scope and planned verification (T2)
+
+[CR-020](../requirements/changes/CR-020.md) changes REQ-017 parent delivery calculations.
+Automated tests use the simulated GitHub integration; no live issue or Project write is part
+of the test plan. T2 applies because the approved G2 process also updated the
+assistant-facing `.github/instructions/product.instructions.md`. CR-020 proposed T1 for the
+original code/documentation scope; this higher triggered tier is used without reducing the
+approved verification level or accepting additional risk.
+
+| Suite and repository path | Mapped REQ IDs | Mapped task IDs | Planned cases / limits | Proposed command and platform |
+|---|---|---|---|---|
+| `sdlc/tools/test_sdlc.py` | REQ-017; regression constraints REQ-015 and REQ-018 | T-165 | `test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links` verifies cross-milestone and secondary-link membership, body/Project/status/close-reopen consistency, unchanged hierarchy and idempotency. `test_req_017_parent_rollup_empty_and_cancelled_only_are_todo` verifies empty and cancelled-only sets. Existing `test_req_015_parent_status_rollup_and_reopen` covers precedence. Simulated `gh` only; no live GitHub writes. | `python -X utf8 sdlc\tools\test_sdlc.py`; Windows |
+| `sdlc/tools/test_docs.py` | REQ-017 | T-165 | Check the updated architecture, ADR, product instructions, README and CHANGELOG guidance for consistency with CR-020. | `python -X utf8 sdlc\tools\test_docs.py`; Windows |
+| Tracker and governance checks | REQ-017; T-165 | T-165 | Regenerate traceability; run tracker validation and whitespace checks; capture hosted governance CI on the final reviewed commit before G4. | `python -X utf8 sdlc\tools\sdlc.py validate` and `git diff --check`; Windows |
+
+The command column lists planned local checks. Observed results for T-165 are:
+
+| Exact command | Result |
+|---|---|
+| `python -X utf8 sdlc\tools\test_sdlc.py` | Exit 0; 171 tests passed. |
+| `python -X utf8 sdlc\tools\test_docs.py` | Exit 0; 17 tests passed. |
+| `python -X utf8 sdlc\tools\sdlc.py validate` | Exit 0; warnings only for T-165's missing GitHub issue mapping and legacy deployments D-001/D-002 without baseline links. |
+| `git diff --check` | Exit 0. |
+
+Hosted governance CI has not run on this change. Live GitHub integration was not exercised;
+the current preview (T-165 complete) proposes 1 issue creation, 94 issue updates, 25 closes,
+0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings (176 unchanged).
+These proposals remain unapplied pending the consolidated end-of-work sync and separate
+authorization.
+
+### T2 synthetic workflow walkthrough
+
+`IssuesSyncTest.test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links`
+uses a disposable tracker project and simulated `FakeGh`. It creates two requirements,
+milestones, and tasks; represents G1–G3 approvals only as test-fixture data; then runs the
+affected sync step and checks cross-milestone and secondary-link roll-ups, Project fields,
+issue bodies, close/reopen behavior, preserved parent links, and idempotency. The fixture
+stops before G4 and makes no live GitHub calls. These synthetic gate records are not human
+approvals for this project.

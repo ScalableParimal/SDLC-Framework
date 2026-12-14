@@ -597,7 +597,13 @@ number on each corresponding tracker record; older records without a saved numbe
 and gain one on the next real sync. Dry runs never change tracker mappings. The issue bodies show
 milestone/task status and requirement acceptance criteria. Tasks link under their first
 requirement Feature or, when unlinked, their milestone Epic; Features link under the Epic of their earliest assigned
-task. Parent issue status rolls up from child tasks. Each issue receives the `sdlc` label and one
+task. This single-parent hierarchy is for presentation: an Epic's delivery status uses every
+tracker task assigned to its milestone, and an active Feature's status uses every task linked to
+its requirement, including secondary links. No applicable tasks or cancelled-only tasks yields
+`Todo`; all terminal tasks with at least one `done` task yields `Done`; otherwise precedence is
+`Blocked`, `In progress`, `In review`, then `Todo`. The same result appears in the issue body and
+Project Status and controls whether the parent issue is closed or reopened. Each issue receives
+the `sdlc` label and one
 `type:` label (`feature` and `change` tracker tasks map to `type:task`). Features and tasks linked
 to active requirements receive a `priority:` label from the highest-priority linked requirement.
 Tracker milestones are mirrored to GitHub Milestones, and Features/tasks are assigned to their
@@ -647,7 +653,9 @@ the board reflects tracker status and evidence, but is not a replacement for the
   `type:` and `priority:` labels, mirrors tracker milestones, and links sub-issues. Each task issue
   lists its requirements, acceptance criteria as checkboxes, dependencies and evidence. The sync
   updates and relabels issues in place, closes them when tracker work is done or cancelled, and
-  reopens issues closed on GitHub while the tracker says they are open. With a configured Project
+  reopens issues closed on GitHub while the tracker says they are open. Parent delivery status is
+  derived from tracker milestone assignments and all active requirement links, not from GitHub's
+  single-parent hierarchy. With a configured Project
   target, it also adds and updates Project v2 items and fields. The tracker is the source of truth.
   It uses your `gh` login; run `gh auth login` first.
 

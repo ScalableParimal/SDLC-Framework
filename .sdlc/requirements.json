@@ -216,12 +216,104 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md",
     "acceptance": [
-      "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope."
+      "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+      "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+      "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+      "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo."
     ],
     "created_at": "2026-12-04T06:04:42+00:00",
-    "issue": 20
+    "issue": 20,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-14T15:06:08+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-020",
+        "at": "2026-12-14T15:03:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope."
+            ],
+            "new": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+              "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+              "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+              "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+            "new": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-020",
+        "at": "2026-12-14T15:06:07+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-020",
+        "at": "2026-12-14T15:06:08+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T15:06:08+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-020",
+        "at": "2026-12-14T15:06:08+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-018",

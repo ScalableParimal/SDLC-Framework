@@ -367,5 +367,27 @@
     "note": "",
     "document_hash": "f5b6630f8f1833b33d042c8cf2172adae68b384a0301e9409289972e67cec25c",
     "baseline": "BL-012"
+  },
+  {
+    "id": "CR-020",
+    "title": "Derive GitHub parent delivery status from tracker task assignments",
+    "requester": "Parimal Shere",
+    "reason": "Completed milestones and requirements remain Todo when the GitHub single-parent hierarchy places their completed tasks elsewhere. Derive status from tracker links while preserving the issue hierarchy.",
+    "requirements": [
+      "REQ-017"
+    ],
+    "document": "docs/requirements/changes/CR-020.md",
+    "status": "baselined",
+    "created_at": "2026-12-14T14:59:32+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-14T14:59:39+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "ScalableParimal",
+    "decided_at": "2026-12-14T15:02:07+00:00",
+    "note": "",
+    "document_hash": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
+    "baseline": "BL-013"
   }
 ]

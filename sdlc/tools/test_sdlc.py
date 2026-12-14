@@ -6125,6 +6125,102 @@ class IssuesSyncTest(TrackerCase):
         self.assertEqual(epic["state"], "OPEN")
         self.assertEqual(feature["state"], "OPEN")
 
+    def test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links(self):
+        self.run_cli("project", "set", "octocat/42")
+        self.run_cli("req", "add", "--title", "Primary requirement")
+        self.run_cli("req", "add", "--title", "Secondary requirement")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Earlier milestone")
+        self.run_cli("milestone", "add", "--id", "M7", "--title", "Later milestone")
+        self.run_cli(
+            "task", "add", "--title", "Earlier task", "--req", "REQ-001",
+            "--milestone", "M6",
+        )
+        self.run_cli(
+            "task", "add", "--title", "Cross-parent task", "--req", "REQ-001",
+            "--req", "REQ-002", "--milestone", "M7",
+        )
+        self.approve("G2")
+        self.approve("G3")
+        self.run_cli(
+            "task", "update", "T-001", "--status", "done",
+            "--evidence", "fixture completion",
+        )
+        self.run_cli(
+            "task", "update", "T-002", "--status", "done",
+            "--evidence", "fixture completion",
+        )
+        gh = FakeGh()
+
+        self.assertEqual(self.sync(gh), 0, self.err)
+
+        def issue_for(entity_id):
+            marker = f"<!-- sdlc:{entity_id} -->"
+            return next(issue for issue in gh.issues if marker in issue["body"])
+
+        def project_status(entity_id):
+            issue = issue_for(entity_id)
+            item = next(
+                item for item in gh.project["items"]
+                if item["content_id"] == issue["id"]
+            )
+            value = item["field_values"]["Status"]
+            option_id = value["singleSelectOptionId"]
+            status_field = next(
+                field for field in gh.project["fields"] if field["name"] == "Status"
+            )
+            return next(
+                option["name"] for option in status_field["options"]
+                if option["id"] == option_id
+            )
+
+        epic = issue_for("M7")
+        feature = issue_for("REQ-002")
+        task = issue_for("T-002")
+        self.assertEqual(task["parent"]["id"], issue_for("REQ-001")["id"])
+        self.assertEqual(feature["parent"]["id"], epic["id"])
+        self.assertIn("T-002", epic["body"])
+        self.assertIn("T-002", feature["body"])
+        self.assertIn("status: **Done**", epic["body"])
+        self.assertIn("delivery: **Done**", feature["body"])
+        self.assertEqual(epic["state"], "CLOSED")
+        self.assertEqual(feature["state"], "CLOSED")
+        self.assertEqual(project_status("M7"), "Done")
+        self.assertEqual(project_status("REQ-002"), "Done")
+
+        self.run_cli("task", "update", "T-002", "--status", "todo")
+        gh.calls.clear()
+        self.assertEqual(self.sync(gh), 0, self.err)
+        self.assertIn("status: **Todo**", epic["body"])
+        self.assertIn("delivery: **Todo**", feature["body"])
+        self.assertEqual(epic["state"], "OPEN")
+        self.assertEqual(feature["state"], "OPEN")
+        self.assertEqual(project_status("M7"), "Todo")
+        self.assertEqual(project_status("REQ-002"), "Todo")
+
+        gh.calls.clear()
+        self.assertEqual(self.sync(gh), 0, self.err)
+        self.assertEqual(gh.mutations(), [])
+
+    def test_req_017_parent_rollup_empty_and_cancelled_only_are_todo(self):
+        self.run_cli("req", "add", "--title", "No linked tasks")
+        self.approve("G1")
+        self.run_cli("milestone", "add", "--id", "M6", "--title", "Cancelled work")
+        self.run_cli("task", "add", "--type", "bug", "--title", "Cancelled", "--milestone", "M6")
+        self.run_cli("task", "update", "T-001", "--status", "cancelled")
+        gh = FakeGh()
+
+        self.assertEqual(self.sync(gh), 0, self.err)
+        epic = next(issue for issue in gh.issues if "<!-- sdlc:M6 -->" in issue["body"])
+        feature = next(issue for issue in gh.issues if "<!-- sdlc:REQ-001 -->" in issue["body"])
+        self.assertIn("status: **Todo**", epic["body"])
+        self.assertIn("T-001", epic["body"])
+        self.assertIn("**cancelled**", epic["body"])
+        self.assertIn("delivery: **Todo**", feature["body"])
+        self.assertIn("- No tasks linked.", feature["body"])
+        self.assertEqual(epic["state"], "OPEN")
+        self.assertEqual(feature["state"], "OPEN")
+
     def test_req_015_sync_moves_feature_to_earliest_assigned_milestone(self):
         self.run_cli("req", "add", "--title", "Track work")
         self.approve("G1")

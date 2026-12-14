@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-14T14:34:07+00:00 by `sdlc trace`.
+Generated 2026-12-14T15:53:58+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Generated 2026-12-14T14:34:07+00:00 by `sdlc trace`.
 | REQ-014 Track delivery milestones in the tracker | must | baselined | T-032 (done) | - | yes |
 | REQ-015 Create an Epic, Feature and Task issue hierarchy on GitHub | must | baselined | T-033 (done), T-034 (done) | T-038 (done) | yes |
 | REQ-016 Apply standard type and priority labels and GitHub milestones | must | baselined | T-035 (done) | T-038 (done) | yes |
-| REQ-017 Sync issues to a GitHub Project board | must | baselined | T-036 (done), T-037 (done), T-041 (done), T-042 (done), T-043 (done), T-044 (done), T-046 (done) | T-038 (done) | yes |
+| REQ-017 Sync issues to a GitHub Project board | must | baselined | T-036 (done), T-037 (done), T-041 (done), T-042 (done), T-043 (done), T-044 (done), T-046 (done), T-165 (done) | T-038 (done) | yes |
 | REQ-018 Keep project management sync safe, one-way and documented | must | baselined | T-035 (done), T-039 (done), T-045 (done) | T-038 (done), T-040 (done) | yes |
 | REQ-019 Generate an IEEE 29148-aligned SRS from incomplete notes | must | baselined | T-048 (done), T-049 (done), T-059 (done) | T-060 (done) | yes |
 | REQ-020 Check requirement quality | should | baselined | T-050 (done) | T-060 (done) | yes |
@@ -85,3 +85,4 @@ Generated 2026-12-14T14:34:07+00:00 by `sdlc trace`.
 | D-009 | succeeded | github-release | 1.9.0 | BL-009 |
 | D-010 | succeeded | github-release | 1.10.0 | BL-010 |
 | D-011 | succeeded | github-release | 1.11.0 | BL-011 |
+| D-012 | succeeded | github-release | 1.12.0 | BL-012 |
