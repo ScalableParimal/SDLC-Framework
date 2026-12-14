@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.9 · Status: CR-019 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016
+Version: 0.10 · Status: CR-021 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017
 
 ## 1. Overview and architectural style
 
@@ -1383,3 +1383,97 @@ Primary risks are false ownership attribution, accidental exclusion of product f
 plans, incomplete framework-reference detection, and leaking internal material. Fail closed on
 ambiguous ownership and stale inputs; report static-analysis limits and keep the client review
 checklist explicit. No automated scan is represented as a confidentiality or licence guarantee.
+
+## 24. CR-021: Safe framework upgrades for adopted product repositories
+
+This design supports REQ-068 after its G1 approval. It extends the existing standard-library
+installer and tracker without adding a lifecycle phase, approval gate, runtime dependency, or
+network service. Existing G1/G2/G3 approvals remain independent human decisions.
+
+### Context and upgrade flow
+
+```mermaid
+flowchart LR
+  maintainer[Framework maintainer] --> source[Framework source: version and release notes]
+  source --> planner[Read-only upgrade planner]
+  adopter[Adopted repository: files and ownership receipt] --> planner
+  planner --> preview[File actions, conflicts and plan hash]
+  owner[Product owner] -->|review and choose per-file replacements| preview
+  preview -->|plan hash and explicit options| applier[Upgrade applier]
+  applier --> adopter
+  applier -->|read-only validation via trusted source CLI| validator[Framework validator]
+  validator --> report[Apply result and separate validation findings]
+```
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Release identity | Read the canonical human-readable framework release and matching release notes; retain a source-content fingerprint | `sdlc/VERSION`, `docs/release/release-notes-<version>.md`; local files | REQ-068 |
+| Upgrade planner | Compare source files with the destination and receipt; classify updates, additions, local edits, ambiguous ownership, and obsolete paths; generate a deterministic plan hash | `sdlc/tools/install.py`; standard-library paths and SHA-256 | REQ-048, REQ-065, REQ-068 |
+| Conflict resolver | Preserve modified/unowned paths by default and accept explicit path-level replacement choices | Installer CLI; repository-relative paths only | REQ-068 |
+| Upgrade applier | Recheck the plan, stage each file, atomically replace it, record completed actions, and report partial results | Installer; same-directory temporary files and atomic replace | REQ-068 |
+| Obsolete-file pruner | Remove only previewed, receipt-owned, unchanged framework files when explicitly requested; preserve product text outside valid managed sections | Installer and `.sdlc/installation-manifest.json` | REQ-048, REQ-065, REQ-068 |
+| Post-upgrade validator | Run the trusted source checkout's offline `sdlc.py --root <target> validate`; report its result separately without running configured product commands | Source framework CLI; read-only target state | REQ-051, REQ-052, REQ-068 |
+| Tracker migration path | When a tracker schema change actually requires migration, add a named versioned preview and separate explicit apply; no generic runner is built without a concrete migration | `.sdlc/`; local JSON and audit history | REQ-026, REQ-068 |
+
+### Data and version compatibility
+
+- Add `sdlc/VERSION` as the canonical human-readable release identifier. The installer records
+  that value on each applied receipt entry as optional `framework_release`; its existing
+  `framework_version` SHA-256 bundle fingerprint remains intact for compatibility and content
+  verification. Entries without `framework_release` continue to load and display their release
+  as unknown; no receipt or tracker migration is needed for this additive field.
+- Use the matching versioned release-note files in `docs/release/` for the preview. When the
+  installed release is known, show notes newer than that version through the source release.
+  For legacy receipts with no readable release, show the current release notes and explicitly
+  state that the previous version is unknown. Missing notes are reported, never represented as
+  an empty change set.
+- The plan hash is SHA-256 over canonical plan data: source release and bundle fingerprint,
+  resolved target identity, current target and receipt fingerprints, ordered file actions,
+  replacement selections, and obsolete-file options. The preview writes no plan file.
+- For any future tracker schema migration, retain legacy read compatibility until a named,
+  versioned migration is previewed and explicitly applied. Do not migrate state during install
+  or load. Add migration-specific `migrate preview <id>` and `migrate apply <id> --plan-hash
+  <sha256>` commands only with the schema change that requires them. The current design adds
+  no tracker schema migration or generic migration runner.
+
+### Interfaces and safety behavior
+
+- `install.py <target> --adopt --dry-run` lists all additions, updates, managed-section merges,
+  unchanged/skipped paths, conflicts, possible obsolete removals, release notes, and the plan
+  hash. It writes neither target files nor tracker state.
+- `--replace <repo-relative-path>` is repeatable and applies only to a conflict shown in the
+  reviewed preview. `--apply-plan <sha256>` is required to apply the same options and choices.
+  Recheck source and destination fingerprints immediately before writes; abort and require a
+  new preview if any input differs. Retire global `--force` as a conflict override so it cannot
+  silently authorize replacing multiple locally edited or unowned files.
+- `--prune-obsolete` is a separate opt-in included in the plan hash. Delete a whole file only
+  when its receipt says the installer created it and the current content matches its recorded
+  fingerprint. For a valid marker-managed instruction section, remove only that unchanged
+  section and preserve all text outside it. Retain changed, pre-existing, unowned, or ambiguous
+  paths for owner review. Remove a receipt entry only after the corresponding removal succeeds.
+- Stage each replacement in its destination directory and use atomic per-file replacement.
+  Update the receipt atomically after each completed file. If a later action fails, report the
+  exact applied and unapplied paths and return failure; never report the upgrade as complete.
+  A subsequent preview must safely distinguish completed entries from remaining conflicts.
+- After successful file application, invoke the trusted framework source CLI with an explicit
+  `--root <target>` to run offline `validate`. Do not invoke the target repository's
+  `sdlc.py`, configured build/test/lint commands, network calls, GitHub sync, deployment, or
+  approval commands. If the target has no initialized tracker, report validation as not
+  applicable. Validation errors and warnings remain a separate result; files are not rolled
+  back on validation findings.
+
+### Security and verification
+
+Continue using installer path-containment, symlink, receipt-integrity, and managed-marker
+checks. A missing or invalid receipt never grants ownership. Never remove files based only on
+their path or an older framework directory layout. Do not log product content, secrets, or
+environment values.
+
+Focused REQ-068 coverage belongs in `sdlc/tools/test_install.py` and, if migration support is
+needed, `sdlc/tools/test_sdlc.py`. Cover legacy receipts, release display, mismatched and
+unowned files, exact per-file selections, stale plan hashes, safe pruning, managed-section
+preservation, dry-run no-write behavior, partial apply reporting, and validation through the
+trusted CLI without product-command execution. The required T2 synthetic-adopter walkthrough
+stops before any gate approval.

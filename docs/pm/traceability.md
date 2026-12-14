@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
+Generated 2026-12-14T17:40:41+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -69,6 +69,7 @@ Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
 | REQ-065 Record installation ownership for handover | must | baselined | T-155 (done), T-156 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-066 Preview and export a framework-free product snapshot | must | baselined | T-157 (done), T-158 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
+| REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (todo), T-167 (todo), T-168 (todo), T-169 (todo), T-170 (todo), T-172 (todo) | T-171 (todo), T-173 (todo) | no |
 
 ## Deployment baseline traceability
 
@@ -86,3 +87,4 @@ Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
 | D-010 | succeeded | github-release | 1.10.0 | BL-010 |
 | D-011 | succeeded | github-release | 1.11.0 | BL-011 |
 | D-012 | succeeded | github-release | 1.12.0 | BL-012 |
+| D-013 | succeeded | github-release | 1.12.1 | BL-013 |

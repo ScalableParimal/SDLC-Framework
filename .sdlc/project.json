@@ -8,69 +8,77 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "Re-baseline the approved CR-020 change to REQ-017: derive Epic and Feature delivery status from all tracker-assigned/linked tasks while preserving GitHub hierarchy.",
+      "summary": "CR-021 adds agreed REQ-068 for safe adopted-repository upgrades; review the revised SRS and proposal for the next requirements baseline.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/changes/CR-020.md",
-        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md",
+        "docs/business/proposal.md",
         ".sdlc/requirements.json",
+        "docs/requirements/changes/CR-021.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "6fe54842dc4f2c8d088c1fd1762390d3fad01f733e12a7aaadce386a1ddd9eae",
-        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
-        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md": "e1bab0325baa30881ba3f9e1369ff4fdd741e381885cfde86dded994f26c6ce1",
-        ".sdlc/requirements.json": "aee2ae133091b6bacbd9d27444aeea49f1459d3812f4f2ffc5fe023dbeb2d5c0",
+        "docs/requirements/srs.md": "bb71dd36dc053b87582f542cb966431fd9e0884414cef47061eb736f509cc512",
+        "docs/business/proposal.md": "bea45a60912ce682bce03945defb420d5a1622ea3f64f58b209b33d146f9c10f",
+        ".sdlc/requirements.json": "66dade9435297b55ad881c7fc3c0338fc75192ec369dc40c1d9963fc54c4526b",
+        "docs/requirements/changes/CR-021.md": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "13371bfc952ca088a39a6b35693d6d5b4f7d676a309ce4f278422c54678d5fec"
+        ".sdlc/change_requests.json": "3780740b680d9481741873ad416019489a82fd9c3446899324e407efd89f6740"
       },
-      "requested_at": "2026-12-14T15:06:44+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T15:08:03+00:00",
+      "requested_at": "2026-12-14T17:10:41+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-14T17:11:45+00:00",
       "note": "",
-      "baseline": "BL-013",
-      "manifest_sha256": "c47c4217495a574e9b269b70f0088583ad8c4d0b27e0cc9a8f49e6a7836a1857",
+      "baseline": "BL-014",
+      "manifest_sha256": "b4baa0e9b07203d59c502a62539e9ac9a856710dd9e87a5a6da12191385d74cb",
       "baselined_changes": [
-        "CR-020"
+        "CR-021"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-020 G2 re-approval: preserve GitHub's single-parent hierarchy while deriving Epic and Feature delivery roll-ups from tracker assignments and all requirement links.",
+      "summary": "CR-021 safe-upgrade architecture: versioned releases, ownership-aware per-file updates, plan-hash apply, safe obsolete-file pruning, partial-failure reporting, and offline validation.",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-004-github-project-management-sync.md",
-        "docs/requirements/changes/CR-020.md"
+        "docs/adr/ADR-017-safe-framework-upgrades.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "97f9410c250052ac3ea3a017e1f01e2f7b9c5d52fd92391e6223206b250475f6",
-        "docs/adr/ADR-004-github-project-management-sync.md": "3b6901a6765c89bb921cef2f2d704a52530dae884add24fdf568a02ea47db0f3",
-        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d"
+        "docs/design/architecture.md": "5c509bbdfdaac3f4a0badf91c563a7bd8b650e7f3e8381e12544495c2fad6439",
+        "docs/adr/ADR-017-safe-framework-upgrades.md": "faeafec9597ded208af5a366a419f9acd2dc00e0afaf096c7e4e64d922b54bf2"
       },
-      "requested_at": "2026-12-14T15:10:14+00:00",
-      "decided_by": "SCalableParimal",
-      "decided_at": "2026-12-14T15:11:13+00:00",
+      "requested_at": "2026-12-14T17:29:01+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-14T17:30:22+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-020 G3 re-approval: one T-165 task, estimated 0.5 developer-day, first available one-week iteration after approval; owner reviewed product instructions; no calendar date or live GitHub write.",
+      "summary": "CR-021 safe framework upgrades: M47-M49 and T-166-T-173 planned; owner reviewed plan and product instructions. No implementation before human G3 approval.",
       "artifacts": [
+        "docs/requirements/changes/CR-021.md",
+        "docs/requirements/srs.md",
+        "docs/business/proposal.md",
+        "docs/requirements/baselines/BL-014/manifest.json",
+        "docs/adr/ADR-017-safe-framework-upgrades.md",
+        "docs/design/architecture.md",
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
-        "docs/test/test-plan.md",
         ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "5f157f70a5e730d6bf259dbe7a8ee1539e7cac407eae1dbb6b39dde4d435d8f8",
-        "docs/pm/traceability.md": "f97e8833e23e71aadaaaf1259f299eb00bd9868aa5429abd083be73bf8190975",
-        "docs/test/test-plan.md": "dad894865195d6921b7052e0fa4700b7de8fcaa178f7089717cc150d2f8791f2",
-        ".github/instructions/product.instructions.md": "d8f642dad0c40ee7a7480313e447ec8892a80af81823bb077e32493f2d0870a8"
+        "docs/requirements/changes/CR-021.md": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
+        "docs/requirements/srs.md": "bb71dd36dc053b87582f542cb966431fd9e0884414cef47061eb736f509cc512",
+        "docs/business/proposal.md": "bea45a60912ce682bce03945defb420d5a1622ea3f64f58b209b33d146f9c10f",
+        "docs/requirements/baselines/BL-014/manifest.json": "b4baa0e9b07203d59c502a62539e9ac9a856710dd9e87a5a6da12191385d74cb",
+        "docs/adr/ADR-017-safe-framework-upgrades.md": "faeafec9597ded208af5a366a419f9acd2dc00e0afaf096c7e4e64d922b54bf2",
+        "docs/design/architecture.md": "5c509bbdfdaac3f4a0badf91c563a7bd8b650e7f3e8381e12544495c2fad6439",
+        "docs/plan/delivery-plan.md": "3fd640c9e07b8a7fd121f03fb6208793d7d4f6611bc98aa741484ae4de57547f",
+        "docs/pm/traceability.md": "41018e1ae2ffee207f2992a4337964055f612efbeb04c41f348579920624ec1a",
+        ".github/instructions/product.instructions.md": "986c753bd1afa5ac7f0fddb365fc4de2c4041476d6c8e5c451435a227c086a85"
       },
-      "requested_at": "2026-12-14T15:24:24+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T15:28:29+00:00",
+      "requested_at": "2026-12-14T17:42:15+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-14T17:42:57+00:00",
       "note": ""
     },
     "G4": {

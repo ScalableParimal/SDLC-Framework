@@ -3272,5 +3272,137 @@
       }
     ],
     "issue": 260
+  },
+  {
+    "id": "REQ-068",
+    "title": "Safely upgrade adopted product repositories",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-14T17:07:32+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-021.md",
+    "acceptance": [
+      "An upgrade preview identifies added, updated, merged, skipped, removed, and conflicting files without writing files or tracker state; it reports differences against recorded ownership fingerprints and flags local edits or ambiguous ownership for review.",
+      "Applied upgrades record a human-readable framework release/version and relevant upgrade notes while retaining content fingerprints; locally modified or ambiguous files are preserved unless the owner explicitly authorizes a reviewed replacement.",
+      "Obsolete files are removed only when the installation receipt verifies framework ownership and unchanged content; proposed removals appear in the preview, and modified, unowned, or ambiguous files are retained for review.",
+      "After upgrade, validation findings are reported distinctly from the change preview. Upgrade does not execute configured product verification commands or alter approvals, baselines, or deployments.",
+      "Tracker-state migrations are versioned and only introduced when a schema change requires them; a migration preview identifies proposed state changes, legacy state remains readable until explicit migration is applied, and migration behavior is covered by backward-compatibility tests."
+    ],
+    "created_at": "2026-12-14T17:04:48+00:00",
+    "rationale": "Existing adopters need a controlled way to receive framework improvements without losing product customizations or silently changing tracker state.",
+    "verification": "test",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-021",
+        "at": "2026-12-14T17:04:48+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "An upgrade preview identifies added, updated, merged, skipped, removed, and conflicting files without writing files or tracker state; it reports differences against recorded ownership fingerprints and flags local edits or ambiguous ownership for review.",
+              "Applied upgrades record a human-readable framework release/version and relevant upgrade notes while retaining content fingerprints; locally modified or ambiguous files are preserved unless the owner explicitly authorizes a reviewed replacement.",
+              "Obsolete files are removed only when the installation receipt verifies framework ownership and unchanged content; proposed removals appear in the preview, and modified, unowned, or ambiguous files are retained for review.",
+              "After upgrade, validation findings are reported distinctly from the change preview. Upgrade does not execute configured product verification commands or alter approvals, baselines, or deployments.",
+              "Tracker-state migrations are versioned and only introduced when a schema change requires them; a migration preview identifies proposed state changes, legacy state remains readable until explicit migration is applied, and migration behavior is covered by backward-compatibility tests."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Existing adopters need a controlled way to receive framework improvements without losing product customizations or silently changing tracker state."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-021.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Safely upgrade adopted product repositories"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-021",
+        "at": "2026-12-14T17:07:31+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-021",
+        "at": "2026-12-14T17:07:32+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T17:07:32+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-021",
+        "at": "2026-12-14T17:07:32+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ]
   }
 ]

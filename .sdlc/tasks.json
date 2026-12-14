@@ -3862,5 +3862,205 @@
     "updated_at": "2026-12-14T15:41:11+00:00",
     "ui": false,
     "issue": 271
+  },
+  {
+    "id": "T-166",
+    "title": "Add canonical framework version and compatible receipt release metadata",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M47",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 24 passed (archive install, legacy receipt preservation, invalid source/receipt tests). python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_docs.py': 17 passed. python -X utf8 sdlc\\tools\\sdlc.py validate: exit 0 with unmapped GitHub and legacy baseline warnings. git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-14T17:46:22+00:00"
+  },
+  {
+    "id": "T-167",
+    "title": "Generate ownership-aware previews and hash-bound per-file conflict plans",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-166"
+    ],
+    "milestone": "M47",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 26 passed (ownership, marker preservation, release notes, legacy entry, no writes, and stale source/target/receipt hashes). test_docs.py: 17 passed under the same unittest command. validate and git diff --check: exit 0; existing mapping and legacy baseline warnings. Docs: README and CHANGELOG updated. Apply remains T-168."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-14T17:52:31+00:00"
+  },
+  {
+    "id": "T-168",
+    "title": "Apply reviewed plans with atomic per-file writes and failure reporting",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167"
+    ],
+    "milestone": "M48",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 27 passed, including matching apply, preserved conflicts, stale rejection and simulated receipt failure. test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-14T17:54:54+00:00"
+  },
+  {
+    "id": "T-169",
+    "title": "Safely prune receipt-owned obsolete framework files",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167",
+      "T-168"
+    ],
+    "milestone": "M48",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 28 passed (safe pruning, default no-write, stale opt-in hash, product text/modified/pre-existing/unowned preservation). test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T17:58:07+00:00"
+  },
+  {
+    "id": "T-170",
+    "title": "Report trusted offline validation after a complete upgrade",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-168",
+      "T-169"
+    ],
+    "milestone": "M48",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 29 passed (trusted validator succeeds, target validator and configured canaries not run, validation failure reported without rollback, no validation after partial apply). test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T18:00:54+00:00"
+  },
+  {
+    "id": "T-171",
+    "title": "Test receipt compatibility, plan staleness, conflicts, pruning, and partial failures",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-166",
+      "T-167",
+      "T-168",
+      "T-169",
+      "T-170"
+    ],
+    "milestone": "M49",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-14 REQ-068: initial full unittest run found two handover fixture regressions caused by treating tracker initialization as framework installation. Fixed detection; python -X utf8 -m unittest discover -s sdlc\\tools then passed all 295 tests, including malformed markers, blocked destinations and unsafe replacement inputs. git diff --check: exit 0. No user-facing documentation change for these tests; installer docs remain in README/CHANGELOG."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T18:12:56+00:00"
+  },
+  {
+    "id": "T-172",
+    "title": "Document upgrade previews, conflict resolution, pruning, and validation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167",
+      "T-169",
+      "T-170"
+    ],
+    "milestone": "M49",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: README upgrade workflow, Unreleased CHANGELOG, and matching development release notes document preview/apply, selective conflicts, pruning, recovery and offline validation. python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_docs.py': 17 passed. Installer --help: exit 0 and documented flags present. Matching release-notes-1.13.0-dev.md present; git diff --check: exit 0."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T18:14:56+00:00"
+  },
+  {
+    "id": "T-173",
+    "title": "Complete REQ-068 T2 adopter walkthrough and final verification evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-171",
+      "T-172"
+    ],
+    "milestone": "M49",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: tagged v1.12.1 synthetic adopter walkthrough exited 0; stable read-only preview; stale apply exit 2 without writes; reviewed apply and trusted validator exit 0; tracker byte preservation and repeat with 0 writes. Full framework regression: python -X utf8 -m unittest discover -s sdlc\\tools, 295 passed. validate and git diff --check: exit 0. Evidence: docs/test/test-report-CR-021.md. Hosted governance CI on reviewed commit has not run; T2 evidence incomplete. No product tests, live sync or deployment.",
+      "2026-12-14 REQ-068: owner accepted local T2 evidence. Tagged v1.12.1 adopter preview deterministic and no-write; stale apply exit 2 without writes; reviewed apply and trusted validator exit 0; lifecycle state preserved and repeat applied 0 changes. Full framework regression: python -X utf8 -m unittest discover -s sdlc\\tools, 295 passed. validate and git diff --check: exit 0. Evidence in docs/test/test-report-CR-021.md. Keep in review: hosted governance CI on reviewed commit pending."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:46+00:00",
+    "updated_at": "2026-12-14T18:19:29+00:00"
   }
 ]

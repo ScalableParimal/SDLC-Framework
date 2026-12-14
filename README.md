@@ -27,15 +27,20 @@ the GitHub CLI (`gh`) for Issues sync.
    python sdlc/tools/install.py C:\path\to\my-app --requirements C:\docs\requirements.md --name "My App" --git-init
    ```
 
-   Only framework files are copied. Running it again is safe: files you changed are skipped
-   unless you pass `--force`, which upgrades them. Use `--dry-run` to preview. The installer
-   leaves existing lifecycle records and product documents alone unless you explicitly
-   request requirement copies or project initialization. It records applied framework
-   changes in `.sdlc/installation-manifest.json`, using SHA-256 fingerprints rather than
-   retaining file contents. Commit the receipt with the installed changes. A dry run does
-   not create or update it, and identical pre-existing files and skipped collisions are
-   not claimed as framework additions. A receipt is evidence only for matching content;
+   Only framework files are copied unless you request requirement copies or project
+   initialization. Use `--dry-run` to preview. On first-time installation only, `--force`
+   overwrites conflicting files. Existing installations use the [reviewed upgrade workflow](#upgrade-an-installed-framework).
+   The installer leaves existing lifecycle records and product documents alone. It records
+   applied framework changes in `.sdlc/installation-manifest.json`, using SHA-256 fingerprints
+   rather than retaining file contents. New receipt entries also record the readable framework release
+   from [`sdlc/VERSION`](sdlc/VERSION); older entries without it remain readable and their release
+   is unknown. The release identifies the source bundle, not ownership of a destination file.
+   When preparing a framework release, update `sdlc/VERSION` to match the release version.
+   Commit the receipt with the installed changes. A dry run does not update it, and identical
+   pre-existing files and skipped collisions are not claimed as framework additions.
+   A receipt is evidence only for matching content;
    missing records and modified or ambiguous entries need explicit ownership review.
+
 2. (Without the installer: copy the framework files and put your document in [requirements/](requirements/).)
 3. Open the repo in VS Code. In Copilot Chat, run **`/sdlc-start`**, or pick the **SDLC** agent and say "start".
 4. Start with discussion notes or a requirements document. Intake uses the
@@ -96,11 +101,12 @@ product files. Start with a read-only preview:
 python sdlc/tools/install.py C:\path\to\product --adopt --name "My Product" --docs-dir product-docs --requirements-dir specs --exclude-github-workflows --dry-run
 ```
 
-Review the listed additions, merges and collisions. Remove `--dry-run` to apply the installation.
+Review the listed additions, merges and collisions. For first-time adoption, remove `--dry-run`
+to apply the installation. For an existing installation, use the [reviewed upgrade workflow](#upgrade-an-installed-framework).
 In adopt mode, the installer appends framework guidance to `AGENTS.md` and
-`.github/copilot-instructions.md`, or replaces only the content between its framework markers on
-later runs. Product guidance outside those markers is preserved; malformed markers stop preflight
-before installer writes. `--docs-dir` and `--requirements-dir` set repository-relative roots that
+`.github/copilot-instructions.md`. Review later edits to the marked sections in the upgrade
+preview; product guidance outside valid markers is preserved. `--docs-dir` and `--requirements-dir`
+set repository-relative roots that
 must remain inside the repository. `--exclude-github-workflows` leaves GitHub Actions workflow
 files untouched, and the installer reports whether a GitHub remote was detected or could not be
 determined. GitHub Project sync remains optional.
@@ -135,6 +141,52 @@ before G3 rule applies to changes made after adoption, not to source code at the
 For a synthetic end-to-end example, follow the
 [brownfield adoption walkthrough](sdlc/samples/brownfield/WALKTHROUGH.md) in a temporary directory
 outside the framework repository and any existing product repo.
+
+### Upgrade an installed framework
+
+Run the installer from a trusted checkout or archive of the **new** framework, not the
+product repository's installed copy. Start from a clean product worktree or back up local changes.
+
+1. Preview the upgrade. Omit first-time setup options such as `--name`, `--git-init` and
+   `--requirements`. The upgrade reuses the configured requirements directory. If you previously
+   excluded GitHub workflows, repeat `--exclude-github-workflows` in both preview and apply.
+
+   ```powershell
+   python sdlc/tools/install.py C:\path\to\product --adopt --dry-run
+   ```
+
+   Add `--upgrade` if a legacy installation isn't detected automatically. The preview writes
+   nothing and shows the source release, release notes when available, file actions, conflicts and
+   the plan hash. A missing or mixed receipt release is reported as unknown; a release label
+   does not establish file ownership.
+
+2. Leave locally changed or unowned files untouched, merge them manually, or explicitly select
+   replaceable conflicts. For each selected path, repeat `--replace` with the exact path printed
+   by the preview. Rerun the preview with those selections before applying. `--force` does
+   not work on upgrades.
+
+3. Optionally add `--prune-obsolete` to preview removals. A whole file is eligible only if it
+   was installer-created and still matches its receipt. For an intact, matching managed
+   instruction section, pruning preserves surrounding product text. Modified or ambiguous
+   content is retained.
+
+4. Repeat the reviewed options, replacing `--dry-run` with `--apply-plan` and the displayed
+   SHA-256 hash. For example, with no explicit replacement or prune options:
+
+   ```powershell
+   python sdlc/tools/install.py C:\path\to\product --adopt --apply-plan REVIEWED_SHA256
+   ```
+
+   A stale plan is refused. File writes and receipt updates are atomic individually, not as a
+   group. If application stops, review the recorded, unrecorded, and unapplied paths before
+   generating a fresh plan. There is no automatic rollback.
+
+5. Review the separate offline validation result. The trusted source validator reads the
+   target's tracker state without running target scripts or configured verification commands.
+   A validation failure returns nonzero but does not roll back file changes. An uninitialized
+   legacy target may fail validation because it has no tracker state; the upgrade does not
+   initialize or migrate it. Inspect the product diff and record the upgraded files and
+   receipt together.
 
 ### Product instruction examples
 

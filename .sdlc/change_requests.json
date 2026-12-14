@@ -389,5 +389,27 @@
     "note": "",
     "document_hash": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
     "baseline": "BL-013"
+  },
+  {
+    "id": "CR-021",
+    "title": "Safe framework upgrades for adopted product repositories",
+    "requester": "Parimal Shere",
+    "reason": "Using the framework in an adopted product repository exposed the need to safely roll improvements from the original framework repository into existing adopters without overwriting product customizations or leaving unclear upgrade state. The requested scope is the complete safe-upgrade capability: detect local edits against recorded installation fingerprints; report framework release/version and relevant upgrade notes; safely handle obsolete installed files; provide post-upgrade validation reporting; and add explicit, previewable tracker-state migrations only when schema changes require them.",
+    "requirements": [
+      "REQ-068"
+    ],
+    "document": "docs/requirements/changes/CR-021.md",
+    "status": "baselined",
+    "created_at": "2026-12-14T16:58:33+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-14T17:03:04+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-14T17:03:17+00:00",
+    "note": "",
+    "document_hash": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
+    "baseline": "BL-014"
   }
 ]

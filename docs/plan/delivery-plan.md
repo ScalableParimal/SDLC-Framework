@@ -1,8 +1,8 @@
-# Delivery plan — CR-007 through CR-019
+# Delivery plan — CR-007 through CR-021
 
-Status: CR-007–CR-018 planning entries and tasks are recorded; the CR-019 plan is owner-reviewed and its G3 request awaits human approval.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, and CR-019 REQ-065–REQ-067
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md)
+Status: Earlier CR-007–CR-020 entries remain as recorded; the CR-021 plan and tasks are prepared, the owner authorized fresh G3 submission, and the human gate decision is pending.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, CR-019 REQ-065–REQ-067, CR-020 REQ-017, and CR-021 REQ-068
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md); CR-021 is based on approved baseline [BL-014](../requirements/baselines/BL-014/manifest.json), [ADR-017](../adr/ADR-017-safe-framework-upgrades.md), and [CR-021](../requirements/changes/CR-021.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -1042,3 +1042,89 @@ updates, 25 closes, 0 reopens, 1 hierarchy link, 1 Project item addition, and 28
 - `git diff --check`: exit 0.
 - Hosted governance CI has not run on this change. Live GitHub synchronization remains
   deferred for the consolidated end-of-work sync.
+
+## CR-021 G3 plan — Safe framework upgrades
+
+[CR-021](../requirements/changes/CR-021.md) and REQ-068 are approved at CR and G1; G1 baseline
+[BL-014](../requirements/baselines/BL-014/manifest.json) and G2 decision
+[ADR-017](../adr/ADR-017-safe-framework-upgrades.md) are approved. This plan covers the affected
+G3 scope only. The older G3 approval does not authorize implementation of CR-021; request a
+fresh G3 decision after owner review. Do not begin production implementation before that approval.
+
+### Delivery assumptions and estimate
+
+- Product owner and approver: Parimal Shere; delivery: one developer/assistant.
+- Iterations are one week, scheduled only after fresh G3 approval. No calendar date is committed.
+- The repository's existing definition of done applies. Approval and review wait time is excluded.
+- Provisional effort is 12 person-days across three iterations. This is an estimate, not a
+  schedule commitment.
+- The `.github/instructions/product.instructions.md` CR-021 guidance was reviewed and accepted
+  by the owner for G3 evidence on 2026-12-14.
+- No migration runner is planned: the approved design preserves schema-v1 receipts. Add a
+  versioned migration only if implementation discovers a concrete schema change that requires it.
+
+### Milestones
+
+| Milestone | Scope | Target | Exit criteria |
+|---|---|---|---|
+| M47 — Release identity and safe previews | T-166–T-167 | First one-week iteration after fresh G3 | `sdlc/VERSION` and receipt release identity are defined compatibly; dry-run plans represent ownership and conflict choices and produce a stable plan hash. |
+| M48 — Safe apply, pruning, and validation | T-168–T-170 | Second one-week iteration | Apply rechecks the approved plan and fingerprints, stages per-file atomic changes, reports partial outcomes, prunes only eligible receipt-owned unchanged files when opted in, and invokes only the trusted offline validator. |
+| M49 — Tests, documentation, and T2 readiness | T-171–T-173 | Third one-week iteration | Focused compatibility and failure tests pass; upgrade guidance is documented; a synthetic T2 adopter walkthrough and final evidence review are complete. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-166 — Add canonical framework version and compatible receipt release metadata | M47 | 1 day | None | `sdlc/VERSION` and receipt release metadata coexist with the current content fingerprint; schema-v1 receipts remain readable. |
+| T-167 — Generate ownership-aware previews and hash-bound per-file conflict plans | M47 | 2 days | T-166 | Dry-run classifies target files, defaults to preserving changed/unowned/ambiguous content, exposes explicit per-path replacement, hashes canonical choices, and rejects stale source/target fingerprints. |
+| T-168 — Apply reviewed plans with atomic per-file writes and failure reporting | M48 | 1.5 days | T-167 | Apply requires the matching plan hash, rechecks fingerprints, stages and replaces files individually, and reports successes/failures without implying full success after a partial apply. |
+| T-169 — Safely prune receipt-owned obsolete framework files | M48 | 1.5 days | T-167 | Pruning is opt-in and limited to receipt-owned unchanged files; modified, unowned, or ambiguous files and product text outside valid managed markers are preserved. |
+| T-170 — Report trusted offline validation after a complete upgrade | M48 | 1 day | T-168, T-169 | The trusted framework-source validator is run against the target explicitly; validation outcome is distinct from apply outcome and does not invoke target-local scripts or configured product tests. |
+| T-171 — Test receipt compatibility, plan staleness, conflicts, pruning, and partial failures | M49 | 2 days | T-166–T-170 | Focused installer tests cover schema-v1 compatibility, changed files, stale hashes/fingerprints, safe pruning, per-file failures, and explicit validation results. |
+| T-172 — Document upgrade previews, conflict resolution, pruning, and validation | M49 | 1.5 days | T-167, T-169, T-170 | README and CHANGELOG explain release identity, safe preview/apply, conflict choices, opt-in pruning, partial outcomes, and validation boundaries. |
+| T-173 — Complete REQ-068 T2 adopter walkthrough and final verification evidence | M49 | 1.5 days | T-171, T-172 | A synthetic already-adopted product repo is previewed, safely upgraded, and validated; final REQ-068 evidence and limitations are recorded. |
+
+Critical paths converge at T-170: T-166 → T-167 → T-168 → T-170 and T-166 → T-167 → T-169
+→ T-170. Either implementation branch is estimated at 5.5 person-days before the shared
+T-171 → T-173 verification work; the end-to-end critical path is 9 person-days. T-172 can
+proceed alongside the later implementation and test work after its dependencies are complete.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Product-owned or locally modified files are overwritten or removed | Medium | High | Preserve by default; require explicit path replacement; prune only opt-in, receipt-owned, unchanged files; test boundary cases. |
+| Source or target changes between preview and apply | Medium | High | Bind apply to a canonical plan hash and recheck all relevant fingerprints before changing files. |
+| An interrupted multi-file upgrade leaves a mixed version | Medium | High | Stage and atomically replace each file, report each result and partial failure explicitly, then run separate offline validation. |
+| Validation executes untrusted product-repository commands | Low | High | Invoke only the trusted framework-source validator with an explicit target root; never run target-local scripts or configured tests automatically. |
+| A future receipt change silently breaks existing adopters | Medium | Medium | Keep schema-v1 receipts readable and add migration support only alongside a concrete approved schema change. |
+
+### G3 review and proposed verification
+
+G3 evidence set: approved [CR-021](../requirements/changes/CR-021.md), REQ-068 SRS and proposal,
+approved [BL-014](../requirements/baselines/BL-014/manifest.json), approved
+[ADR-017](../adr/ADR-017-safe-framework-upgrades.md) and architecture section 24, this delivery
+plan, generated [traceability report](../pm/traceability.md), and owner-reviewed
+[product instructions](../../.github/instructions/product.instructions.md).
+
+Proposed implementation verification: focused REQ-068 cases in `sdlc/tools/test_sdlc.py`,
+`python -X utf8 sdlc\tools\test_sdlc.py`, `python -X utf8 sdlc\tools\test_docs.py`,
+`python sdlc\tools\sdlc.py validate`, regenerated traceability, and `git diff --check`.
+These are planned checks, not observed results. Configured verification commands remain subject
+to the repository's explicit authorization policy.
+
+Tracker registration created M47–M49 and T-166–T-173 with REQ-068/CR-021 links and the
+dependencies above. GitHub Project synchronization is not authorized: preview with
+`python sdlc\tools\sdlc.py issues sync --dry-run` and obtain separate owner confirmation before
+any live sync.
+
+### Planning evidence (2026-12-14)
+
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-068 is linked
+  to T-166–T-173 and remains uncovered because implementation and test tasks are still todo.
+- `python sdlc\tools\sdlc.py validate`: exit 0. Warnings are missing GitHub issue mappings for
+  M47–M49, REQ-068, and T-166–T-173, plus legacy D-001/D-002 records without linked baselines.
+- `python sdlc\tools\sdlc.py issues sync --dry-run`: previewed 12 issue creations, 9 hierarchy
+  links, 12 Project item additions, and 62 Project field settings; 271 records unchanged. No
+  live GitHub writes were made.
+- `git diff --check`: exit 0. Tests were not run because no production code changed.

@@ -2,8 +2,8 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-019 G1, G2, and G3 approvals recorded; consult the tracker for task progress |
-| Version | 1.5 |
+| Status | CR-021 approved; REQ-068 endorsed and change-pending; updated G1 is pending |
+| Version | 1.6 |
 | Date | 2026-12-14 |
 | Source baseline | BL-008 for prior scope; CR-018 requirements baselined in BL-011; CR-019 requirements baselined in BL-012 |
 | Decision authority | ScalableParimal |
@@ -27,6 +27,10 @@ CR-019 adds export-first client handover: versioned installation ownership recei
 reviewable plan bound to a committed revision, a separately confirmed local export without Git
 history, and output verification. It preserves the source repository and does not automate
 remote changes, in-place removal, or client account transfers.
+CR-021 proposes a safe, reviewable upgrade path for adopted repositories: detect local edits,
+identify framework releases, retire only verified obsolete framework files, report validation
+findings, and preview any required tracker migration. It preserves customized and ambiguous
+content and does not change approvals or baselines automatically.
 CR-009 makes the existing one-way GitHub Project sync a required lifecycle action and adds local
 signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
 writes; `status` and offline `validate` expose the target and missing mappings without changing
@@ -95,6 +99,8 @@ Success means:
 - Product owners can create a locally verified product snapshot for client handover without
   transferring framework tooling, private tracker state, or Git history, while reviewing
   ambiguous ownership, unsupported files and remaining framework dependencies.
+- Existing adopters can receive framework improvements through a reviewable upgrade that
+  detects local changes and avoids silently replacing product content or tracker decisions.
 
 ## 3. Scope
 
@@ -136,9 +142,14 @@ Success means:
   standard-library, local-tracker architecture.
 - Implement approved CR-019 after fresh G3 approval: record installer ownership evidence,
   plan and confirm a local export from a committed revision, verify the exported copy, and
-  require explicit review for legacy ownership and unsupported content. Do not remove files
-  in place, rewrite Git history, fetch assets, execute product commands automatically, or
-  mutate remote services.
+  require explicit review for legacy ownership and unsupported content. CR-019 does not add
+  an in-place framework uninstall, rewrite Git history, fetch assets, execute product commands
+  automatically, or mutate remote services.
+- Implement approved CR-021 only after the updated G1 and affected G2/G3 approvals: provide
+  previewable, ownership-aware upgrades, release identification, safe retirement of verified
+  obsolete files, separate validation reporting, and explicit migration previews only when
+  tracker schema changes require them. Preserve locally modified or ambiguous files; do not
+  change approval or baseline state automatically.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
@@ -151,6 +162,9 @@ Traceability for CR-016: REQ-055 (preserve repeated audit event occurrences).
 Traceability for CR-018: REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063, and
 REQ-064 (baselined in BL-011).
 Traceability for CR-019: REQ-065, REQ-066, and REQ-067 (baselined in BL-012).
+Traceability for CR-021: REQ-068 (change-pending; updated G1 is pending).
+CR-021 adds REQ-068 as a change-pending must-have requirement; it is not yet in the active
+approved baseline.
 The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
@@ -170,8 +184,9 @@ for requirement evolution and decisions.
 - An approver registry or identity provider; `--by` remains a human-entered name.
 - Automatic Word/PDF generation, electronic signatures, or certification claims.
 - Runtime deployment or changes to the published v1.1.0 release.
-- In-place framework removal, Git-history rewriting, remote publishing or cleanup, and
-  automatic transfer of client accounts or external services.
+- Full in-place framework removal/uninstall, Git-history rewriting, remote publishing or
+  cleanup, and automatic transfer of client accounts or external services. CR-021's
+  ownership-verified removal of obsolete framework files during an upgrade is in scope.
 
 ## 4. Proposed solution and architecture
 
@@ -247,6 +262,8 @@ evidence requires explicit classification; no source, Git history, or remote ser
     stakeholder-readable baseline differences.
 16. An ownership manifest and reviewed export/verification workflow for framework-free client
     handover, preserving the original repository and explicitly resolving ambiguous files.
+17. A previewable, ownership-aware framework upgrade for existing adopters, including cautious
+    obsolete-file handling and explicit tracker migration only where needed.
 
 ## 6. Delivery plan
 
@@ -290,6 +307,7 @@ are provisional and are detailed in the G3-approved plan.
 | Handover misclassifies framework or product files | Product content may be omitted or internal tooling may be transferred | Use a versioned ownership receipt as evidence; require explicit owner classification for missing or changed receipts; bind export to reviewed paths and hashes |
 | A handover plan becomes stale or writes to an unsafe destination | Delivered files may differ from reviewed scope or overwrite content | Recheck source revision and hashes, require a new destination, stage and verify before publishing, and require explicit confirmation |
 | Static checks miss an excluded framework dependency or restricted content | Client delivery may be incomplete or disclose material | Block known build/CI/operational references, flag uncertain matches, and require owner confidentiality and rights review; do not claim automated completeness |
+| An upgrade overwrites customized files or drops legacy tracker data | Product guidance or lifecycle records may be lost | Compare against installation fingerprints, preserve modified or ambiguous files, preview obsolete-file handling and any versioned migration, and require explicit owner action |
 
 ## 8. Assumptions and dependencies
 

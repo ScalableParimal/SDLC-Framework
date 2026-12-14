@@ -368,3 +368,20 @@ affected sync step and checks cross-milestone and secondary-link roll-ups, Proje
 issue bodies, close/reopen behavior, preserved parent links, and idempotency. The fixture
 stops before G4 and makes no live GitHub calls. These synthetic gate records are not human
 approvals for this project.
+
+## CR-021 framework upgrade verification (T2)
+
+[CR-021](../requirements/changes/CR-021.md) changes REQ-068 installer behavior and
+assistant-facing product instructions. T2 requires framework regression tests, local tracker
+validation, an affected-step walkthrough with a disposable adopter, and hosted governance CI
+on the reviewed commit.
+
+| Suite | Tasks | Acceptance coverage for REQ-068 |
+|---|---|---|
+| `sdlc/tools/test_install.py` | T-166–T-171 | Legacy receipts and release identity; preview purity and stale-plan rejection; exact selections and path checks; atomic apply and receipt failures; verified pruning and marker preservation; offline validator isolation and separate results. |
+| `sdlc/tools/test_docs.py` and installer help | T-172 | Documentation regression checks and manual agreement of upgrade instructions with supported CLI options. |
+| Local tagged-release adopter walkthrough | T-173 | First adopt the sample using v1.12.1, then review and apply the candidate from a separate checkout. Check release notes, stale-plan refusal, recorded ownership, preserved local edits and lifecycle state, pruning and an idempotent retry. Stop after validation; do not approve a gate or run product verification. |
+
+Local exit criteria: REQ-068 acceptance checks pass, and no open Critical or High defects
+are observed in scope. Hosted governance CI is required to complete the T2 evidence for G4.
+See the [CR-021 test report](test-report-CR-021.md) for observed results.

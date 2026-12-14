@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.10 · Source: `requirements/security-testing.md`
+Version: 1.11 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -21,6 +21,7 @@ Version: 1.10 · Source: `requirements/security-testing.md`
 | 1.8 | Submitted for G1 review | 2026-12-13 | Parimal Shere | Adds CR-018 requirements REQ-057–REQ-064 for BA-led requirement maturity, decisions, discussion rounds, owner endorsements, triage, clarification addenda and affected-only work pauses. |
 | 1.9 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-019 requirements REQ-065 through REQ-067 for export-first client handover. |
 | 1.10 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Amends REQ-017 acceptance criteria under CR-020 to derive Epic and Feature delivery status from tracker assignments. |
+| 1.11 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-021 requirement REQ-068 for safe, reviewable upgrades in adopted product repositories. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -246,6 +247,12 @@ without losing the distinction between an approved baseline and proposed work.
 | REQ-066 | Preview and export a framework-free product snapshot | must | `docs/requirements/changes/CR-019.md` | In greenfield and adopted Git projects, `/sdlc-handover` provides a read-only preview listing inclusions, exclusions and transformations. Export requires owner confirmation bound to the committed revision, file selection, transformations and a new destination outside the source repository; it refuses changed plans, unresolved ownership and unsafe or existing destinations. It preserves selected product source, tests, build and CI configuration, licences, approved documentation and product text outside valid managed markers. It excludes framework tooling, private tracker state and Git metadata/history and leaves the source unchanged. Selected submodules, Git LFS pointers and symlinks block export unless explicitly excluded or resolved offline and reviewed in a new plan. The exporter does not fetch or follow them automatically. |
 | REQ-067 | Verify and report on the exported product | must | `docs/requirements/changes/CR-019.md` | Check the delivered inventory and file checksums against the reviewed plan. Report remaining references to excluded framework assets in CI, instructions and documentation; block export on known build, CI or operational dependencies and require owner review of uncertain references. Report the source revision, exclusions, transformations and verification results locally. Run product checks on the export only when separately authorized and report unrun checks as unverified. Prompt the owner to review confidential material, reuse rights and external-service ownership before sharing. Do not push, transfer or change remote resources. |
 
+### 6.13 Safe framework upgrades
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-068 | Safely upgrade adopted product repositories | must | `docs/requirements/changes/CR-021.md` | An upgrade preview identifies added, updated, merged, skipped, removed, and conflicting files without writing files or tracker state; it reports differences against recorded ownership fingerprints and flags local edits or ambiguous ownership for review. Applied upgrades record a human-readable framework release/version and relevant upgrade notes while retaining content fingerprints; locally modified or ambiguous files are preserved unless the owner explicitly authorizes a reviewed replacement. Obsolete files are removed only when the installation receipt verifies framework ownership and unchanged content; proposed removals appear in the preview, and modified, unowned, or ambiguous files are retained for review. After upgrade, validation findings are reported distinctly from the change preview. Upgrade does not execute configured product verification commands or alter approvals, baselines, or deployments. Tracker-state migrations are versioned and only introduced when a schema change requires them; a migration preview identifies proposed state changes, legacy state remains readable until explicit migration is applied, and migration behavior is covered by backward-compatibility tests. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
@@ -254,6 +261,7 @@ REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to R
 baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007. The
 original CR-015 requirements REQ-053 to REQ-055 are captured in BL-008. This revision
 clarifies REQ-055 under CR-016 and adds REQ-056 under CR-017, baselined in BL-010.
+CR-021 adds change-pending REQ-068; it is not yet included in an approved baseline.
 
 ### Retired requirement
 

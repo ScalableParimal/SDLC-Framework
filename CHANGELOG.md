@@ -2,6 +2,19 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## Unreleased
+
+- Record the readable framework release from `sdlc/VERSION` alongside SHA-256 fingerprints
+  for applied installer changes, without rewriting legacy receipt entries (CR-021, REQ-068).
+- Preview existing-install upgrades with ownership checks, release notes, a deterministic
+  plan hash, and explicit per-path replacements instead of broad `--force` (CR-021, REQ-068).
+- Apply reviewed upgrades with atomic per-file writes and receipt updates, reporting partial
+  progress without automatic rollback (CR-021, REQ-068).
+- Offer opt-in pruning for obsolete receipt-verified framework files and managed instruction
+  sections without removing surrounding product text (CR-021, REQ-068).
+- Run trusted offline tracker validation after upgrades and report the result separately from
+  file application, without executing product verification commands (CR-021, REQ-068).
+
 ## 1.12.1 - Candidate (not released)
 
 - Derive GitHub Epic and Feature delivery status from tracker task assignments and requirement
