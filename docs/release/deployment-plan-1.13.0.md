@@ -1,6 +1,6 @@
 # Deployment plan - v1.13.0 to github-release
 
-Status: D-014 requested; human deployment approval is pending.
+Status: D-014 approved by the owner; final tag-target CI and release draft are pending.
 Deployment ID: D-014 | Window: None required for a GitHub Release | Owner: To be confirmed
 
 Requirements: REQ-068 | Intended baseline: BL-014; confirm the baseline recorded by the
@@ -32,11 +32,11 @@ deployment request before execution.
 | 1 | Review the release-readiness report and verify with `python -X utf8 sdlc\tools\sdlc.py gate check G4`. | Completed: fresh G4 for CR-021 / BL-014 is approved; the previous G4 is not reused. | Owner |
 | 2 | Run `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run`; after owner authorization, apply the reviewed sync and verify with a fresh dry-run. | Completed: both previews were reviewed; approved syncs applied; final dry-run reports 0 changes and 283 unchanged. | Operator / Owner |
 | 3 | Request with `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version 1.13.0 --plan docs/release/deployment-plan-1.13.0.md`; verify with `deploy list`. | Completed: D-014 is requested and records BL-014. | Operator |
-| 4 | Obtain human deployment approval and verify `python -X utf8 sdlc\tools\sdlc.py deploy check D-014` exits 0. | The deployment is authorized; stop if the check fails. | Owner / Operator |
+| 4 | Obtain human deployment approval and verify `python -X utf8 sdlc\tools\sdlc.py deploy check D-014` exits 0. | Completed: D-014 is approved; recheck before release execution. | Owner / Operator |
 | 5 | Run hosted governance CI on the final committed tag target. After it passes, create an annotated `v1.13.0` tag on that commit and create a GitHub Release draft from `docs/release/release-notes-1.13.0.md`. | Tag target and draft metadata match the approved, CI-tested commit and notes. | Operator |
 | 6 | Publish the GitHub Release only after separate explicit owner authorization; verify the release URL and tag target. | The release is published from the approved, tested commit. | Operator |
 
-D-014 is requested. No deployment approval, tag, or release has been created.
+D-014 is approved. No tag or release has been created.
 
 ## Smoke tests and health checks
 

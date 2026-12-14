@@ -35,8 +35,8 @@ No separate BUG IDs are included.
 - Hosted governance CI passed on candidate commit
   `9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0` in run
   [49363067852](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49363067852).
-- G4 is approved for CR-021 / BL-014. Deployment D-014 is requested and awaits human
-  deployment approval. No tag or release has been created.
+- G4 is approved for CR-021 / BL-014, and deployment D-014 is approved. Final tag-target
+  verification is pending. No tag or release has been created.
 
 ## Upgrade / migration notes
 
