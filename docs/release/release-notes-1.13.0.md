@@ -1,7 +1,6 @@
-# Release notes - v1.13.0 (Candidate, not released)
+# Release notes - v1.13.0 (2026-12-14)
 
-Requirement baseline: BL-014. The deployment request must record and confirm this baseline.
-These candidate notes do not establish release readiness or deployment approval.
+Requirement baseline: BL-014. Deployment D-014 records this baseline.
 
 ## Highlights
 
@@ -20,7 +19,7 @@ preserving locally changed or ambiguously owned content.
 
 ## Changes
 
-Follow the [reviewed upgrade workflow](../../README.md#upgrade-an-installed-framework).
+Follow the [reviewed upgrade workflow](https://github.com/ScalableParimal/SDLC-Framework/blob/v1.13.0/README.md#upgrade-an-installed-framework).
 Replace blanket `--force` with a reviewed `--replace` selection for each conflicting path
 you want to update.
 
@@ -30,13 +29,18 @@ No separate BUG IDs are included.
 
 ## Known issues
 
-- GitHub Project synchronization completed after explicit owner authorization. The final
-  dry-run reports 0 creates, updates, closes, reopens, or links; 283 items are unchanged.
-- Hosted governance CI passed on candidate commit
-  `9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0` in run
-  [49363067852](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49363067852).
-- G4 is approved for CR-021 / BL-014, and deployment D-014 is approved. Final tag-target
-  verification is pending. No tag or release has been created.
+- Product-specific verification and native Linux/macOS walkthroughs were not run; see the
+  [test report](https://github.com/ScalableParimal/SDLC-Framework/blob/v1.13.0/docs/test/test-report-CR-021.md)
+  for the T2 scope and evidence.
+
+## Verification
+
+- Framework regression suite: 295 passed; documentation tests: 17 passed.
+- Hosted governance CI passed on the release commit
+  `2faef42018682c68913e9dad15ffda3e38dd8ed7` in run
+  [49367435286](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49367435286).
+- GitHub Project sync completed with owner authorization. The final dry-run reported 0 creates,
+  updates, closes, reopens, or links; 283 items were unchanged.
 
 ## Upgrade / migration notes
 
