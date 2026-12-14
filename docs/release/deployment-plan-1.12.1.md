@@ -19,10 +19,16 @@ deployment request before execution.
   [49328297416](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49328297416)
   passed on `5f6bc920e56c7d3b99ad09b451db952919cda24f`. Create a tag or GitHub Release draft
   only from the latest approved, CI-tested commit.
-- The fresh GitHub Project dry run proposes 1 issue creation, 94 updates, 25 closes,
-  0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings (176 unchanged).
-  The post-request, post-approval, and post-record previews have the same counts. The sync remains unapplied per the owner's request
-  to do a consolidated sync; live sync needs separate explicit authorization.
+- Before applying the consolidated sync, the preview proposed 1 issue creation, 94 updates,
+  25 closes, 0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings
+  (176 unchanged). The owner explicitly authorized applying that preview.
+- The first live attempt partially applied changes and stopped because GitHub did not return
+  node IDs for T-165 and REQ-017. A retry after issue #271 was queryable completed the parent
+  link and remaining Project fields. The final dry run is clean: 0 created, updated, closed,
+  reopened, linked, unlinked, Project items added, or fields set; 271 unchanged.
+- Read-only verification confirms issue #271 is closed under #20, and its Project item has
+  Status=Done, Tracker Type=bug, Priority=must, and Requirement=REQ-017. The release notes
+  described sync as pending at publication; reconciliation completed afterward.
 - D-013 is succeeded for v1.12.1 to `github-release`; `deploy list` records baseline BL-013,
   `deploy check D-013` exited 0 before execution, and the verified release outcome was recorded.
 - Confirm `gh` authentication and repository permissions at execution time. Do not copy
@@ -35,7 +41,7 @@ deployment request before execution.
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Verify G4 with `python -X utf8 sdlc\tools\sdlc.py gate check G4` and review the current dry-run summary above. | G4 exits 0; the pending sync is understood and remains unapplied without separate authorization. | Completed |
+| 1 | Verify G4 with `python -X utf8 sdlc\tools\sdlc.py gate check G4` and review the pre-sync dry-run. | G4 exited 0; the owner reviewed and authorized the proposed Project changes. | Completed |
 | 2 | Request deployment with `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version 1.12.1 --plan docs/release/deployment-plan-1.12.1.md`; verify with `python -X utf8 sdlc\tools\sdlc.py deploy list`. | D-013 is requested for `github-release` and records baseline BL-013. | Completed |
 | 3 | Commit and publish the reviewed release candidate, then run `.github/workflows/sdlc-governance.yml` via `workflow_dispatch` on its exact branch and SHA. | Completed: run 49331313477 succeeded on `2814044a9eeecf692a14ae7e48b7cf82d43ed736`. | Operator |
 | 4 | Obtain human deployment approval and verify with `python -X utf8 sdlc\tools\sdlc.py deploy check D-013`. | Exit 0 before tag or draft creation. | Completed |
@@ -43,7 +49,8 @@ deployment request before execution.
 | 6 | Create a GitHub Release draft from `docs/release/release-notes-1.12.1.md`; verify draft metadata and tag. | [Draft](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-06548281b61539f46f4e) verified with `isDraft=true`, the expected tag, and matching notes. | Completed |
 | 7 | Publish only after a separate explicit owner authorization; verify the release URL and tag target. | Completed after explicit owner authorization. Release is published from the approved, tested commit. | Operator |
 
-Steps 1–7 are complete. `deploy list` records D-013 as succeeded.
+Steps 1–7 are complete. `deploy list` records D-013 as succeeded, and the post-deployment
+Project sync is reconciled.
 
 ## Smoke tests and health checks
 
