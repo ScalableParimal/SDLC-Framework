@@ -251,8 +251,12 @@
       "version": "1.12.1",
       "plan": "docs/release/deployment-plan-1.12.1.md",
       "baseline_id": "BL-013",
-      "status": "requested",
-      "requested_at": "2026-12-14T16:08:40+00:00"
+      "status": "succeeded",
+      "requested_at": "2026-12-14T16:08:40+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-14T16:15:21+00:00",
+      "evidence": "gh release view v1.12.1 verified tagName=v1.12.1, isDraft=false, URL=https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.12.1, and notes matched docs/release/release-notes-1.12.1.md; git ls-remote --tags origin verified the annotated tag peels to 2814044a9eeecf692a14ae7e48b7cf82d43ed736",
+      "finished_at": "2026-12-14T16:20:32+00:00"
     }
   ],
   "github_project": "ScalableParimal/5"

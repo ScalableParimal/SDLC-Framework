@@ -1,6 +1,6 @@
 # Deployment plan - v1.12.1 to github-release
 
-Status: D-013 requested; human deployment approval is pending. Latest hosted governance CI passed. No tag or release draft exists.
+Status: D-013 succeeded; v1.12.1 is published and verified.
 Deployment ID: D-013 | Window: No service downtime; no maintenance window required
 Owner: ScalableParimal, Owner
 
@@ -21,10 +21,10 @@ deployment request before execution.
   only from the latest approved, CI-tested commit.
 - The fresh GitHub Project dry run proposes 1 issue creation, 94 updates, 25 closes,
   0 reopens, 1 hierarchy link, 1 Project item addition, and 28 field settings (176 unchanged).
-  The post-request preview has the same counts. It remains unapplied per the owner's request
+  The post-request, post-approval, and post-record previews have the same counts. The sync remains unapplied per the owner's request
   to do a consolidated sync; live sync needs separate explicit authorization.
-- D-013 is requested for v1.12.1 to `github-release`; `deploy list` records baseline BL-013.
-  Human deployment approval and a successful `deploy check D-013` are still required.
+- D-013 is succeeded for v1.12.1 to `github-release`; `deploy list` records baseline BL-013,
+  `deploy check D-013` exited 0 before execution, and the verified release outcome was recorded.
 - Confirm `gh` authentication and repository permissions at execution time. Do not copy
   credentials into the plan or chat.
 - No service runtime, database migration, feature flag, or application endpoint is involved.
@@ -38,19 +38,21 @@ deployment request before execution.
 | 1 | Verify G4 with `python -X utf8 sdlc\tools\sdlc.py gate check G4` and review the current dry-run summary above. | G4 exits 0; the pending sync is understood and remains unapplied without separate authorization. | Completed |
 | 2 | Request deployment with `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version 1.12.1 --plan docs/release/deployment-plan-1.12.1.md`; verify with `python -X utf8 sdlc\tools\sdlc.py deploy list`. | D-013 is requested for `github-release` and records baseline BL-013. | Completed |
 | 3 | Commit and publish the reviewed release candidate, then run `.github/workflows/sdlc-governance.yml` via `workflow_dispatch` on its exact branch and SHA. | Completed: run 49331313477 succeeded on `2814044a9eeecf692a14ae7e48b7cf82d43ed736`. | Operator |
-| 4 | Obtain human deployment approval and verify with `python -X utf8 sdlc\tools\sdlc.py deploy check D-xxx`. | Exit 0 before any release operation. | Owner |
-| 5 | Create an annotated `v1.12.1` tag on the approved, CI-tested commit; verify the remote tag target. | Tag resolves to the exact approved candidate commit. | Operator |
-| 6 | Create a GitHub Release draft from `docs/release/release-notes-1.12.1.md`; verify draft metadata and tag. | Draft references the approved tag and notes; do not publish yet. | Operator |
-| 7 | Publish only after a separate explicit owner authorization; verify the release URL and tag target. | Release is published from the approved, tested commit. | Operator |
+| 4 | Obtain human deployment approval and verify with `python -X utf8 sdlc\tools\sdlc.py deploy check D-013`. | Exit 0 before tag or draft creation. | Completed |
+| 5 | Create an annotated `v1.12.1` tag on the approved, CI-tested commit; verify the remote tag target. | `git ls-remote --tags` confirmed the annotated tag peels to `2814044a9eeecf692a14ae7e48b7cf82d43ed736`. | Completed |
+| 6 | Create a GitHub Release draft from `docs/release/release-notes-1.12.1.md`; verify draft metadata and tag. | [Draft](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-06548281b61539f46f4e) verified with `isDraft=true`, the expected tag, and matching notes. | Completed |
+| 7 | Publish only after a separate explicit owner authorization; verify the release URL and tag target. | Completed after explicit owner authorization. Release is published from the approved, tested commit. | Operator |
 
-Steps 1–2 are complete. Remaining steps are proposed; D-013 is pending human approval, and no
-tag or release draft has been created.
+Steps 1–7 are complete. `deploy list` records D-013 as succeeded.
 
 ## Smoke tests and health checks
 
-Verify the GitHub Release tag, draft/published state, URL, and target commit with
-`gh release view v1.12.1 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url`.
-There is no runtime service or health endpoint in this deployment.
+Verified `gh release view v1.12.1 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body`:
+`tagName=v1.12.1`, `isDraft=false`, target `release/R1.0-candidate`, URL
+https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.12.1, and body matches
+`docs/release/release-notes-1.12.1.md`. `git ls-remote --tags origin` confirmed the annotated
+tag peels to CI-tested commit `2814044a9eeecf692a14ae7e48b7cf82d43ed736`. There is no runtime
+service or health endpoint in this deployment.
 
 ## Monitoring
 
@@ -66,4 +68,5 @@ result. Stop if the tag, candidate SHA, CI run, or notes do not match.
 
 ## Communication
 
-No announcement is authorized by this draft. Confirm the audience and message before publication.
+Published release: https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.12.1.
+No wider announcement is authorized; confirm the audience and message before making one.
