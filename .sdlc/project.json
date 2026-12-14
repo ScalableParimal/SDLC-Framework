@@ -74,20 +74,17 @@
       "note": ""
     },
     "G4": {
-      "status": "approved",
-      "summary": "v1.12.0 CR-019 release readiness: Go",
+      "status": "pending",
+      "summary": "v1.12.1 CR-020 release readiness: Go",
       "artifacts": [
-        "docs/review/review-1.12.0.md",
-        "docs/test/test-report-1.12.0.md"
+        "docs/review/review-CR-020.md",
+        "docs/test/test-report-CR-020.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.12.0.md": "914eae06b45308ffec54df56204afcd6906e14660453c31e8da05a1863037fc9",
-        "docs/test/test-report-1.12.0.md": "43a0bf3f6388e16a1738b2a49932ed9b2958f83acd3e8380a257743fda1359db"
+        "docs/review/review-CR-020.md": "9ffa24770658a87e40fd95e53aa88db3a40249f2b1bae5bf2485a1a7211e7117",
+        "docs/test/test-report-CR-020.md": "13b507968ac2cf82028d7f4de7e1b82eed958d54b9f6883502d81da937eb48dc"
       },
-      "requested_at": "2026-12-14T14:34:39+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T14:35:56+00:00",
-      "note": ""
+      "requested_at": "2026-12-14T16:01:20+00:00"
     }
   },
   "deployments": [
