@@ -1,19 +1,21 @@
 # Test report - CR-021 framework upgrades
 
-Date: 2026-12-14. Environment: Windows, Python 3.14.7. Candidate: uncommitted
-`1.13.0-dev` worktree based on `483b9e5`. Requirement: REQ-068 (BL-014).
+Date: 2026-12-14. Environment: Windows, Python 3.14.7. Candidate version: `1.13.0`.
+The candidate is an uncommitted working tree based on task/evidence commit `eddbffb`;
+installer code is unchanged from implementation commit `c863bda1f46287d606347325492f7679119934b1`.
+Requirement: REQ-068 (BL-014).
 Tier: T2, because assistant-facing product instructions were updated.
 
 ## Observed results
 
 | Suite or check | Result | Command |
 |---|---|---|
-| Framework regression suite | 295 passed, 0 failed, 0 skipped after the detection fix | `python -X utf8 -m unittest discover -s sdlc\tools` |
-| Documentation after the final README edit | 17 passed, 0 failed, 0 skipped | `python -X utf8 -m unittest discover -s sdlc\tools -p 'test_docs.py'` |
+| Framework regression suite | 295 passed, 0 failed, 0 skipped with `sdlc/VERSION` set to `1.13.0` | `python -X utf8 -m unittest discover -s sdlc\tools` |
+| Documentation tests | 17 passed, 0 failed, 0 skipped with v1.13.0 release notes and deployment plan | `python -X utf8 -m unittest discover -s sdlc\tools -p 'test_docs.py'` |
 | Tracker validation | Exit 0; missing GitHub mappings and two legacy deployments without baseline links remain warnings | `python -X utf8 sdlc\tools\sdlc.py validate` |
 | Patch whitespace | Exit 0 | `git diff --check` |
-| T2 synthetic adopter | Exit 0; see steps below | `python -X utf8 -`, with a disposable fixture and the installer invocations below |
-| Hosted governance CI | Passed on commit `c863bda1f46287d606347325492f7679119934b1` | [Run 49359785947](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49359785947) |
+| T2 synthetic adopter | Full walkthrough and v1.13.0 release-identity smoke passed; see steps below | `python -X utf8 -` with disposable fixtures |
+| Hosted governance CI | Passed on implementation commit `c863bda1f46287d606347325492f7679119934b1`; exact v1.13.0 candidate commit is pending | [Run 49359785947](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49359785947) |
 
 The initial full run found two handover fixture errors: tracker initialization alone was
 incorrectly classified as an existing framework installation. This was fixed in T-171; the
@@ -41,6 +43,10 @@ task list contains no open bug tasks.
    the source release. All tracker state other than the installation receipt stayed identical.
 4. The trusted offline validator exited 0. A fresh preview and matching apply, without the
    resolved replacement selection, recorded zero changes and left the target byte-identical.
+5. After setting the candidate version to `1.13.0`, a fresh temporary adopter fixture from
+   local tag `v1.12.1` reported `Upgrade source release: 1.13.0` and a plan hash. Applying
+   that reviewed plan exited 0, the receipt recorded `framework_release: 1.13.0`, and the
+   trusted validator exited 0. The fixture was removed automatically.
 
 ## Coverage and remaining evidence
 
@@ -50,8 +56,9 @@ task list contains no open bug tasks.
   `sdlc/VERSION`.
 - T-173: local targeted walkthrough and [execution traceability](../pm/traceability-CR-021.md).
   Local exit criteria are met, and the owner accepted the local evidence on 2026-12-14.
-  Hosted governance CI passed on the reviewed code commit and was recorded as observed
-  external evidence EV-006. The owner accepted the CI evidence and T-173 was marked done
-  on 2026-12-14. No new G4 or deployment approval is implied.
+  Hosted governance CI passed on the implementation commit and was recorded as observed
+  external evidence EV-006. The owner accepted that evidence and T-173 was marked done on
+  2026-12-14. The v1.13.0 candidate still needs hosted CI on its exact final commit before
+  requesting G4. No new G4 or deployment approval is implied.
 - Product verification commands, live GitHub synchronization, and native Linux/macOS
   walkthroughs were not run. No gates were approved in the fixture.

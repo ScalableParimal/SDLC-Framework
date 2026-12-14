@@ -4,6 +4,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+## 1.13.0 - Candidate (not released)
+
 - Record the readable framework release from `sdlc/VERSION` alongside SHA-256 fingerprints
   for applied installer changes, without rewriting legacy receipt entries (CR-021, REQ-068).
 - Preview existing-install upgrades with ownership checks, release notes, a deterministic
