@@ -67,18 +67,28 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.13.0 release readiness: Go",
+      "summary": "v1.14.0 CR-022 / BL-015: Go for G4; framework release with draft examples only",
       "artifacts": [
-        "docs/review/review-1.13.0.md",
-        "docs/test/test-report-CR-021.md"
+        "docs/review/review-1.14.0.md",
+        "docs/test/test-report-CR-022.md",
+        "docs/release/release-notes-1.14.0.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/business/client-handover.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.13.0.md": "f007251c4199d7f4c455572705eb4facc4ef79cded38a8bc006df914e63b88fd",
-        "docs/test/test-report-CR-021.md": "a119a7762ab0aee1c0d6127e10a787873c8496a7eb80c2ef5c5fbeae603f2acf"
+        "docs/review/review-1.14.0.md": "009e7939fff7f528815f4eb6c031b4224fe8799cbe4d703c3ab14f5737ffcff7",
+        "docs/test/test-report-CR-022.md": "c5c9bf622809b29c61d6cd4c0f32b51d74f2a05209b2607e0bc5e3dd9de95545",
+        "docs/release/release-notes-1.14.0.md": "643f62b2df4d7beb4759c1598d302b0154bb4e21eb854918998b29168569dc57",
+        "docs/business/user-guide.md": "9d97414bd1d2ddb1fc642e4b4a86bbe2340b7a0551ccd60383843c280aba15de",
+        "docs/technical/developer-guide.md": "bd6a6eed421c5d65faa7c63747882cd3a4625d9ba886c2dbb744149851532cce",
+        "docs/operations/operations-guide.md": "0608228b82981ee1f08805943ceb115f50259216b316a207994b7eb6c4fab246",
+        "docs/business/client-handover.md": "328616264a59dbe94cb80cdd41993d16e6b8bcd390a38638df156d2096e5482f"
       },
-      "requested_at": "2026-12-14T18:52:19+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T18:55:16+00:00",
+      "requested_at": "2026-12-16T07:35:16+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-16T07:36:13+00:00",
       "note": ""
     }
   },

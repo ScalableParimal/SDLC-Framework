@@ -2,9 +2,9 @@
 
 Requirement baseline: BL-015. Deployment record: not requested.
 
-> **Candidate notes; not a published release.** Release readiness is currently No-go. Do not
-> publish or treat these notes as final until the blockers in
-> [review-1.14.0.md](../review/review-1.14.0.md) are resolved and a human approves release.
+> **Candidate notes; not a published release.** See the
+> [readiness review](../review/review-1.14.0.md). A fresh human G4 and separate deployment
+> approval are required before publication.
 
 ## Highlights
 
@@ -54,11 +54,9 @@ No separate BUG IDs are included.
 - Documentation tests: 17 passed.
 - `python sdlc/tools/sdlc.py validate`: exit 0; legacy baseline-link warnings remain for D-001
   and D-002.
-- Hosted governance CI passed on the last committed revision, commit
-  `314a47982c48426afb75315cb779638fe87e7b48`, in
-  [run 49728588386](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49728588386).
-  This run predates the local guide drafts and task-outcome backfill; CI must run on the final
-  committed candidate.
+- Hosted governance [run 49743595263](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49743595263)
+  passed on reviewed candidate `58d7b1005bd82096ad50b12987aff3f4882884ad`.
+  Verify governance on the final tag target if it differs.
 - GitHub Issues sync dry run: 0 creates, updates, closes, reopens, or links; 294 unchanged.
 
 ## Upgrade / migration notes
