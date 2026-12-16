@@ -1,7 +1,7 @@
 # Deployment plan - v1.14.0 to github-release
 
-Status: Draft; deployment approval not requested.
-Deployment ID: Assigned by the tracker when requested | Window: None required for a GitHub Release | Owner: Parimal Shere
+Status: D-015 requested; pending human deployment approval.
+Deployment ID: D-015 | Window: None required for a GitHub Release | Owner: Parimal Shere
 
 Requirements: REQ-069 | Baseline: BL-015 (confirm the baseline recorded by the deployment request)
 
@@ -26,10 +26,10 @@ Requirements: REQ-069 | Baseline: BL-015 (confirm the baseline recorded by the d
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Commit and push the reviewed v1.14.0 release materials and this plan; record `git rev-parse HEAD`. | Clean candidate commit on `cr-021-safe-framework-upgrades`; no tag or release yet. | Operator |
-| 2 | Run the SDLC governance workflow on the candidate SHA and inspect the completed run. | Workflow conclusion is `success`, and `headSha` exactly matches the candidate. | Operator |
+| 1 | Commit and push the reviewed v1.14.0 release materials, this plan, and deployment request state; record `git rev-parse HEAD`. | Clean candidate commit on `cr-021-safe-framework-upgrades`; no tag or release yet. | Operator |
+| 2 | Run the SDLC governance workflow on the final candidate SHA and inspect the completed run. | Workflow conclusion is `success`, and `headSha` exactly matches the candidate. | Operator |
 | 3 | Run `python sdlc\tools\sdlc.py issues sync --dry-run`; review the full preview. | No outstanding changes, or any changes are disclosed and separately authorized before live sync. | Operator / Owner |
-| 4 | Request with `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.14.0 --plan docs/release/deployment-plan-1.14.0.md`; verify with `deploy list`. | Tracker creates a pending request and records the approved requirement baseline. | Operator |
+| 4 | Request with `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.14.0 --plan docs/release/deployment-plan-1.14.0.md`; verify with `deploy list`. | Completed: D-015 is pending and records BL-015. | Operator |
 | 5 | Review this plan and approve with `python sdlc\tools\sdlc.py deploy approve D-<id> --by "Parimal Shere"` in an interactive terminal. Then run `python sdlc\tools\sdlc.py deploy check D-<id>`. | Human approval is recorded and the check exits 0 before execution. | Owner |
 | 6 | Create an annotated `v1.14.0` tag on the CI-verified SHA and create a GitHub Release draft using `docs/release/release-notes-1.14.0.md`. | Tag and draft both point to the verified SHA; draft notes match the reviewed file. Do not publish yet. | Operator |
 | 7 | Publish the GitHub Release only after separate explicit owner authorization. Verify `gh release view v1.14.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body`. | `tagName=v1.14.0`, `isDraft=false`, target SHA and body match the approved candidate and notes. | Operator |

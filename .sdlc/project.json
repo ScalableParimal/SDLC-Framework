@@ -272,6 +272,15 @@
       "approved_at": "2026-12-14T18:59:50+00:00",
       "evidence": "Published GitHub Release v1.13.0 verified at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.13.0; annotated tag peels to 2faef42018682c68913e9dad15ffda3e38dd8ed7; hosted governance CI run 49367435286 passed on exact commit; release metadata and notes match.",
       "finished_at": "2026-12-14T19:08:13+00:00"
+    },
+    {
+      "id": "D-015",
+      "env": "github-release",
+      "version": "1.14.0",
+      "plan": "docs/release/deployment-plan-1.14.0.md",
+      "baseline_id": "BL-015",
+      "status": "requested",
+      "requested_at": "2026-12-16T08:00:18+00:00"
     }
   ],
   "github_project": "ScalableParimal/5",
