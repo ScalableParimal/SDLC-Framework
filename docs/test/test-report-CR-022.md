@@ -3,8 +3,8 @@
 Date: 2026-12-16. Environment: Windows. Requirement: REQ-069 (BL-015).
 Tier: T2, because the change modifies the CLI and assistant-facing workflows.
 Candidate: v1.14.0. The earlier candidate commit was
-`58d7b1005bd82096ad50b12987aff3f4882884ad`; the corrected candidate still requires hosted
-verification before release.
+`58d7b1005bd82096ad50b12987aff3f4882884ad`; hosted results below are tied to their listed
+SHAs, and the final candidate result will be recorded with the fresh G4 request.
 
 ## Observed results
 
@@ -21,6 +21,7 @@ verification before release.
 | Candidate hosted governance CI | [Run 49743595263](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49743595263) | `gh run watch --exit-status` exited 0; `gh run view` confirmed `success` on earlier candidate SHA `58d7b1005bd82096ad50b12987aff3f4882884ad`. |
 | Existing v1.14.0 tag-target governance CI | [Run 49755634153](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49755634153) | Success on tag target `69adeeb925b962e2e20e4b22784658e6e80baa6e`; this run predates the corrected release evidence. See the later corrected-evidence run and verify again if the final tag target differs. |
 | Corrected evidence candidate governance CI | [Run 49758939277](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49758939277) | Success on commit `98e260dd1c65008fa927630c1dfd649a7b623c41`. The evidence-only update in this report produces a new SHA; verify governance on the exact final tag target. |
+| Evidence-update candidate governance CI | [Run 49759599739](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49759599739) | Success on commit `52384464b918ace0847026d5c75ee6b5f0d555a1`. The final candidate SHA and run will be recorded with the fresh G4 request. |
 
 The focused regressions cover disabled and legacy behavior, completed-task backfill, the two
 outcome forms, path containment (including a link outside the project), enabling and

@@ -60,6 +60,9 @@ No separate BUG IDs are included.
 - After the evidence correction, hosted governance [run 49758939277](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49758939277)
   passed on commit `98e260dd1c65008fa927630c1dfd649a7b623c41`. Re-run on the final tag target
   if it differs.
+- The evidence-update candidate passed hosted governance [run 49759599739](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49759599739)
+  on commit `52384464b918ace0847026d5c75ee6b5f0d555a1`. The final candidate SHA and its
+  verification will be recorded with the fresh G4 request.
 - GitHub Issues sync dry run: 0 creates, updates, closes, reopens, or links; 294 unchanged.
 
 ## Upgrade / migration notes
