@@ -51,6 +51,25 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
 Promote one environment at a time: dev → staging → production. Each environment gets its own
 deployment request and approval.
 
+### Retire an unused approval after a replacement succeeds (REQ-070)
+
+Use `deploy list` to identify an unused approved source and a later successful replacement for
+the same version and environment. Do not execute the old request or record a failure or
+rollback to clear it. Ask the human decision maker to run this command themselves:
+
+```text
+python sdlc/tools/sdlc.py deploy supersede <source-id> --replacement <replacement-id> --by "<name>" --reason "<reason>"
+```
+
+The human reviews both records and types `SUPERSEDE <source-id> WITH <replacement-id>`.
+Supersession records a local tracker decision, not a deployment; it must not change a release,
+tag, or environment. Afterward, use `deploy list` to confirm the replacement link,
+`deploy check <source-id>` to confirm refusal, and `validate` to check the audit trail.
+If the tracker cannot establish request order or reports an audit error, stop and report it.
+Do not edit tracker state or repeat a deployment to clear a warning.
+
+### GitHub Actions
+
 If deployment runs through GitHub Actions, generate the workflow from the approved plan, and
 protect staging and production with GitHub **environments** that have required reviewers. That
 way the tracker approval is matched by an approval inside GitHub. See

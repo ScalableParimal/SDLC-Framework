@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.11 · Source: `requirements/security-testing.md`
+Version: 1.12 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -22,6 +22,7 @@ Version: 1.11 · Source: `requirements/security-testing.md`
 | 1.9 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-019 requirements REQ-065 through REQ-067 for export-first client handover. |
 | 1.10 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Amends REQ-017 acceptance criteria under CR-020 to derive Epic and Feature delivery status from tracker assignments. |
 | 1.11 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-021 requirement REQ-068 for safe, reviewable upgrades in adopted product repositories. |
+| 1.12 | Submitted for G1 review | 2026-12-16 | Parimal Shere | Adds CR-023 requirement REQ-070 for explicitly superseding unused deployment approvals after a matching deployment succeeds. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -67,6 +68,7 @@ without losing the distinction between an approved baseline and proposed work.
 - [CR-018](changes/CR-018.md)
 - [CR-019](changes/CR-019.md)
 - [CR-022](changes/CR-022.md)
+- [CR-023](changes/CR-023.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -258,6 +260,12 @@ without losing the distinction between an approved baseline and proposed work.
 |---|---|---|---|---|
 | REQ-068 | Safely upgrade adopted product repositories | must | `docs/requirements/changes/CR-021.md` | An upgrade preview identifies added, updated, merged, skipped, removed, and conflicting files without writing files or tracker state; it reports differences against recorded ownership fingerprints and flags local edits or ambiguous ownership for review. Applied upgrades record a human-readable framework release/version and relevant upgrade notes while retaining content fingerprints; locally modified or ambiguous files are preserved unless the owner explicitly authorizes a reviewed replacement. Obsolete files are removed only when the installation receipt verifies framework ownership and unchanged content; proposed removals appear in the preview, and modified, unowned, or ambiguous files are retained for review. After upgrade, validation findings are reported distinctly from the change preview. Upgrade does not execute configured product verification commands or alter approvals, baselines, or deployments. Tracker-state migrations are versioned and only introduced when a schema change requires them; a migration preview identifies proposed state changes, legacy state remains readable until explicit migration is applied, and migration behavior is covered by backward-compatibility tests. |
 
+### 6.14 Deployment approval supersession
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-070 | Explicitly supersede unused deployment approvals | must | `docs/requirements/changes/CR-023.md#REQ-070` | Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
@@ -266,7 +274,8 @@ REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to R
 baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007. The
 original CR-015 requirements REQ-053 to REQ-055 are captured in BL-008. This revision
 clarifies REQ-055 under CR-016 and adds REQ-056 under CR-017, baselined in BL-010.
-CR-021 adds change-pending REQ-068; it is not yet included in an approved baseline.
+CR-021 adds REQ-068, baselined in BL-014, and CR-022 adds REQ-069, baselined in BL-015.
+CR-023 adds change-pending REQ-070, which is not yet included in an approved baseline.
 
 ### Retired requirement
 

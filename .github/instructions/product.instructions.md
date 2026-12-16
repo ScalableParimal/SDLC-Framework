@@ -17,6 +17,13 @@ applyTo: "**"
   `python sdlc/tools/sdlc.py` commands, never by editing its JSON files directly. [AGENTS.md; architecture.md, sections 12 and 18]
 - Keep GitHub Issues and Projects as one-way projections of tracker state. Preview with
   `issues sync --dry-run` and obtain explicit confirmation before a live sync. [REQ-038; architecture.md, section 15]
+- Supersede an unused approved deployment only through an explicit named-human decision with a
+  non-blank reason and typed confirmation. Require a later successful replacement with the same
+  version and environment; preserve the source approval and baseline, and refuse ambiguous
+  request-order evidence. [REQ-070; ADR-019; architecture.md, section 26]
+- Keep deployment supersession tracker-only. Validate state against audit history, show the
+  replacement in deployment reporting, omit superseded approvals from actionable status
+  recommendations, and refuse them in `deploy check`. [REQ-070; ADR-019; architecture.md, section 26]
 - Derive Epic delivery status from all tasks assigned to its tracker milestone and active Feature
   status from every task linked to the requirement, including secondary links. Treat GitHub's
   single-parent hierarchy as presentation only, and use the derived status consistently in the

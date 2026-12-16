@@ -1221,3 +1221,98 @@ final verification milestone.
 - `python sdlc\tools\sdlc.py validate`: exit 0; the only warnings are legacy D-001 and D-002
   records without linked approved requirement baselines.
 - `git diff --check`: exit 0. Tests were not run because no production code changed.
+
+## CR-023 G3 plan — Explicit deployment supersession
+
+[CR-023](../requirements/changes/CR-023.md) and REQ-070 are approved and baselined in
+[BL-016](../requirements/baselines/BL-016/manifest.json). G2 is approved with
+[ADR-019](../adr/ADR-019-explicit-deployment-supersession.md) and architecture section 26.
+This plan requests fresh G3 approval; it does not authorize implementation, release, or
+deployment.
+
+### Delivery assumptions and estimate
+
+- Target: next maintenance release, approval-based; no calendar date is committed.
+- Product owner and final approver: Parimal Shere. AI assistant support for implementation,
+  tests, documentation, and evidence starts only after G3 approval. No additional team capacity
+  is assumed.
+- Iterations are one week and start after fresh G3 approval. Provisional effort is 10 person-days
+  across three iterations, excluding gate and review wait time; it is not a schedule commitment.
+- The standard definition of done applies. The existing Python CLI, tracker, test harness,
+  documentation, and governance CI are reused; no scaffold, test harness, CI pipeline, or runtime
+  dependency is added.
+- Product documentation is enabled. Code tasks must record updated document paths or a reasoned
+  no-update outcome before review or completion.
+
+### Milestones and iterations
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M53 — CR-023 core deployment supersession | T-181–T-182 | First one-week iteration after G3 | 4 days | The explicit source transition and command are implemented; eligibility, reporting, executable-work guards, and audit validation follow the approved G2 design. |
+| M54 — CR-023 regression tests and documentation | T-183–T-184 | Second one-week iteration | 4 days | Focused REQ-070 tests pass; the proposal, user/developer/operations guidance, deployment/lifecycle workflows, README, and changelog describe the implemented behavior. |
+| M55 — CR-023 T3 walkthrough and readiness | T-185 | Third one-week iteration | 2 days | The isolated synthetic intake-to-release walkthrough, final validation, and hosted governance evidence are recorded with synthetic decisions clearly identified. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-181 — Add explicit deployment supersession command and source transition | M53 | 2 days | None | A named human can supersede only an eligible unused approval with a matching later successful deployment; state and audit record the same decision while preserving request, baseline, and approval details. |
+| T-182 — Integrate superseded deployments with status, checks, reports, and audit validation | M53 | 2 days | T-181 | Superseded records are excluded from actionable recommendations, refused by `deploy check`, shown with their replacement, and validated against request order and audit evidence. |
+| T-183 — Test REQ-070 eligibility, audit integrity, and legacy compatibility | M54 | 2 days | T-181, T-182 | Focused tests cover valid and invalid transitions, chronology, preservation of approval/baseline data, audit mismatches and multiplicity, reporting/guards, and unchanged legacy records. |
+| T-184 — Update REQ-070 proposal, product documentation, and lifecycle guidance | M54 | 2 days | T-182 | User, developer, and operations documentation plus lifecycle/deployment guidance, README, changelog, and proposal reflect verified behavior; task documentation outcomes are recorded. |
+| T-185 — Complete REQ-070 T3 walkthrough and readiness evidence | M55 | 2 days | T-183, T-184 | A synthetic project exercises the approved path without real gate approvals or external deployment; focused checks, validation, documentation checks, and hosted governance evidence are recorded. |
+
+Critical path: T-181 → T-182 → either T-183 or T-184 → T-185 (approximately 8 person-days).
+T-183 and T-184 can proceed in parallel after T-182. Estimates are provisional.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A still-valid approval is retired or an ineligible replacement is accepted | Low | High | Fail closed on source state, exact version/environment, success, and audit request order; test every rejected condition. |
+| Deployment state and its audit event diverge | Medium | High | Validate source, replacement, decision fields, and event linkage; report inconsistencies without repair or event deduplication. |
+| A superseded deployment remains actionable or can pass the execution check | Low | High | Cover `status`, deployment reporting, `trace`, and `deploy check` with focused regression tests. |
+| Legacy or ambiguous history blocks legitimate reconciliation | Medium | Medium | Keep existing records readable without migration; reject ambiguous ordering without timestamp/list-order fallback and document the reason. |
+| Synthetic evidence is mistaken for a real approval or deployment | Low | High | Isolate the walkthrough, label synthetic decisions, stop before real gate approval, and keep supersession tracker-only. |
+
+### Dependencies and verification proposal
+
+- REQ-070 is baselined in BL-016 and G2 is approved. The prior G3 approval is affected and must
+  be requested again; no implementation starts before fresh human G3 approval.
+- Supersession is a tracker-only operation. The only planned historical reconciliation is
+  D-015 → D-016 after implementation and verification; it must not alter the published v1.14.0
+  release, tag, or environment.
+- Proposed verification after G3: focused REQ-070 coverage in
+  `sdlc/tools/test_sdlc.py`; `python -X utf8 sdlc\tools\test_sdlc.py`;
+  `python -X utf8 sdlc\tools\test_docs.py`; `python sdlc\tools\sdlc.py validate`;
+  hosted governance on the reviewed commit; and the isolated T3 walkthrough. These are planned
+  checks, not observed results. Configured verification commands remain subject to their
+  authorization policy.
+- G3 evidence: approved CR-023, REQ-070 and BL-016; approved ADR-019 and architecture section 26;
+  this plan; generated traceability; and owner-reviewed
+  [product instructions](../../.github/instructions/product.instructions.md).
+- GitHub issue synchronization is deferred until the end of this CR-023 work, per the owner's
+  direction. No sync preview or live sync has been run for these planning changes; it remains
+  pending.
+
+### Planning evidence (2026-12-16)
+
+- `python sdlc\tools\sdlc.py status` and `gate check G2`: G2 approved; phase is planning.
+- `python sdlc\tools\sdlc.py docs status`: documentation enabled; no missing task outcomes.
+- Owner confirmed approval-based scheduling, one-week iterations, the named team roles above,
+  and the repository's standard definition of done.
+- Owner review: Parimal Shere reviewed and approved this plan and the product-specific
+  instructions for G3 submission on 2026-12-16. This review is not G3 gate approval.
+- `milestone list` and `task list --status todo`: three CR-023 milestones and five linked
+  REQ-070 tasks are registered with estimates and dependencies.
+- The task documentation outcomes were recorded without claiming future updates:
+
+  ```text
+  python sdlc/tools/sdlc.py task update T-181 --docs-not-needed "No separate documentation edits in this implementation task; T-184 will update the user, developer, and operations guides after behavior is implemented."
+  python sdlc/tools/sdlc.py task update T-182 --docs-not-needed "No separate documentation edits in this integration task; T-184 will update reporting and deployment guidance after behavior is implemented."
+  ```
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-070 maps to
+  T-181–T-185.
+- `python sdlc\tools\sdlc.py validate`: exit 0. Warnings are limited to missing GitHub issue
+  numbers for the new REQ-070 tasks/milestones and legacy D-001/D-002 baseline links. Issue sync
+  remains deferred as stated above.

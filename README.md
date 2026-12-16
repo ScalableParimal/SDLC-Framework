@@ -340,6 +340,7 @@ python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (intera
 python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
 python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
+python sdlc/tools/sdlc.py deploy supersede D-001 --replacement D-002 --by NAME --reason "..."  # HUMAN ONLY
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
 python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --type TYPE --req REQ-001]

@@ -46,6 +46,7 @@ Cross-cutting workflows can run in any phase:
 | A task is done only with evidence | `task update --status done` refuses |
 | Deployments need G4 and a per-deployment human approval | `deploy request` / `deploy approve` |
 | New deployment requests record the latest approved requirement baseline; unresolved requirement changes are reported and legacy releases stay unlinked | `deploy request`, `deploy list`, `trace` |
+| An unused deployment approval can be superseded only by a named human after a later matching deployment succeeds; supersession cannot authorize execution | `deploy supersede`, `deploy check`, `validate` |
 | Approvals need a named human with typed confirmation | `gate approve`, `cr approve`, `deploy approve` |
 | New gate approvals verify reviewed evidence; G1 records a versioned snapshot | `gate request`, `gate approve`, `baseline list/show/diff`, `validate` |
 | Post-baseline requirement edits need an approved CR and record field-level revisions | `req add --cr`, `req update --cr`, `req history` |
@@ -61,6 +62,8 @@ Cross-cutting workflows can run in any phase:
   `req report --out <path>` for another project-relative output.
 - A deployment record links to the baseline captured by the tracker. Never infer a baseline for
   a release that predates this recording; it remains unlinked.
+- Supersession preserves the source approval and baseline and records the later successful
+  replacement in the tracker. It is not a deployment outcome or a change to an environment.
 
 ## Re-baselining after a change
 

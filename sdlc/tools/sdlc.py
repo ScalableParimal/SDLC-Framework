@@ -3929,7 +3929,7 @@ def requirements_history_markdown(s: Store) -> str:
         lines.extend(("#### Deployments", ""))
         if deployments:
             lines.extend(
-                f"- {deployment['id']}: {deployment['status']} - {deployment['version']} to "
+                f"- {deployment['id']}: {deployment_status_label(deployment)} - {deployment['version']} to "
                 f"{deployment['env']}"
                 for deployment in sorted(deployments, key=lambda item: item["id"])
             )
@@ -3968,7 +3968,7 @@ def requirements_history_markdown(s: Store) -> str:
     if unlinked:
         lines.extend(("## Deployments without a recorded baseline", ""))
         lines.extend(
-            f"- {deployment['id']}: {deployment['status']} - {deployment['version']} to "
+            f"- {deployment['id']}: {deployment_status_label(deployment)} - {deployment['version']} to "
             f"{deployment['env']}"
             for deployment in sorted(unlinked, key=lambda item: item["id"])
         )
@@ -5637,10 +5637,127 @@ def cmd_deploy_approve(args) -> int:
     return 0
 
 
+def deployment_event(events: list[dict], deploy_id: str, kind: str) -> tuple[int, dict]:
+    matches = [
+        (i, event) for i, event in enumerate(events)
+        if event.get("event") == kind and event.get("id") == deploy_id
+    ]
+    if len(matches) != 1:
+        raise SdlcError(
+            f"{deploy_id} needs exactly one {kind} event in history.jsonl; found {len(matches)}."
+        )
+    return matches[0]
+
+
+def check_supersession_evidence(
+    source: dict, replacement: dict, events: list[dict], *, before: int | None = None,
+) -> None:
+    source_id, replacement_id = source["id"], replacement["id"]
+    if source_id == replacement_id:
+        raise SdlcError(f"{source_id} cannot supersede itself.")
+    if any(source[key] != replacement[key] for key in ("version", "env")):
+        raise SdlcError(f"{replacement_id} must match {source_id}'s version and environment.")
+    if replacement["status"] != "succeeded":
+        raise SdlcError(f"{replacement_id} has not succeeded.")
+    if "finished_at" in source or any(
+        event.get("event") == "deploy-record" and event.get("id") == source_id
+        for event in events
+    ):
+        raise SdlcError(f"{source_id} already has a recorded deployment outcome.")
+
+    requests = []
+    approvals = []
+    for deploy in (source, replacement):
+        deploy_id = deploy["id"]
+        request_index, request = deployment_event(events, deploy_id, "deploy-request")
+        if any(request.get(key) != deploy.get(key)
+               for key in ("version", "env", "plan", "baseline_id", "requested_at")):
+            raise SdlcError(f"{deploy_id} does not match its deploy-request audit event.")
+        approval_index, approval = deployment_event(events, deploy_id, "deploy-approve")
+        approved_by = deploy.get("approved_by")
+        if (not isinstance(approved_by, str) or not approved_by.strip()
+                or approval.get("by") != approved_by or request_index >= approval_index):
+            raise SdlcError(f"{deploy_id} does not have a matching deploy approval after its request.")
+        requests.append(request_index)
+        approvals.append(approval_index)
+    if requests[0] >= requests[1]:
+        raise SdlcError(f"{replacement_id} must have been requested later than {source_id} in history.jsonl.")
+
+    result_index, result = deployment_event(events, replacement_id, "deploy-record")
+    cutoff = len(events) if before is None else before
+    if (result.get("result") != "succeeded" or result.get("evidence") != replacement.get("evidence")
+            or not approvals[1] < result_index < cutoff or approvals[0] >= cutoff):
+        raise SdlcError(f"{replacement_id} has no matching successful result before supersession.")
+
+
+def supersession_candidates(s: Store, source_id: str, replacement_id: str) -> tuple[dict, dict]:
+    deployments = s.project["deployments"]
+    source = s.find(deployments, source_id, "deployment")
+    replacement = s.find(deployments, replacement_id, "replacement deployment")
+    for candidate in (source, replacement):
+        if sum(d["id"].upper() == candidate["id"].upper() for d in deployments) != 1:
+            raise SdlcError(f"{candidate['id']} has ambiguous deployment records.")
+    if source["status"] != "approved" or "supersession" in source:
+        raise SdlcError(f"{source['id']} is '{source['status']}'; only unused approvals can be superseded.")
+    try:
+        events = s.history()
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read deployment evidence in history.jsonl: {exc}") from exc
+    if any(not isinstance(event, dict) for event in events):
+        raise SdlcError("Cannot verify deployment evidence: history.jsonl contains a non-object event.")
+    if any(event.get("event") == "deploy-supersede" and event.get("id") == source["id"]
+           for event in events):
+        raise SdlcError(f"{source['id']} already has a deploy-supersede audit event; run validate.")
+    check_supersession_evidence(source, replacement, events)
+    return source, replacement
+
+
+def cmd_deploy_supersede(args) -> int:
+    by, reason = args.by.strip(), args.reason.strip()
+    if not by or not reason:
+        raise SdlcError("Supersession requires a non-blank decision maker (--by) and reason (--reason).")
+    s = open_store(args)
+    source, replacement = supersession_candidates(s, args.id, args.replacement)
+    source_id, replacement_id = source["id"], replacement["id"]
+    print(f"Supersede {source_id} with {replacement_id} ({source['version']} -> {source['env']}).")
+    print(f"Decision by {by}: {reason}")
+    confirm_human(f"SUPERSEDE {source_id} WITH {replacement_id}")
+
+    s = Store(s.root).load_all()
+    current, current_replacement = supersession_candidates(s, source_id, replacement_id)
+    if current != source or current_replacement != replacement:
+        raise SdlcError("Deployment records changed while awaiting confirmation; review and retry.")
+    decision = {"replacement_id": replacement_id, "by": by, "reason": reason, "at": now()}
+    current.update(status="superseded", supersession=decision)
+    try:
+        s._save("project.json", s.project)
+    except OSError as exc:
+        raise SdlcError(f"Could not save supersession of {source_id}: {exc}") from exc
+    try:
+        s.log("deploy-supersede", id=source_id, **decision)
+    except OSError as exc:
+        raise SdlcError(
+            f"{source_id} was marked superseded but the audit event could not be written: {exc}"
+        ) from exc
+    print(f"{source_id} superseded by {replacement_id}. No deployment was executed.")
+    return 0
+
+
+def deployment_status_label(deployment: dict) -> str:
+    status = deployment["status"]
+    if status != "superseded":
+        return status
+    decision = deployment.get("supersession")
+    replacement_id = decision.get("replacement_id") if isinstance(decision, dict) else None
+    if not isinstance(replacement_id, str) or not re.fullmatch(r"D-\d+", replacement_id):
+        return "superseded (invalid replacement link; run validate)"
+    return f"superseded (replaced by {replacement_id})"
+
+
 def cmd_deploy_check(args) -> int:
     s = open_store(args)
     dep = s.find(s.project["deployments"], args.id, "deployment")
-    print(f"{dep['id']}: {dep['status']} ({dep['version']} -> {dep['env']})")
+    print(f"{dep['id']}: {deployment_status_label(dep)} ({dep['version']} -> {dep['env']})")
     return 0 if dep["status"] == "approved" else 1
 
 
@@ -5660,7 +5777,7 @@ def cmd_deploy_list(args) -> int:
     s = open_store(args)
     for d in s.project["deployments"]:
         baseline = d.get("baseline_id") or "unlinked"
-        print(f"{d['id']:<6} {d['status']:<12} {d['env']:<12} {d['version']:<10} "
+        print(f"{d['id']:<6} {deployment_status_label(d):<12} {d['env']:<12} {d['version']:<10} "
               f"{baseline:<10} {d['plan']}")
     return 0
 
@@ -5697,7 +5814,7 @@ def trace_markdown(s: Store) -> str:
     for deployment in s.project["deployments"]:
         baseline = deployment.get("baseline_id") or "not recorded (legacy)"
         lines.append(
-            f"| {deployment['id']} | {deployment['status']} | {deployment['env']} | "
+            f"| {deployment['id']} | {deployment_status_label(deployment)} | {deployment['env']} | "
             f"{deployment['version']} | {baseline} |"
         )
     return "\n".join(lines) + "\n"
@@ -6594,6 +6711,46 @@ def missing_change_records(s: Store, events: list[dict]) -> list[str]:
             for cr_id in sorted(registered - present)]
 
 
+def supersession_audit_issues(deployments: list[dict], events: list[dict]) -> list[str]:
+    errors = []
+    by_id: dict[str, list[dict]] = {}
+    for deployment in deployments:
+        by_id.setdefault(deployment["id"], []).append(deployment)
+    for event in events:
+        if event.get("event") != "deploy-supersede":
+            continue
+        deploy_id = event.get("id")
+        records = by_id.get(deploy_id, []) if isinstance(deploy_id, str) else []
+        if len(records) != 1 or records[0]["status"] != "superseded":
+            errors.append(f"{deploy_id!r} has a deploy-supersede audit event without a unique superseded source.")
+
+    fields = ("replacement_id", "by", "reason", "at")
+    for source in deployments:
+        source_id = source["id"]
+        if source["status"] != "superseded":
+            if "supersession" in source:
+                errors.append(f"{source_id} has supersession details but is not superseded.")
+            continue
+        decision = source.get("supersession")
+        if not isinstance(decision, dict) or any(
+            not isinstance(decision.get(key), str) or not decision[key].strip() for key in fields
+        ):
+            errors.append(f"{source_id} is superseded but has incomplete supersession details.")
+            continue
+        replacements = by_id.get(decision["replacement_id"], [])
+        if len(replacements) != 1:
+            errors.append(f"{source_id} has an unknown or ambiguous replacement {decision['replacement_id']}.")
+            continue
+        try:
+            index, event = deployment_event(events, source_id, "deploy-supersede")
+            if any(event.get(key) != decision[key] for key in fields):
+                raise SdlcError(f"{source_id} does not match its deploy-supersede audit event.")
+            check_supersession_evidence(source, replacements[0], events, before=index)
+        except SdlcError as exc:
+            errors.append(str(exc))
+    return errors
+
+
 def audit_issues(s: Store) -> list[str]:
     """Decisions must match human or explicitly synthetic audit history."""
     from security_policy import SecurityPolicyError, audit_decisions, read_decision_state
@@ -6751,6 +6908,7 @@ def audit_issues(s: Store) -> list[str]:
         approval = approved_deploys.get(d["id"])
         if approval is None or approval.get("by") != d.get("approved_by"):
             errors.append(f"{d['id']} is {d['status']} but history.jsonl has no matching human deploy approval.")
+    errors.extend(supersession_audit_issues(s.project["deployments"], events))
     errors.extend(missing_change_records(s, events))
     for cr in s.change_requests:
         errors.extend(cr_audit_issues(cr, events, s))
@@ -7459,7 +7617,7 @@ def _reconcile_event_scope(event: dict) -> tuple[str, str] | None:
         return ("gate", str(event.get("gate", "")))
     if name in ("cr-approve", "cr-reject"):
         return ("change-request", str(event.get("id", "")))
-    if name == "deploy-approve":
+    if name in ("deploy-approve", "deploy-supersede"):
         return ("deployment", str(event.get("id", "")))
     if name in ("security-risk-decision", "security-incomplete-ack"):
         decision = event.get("decision")
@@ -8532,6 +8690,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id")
     p.add_argument("--by", required=True)
     p.set_defaults(func=cmd_deploy_approve)
+    p = dep.add_parser("supersede", help="Retire an unused approval; human confirmation required")
+    p.add_argument("id")
+    p.add_argument("--replacement", required=True, help="Later successful deployment ID")
+    p.add_argument("--by", required=True)
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_deploy_supersede)
     p = dep.add_parser("check", help="Exit 0 only if the deployment is approved")
     p.add_argument("id")
     p.set_defaults(func=cmd_deploy_check)

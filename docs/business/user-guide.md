@@ -237,6 +237,21 @@ tracking is enabled, while a code task is missing its outcome.
 
 **Expected result:** each environment has its own human approval and recorded outcome.
 
+If an approval was never used and a later request for the same version and environment has
+already succeeded, a human can retire the unused approval without changing the release:
+
+```powershell
+python sdlc/tools/sdlc.py deploy supersede D-001 --replacement D-002 --by "Your Name" --reason "Corrected candidate shipped"
+```
+
+In this example, type `SUPERSEDE D-001 WITH D-002` at the confirmation prompt. This preserves
+the original approval and baseline and records the replacement in the tracker. It does not
+deploy, roll back, or change a release or tag.
+
+`deploy list`, `trace`, and `req report` show the replacement. `status` no longer recommends
+the superseded request, and `deploy check` refuses it. Use `validate` to diagnose inconsistent
+supersession records or missing audit evidence.
+
 ### 8. Handle a change request
 
 **Start:** `/sdlc-change`.

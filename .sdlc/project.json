@@ -1,68 +1,74 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "implementation",
+  "phase": "testing",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-022 re-baseline: add agreed REQ-069 for opt-in product documentation lifecycle and CLI enforcement",
+      "summary": "CR-023 / REQ-070: 70 requirements (57 must, 11 should; 67 baselined, one owner-endorsed change-pending requirement, two removed). Request G1 review with the disclosed pre-G1 validation issue: REQ-070 has no delivery task yet; task planning follows G1. No discussion questions are open for REQ-070. Supersession is explicit, audited, same-version/environment, and only after successful replacement; G4 and deployment approvals remain separate.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/changes/CR-022.md",
+        "docs/requirements/changes/CR-023-impact.md",
+        "docs/pm/traceability.md",
         ".sdlc/requirements.json",
+        "docs/requirements/changes/CR-023.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "d6a8efc8649f1807e19be68aab9988838d40a9afc92fa0e30175454bb608252a",
-        "docs/requirements/changes/CR-022.md": "2a60c429ab018e8cf940f4d848d4a1d3b4ab7a03226e3a8ba980ed4db4ad1365",
-        ".sdlc/requirements.json": "25c1c94a44671fb2c60c6a2faefe2d825d5be07f8fcbff572c58acb60397bb72",
+        "docs/requirements/srs.md": "c5b60b51b0c54f04c2ef24fb4bb96d44e2635ff89cd49d4434a497c069e4a012",
+        "docs/requirements/changes/CR-023-impact.md": "e17c288b7d5167f338b1990e9f0cd65c9a723ff92c4e8ba2f32bd6afe638b4e1",
+        "docs/pm/traceability.md": "407b882aa3786637592d11e3cc25a79745966efbbaad0c91085c8a068ad08046",
+        ".sdlc/requirements.json": "2a31e841d48d8d0a969b520ab3575255e055e405c7860131cd80a9cf16143d63",
+        "docs/requirements/changes/CR-023.md": "7853d7561579c5ff3cc430df7dccd7e39ffe40f8b43db1ac53432e30bee2f7cb",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "6db0532d94ba1b8bd48a6dc772c2c3984584eaa571d7325ee3ee4cd9746e42d3"
+        ".sdlc/change_requests.json": "d1d28892d4e89b2b6f238b5a58ff208cdae381669e33666844c12d72fb305523"
       },
-      "requested_at": "2026-12-15T17:00:42+00:00",
+      "requested_at": "2026-12-16T12:28:05+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-15T17:05:25+00:00",
+      "decided_at": "2026-12-16T12:37:05+00:00",
       "note": "",
-      "baseline": "BL-015",
-      "manifest_sha256": "938a9be380d134589d8751712f394a2678fb306b850c0c77ec46103305d27217",
+      "baseline": "BL-016",
+      "manifest_sha256": "1dbcb4a96e410bbd6b91e99f18661a6eb00bf1505566308faaf3e0bbdd19886d",
       "baselined_changes": [
-        "CR-022"
+        "CR-023"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-022 design: opt-in product documentation lifecycle, structured task outcomes, four templates, preflight backfill and release validation",
+      "summary": "CR-023 / REQ-070 deployment supersession: inline source state with audit event; replacement chronology from history request order",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-018-product-documentation-lifecycle.md"
+        "docs/adr/ADR-019-explicit-deployment-supersession.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "ed4879b91f6e295b76bdce3e1374f137a677b1fc1deb09a598075efefa75ba22",
-        "docs/adr/ADR-018-product-documentation-lifecycle.md": "aa67f01d8e7c163fe007fb4822218162d4e8e6122773870701adeeeeffee2783"
+        "docs/design/architecture.md": "26714c5ff76572be0c4b445ab2f7155bc38b501015632c9949a7409ae59de0f2",
+        "docs/adr/ADR-019-explicit-deployment-supersession.md": "1b0987631a124f9b757883237b8692c854b2de4ba919575b5e05fef359740f22"
       },
-      "requested_at": "2026-12-15T17:22:06+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-15T17:22:57+00:00",
+      "requested_at": "2026-12-16T13:11:27+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-16T13:12:11+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-022: 7 REQ-069 tasks over 3 one-week iterations",
+      "summary": "CR-023 REQ-070: five tasks over three one-week iterations, 10 provisional person-days, T3 walkthrough; owner reviewed plan and product instructions",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md"
+        "docs/pm/traceability.md",
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "88b613898134ac68bd222a5abe035d1f1222cce9dc1c38e00bac9a2fd6c68ed0",
-        "docs/pm/traceability.md": "262bc730dbf01fa1109d282df55b1e1e90996e168639c6bde0c9ccdc48c53266"
+        "docs/plan/delivery-plan.md": "5f51508c68b84fc39a537680cae33d35fad1a05290e45b9e7ab0f8fad33e7a44",
+        "docs/pm/traceability.md": "f5778ab6807ec4de8a29f435ff9c8b3288a9feab4d3aac864592eca361227ee6",
+        ".github/instructions/product.instructions.md": "686ea93be0bba4de05c5787b8a6673cc193832152ac10207fc957e308f44645e"
       },
-      "requested_at": "2026-12-15T17:36:04+00:00",
+      "requested_at": "2026-12-16T13:28:51+00:00",
       "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-16T03:48:22+00:00",
+      "decided_at": "2026-12-16T13:29:44+00:00",
       "note": ""
     },
     "G4": {

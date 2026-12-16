@@ -4798,5 +4798,138 @@
     "created_at": "2026-12-15T17:27:48+00:00",
     "updated_at": "2026-12-16T05:35:23+00:00",
     "issue": 302
+  },
+  {
+    "id": "T-181",
+    "title": "Add explicit deployment supersession command and source transition",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M53",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -v: 7 passed; python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Docs: README.md, docs/business/user-guide.md and CHANGELOG.md. GitHub sync deferred for the batch; no real supersession performed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:45+00:00",
+    "updated_at": "2026-12-16T13:37:01+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    }
+  },
+  {
+    "id": "T-182",
+    "title": "Integrate superseded deployments with status, checks, reports, and audit validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-181"
+    ],
+    "milestone": "M53",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -k req_030 -k req_055 -v: 18 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Docs: user guide and changelog updated. GitHub sync remains deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:46+00:00",
+    "updated_at": "2026-12-16T14:04:57+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    }
+  },
+  {
+    "id": "T-183",
+    "title": "Test REQ-070 eligibility, audit integrity, and legacy compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-181",
+      "T-182"
+    ],
+    "milestone": "M54",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -k req_029 -k req_030 -k req_055 -v: 21 passed, 0 failures/skips. git diff --check: exit 0. Evidence covers invalid and duplicate decisions, chronology, no-write refusal, legacy reporting and reconciliation. GitHub sync deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:46+00:00",
+    "updated_at": "2026-12-16T14:07:20+00:00"
+  },
+  {
+    "id": "T-184",
+    "title": "Update REQ-070 proposal, product documentation, and lifecycle guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-182"
+    ],
+    "milestone": "M54",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 17 passed. python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Proposal, developer and operations guides, lifecycle and deployment workflow explain tracker-only decision, checks and stop conditions. GitHub sync deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:47+00:00",
+    "updated_at": "2026-12-16T14:08:42+00:00"
+  },
+  {
+    "id": "T-185",
+    "title": "Complete REQ-070 T3 walkthrough and readiness evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-183",
+      "T-184"
+    ],
+    "milestone": "M55",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed; 0 failed or skipped, including isolated REQ-070 T3 walkthrough with simulated decisions. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. See docs/test/test-report-CR-023.md. Hosted governance on a reviewed commit is still unverified; GitHub issue sync deferred; no real approvals or supersession performed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:47+00:00",
+    "updated_at": "2026-12-16T14:17:08+00:00"
   }
 ]

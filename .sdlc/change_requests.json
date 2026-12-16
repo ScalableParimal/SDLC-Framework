@@ -433,5 +433,27 @@
     "note": "",
     "document_hash": "2a60c429ab018e8cf940f4d848d4a1d3b4ab7a03226e3a8ba980ed4db4ad1365",
     "baseline": "BL-015"
+  },
+  {
+    "id": "CR-023",
+    "title": "Represent superseded deployment requests",
+    "requester": "Parimal Shere",
+    "reason": "Preserve unused deployment approvals without recommending them for execution after a replacement succeeds; reconcile D-015 with D-016.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-023.md",
+    "status": "baselined",
+    "created_at": "2026-12-16T11:24:54+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-16T11:25:41+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-16T11:28:36+00:00",
+    "note": "",
+    "document_hash": "7853d7561579c5ff3cc430df7dccd7e39ffe40f8b43db1ac53432e30bee2f7cb",
+    "baseline": "BL-016"
   }
 ]

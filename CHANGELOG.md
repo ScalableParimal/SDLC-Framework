@@ -2,6 +2,14 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## Unreleased
+
+- Allow a named human to retire an unused deployment approval after a matching, later
+  deployment succeeds, preserving the original approval and recording the reason and
+  replacement in the tracker audit history (CR-023, REQ-070).
+- Report the replacement, reject superseded approvals at execution checks, and validate the
+  decision against the deployment audit trail (CR-023, REQ-070).
+
 ## 1.14.0 - Candidate (unreleased)
 
 - Add human-confirmed product documentation opt-in with a missing-outcome inventory and

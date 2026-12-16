@@ -385,3 +385,21 @@ on the reviewed commit.
 Local exit criteria: REQ-068 acceptance checks pass, and no open Critical or High defects
 are observed in scope. Hosted governance CI is required to complete the T2 evidence for G4.
 See the [CR-021 test report](test-report-CR-021.md) for observed results.
+
+## CR-023 deployment supersession verification (T3)
+
+[CR-023](../requirements/changes/CR-023.md) changes whether an existing deployment approval can
+be used. T3 requires the framework regressions, local tracker validation, hosted governance at
+the reviewed revision, and an isolated intake-to-release walkthrough. Synthetic decisions in
+temporary test projects are not approvals of this repository.
+
+| Suite | Tasks | REQ-070 acceptance coverage |
+|---|---|---|
+| `sdlc/tools/test_sdlc.py` (`test_req_070_*`) | T-181–T-183, T-185 | Named confirmation, eligible transition, no-write refusal, request chronology, preserved approval and baseline, audit integrity, reporting and execution guards. |
+| `sdlc/tools/test_sdlc.py` (`test_req_029_*`, `test_req_030_*`, `test_req_055_*`) | T-183, T-185 | Deployment baseline and legacy behavior, history reporting, and event multiplicity regressions. |
+| `sdlc/tools/test_docs.py` | T-184–T-185 | The deploy workflow documents a supersession invocation accepted by the CLI parser; other framework guidance still satisfies documentation regressions. |
+| `test_req_070_t3_synthetic_intake_to_release_walkthrough` | T-185 | Drive the CLI from intake through G1–G4 and release in a temporary project. Record synthetic outcomes, supersede the unused approval, validate the audit, and check status and reporting. No real approval, release, or GitHub sync. |
+
+Proposed Windows command: `python -X utf8 -m unittest discover -s sdlc\tools -v`, followed by
+`python sdlc\tools\sdlc.py validate`. Exit requires passing REQ-070 checks and the T3 walkthrough,
+no open Critical or High defects in scope, and hosted governance on the reviewed commit.

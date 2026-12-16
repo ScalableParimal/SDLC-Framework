@@ -2,7 +2,7 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-022 G1/G2/G3 approved; implementation verification in progress, release not authorized |
+| Status | CR-023 G1/G2/G3 approved; verification in progress, release not authorized |
 | Version | 1.7 |
 | Date | 2026-12-16 |
 | Source baseline | BL-015 for current requirements; prior release/baseline references retained below |
@@ -174,8 +174,9 @@ REQ-064 (baselined in BL-011).
 Traceability for CR-019: REQ-065, REQ-066, and REQ-067 (baselined in BL-012).
 Traceability for CR-021: REQ-068 (baselined in BL-014).
 Traceability for CR-022: REQ-069 (baselined in BL-015; G2 and affected G3 approved).
-CR-021 and CR-022 add REQ-068 and REQ-069 to the active must-have set, baselined in BL-014 and
-BL-015 respectively.
+Traceability for CR-023: REQ-070 (baselined in BL-016; G2 and affected G3 approved).
+CR-021, CR-022, and CR-023 add REQ-068, REQ-069, and REQ-070 to the active must-have set,
+baselined in BL-014, BL-015, and BL-016 respectively.
 The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
@@ -392,3 +393,8 @@ CR-019 requirements are baselined in BL-012 and its G1, G2, and G3 approvals are
 This proposal does not authorize release or deployment.
 CR-022 REQ-069 is baselined in BL-015; G2 and fresh G3 approval are recorded. The proposal does
 not authorize release or deployment.
+CR-023 REQ-070 is baselined in BL-016, and its G2 design and affected G3 plan are approved.
+An owner can retire an unused approval after a later deployment of the same version to the
+same environment succeeds, without changing the published release. The
+[delivery plan](../plan/delivery-plan.md) records the estimate and verification scope. G4 and
+deployment approval remain separate.

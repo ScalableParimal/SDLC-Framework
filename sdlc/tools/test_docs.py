@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -80,6 +81,20 @@ class BrownfieldStartWorkflowTests(unittest.TestCase):
         self.assertIn("[adopt.md](adopt.md)", workflow)
         self.assertIn("If G1 is pending", workflow)
         self.assertIn("never run it", workflow)
+
+
+class SupersessionWorkflowTests(unittest.TestCase):
+    def test_req_070_workflow_supersession_example_matches_cli(self):
+        sys.path.insert(0, str(ROOT / "sdlc" / "tools"))
+        from sdlc import build_parser, cmd_deploy_supersede
+
+        workflow = (ROOT / "sdlc" / "workflows" / "deploy.md").read_text(encoding="utf-8")
+        example = next(line for line in workflow.splitlines()
+                       if line.startswith("python sdlc/tools/sdlc.py deploy supersede "))
+        args = build_parser().parse_args(shlex.split(example)[2:])
+        self.assertIs(args.func, cmd_deploy_supersede)
+        self.assertEqual((args.id, args.replacement, args.by, args.reason),
+                         ("<source-id>", "<replacement-id>", "<name>", "<reason>"))
 
 
 class UxPrototypeTests(unittest.TestCase):

@@ -74,6 +74,12 @@ Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-018). Requirements:
 Never edit these files by hand. Legacy records must remain readable without rewriting them on
 load (ADR-015, ADR-017).
 
+For REQ-070, the source deployment stores the `superseded` status and a `supersession` object
+with `replacement_id`, `by`, `reason`, and `at`. `deploy-supersede` mirrors those decision fields
+in the audit log. Eligibility and validation use the order of the request events in the log,
+not timestamps or array order. A successful result must precede the supersession decision.
+Existing deployment records need no migration. See [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md).
+
 ### Tests
 
 All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/):

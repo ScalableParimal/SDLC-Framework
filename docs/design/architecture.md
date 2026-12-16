@@ -1573,6 +1573,91 @@ outcomes before G4. Existing `docs/business/user-guide.md` remains in place.
   `validate`, release readiness, and disablement without data loss.
 - The opt-in backfill may be substantial for repositories with long task histories; `docs status`
   must make the task inventory visible before enablement.
+
+  ## 26. CR-023: Explicitly supersede unused deployment approvals
+
+  This design supports REQ-070. Supersession is a named human decision that retires an unused
+  deployment approval only after a later deployment of the same version to the same environment
+  has succeeded. It is a tracker-only operation: it does not change a release, tag, or environment.
+  See [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md).
+
+  ### Context and workflow
+
+  ```mermaid
+  flowchart LR
+    source[Unused approved deployment] --> command[Named human deploy supersede command]
+    replacement[Later matching deployment] -->|successful result| command
+    history[Append-only deployment audit] -->|request order and successful result| command
+    command -->|status and replacement metadata| source
+    command -->|decision, reason, actor, time| history
+    source -->|excluded from actionable recommendations| status[status and deploy check]
+    source --> reports[deployment list and trace]
+    validate[validate] -->|state and audit linkage| source
+    validate --> history
+  ```
+
+  ### Components and requirements
+
+  | Component | Responsibility | Location / technology | Requirements |
+  |---|---|---|---|
+  | Supersession command | Validate eligibility, obtain an explicit named human decision and typed confirmation, and record the reason and replacement | Existing `deploy` command family in `sdlc/tools/sdlc.py` | REQ-070 |
+  | Deployment state | Mark only the unused source request superseded and link it to the replacement without changing its request, baseline, or approval details | Existing deployment records in `.sdlc/project.json` | REQ-070; REQ-028; REQ-029 |
+  | Supersession audit | Append the source and replacement IDs, decision maker, reason, and time to the append-only audit log | `.sdlc/history.jsonl`; existing audit helpers | REQ-070; REQ-028 |
+  | Deployment reporting and guard | Show the superseded state and replacement; omit it from actionable `status` recommendations and refuse it in `deploy check` | Existing deployment list, `status`, `trace`, and deploy check interfaces | REQ-070 |
+  | State/audit validation | Verify each supersession link and decision against the audit history without collapsing event occurrences | Existing `validate` | REQ-070; ADR-013 |
+
+  ### Data model and compatibility
+
+  - Add a `superseded` deployment status and optional source-record fields for the replacement ID,
+    decision maker, reason, and decision time. Preserve existing request data, baseline link, and
+    any original approval fields; do not transfer the approval to the replacement.
+  - Append a `deploy-supersede` event containing the source ID, replacement ID, named decision
+    maker, reason, and time. Validation checks the source record against its audit event and the
+    replacement's request and successful result evidence. Duplicate-looking events are not
+    deduplicated; ambiguous or inconsistent evidence is reported.
+  - Do not migrate existing deployment records. Absence of supersession fields means unchanged
+    legacy behavior, and no existing approval is retired automatically.
+
+  ### Eligibility and interfaces
+
+  The source must still be approved and unused. Reject completed, already-superseded, or otherwise
+  ineligible source records. The replacement must be a different deployment whose version and
+  environment exactly match the source, whose `deploy-request` event occurs later in append-only
+  history, and whose recorded result is `succeeded`. If request-order evidence is missing or
+  ambiguous, refuse the operation rather than infer chronology from timestamps or list position.
+  Validate all preconditions before changing state.
+
+  Proposed interface:
+
+  ```text
+  python sdlc/tools/sdlc.py deploy supersede D-015 --replacement D-016 --by "<name>" --reason "<why>"
+  ```
+
+  The command requires the existing interactive human-confirmation pattern, with a typed
+  confirmation identifying both deployment IDs. It records no new deployment approval and runs no
+  GitHub synchronization or external deployment action. `deploy list` and `trace` show the
+  replacement link; `status` excludes superseded records from actionable deployment
+  recommendations; `deploy check` rejects a superseded record with an explicit explanation.
+
+  `validate` reports a mismatch between deployment state and the `deploy-supersede` event, a
+  missing event for a superseded record, or an audit event with no corresponding state. It does
+  not repair tracker state or alter audit history.
+
+  ### Security, verification and design risks
+
+  - Require a non-blank reason and named human; typed confirmation makes the deliberate source and
+    replacement choice visible at the point of action. The recorded name remains an auditable
+    assertion, not cryptographic identity.
+  - Never infer supersession from matching versions, successful deployment records, or stale
+    recommendations. Only the explicit command changes an approved source record.
+  - Focused REQ-070 tests cover valid supersession, each rejected eligibility condition, preserved
+    approval/baseline data, audit mismatch and duplicate-event handling, legacy records,
+    recommendations, `deploy check`, and reporting.
+  - The T3 verification tier additionally requires CLI validation, hosted governance, and an
+    isolated synthetic intake-to-release walkthrough. Synthetic decisions must be labeled; the
+    walkthrough cannot approve real gates.
+  - After implementation and verification, the only planned tracker reconciliation is D-015 to
+    D-016. It must not modify the published v1.14.0 release or tag.
 - CLI checks prove that an outcome was recorded, not that documents are complete, readable,
   secure, or operationally correct. Human review remains mandatory.
 - Run the T2 synthetic-project walkthrough through opt-in, backfill, a documentation update and

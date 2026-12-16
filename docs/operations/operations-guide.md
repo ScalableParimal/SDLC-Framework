@@ -78,6 +78,16 @@ a separate human deployment approval.
 Verified history: 14 releases (D-001 to D-014, v1.1.0 to v1.13.0) are recorded as succeeded.
 D-001 and D-002 predate baseline recording and remain unlinked.
 
+### Retire an unused approval
+
+If a later deployment for the same version and environment has succeeded, use the
+[supersession procedure](../../sdlc/workflows/deploy.md#retire-an-unused-approval-after-a-replacement-succeeds-req-070).
+The owner reviews the IDs, provides a reason, and confirms the tracker-only decision in an
+interactive terminal. Check that `deploy list` shows the replacement, `deploy check` refuses the
+old request, and `validate` reports no audit inconsistency. If validation or the audit write
+fails, stop and involve the maintainer; don't edit the tracker by hand, deploy again, or touch
+the tag or release.
+
 ### Post-deployment checks
 
 - The tag peels to the intended commit, `isDraft=false`, and the body matches the release notes.
