@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## Unreleased
+## 1.14.0 - Candidate (unreleased)
 
 - Add human-confirmed product documentation opt-in with a missing-outcome inventory and
   preflight covering existing tasks, including completed work (CR-022, REQ-069).
@@ -10,6 +10,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
   for opted-in projects at review, completion, validation, and release readiness (CR-022, REQ-069).
 - Provide user, developer, operations, and client handover templates and integrate their
   maintenance into implementation, fixes, and release review (CR-022, REQ-069).
+- Draft the four guides for this repository as examples of the workflow. They are not approved
+  for client handover.
 
 ## 1.13.0 - Published (2026-12-14)
 
