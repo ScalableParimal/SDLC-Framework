@@ -1,10 +1,10 @@
 # Release notes - v1.14.0 (candidate, 2026-12-16)
 
-Requirement baseline: BL-015. Deployment record: not requested.
+Requirement baseline: BL-015.
 
 > **Candidate notes; not a published release.** See the
-> [readiness review](../review/review-1.14.0.md). A fresh human G4 and separate deployment
-> approval are required before publication.
+> [readiness review](../review/review-1.14.0.md). Gate and deployment approval status is
+> maintained in the SDLC tracker. Publication requires separate explicit owner authorization.
 
 ## Highlights
 
@@ -46,7 +46,6 @@ No separate BUG IDs are included.
   handover.
 - This repository has enabled documentation tracking after backfilling 87 task outcomes.
   `docs status` reports no missing outcomes. Other projects are still opted out by default.
-- A fresh G4 for CR-022 / BL-015 has not been approved. The existing G4 predates this change.
 
 ## Verification
 
@@ -54,9 +53,10 @@ No separate BUG IDs are included.
 - Documentation tests: 17 passed.
 - `python sdlc/tools/sdlc.py validate`: exit 0; legacy baseline-link warnings remain for D-001
   and D-002.
-- Hosted governance [run 49743595263](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49743595263)
-  passed on reviewed candidate `58d7b1005bd82096ad50b12987aff3f4882884ad`.
-  Verify governance on the final tag target if it differs.
+- Hosted governance [run 49755634153](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49755634153)
+  passed on the existing tag target `69adeeb925b962e2e20e4b22784658e6e80baa6e`. This predates
+  the corrected release evidence; governance must pass on the final corrected candidate before
+  the tag is updated or the release is published.
 - GitHub Issues sync dry run: 0 creates, updates, closes, reopens, or links; 294 unchanged.
 
 ## Upgrade / migration notes

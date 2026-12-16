@@ -2,7 +2,9 @@
 
 Date: 2026-12-16. Environment: Windows. Requirement: REQ-069 (BL-015).
 Tier: T2, because the change modifies the CLI and assistant-facing workflows.
-Candidate: v1.14.0, commit `58d7b1005bd82096ad50b12987aff3f4882884ad`.
+Candidate: v1.14.0. The earlier candidate commit was
+`58d7b1005bd82096ad50b12987aff3f4882884ad`; the corrected candidate still requires hosted
+verification before release.
 
 ## Observed results
 
@@ -16,7 +18,8 @@ Candidate: v1.14.0, commit `58d7b1005bd82096ad50b12987aff3f4882884ad`.
 | Targeted synthetic walkthrough | `python -X utf8 -` with a disposable sample fixture | Passed after correcting the initial fixture setup; see below |
 | Hosted governance CI | [Run 49727233731](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49727233731) | Success on commit `e91718a4bf1b04b9ac47415ce8f36199a08dd01e`; checkout, dependency install, tracker self-test, validation, and traceability summary passed. |
 | Latest committed-state hosted governance CI | [Run 49728588386](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49728588386) | Success on commit `314a47982c48426afb75315cb779638fe87e7b48`; this predates the local documentation drafts and 87-task outcome backfill in the 1.14.0 review. |
-| Candidate hosted governance CI | [Run 49743595263](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49743595263) | `gh run watch --exit-status` exited 0; `gh run view` confirmed `success` and candidate SHA `58d7b1005bd82096ad50b12987aff3f4882884ad`. |
+| Candidate hosted governance CI | [Run 49743595263](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49743595263) | `gh run watch --exit-status` exited 0; `gh run view` confirmed `success` on earlier candidate SHA `58d7b1005bd82096ad50b12987aff3f4882884ad`. |
+| Existing v1.14.0 tag-target governance CI | [Run 49755634153](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49755634153) | Success on tag target `69adeeb925b962e2e20e4b22784658e6e80baa6e`; this run predates the corrected release evidence. Re-run governance on the final corrected candidate before updating the tag or publishing. |
 
 The focused regressions cover disabled and legacy behavior, completed-task backfill, the two
 outcome forms, path containment (including a link outside the project), enabling and
@@ -42,6 +45,6 @@ validation, and G4 requests.
 ## Remaining evidence
 
 Local and hosted verification and walkthrough evidence do not establish release readiness or
-the accuracy of any client document. Hosted evidence applies to the SHA listed above; verify
-governance again on the eventual tag target if it differs. No product test commands, live GitHub
-tracker sync, or deployment were run as part of this verification.
+the accuracy of any client document. Run hosted governance on the corrected candidate before
+updating the tag or publishing. No product test commands, live GitHub tracker sync, or deployment
+were run as part of this verification.
