@@ -55,8 +55,11 @@ No separate BUG IDs are included.
   and D-002.
 - Hosted governance [run 49755634153](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49755634153)
   passed on the existing tag target `69adeeb925b962e2e20e4b22784658e6e80baa6e`. This predates
-  the corrected release evidence; governance must pass on the final corrected candidate before
-  the tag is updated or the release is published.
+  the corrected release evidence; see the subsequent candidate run below. Verify governance
+  again if the final tag target differs.
+- After the evidence correction, hosted governance [run 49758939277](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49758939277)
+  passed on commit `98e260dd1c65008fa927630c1dfd649a7b623c41`. Re-run on the final tag target
+  if it differs.
 - GitHub Issues sync dry run: 0 creates, updates, closes, reopens, or links; 294 unchanged.
 
 ## Upgrade / migration notes
