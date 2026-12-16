@@ -290,10 +290,12 @@
       "version": "1.14.0",
       "plan": "docs/release/deployment-plan-1.14.0-corrected.md",
       "baseline_id": "BL-015",
-      "status": "approved",
+      "status": "succeeded",
       "requested_at": "2026-12-16T09:22:56+00:00",
       "approved_by": "Parimal Shere",
-      "approved_at": "2026-12-16T09:38:02+00:00"
+      "approved_at": "2026-12-16T09:38:02+00:00",
+      "evidence": "GitHub Release published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0; v1.14.0 tag peels to 09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd; hosted governance run 49768143900 succeeded on that SHA.",
+      "finished_at": "2026-12-16T10:01:43+00:00"
     }
   ],
   "github_project": "ScalableParimal/5",

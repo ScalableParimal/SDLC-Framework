@@ -1,6 +1,6 @@
 # Deployment plan - corrected v1.14.0 to github-release
 
-Status: D-016 requested; awaiting human deployment approval. No tag update or publication is authorized.
+Status: D-016 succeeded; GitHub Release v1.14.0 was published on 2026-12-16.
 Deployment ID: D-016 | Window: None required for a GitHub Release | Owner: Parimal Shere
 
 Requirements: REQ-069 | Baseline: BL-015 (verify the baseline recorded by the deployment request)
@@ -13,13 +13,13 @@ Requirements: REQ-069 | Baseline: BL-015 (verify the baseline recorded by the de
   separate deployment request covering the corrected candidate.
 - The approved scope is the framework documentation lifecycle and four draft example guides.
   It is not a client handover, licence grant, or support commitment. `[Input needed]` fields remain.
-- The existing annotated `v1.14.0` tag points to
-  `69adeeb925b962e2e20e4b22784658e6e80baa6e`; the GitHub Release is still a draft targeting that
-  commit. The corrected candidate must be committed, pushed, and verified by hosted governance
-  before any tag or draft target change.
+- After separate owner authorization, the annotated `v1.14.0` tag was retargeted to
+  `09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd`, and the GitHub Release was published at
+  https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0.
 - Hosted governance passed on `bc2d77ec68266c842b86cb641dc24979d9b730ce` in run
   [49760865167](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49760865167).
-  Re-run it on the exact final candidate SHA after approved deployment state is recorded.
+  Final candidate `09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd` passed run
+  [49768143900](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49768143900).
 - Before `deploy request`, run `python sdlc\tools\sdlc.py issues sync --dry-run` and review the
   full preview. Do not run live sync without explicit owner confirmation. The owner requested
   batching issue sync until the end; if the preview has changes, record sync as pending and
@@ -33,14 +33,14 @@ Requirements: REQ-069 | Baseline: BL-015 (verify the baseline recorded by the de
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Run `python sdlc\tools\sdlc.py issues sync --dry-run` and review the complete preview. | Preview is recorded; no live sync unless separately confirmed by the owner. | Operator / Owner |
-| 2 | Completed: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.14.0 --plan docs/release/deployment-plan-1.14.0-corrected.md`; verified with `deploy list`. | D-016 is requested and records BL-015 and this plan. | Operator |
-| 3 | Review this plan and approve the assigned request using `python sdlc\tools\sdlc.py deploy approve D-<id> --by "Parimal Shere"` in an interactive terminal; then run `deploy check D-<id>`. | Human approval is recorded; check exits 0. No deployment action is performed by approval alone. | Owner |
-| 4 | Commit and push the approved deployment state and this plan. Record `git rev-parse HEAD`, then run the SDLC governance workflow on that exact SHA. | Worktree is clean; hosted workflow conclusion is `success` and `headSha` exactly matches. | Operator |
-| 5 | Present the exact existing tag SHA and proposed new candidate SHA and obtain separate explicit owner authorization for the tag update. | No tag is changed before authorization for the exact target. | Owner |
-| 6 | After authorization, update the annotated `v1.14.0` tag and GitHub Release draft target to the exact CI-verified SHA. Verify tag peel, draft target, and that release notes match `docs/release/release-notes-1.14.0.md`. | Tag and draft point to the verified SHA; draft remains unpublished. Stop on any mismatch. | Operator |
-| 7 | Publish only after separate explicit owner authorization. Verify `gh release view v1.14.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body`. | `tagName=v1.14.0`, `isDraft=false`, target SHA and body match the approved candidate and notes. | Operator |
-| 8 | After successful publication, record the outcome using `python sdlc\tools\sdlc.py deploy record D-<id> --result succeeded --evidence "<release URL and verified tag target>"`. | The deployment is recorded as succeeded with its verified target. | Operator |
+| 1 | Completed: `python sdlc\tools\sdlc.py issues sync --dry-run`. | Preview reported zero creates, updates, closes, reopens, or links; 294 unchanged. No live sync was run. | Operator |
+| 2 | Completed: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.14.0 --plan docs/release/deployment-plan-1.14.0-corrected.md`; verified with `deploy list`. | D-016 was requested with baseline BL-015 and this plan. | Operator |
+| 3 | Completed: Parimal Shere approved D-016; `python sdlc\tools\sdlc.py deploy check D-016` exited 0. | Human deployment approval was recorded. | Owner |
+| 4 | Completed: committed and pushed the approved deployment state and plan. Hosted governance run [49768143900](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49768143900) succeeded on `09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd`. | Exact candidate SHA passed the hosted workflow. | Operator |
+| 5 | Completed: the owner explicitly authorized retargeting the existing tag from `69adeeb925b962e2e20e4b22784658e6e80baa6e` to `09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd`. | Tag update was authorized before execution. | Owner |
+| 6 | Completed: updated the annotated `v1.14.0` tag and GitHub Release target to the CI-verified SHA; verified the tag peel and notes. | Tag and release target matched; draft remained unpublished until step 7. | Operator |
+| 7 | Completed after separate owner authorization. `gh release view` verified `tagName=v1.14.0`, `isDraft=false`, target `09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd`, and notes matching the reviewed file. | GitHub Release v1.14.0 is published. | Operator |
+| 8 | Completed: `python sdlc\tools\sdlc.py deploy record D-016 --result succeeded --evidence "GitHub Release published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0; v1.14.0 tag peels to 09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd; hosted governance run 49768143900 succeeded on that SHA."` | D-016 is recorded as succeeded with its verified target. | Operator |
 
 ## Smoke tests and health checks
 
