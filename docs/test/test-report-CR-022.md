@@ -14,7 +14,7 @@ Candidate: local working tree; no hosted result is available for this revision.
 | Tracker validation | `python sdlc\tools\sdlc.py validate` | Exit 0; D-001 and D-002 remain legacy warnings for missing baseline links |
 | Patch whitespace | `git diff --check` | Exit 0 |
 | Targeted synthetic walkthrough | `python -X utf8 -` with a disposable sample fixture | Passed after correcting the initial fixture setup; see below |
-| Hosted governance CI | SDLC governance workflow on the reviewed commit | Not run on this candidate; required for T2. The latest successful workflow observed is for an earlier revision, not this working tree. |
+| Hosted governance CI | [Run 49727233731](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49727233731) | Success on commit `e91718a4bf1b04b9ac47415ce8f36199a08dd01e`; checkout, dependency install, tracker self-test, validation, and traceability summary passed. |
 
 The focused regressions cover disabled and legacy behavior, completed-task backfill, the two
 outcome forms, path containment (including a link outside the project), enabling and
@@ -39,7 +39,7 @@ validation, and G4 requests.
 
 ## Remaining evidence
 
-Local implementation, the CI-equivalent test step, and walkthrough evidence do not establish
-hosted governance results, release readiness, or the accuracy of any client document. T2
-remains incomplete until hosted governance CI is verified at the reviewed commit. No product
-test commands, live GitHub tracker sync, or deployment were run as part of this verification.
+Local and hosted verification and walkthrough evidence do not establish release readiness or
+the accuracy of any client document. The hosted governance workflow passed for the reviewed
+implementation commit. No product test commands, live GitHub tracker sync, or deployment were
+run as part of this verification.
