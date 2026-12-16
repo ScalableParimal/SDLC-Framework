@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-16T14:17:08+00:00 by `sdlc trace`.
+Generated 2026-12-16T16:38:17+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Generated 2026-12-16T14:17:08+00:00 by `sdlc trace`.
 | REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
 | REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done) | T-178 (done), T-180 (done) | yes |
-| REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done) | T-183 (done), T-185 (review) | no |
+| REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done) | T-183 (done), T-185 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -91,5 +91,5 @@ Generated 2026-12-16T14:17:08+00:00 by `sdlc trace`.
 | D-012 | succeeded | github-release | 1.12.0 | BL-012 |
 | D-013 | succeeded | github-release | 1.12.1 | BL-013 |
 | D-014 | succeeded | github-release | 1.13.0 | BL-014 |
-| D-015 | approved | github-release | 1.14.0 | BL-015 |
+| D-015 | superseded (replaced by D-016) | github-release | 1.14.0 | BL-015 |
 | D-016 | succeeded | github-release | 1.14.0 | BL-015 |

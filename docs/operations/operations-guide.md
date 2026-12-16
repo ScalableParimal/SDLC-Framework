@@ -1,6 +1,6 @@
 # Infrastructure and operations guide - Agentic SDLC Framework
 
-Release/revision: v1.14.0 candidate, based on commit `314a479` (local draft) | Document owner:
+Release/revision: v1.15.0 candidate | Document owner:
 [Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
 
 > **Draft for owner review.** The framework is a repository toolkit, not a hosted service. Its
@@ -17,7 +17,7 @@ Release/revision: v1.14.0 candidate, based on commit `314a479` (local draft) | D
 | Source repository | Versioned source of record for code, docs, and `.sdlc/` state | `https://github.com/ScalableParimal/SDLC-Framework` | ScalableParimal (as recorded in the release plans); confirm the backup owner [Input needed] |
 | GitHub Actions: SDLC governance | Tests and `validate` on PRs and pushes to `main`; manual dispatch | [.github/workflows/sdlc-governance.yml](../../.github/workflows/sdlc-governance.yml) | [Input needed] |
 | GitHub Actions: Optional security scan | Manual dispatch only. Runs only when the profile is enabled. | [.github/workflows/security-scan.yml](../../.github/workflows/security-scan.yml) | [Input needed] |
-| GitHub Releases (`github-release`) | The only deployment target, for publishing versioned releases | Repository Releases page | ScalableParimal (D-014) |
+| GitHub Releases (`github-release`) | The only deployment target, for publishing versioned releases | Repository Releases page | ScalableParimal (D-016) |
 | GitHub Issues and Project v2 | One-way projection of tracker state | Project `ScalableParimal/5` | [Input needed] |
 | Adopting product repositories | Consumers that install or upgrade the framework | Each product's own repository | Each product owner |
 
@@ -59,7 +59,7 @@ a separate human deployment approval.
    heading match the version.
 3. **A fresh G4 for the change scope** has been approved by a human, and
    `python -X utf8 sdlc\tools\sdlc.py gate check G4` exits 0. Don't reuse an earlier G4 that
-   predates the change. For example, the current G4 (2026-12-14) predates CR-022.
+   predates the change. The current G4 predates CR-023.
 4. GitHub sync preview has been reviewed and applied after confirmation, and a fresh dry run
    reports no outstanding changes.
 
@@ -75,8 +75,8 @@ a separate human deployment approval.
 | 6 | Publish only after separate, explicit owner authorization | `gh release view v<ver> --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body` | Operator |
 | 7 | `deploy record D-<n> --result succeeded --evidence "<release URL and checks>"` | `deploy list` shows `succeeded` | Operator |
 
-Verified history: 14 releases (D-001 to D-014, v1.1.0 to v1.13.0) are recorded as succeeded.
-D-001 and D-002 predate baseline recording and remain unlinked.
+Verified history: D-001 to D-014 and D-016 (v1.1.0 to v1.14.0) are recorded as succeeded.
+D-015 is superseded by D-016. D-001 and D-002 predate baseline recording and remain unlinked.
 
 ### Retire an unused approval
 

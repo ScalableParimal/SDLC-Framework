@@ -1,30 +1,30 @@
 # Client handover index - Agentic SDLC Framework
 
-Release/revision: v1.14.0 candidate. Current source commit `314a479` on branch
-`cr-021-safe-framework-upgrades`, with local uncommitted drafts. Last published release:
-[v1.13.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.13.0) (D-014) |
+Release/revision: v1.15.0 candidate. Last published release:
+[v1.14.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0) (D-016) |
 Document owner: [Input needed] | Reviewed: Draft reviewed for readiness preparation; handover not accepted
 
 > **Draft for owner review.** This index lists what would be handed over. It doesn't record
-> acceptance. The release containing CR-022 hasn't been reviewed for release readiness (G4) or
-> deployed yet. Update the revision column to the released tag after publication.
+> acceptance. CR-022 is included in published v1.14.0. The v1.15.0 candidate for CR-023 has fresh
+> G4 and D-017 deployment approval. Final commit verification, tag creation, and publication remain
+> pending. Update the revision column to the released tag after publication.
 
 ## Delivered assets and documentation
 
 | Asset | Location and revision | Relevant requirements | Receiving owner | Review status |
 |---|---|---|---|---|
-| Source code (tracker, installer, handover, UX and security tools) | [sdlc/tools/](../../sdlc/tools/) at `314a479` | REQ-001–REQ-069 | [Input needed] | Code reviewed per task; release review pending |
-| Workflows, lifecycle rules, templates | [sdlc/](../../sdlc/), [AGENTS.md](../../AGENTS.md), [.github/](../../.github/) at `314a479` | REQ-011–REQ-013, REQ-069 | [Input needed] | Reviewed per CR |
+| Source code (tracker, installer, handover, UX and security tools) | [sdlc/tools/](../../sdlc/tools/) | REQ-001–REQ-070 | [Input needed] | Code reviewed per task; CR-023 release review pending |
+| Workflows, lifecycle rules, templates | [sdlc/](../../sdlc/), [AGENTS.md](../../AGENTS.md), [.github/](../../.github/) | REQ-011–REQ-013, REQ-069–REQ-070 | [Input needed] | Reviewed per CR |
 | Build artifacts | None. The framework is distributed as source; releases are GitHub tags and notes. | – | – | – |
 | Framework reference (README) | [README.md](../../README.md) | REQ-011–REQ-013 | [Input needed] | Maintained per change |
-| User guide | [docs/business/user-guide.md](user-guide.md) | REQ-069 | [Input needed] | **Draft, awaiting review** |
-| Developer guide | [docs/technical/developer-guide.md](../technical/developer-guide.md) | REQ-069 | [Input needed] | **Draft, awaiting review** |
-| Operations guide and infrastructure definitions | [docs/operations/operations-guide.md](../operations/operations-guide.md). No infrastructure-as-code exists; CI is defined in [.github/workflows/](../../.github/workflows/) | REQ-069 | [Input needed] | **Draft, awaiting review** |
-| Requirements and approved baselines | [docs/requirements/srs.md](../requirements/srs.md), [baselines/](../requirements/baselines/) (latest BL-015) | REQ-001–REQ-069 | [Input needed] | G1 approved (BL-015) |
-| Architecture and decisions | [docs/design/architecture.md](../design/architecture.md), [docs/adr/](../adr/) (ADR-001–ADR-018) | All | [Input needed] | G2 approved |
+| User guide | [docs/business/user-guide.md](user-guide.md) | REQ-069 | [Input needed] | **Draft reviewed for readiness; not accepted for handover** |
+| Developer guide | [docs/technical/developer-guide.md](../technical/developer-guide.md) | REQ-069–REQ-070 | [Input needed] | **Draft reviewed for readiness; not accepted for handover** |
+| Operations guide and infrastructure definitions | [docs/operations/operations-guide.md](../operations/operations-guide.md). No infrastructure-as-code exists; CI is defined in [.github/workflows/](../../.github/workflows/) | REQ-069–REQ-070 | [Input needed] | **Draft reviewed for readiness; not accepted for handover** |
+| Requirements and approved baselines | [docs/requirements/srs.md](../requirements/srs.md), [baselines/](../requirements/baselines/) (latest BL-016) | REQ-001–REQ-070 | [Input needed] | G1 approved (BL-016) |
+| Architecture and decisions | [docs/design/architecture.md](../design/architecture.md), [docs/adr/](../adr/) (ADR-001–ADR-019) | All | [Input needed] | G2 approved |
 | Delivery plan and traceability | [docs/plan/delivery-plan.md](../plan/delivery-plan.md), [docs/pm/traceability.md](../pm/traceability.md) | All | [Input needed] | G3 approved |
-| Candidate release notes and verification evidence | [CHANGELOG.md](../../CHANGELOG.md), [v1.14.0 candidate notes](../release/release-notes-1.14.0.md), [CR-022 test report](../test/test-report-CR-022.md) | REQ-069 | [Input needed] | Candidate notes drafted; exact-candidate CI pending |
-| Tracker state and audit history | `.sdlc/` (committed) | All | [Input needed] | `validate` exit 0, with legacy warnings for D-001/D-002 |
+| Candidate release notes and verification evidence | [CHANGELOG.md](../../CHANGELOG.md), [v1.15.0 candidate notes](../release/release-notes-1.15.0.md), [CR-023 test report](../test/test-report-1.15.0.md) | REQ-070 | [Input needed] | G4 and D-017 approved; final commit verification and publication pending |
+| Tracker state and audit history | `.sdlc/` (committed) | All | [Input needed] | `validate` exit 0, with legacy warnings for D-001/D-002; D-015 superseded by D-016 |
 
 ## Ownership and access
 
@@ -42,8 +42,8 @@ Access transfer and training arrangements: [Input needed]. Support escalation pa
 
 | Item | Impact | Owner | Next step |
 |---|---|---|---|
-| CR-022 isn't released yet | The documentation lifecycle is available on the branch only | Owner | Prepare a CR-022 release-readiness review and a fresh G4 |
-| Existing G4 (2026-12-14) predates CR-022 | It can't be reused for this release | Owner | Request a fresh G4 |
+| CR-023 isn't released yet | Deployment supersession is available in the v1.15.0 candidate only | Owner | Verify final release commit and separately authorize publication |
+| Existing G4 predates CR-023 | It can't be reused for this release | Owner | Request a fresh G4 |
 | Documentation tracking is enabled in this repository | `docs status` reports no missing outcomes; this does not verify guide accuracy | Maintainers | Keep outcomes current as work changes |
 | Guides contain `[Input needed]` items | They aren't ready for client use until completed | Document owner | Supply the facts and review |
 | No licence file | Reuse rights are unclear | Owner | Add or confirm the licence |

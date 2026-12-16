@@ -2,7 +2,8 @@
 
 Date: 2026-12-16. Environment: Windows. Requirement: REQ-070 (BL-016).
 Tier: T3, because supersession changes whether an existing deployment approval can be used.
-The results below are local working-tree evidence, not hosted CI on a release candidate.
+Reviewed candidate: `df547c72cb0ded198cb197aa4e29ceddd43e4d66`
+(`cr-023-deployment-supersession`). The report also distinguishes the earlier local checks.
 
 ## Results
 
@@ -11,9 +12,9 @@ The results below are local working-tree evidence, not hosted CI on a release ca
 | Governance test suite, run locally | `python -X utf8 -m unittest discover -s sdlc\tools -v` | 309 passed, 0 failed, 0 skipped |
 | Selected deployment, baseline, history and reconciliation regressions | `python -X utf8 -m unittest discover -s sdlc\tools -p 'test_*.py' -k deployment -k req_070 -k req_029 -k req_030 -k req_055 -v` | 21 passed before the walkthrough and documentation example cases were added |
 | Isolated walkthrough and workflow command example | `python -X utf8 -m unittest discover -s sdlc\tools -k t3_synthetic_intake_to_release -k workflow_supersession_example -v` | 2 passed |
-| Tracker validation | `python sdlc\tools\sdlc.py validate` | Exit 0; GitHub issue links for REQ-070, M53–M55 and T-181–T-185 are pending; D-001 and D-002 have legacy unlinked baselines |
+| Tracker validation | `python sdlc\tools\sdlc.py validate` | Exit 0; before the final sync, new issue links were pending and D-001/D-002 had legacy unlinked baselines. After sync, validation warns only about D-001/D-002. |
 | Patch whitespace | `git diff --check` | Exit 0 |
-| Hosted SDLC governance | Not run on a reviewed CR-023 commit | Pending authorization to commit and push a candidate |
+| Hosted SDLC governance | `gh run watch 49817886788 --repo ScalableParimal/SDLC-Framework --exit-status --compact`; `gh run view 49817886788 --repo ScalableParimal/SDLC-Framework --json headSha,status,conclusion,url` | [Run 49817886788](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49817886788) succeeded on the exact candidate; GitHub warned about the Node.js 20 runtime targeted by checkout and setup-python |
 
 No local failures, skips, or new Critical/High defects were observed. No configured product
 verification commands were run.
@@ -30,14 +31,22 @@ verification commands were run.
 ## T3 walkthrough boundary
 
 Gate and deployment decisions were simulated in the test harness and attributed to
-`Synthetic fixture only`. The fixture recorded success for its corrected candidate, then
-confirmed supersession using both deployment IDs. Its original approval was no longer
-actionable, its baseline remained visible, and validation passed. No real approval,
-supersession, deployment, release, or GitHub issue synchronization was performed.
+`Synthetic fixture only`. The fixture recorded success for its corrected candidate, then confirmed supersession using
+both deployment IDs. Its original approval was no longer actionable, its baseline remained
+visible, and validation passed. No real approval, deployment, or release was performed as part
+of the walkthrough.
 
 ## Exit criteria
 
-Local criteria are met. T3 remains incomplete until hosted governance passes on the reviewed
-commit. T-185 remains in review pending that evidence; G4 and the real tracker reconciliation
-of D-015 to D-016 have not been performed. GitHub issue sync is deferred to a single batch
-with a dry-run preview and separate confirmation before applying it.
+The local and hosted T3 criteria are met for the reviewed candidate commit. This does not grant
+G4 or authorize a deployment.
+
+After the owner separately confirmed the tracker-only reconciliation, D-015 was superseded by
+D-016. `deploy list` reports the replacement, `status` no longer recommends D-015, and
+`validate` exits 0 with only the legacy D-001/D-002 baseline warnings. No deployment, release,
+tag, or environment was changed by this reconciliation.
+
+After all five tasks were closed, the owner confirmed the end-of-work GitHub Project batch and
+the four follow-up issue body updates needed to link newly assigned dependency numbers.
+`python sdlc\tools\sdlc.py issues sync --dry-run` reported 303 unchanged records and zero
+planned writes. This sync is tracker projection evidence, not release or deployment evidence.

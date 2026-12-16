@@ -1,6 +1,6 @@
 # User guide - Agentic SDLC Framework
 
-Release/revision: v1.14.0 candidate, based on commit `314a479` (local draft) | Document owner:
+Release/revision: v1.15.0 candidate | Document owner:
 [Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
 
 > **Draft for owner review.** This guide was written from the README, lifecycle rules, workflows,
@@ -473,7 +473,7 @@ Run `python sdlc/tools/sdlc.py <group> --help` for full options.
 | `task` | `add`, `update`, `impact`, `list` | Backlog and documentation outcomes |
 | `ux` | `check`, `reference`, `enable`, `set-level`, `disable` | Optional UX gate |
 | `docs` | `status`, `enable`, `disable` | Optional documentation enforcement |
-| `deploy` | `request`, `approve`*, `check`, `record`, `list` | Deployment approvals |
+| `deploy` | `request`, `approve`*, `check`, `record`, `list`, `supersede`* | Deployment approvals and unused-approval retirement |
 | `project` | `set`, `show`, `clear` | GitHub Project v2 target |
 | `issues` | `import`, `sync` | GitHub Issues mirror |
 | `state` | `reconcile` | Merge tracker state |

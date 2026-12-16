@@ -4826,7 +4826,8 @@
         "docs/business/user-guide.md",
         "CHANGELOG.md"
       ]
-    }
+    },
+    "issue": 307
   },
   {
     "id": "T-182",
@@ -4856,7 +4857,8 @@
         "docs/business/user-guide.md",
         "CHANGELOG.md"
       ]
-    }
+    },
+    "issue": 308
   },
   {
     "id": "T-183",
@@ -4881,7 +4883,8 @@
     ],
     "notes": [],
     "created_at": "2026-12-16T13:21:46+00:00",
-    "updated_at": "2026-12-16T14:07:20+00:00"
+    "updated_at": "2026-12-16T14:07:20+00:00",
+    "issue": 309
   },
   {
     "id": "T-184",
@@ -4905,13 +4908,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-16T13:21:47+00:00",
-    "updated_at": "2026-12-16T14:08:42+00:00"
+    "updated_at": "2026-12-16T14:08:42+00:00",
+    "issue": 310
   },
   {
     "id": "T-185",
     "title": "Complete REQ-070 T3 walkthrough and readiness evidence",
     "type": "test",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-070"
     ],
@@ -4926,10 +4930,12 @@
     "milestone": "M55",
     "estimate": "2d",
     "evidence": [
-      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed; 0 failed or skipped, including isolated REQ-070 T3 walkthrough with simulated decisions. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. See docs/test/test-report-CR-023.md. Hosted governance on a reviewed commit is still unverified; GitHub issue sync deferred; no real approvals or supersession performed."
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed; 0 failed or skipped, including isolated REQ-070 T3 walkthrough with simulated decisions. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. See docs/test/test-report-CR-023.md. Hosted governance on a reviewed commit is still unverified; GitHub issue sync deferred; no real approvals or supersession performed.",
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed, 0 failed or skipped; includes synthetic intake-to-release T3 walkthrough. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. gh run watch 49817886788 --repo ScalableParimal/SDLC-Framework --exit-status --compact: exit 0; gh run view 49817886788 --repo ScalableParimal/SDLC-Framework --json headSha,status,conclusion,url: success at df547c72cb0ded198cb197aa4e29ceddd43e4d66. Details in docs/test/test-report-CR-023.md. No live issue sync or D-015 decision."
     ],
     "notes": [],
     "created_at": "2026-12-16T13:21:47+00:00",
-    "updated_at": "2026-12-16T14:17:08+00:00"
+    "updated_at": "2026-12-16T14:20:40+00:00",
+    "issue": 311
   }
 ]
