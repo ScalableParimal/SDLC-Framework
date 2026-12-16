@@ -256,7 +256,7 @@ acceptance. See the
 | `/sdlc-change` | Handle a change request with impact analysis and re-baselining |
 | `/sdlc-fix` | Report, reproduce, fix and regression-test a defect |
 | `/sdlc-status` | Write status reports, update the backlog, review risks |
-| `/sdlc-docs` | Create a BRD, business case, project proposal (after G1), user guide or stakeholder update |
+| `/sdlc-docs` | Draft business documents, user and developer guides, an operations guide, or a client handover index |
 | `/sdlc-handover` | Review, export, and verify a local product snapshot without transferring Git history |
 | `/sdlc-security` | Review the security profile and, only if you opt in, run security scans |
 
@@ -320,6 +320,7 @@ before sharing. The verifier does not run build or test commands.
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated walkthrough fixture
 python sdlc/tools/sdlc.py status                            # mode, phase, GitHub Project, gates, counts, next step
+python sdlc/tools/sdlc.py docs status                       # documentation setting and missing task outcomes
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
 python sdlc/tools/sdlc.py req round capture --label LABEL   # immutable BA discussion snapshot
@@ -345,6 +346,39 @@ python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
 python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
+
+### Maintain product documentation
+
+Use `/sdlc-docs` to draft the deliverables the owner selects. Start the user guide when user
+journeys are agreed, and outline developer and operations guidance during design. Update
+affected documents alongside implementation and fixes; review them before release and assemble
+the handover index for the delivered revision.
+
+| Deliverable | Default location |
+|---|---|
+| User guide | `docs/business/user-guide.md` |
+| Technical and developer guide | `docs/technical/developer-guide.md` |
+| Infrastructure and operations guide | `docs/operations/operations-guide.md` |
+| Client handover index | `docs/business/client-handover.md` |
+
+Use approved sources and owner-supplied operational information, mark missing facts
+`[Input needed]`, and never include secret values. A human reviewer must confirm the content
+is accurate, complete, and safe to share.
+
+Documentation enforcement is off by default. `docs status` lists non-cancelled feature, change,
+and bug tasks missing a documentation outcome, including completed tasks. A project owner can
+run `docs enable --by NAME` once every listed task has an outcome. To turn the setting off
+without deleting any outcomes, use `docs disable --by NAME --reason "..."`. Both commands
+require interactive confirmation.
+
+Use `task update T-001 --docs-updated docs/business/user-guide.md` (repeat the option for
+multiple files), or use `--docs-not-needed "Reason"` instead. Updated paths must identify
+existing files in the project's documentation folder, or the root README or CHANGELOG.
+Owners can record outcomes without changing task status, including when backfilling completed
+tasks. When enabled, missing outcomes block code-task review and completion, `validate`, and
+the release-readiness request. A recorded outcome is not a review of the document's accuracy.
+
+### Change requests
 
 New change requests start as `submitted`. A BA must record triage owner, priority and urgency
 before a request can be approved or rejected. Deferred requests can return to triage with an

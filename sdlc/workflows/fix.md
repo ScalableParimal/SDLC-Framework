@@ -33,6 +33,11 @@
    `frontend.instructions.md` only when the change affects frontend rules for an enabled and
    approved UX scope. Verify any command added to the instructions in the current session.
 5. **Close out.**
+   - If `docs status` shows documentation is enabled, check whether the fix changes the
+     user instructions, developer guidance, operational procedures or handover information.
+     Follow [docs.md](docs.md) to update the affected documents and record the outcome in the
+     evidence. On the task update, use `--docs-updated <path>` for each updated file or
+     use `--docs-not-needed "<reason>"` instead. If disabled, the structured outcome is optional.
    - Record the evidence with `task update T-x --status review --evidence "..."`, then mark it done once the user accepts.
    - After tracker status changes, preview GitHub reconciliation with `issues sync --dry-run`.
      Run `issues sync` only after explicit user confirmation; if declined, record the sync as pending.

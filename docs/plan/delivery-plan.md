@@ -1,8 +1,10 @@
-# Delivery plan — CR-007 through CR-021
+# Delivery plan — CR-007 through CR-022
 
-Status: Earlier CR-007–CR-020 entries remain as recorded; the CR-021 plan and tasks are prepared, the owner authorized fresh G3 submission, and the human gate decision is pending.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, CR-019 REQ-065–REQ-067, CR-020 REQ-017, and CR-021 REQ-068
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md); CR-021 is based on approved baseline [BL-014](../requirements/baselines/BL-014/manifest.json), [ADR-017](../adr/ADR-017-safe-framework-upgrades.md), and [CR-021](../requirements/changes/CR-021.md)
+# Delivery plan — CR-007 through CR-022
+
+Status: CR-021 G3 was approved on 2026-12-14. CR-022 G3 was approved by ScalableParimal on 2026-12-16; implementation of T-174–T-180 is in progress, with T-174–T-179 done and T-180 in review.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, CR-019 REQ-065–REQ-067, CR-020 REQ-017, CR-021 REQ-068, and CR-022 REQ-069
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md); CR-021 is based on approved baseline [BL-014](../requirements/baselines/BL-014/manifest.json), [ADR-017](../adr/ADR-017-safe-framework-upgrades.md), and [CR-021](../requirements/changes/CR-021.md); CR-022 is based on approved baseline [BL-015](../requirements/baselines/BL-015/manifest.json), [ADR-018](../adr/ADR-018-product-documentation-lifecycle.md), architecture section 25, and [CR-022](../requirements/changes/CR-022.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -1127,4 +1129,95 @@ any live sync.
 - `python sdlc\tools\sdlc.py issues sync --dry-run`: previewed 12 issue creations, 9 hierarchy
   links, 12 Project item additions, and 62 Project field settings; 271 records unchanged. No
   live GitHub writes were made.
+- `git diff --check`: exit 0. Tests were not run because no production code changed.
+
+## CR-022 G3 plan — Product documentation lifecycle
+
+[CR-022](../requirements/changes/CR-022.md) and REQ-069 are approved at CR and G1; G1 baseline
+[BL-015](../requirements/baselines/BL-015/manifest.json), G2 decision
+[ADR-018](../adr/ADR-018-product-documentation-lifecycle.md), and architecture section 25 are
+approved. CR-022 G3 was approved by ScalableParimal on 2026-12-16. Implementation proceeds under
+the approved plan, one task at a time; the plan does not authorize release or deployment.
+
+### Delivery assumptions and estimate
+
+- Product owner and final approver: Parimal Shere; delivery team: one developer.
+- Iterations are one week and start only after fresh G3 approval. No calendar date is committed.
+- Provisional effort is 11 person-days across three iterations, excluding approval and review
+  wait time. This estimate is not a schedule commitment.
+- The repository's standard definition of done applies. The owner reviewed and accepted the
+  CR-022 product-specific instructions for G3 evidence.
+- Reuse the existing Python CLI, tracker, test harness, repository scaffold, and governance CI;
+  no new runtime dependency, service, or deployment is planned.
+- The change adds no lifecycle gate. Documentation stays opt-in and disabled by default.
+
+### Milestones and iterations
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M50 — Documentation configuration and task outcomes | T-174–T-175 | First one-week iteration after fresh G3 | 3.5 days | Documentation is opt-in; enablement preflight inventories every non-cancelled feature/change/bug task, including completed tasks; outcomes are structured and enforced before review/done. |
+| M51 — Product document templates and lifecycle workflows | T-176–T-177 | Second one-week iteration | 3.5 days | User, developer, operations, and handover templates are available at approved locations; implementation, fix, and review workflows capture and assess documentation outcomes. |
+| M52 — Regression, guidance, and T2 readiness | T-178–T-180 | Third one-week iteration | 4 days | Focused compatibility and enforcement tests, updated README/changelog/guidance, a synthetic T2 walkthrough, and final REQ-069 evidence are complete. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-174 — Add opt-in documentation configuration and enablement preflight | M50 | 1.5 days | None | Disabled-by-default configuration remains backward compatible; preflight lists missing outcomes and blocks enablement until all required tasks are backfilled. |
+| T-175 — Record structured documentation outcomes and enforce task transitions | M50 | 2 days | T-174 | Updated repository-relative paths and a reasoned no-update outcome are mutually exclusive; unsafe paths are rejected; enabled code tasks cannot bypass review/done outcome checks. |
+| T-176 — Add user, developer, operations, and handover templates | M51 | 2 days | None | Templates cover the user guide, developer guide, operations guide, and client handover index at the approved document locations. |
+| T-177 — Integrate documentation outcomes into implementation, fix, and review workflows | M51 | 1.5 days | T-174, T-175, T-176 | Workflows ask for an applicable document update or a reasoned no-update outcome; review checks sources and human-facing accuracy rather than treating path presence as proof. |
+| T-178 — Test documentation opt-in, backfill, enforcement, and compatibility | M52 | 2 days | T-174, T-175, T-176, T-177 | Focused REQ-069 tests cover disabled and legacy behavior, completed-task backfill, path validation, status enforcement, validation, and release readiness. |
+| T-179 — Update README, changelog, proposal, and documentation guidance | M52 | 1 day | T-175, T-176, T-177 | User-facing capability and setup guidance are documented; missing product-operational facts remain clearly marked for owner input. |
+| T-180 — Complete REQ-069 T2 sample walkthrough and final evidence | M52 | 1 day | T-178, T-179 | A synthetic project exercises opt-in, backfill, a documentation outcome, and enforcement, stopping before any gate approval; evidence and limitations are recorded. |
+
+Critical path: T-174 → T-175 → T-177 → T-178 → T-180 (approximately 8 person-days).
+T-176 can start independently; T-179 follows the documentation and workflow work and joins the
+final verification milestone.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Historical tasks make opt-in backfill costly or incomplete | Medium | High | Make the complete non-cancelled task inventory visible and refuse enablement until every required outcome, including completed work, is recorded. |
+| An outcome record is mistaken for proof that documentation is accurate or complete | Medium | High | Keep semantic quality review human-led; check documents against approved requirements, implementation evidence, and owner-supplied facts. |
+| Client documentation contains secrets or invented operational procedures | Low | High | Exclude credentials and secret values; mark unknown procedures as input needed; require owner review of operational and recovery instructions. |
+| A documentation path escapes the repository or points outside the approved documentation area | Low | High | Accept only safe repository-relative documentation paths, reject traversal/absolute paths, and test path boundary cases. |
+| Additive state changes break existing projects or tasks when the feature is disabled | Low | High | Treat missing legacy configuration as disabled, avoid migration, preserve prior task data, and test legacy-state compatibility. |
+
+### Dependencies and verification proposal
+
+- G1 BL-015 and G2 ADR-018/architecture section 25 are approved; CR-022 requires a fresh G3
+  request and human approval before implementation.
+- The opt-in capability must not block projects that do not enable it. No tracker migration,
+  network behavior, semantic document generator, new gate, or direct runtime deployment is in
+  scope.
+- The four deliverables use the approved locations: existing
+  `docs/business/user-guide.md`, new `docs/technical/developer-guide.md`,
+  `docs/operations/operations-guide.md`, and `docs/business/client-handover.md`.
+- Proposed verification after implementation: focused REQ-069 cases in
+  `sdlc/tools/test_sdlc.py`; `python -X utf8 sdlc\tools\test_sdlc.py`;
+  `python -X utf8 sdlc\tools\test_docs.py`; `python sdlc\tools\sdlc.py validate`;
+  hosted governance CI on the reviewed commit; and the T2 synthetic-project walkthrough.
+  These are planned checks, not observed results. Configured verification commands remain
+  subject to their explicit authorization policy.
+- G3 evidence set: approved [CR-022](../requirements/changes/CR-022.md), REQ-069 and
+  [BL-015](../requirements/baselines/BL-015/manifest.json), approved
+  [ADR-018](../adr/ADR-018-product-documentation-lifecycle.md) and architecture section 25,
+  this plan, generated [traceability report](../pm/traceability.md), and owner-reviewed
+  [product instructions](../../.github/instructions/product.instructions.md).
+
+### Planning evidence (2026-12-15)
+
+- `python sdlc\tools\sdlc.py task list --status todo`: T-174–T-180 are registered as todo and
+  linked to REQ-069; task dependencies and estimates are recorded above.
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-069 is linked
+  to its seven planned tasks.
+- `python sdlc\tools\sdlc.py issues sync --dry-run`: previewed before live sync; the owner
+  explicitly authorized the preview. The initial sync partially applied and reported missing
+  issue IDs for REQ-069 and T-180; subsequent authorized syncs completed the remaining link and
+  Project-field updates. A final dry run reported zero creates, updates, closes, reopens, links,
+  or Project-field changes (294 unchanged).
+- `python sdlc\tools\sdlc.py validate`: exit 0; the only warnings are legacy D-001 and D-002
+  records without linked approved requirement baselines.
 - `git diff --check`: exit 0. Tests were not run because no production code changed.

@@ -3405,5 +3405,150 @@
       }
     ],
     "issue": 275
+  },
+  {
+    "id": "REQ-069",
+    "title": "Maintain complete product documentation throughout change delivery",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-15T16:51:18+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-022.md",
+    "acceptance": [
+      "Given a product repository opts into this capability, when documentation is prepared, then the framework provides workflow guidance and templates for a user manual, technical/developer guide, infrastructure/operations guide, and client handover index.",
+      "Given an implementation task changes product behavior, an API, configuration, or infrastructure in an opted-in repository, when the task is moved to review, then the CLI rejects the transition unless the task records updated documentation paths or a non-empty reason why no documentation update is needed.",
+      "Given an opted-in repository has a task missing its documentation outcome, when validate or release readiness checks run, then the missing task is identified and release readiness is blocked; when documentation is not enabled, existing projects and legacy tracker state remain compatible without a documentation-specific blocker."
+    ],
+    "created_at": "2026-12-15T16:46:12+00:00",
+    "rationale": "Client-facing products need usable operational and user information that remains aligned with implemented changes, while repositories that do not opt in retain existing behavior.",
+    "verification": "test",
+    "area": "Product documentation",
+    "revision": 5,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-022",
+        "at": "2026-12-15T16:46:12+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given a product repository opts into this capability, when documentation is prepared, then the framework provides workflow guidance and templates for a user manual, technical/developer guide, infrastructure/operations guide, and client handover index.",
+              "Given an implementation task changes product behavior, an API, configuration, or infrastructure in an opted-in repository, when the task is moved to review, then the CLI rejects the transition unless the task records updated documentation paths or a non-empty reason why no documentation update is needed.",
+              "Given an opted-in repository has a task missing its documentation outcome, when validate or release readiness checks run, then the missing task is identified and release readiness is blocked; when documentation is not enabled, existing projects and legacy tracker state remain compatible without a documentation-specific blocker."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Product documentation"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Client-facing products need usable operational and user information that remains aligned with implemented changes, while repositories that do not opt in retain existing behavior."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-022.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Maintain complete product documentation throughout change delivery"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-022",
+        "at": "2026-12-15T16:46:40+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-022",
+        "at": "2026-12-15T16:46:40+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "in-discussion"
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-022",
+        "at": "2026-12-15T16:51:18+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-15T16:51:18+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-022",
+        "at": "2026-12-15T16:52:07+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 301
   }
 ]

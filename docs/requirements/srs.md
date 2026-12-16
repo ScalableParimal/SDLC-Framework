@@ -66,6 +66,7 @@ without losing the distinction between an approved baseline and proposed work.
 - [CR-017](changes/CR-017.md)
 - [CR-018](changes/CR-018.md)
 - [CR-019](changes/CR-019.md)
+- [CR-022](changes/CR-022.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -95,6 +96,9 @@ without losing the distinction between an approved baseline and proposed work.
   the prototype for approved requirements.
 - Product-specific Copilot instruction files derived from approved architecture, requirements
   and (when enabled) UX design, kept separate from framework-owned instructions.
+- Opt-in product documentation workflows and templates for user, technical/developer,
+  infrastructure/operations, and client handover documents, with CLI-enforced documentation
+  outcomes for implementation tasks and release-readiness checks.
 - Safe adoption of the framework on existing product repositories, including evidence-based
   discovery and approved recording of the existing-code baseline without modifying product files.
 - Impact-based change and defect workflows for adopted products, incremental requirement
@@ -141,13 +145,14 @@ without losing the distinction between an approved baseline and proposed work.
 | REQ-009 | Describe coverage boundaries and avoid false assurance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given any scan result, when users read the report or workflow summary, then skipped checks, limitations, and the need for human review are explicit; no clean result is presented as proof of security. |
 | REQ-010 | Make security testing opt-in and advisory by default | must | `docs/requirements/changes/CR-001-optional-security-testing.md` | Given a project with security testing not enabled, when its normal SDLC workflow runs, then security scans are not run. Given an enabled scan with findings or scanner failure, when the normal SDLC progresses, then findings do not block progression by default and failures are marked incomplete, never passed. Given a project that explicitly enables enforcement and a check would block, when a human records a risk decision with owner, rationale, mitigation, and expiry, then the workflow records the decision and allows the human-authorized continuation. |
 
-### 6.3 Framework documentation
+### 6.3 Framework and product documentation
 
 | ID | Requirement | Priority | Source | Acceptance criteria |
 |---|---|---|---|---|
 | REQ-011 | Keep the framework user guide complete | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given the framework README, when a user reads it, then the workflow command table lists every `/sdlc-*` command including `/sdlc-security`, a section explains optional security scanning and links to `security/README.md`, and the README links to `CHANGELOG.md`. |
 | REQ-012 | Detect user-guide drift automatically | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a prompt file `.github/prompts/<name>.prompt.md`, when the framework test suite runs locally or in the SDLC governance CI workflow, then the suite fails and names the command if `/<name>` has no row in the README command table, and passes when every prompt has a row. |
 | REQ-013 | Include docs in the definition of done | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a task that adds or changes a user-facing feature, when the implement workflow reaches review or done, then it requires the README and `CHANGELOG.md` to be updated (or records why no update is needed), and the review workflow checks this before recommending release. |
+| REQ-069 | Maintain complete product documentation throughout change delivery | must | `docs/requirements/changes/CR-022.md` | Given a product repository opts into this capability, when documentation is prepared, then the framework provides workflow guidance and templates for a user manual, technical/developer guide, infrastructure/operations guide, and client handover index. Given an implementation task changes product behavior, an API, configuration, or infrastructure in an opted-in repository, when the task is moved to review, then the CLI rejects the transition unless the task records updated documentation paths or a non-empty reason why no documentation update is needed. Given an opted-in repository has a task missing its documentation outcome, when validate or release readiness checks run, then the missing task is identified and release readiness is blocked; when documentation is not enabled, existing projects and legacy tracker state remain compatible without a documentation-specific blocker. |
 
 ### 6.4 GitHub project management
 
@@ -311,6 +316,8 @@ questions.
   between this SRS and the tracker register; it does not change the approved feature scope.
 - [CR-003](changes/CR-003-framework-docs-currency.md) adds REQ-011 to REQ-013 so the framework's
   own user guide stays current as features change.
+- [CR-022](changes/CR-022.md) adds REQ-069 for opt-in product documentation and documentation
+  outcome enforcement across implementation and release review.
 - [CR-004](changes/CR-004-github-project-management-sync.md) adds REQ-014 to REQ-018 so a
   project manager can track Epics, Features, Tasks and Bugs on GitHub issues and a GitHub Project
   board. The tracker stays the source of truth. Native GitHub issue types need an organization

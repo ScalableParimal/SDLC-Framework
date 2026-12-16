@@ -1,84 +1,68 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-021 adds agreed REQ-068 for safe adopted-repository upgrades; review the revised SRS and proposal for the next requirements baseline.",
+      "summary": "CR-022 re-baseline: add agreed REQ-069 for opt-in product documentation lifecycle and CLI enforcement",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/business/proposal.md",
+        "docs/requirements/changes/CR-022.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-021.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "bb71dd36dc053b87582f542cb966431fd9e0884414cef47061eb736f509cc512",
-        "docs/business/proposal.md": "bea45a60912ce682bce03945defb420d5a1622ea3f64f58b209b33d146f9c10f",
-        ".sdlc/requirements.json": "66dade9435297b55ad881c7fc3c0338fc75192ec369dc40c1d9963fc54c4526b",
-        "docs/requirements/changes/CR-021.md": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
+        "docs/requirements/srs.md": "d6a8efc8649f1807e19be68aab9988838d40a9afc92fa0e30175454bb608252a",
+        "docs/requirements/changes/CR-022.md": "2a60c429ab018e8cf940f4d848d4a1d3b4ab7a03226e3a8ba980ed4db4ad1365",
+        ".sdlc/requirements.json": "25c1c94a44671fb2c60c6a2faefe2d825d5be07f8fcbff572c58acb60397bb72",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "3780740b680d9481741873ad416019489a82fd9c3446899324e407efd89f6740"
+        ".sdlc/change_requests.json": "6db0532d94ba1b8bd48a6dc772c2c3984584eaa571d7325ee3ee4cd9746e42d3"
       },
-      "requested_at": "2026-12-14T17:10:41+00:00",
+      "requested_at": "2026-12-15T17:00:42+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-14T17:11:45+00:00",
+      "decided_at": "2026-12-15T17:05:25+00:00",
       "note": "",
-      "baseline": "BL-014",
-      "manifest_sha256": "b4baa0e9b07203d59c502a62539e9ac9a856710dd9e87a5a6da12191385d74cb",
+      "baseline": "BL-015",
+      "manifest_sha256": "938a9be380d134589d8751712f394a2678fb306b850c0c77ec46103305d27217",
       "baselined_changes": [
-        "CR-021"
+        "CR-022"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-021 safe-upgrade architecture: versioned releases, ownership-aware per-file updates, plan-hash apply, safe obsolete-file pruning, partial-failure reporting, and offline validation.",
+      "summary": "CR-022 design: opt-in product documentation lifecycle, structured task outcomes, four templates, preflight backfill and release validation",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-017-safe-framework-upgrades.md"
+        "docs/adr/ADR-018-product-documentation-lifecycle.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "5c509bbdfdaac3f4a0badf91c563a7bd8b650e7f3e8381e12544495c2fad6439",
-        "docs/adr/ADR-017-safe-framework-upgrades.md": "faeafec9597ded208af5a366a419f9acd2dc00e0afaf096c7e4e64d922b54bf2"
+        "docs/design/architecture.md": "ed4879b91f6e295b76bdce3e1374f137a677b1fc1deb09a598075efefa75ba22",
+        "docs/adr/ADR-018-product-documentation-lifecycle.md": "aa67f01d8e7c163fe007fb4822218162d4e8e6122773870701adeeeeffee2783"
       },
-      "requested_at": "2026-12-14T17:29:01+00:00",
+      "requested_at": "2026-12-15T17:22:06+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-14T17:30:22+00:00",
+      "decided_at": "2026-12-15T17:22:57+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-021 safe framework upgrades: M47-M49 and T-166-T-173 planned; owner reviewed plan and product instructions. No implementation before human G3 approval.",
+      "summary": "CR-022: 7 REQ-069 tasks over 3 one-week iterations",
       "artifacts": [
-        "docs/requirements/changes/CR-021.md",
-        "docs/requirements/srs.md",
-        "docs/business/proposal.md",
-        "docs/requirements/baselines/BL-014/manifest.json",
-        "docs/adr/ADR-017-safe-framework-upgrades.md",
-        "docs/design/architecture.md",
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md",
-        ".github/instructions/product.instructions.md"
+        "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/requirements/changes/CR-021.md": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
-        "docs/requirements/srs.md": "bb71dd36dc053b87582f542cb966431fd9e0884414cef47061eb736f509cc512",
-        "docs/business/proposal.md": "bea45a60912ce682bce03945defb420d5a1622ea3f64f58b209b33d146f9c10f",
-        "docs/requirements/baselines/BL-014/manifest.json": "b4baa0e9b07203d59c502a62539e9ac9a856710dd9e87a5a6da12191385d74cb",
-        "docs/adr/ADR-017-safe-framework-upgrades.md": "faeafec9597ded208af5a366a419f9acd2dc00e0afaf096c7e4e64d922b54bf2",
-        "docs/design/architecture.md": "5c509bbdfdaac3f4a0badf91c563a7bd8b650e7f3e8381e12544495c2fad6439",
-        "docs/plan/delivery-plan.md": "3fd640c9e07b8a7fd121f03fb6208793d7d4f6611bc98aa741484ae4de57547f",
-        "docs/pm/traceability.md": "41018e1ae2ffee207f2992a4337964055f612efbeb04c41f348579920624ec1a",
-        ".github/instructions/product.instructions.md": "986c753bd1afa5ac7f0fddb365fc4de2c4041476d6c8e5c451435a227c086a85"
+        "docs/plan/delivery-plan.md": "88b613898134ac68bd222a5abe035d1f1222cce9dc1c38e00bac9a2fd6c68ed0",
+        "docs/pm/traceability.md": "262bc730dbf01fa1109d282df55b1e1e90996e168639c6bde0c9ccdc48c53266"
       },
-      "requested_at": "2026-12-14T17:42:15+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-14T17:42:57+00:00",
+      "requested_at": "2026-12-15T17:36:04+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-16T03:48:22+00:00",
       "note": ""
     },
     "G4": {

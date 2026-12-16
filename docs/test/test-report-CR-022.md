@@ -1,0 +1,45 @@
+# Test report - CR-022 product documentation lifecycle
+
+Date: 2026-12-16. Environment: Windows. Requirement: REQ-069 (BL-015).
+Tier: T2, because the change modifies the CLI and assistant-facing workflows.
+Candidate: local working tree; no hosted result is available for this revision.
+
+## Observed results
+
+| Check | Command | Result |
+|---|---|---|
+| Governance CI test step, run locally against the current working tree | `python -X utf8 -m unittest discover -s sdlc\tools -v` | 301 passed, 0 failed, 0 skipped |
+| Tracker and installer regression suite | `python -X utf8 sdlc\tools\test_sdlc.py` | 177 passed, 0 failed, 0 skipped |
+| Documentation checks | `python -X utf8 sdlc\tools\test_docs.py` | 17 passed, 0 failed, 0 skipped |
+| Tracker validation | `python sdlc\tools\sdlc.py validate` | Exit 0; D-001 and D-002 remain legacy warnings for missing baseline links |
+| Patch whitespace | `git diff --check` | Exit 0 |
+| Targeted synthetic walkthrough | `python -X utf8 -` with a disposable sample fixture | Passed after correcting the initial fixture setup; see below |
+| Hosted governance CI | SDLC governance workflow on the reviewed commit | Not run on this candidate; required for T2. The latest successful workflow observed is for an earlier revision, not this working tree. |
+
+The focused regressions cover disabled and legacy behavior, completed-task backfill, the two
+outcome forms, path containment (including a link outside the project), enabling and
+disabling with confirmation, outcome preservation, and enforcement in task transitions,
+validation, and G4 requests.
+
+## T-180 targeted walkthrough
+
+1. `sample create --dir <fixture> --phase review` created an isolated synthetic tracker.
+   The first attempt tried to add a requirement after synthetic G1 and correctly exited 2.
+   The rerun used two bug tasks, which do not require a requirement ID in the fixture.
+2. With documentation disabled, synthetic T-001 moved to `done` without an outcome.
+   `docs status` listed it, and `docs enable --by SyntheticT2Owner` exited 2. Recording
+   `task update T-001 --docs-not-needed "Synthetic internal fix only"` preserved `done`.
+   The next enablement exited 0 with interactive confirmation simulated only in the fixture.
+3. Synthetic T-002 entered `in-progress`. Review and direct completion without an outcome
+   both exited 2; `validate` exited 1 and identified T-002; `gate request G4` exited 2.
+4. The fixture recorded an update to `docs/business/user-guide.md`. T-002 transitioned to
+   `review` and `done`; `validate` exited 0 with the synthetic fixture warning. A new G4
+   request exited 0 and `status` showed it pending. No gate was approved. The temporary
+   project was removed automatically.
+
+## Remaining evidence
+
+Local implementation, the CI-equivalent test step, and walkthrough evidence do not establish
+hosted governance results, release readiness, or the accuracy of any client document. T2
+remains incomplete until hosted governance CI is verified at the reviewed commit. No product
+test commands, live GitHub tracker sync, or deployment were run as part of this verification.

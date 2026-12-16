@@ -47,6 +47,10 @@ applyTo: "**"
 - For changes and fixes, assess affected artifacts and risks rather than diff size. Reuse a gate
   only when its approved artifacts and relevant risks are unchanged; re-request affected gates
   in G1-to-G2-to-G3 order, and keep G4 and deployment approvals human-only. [REQ-049; architecture.md, section 19; ADR-011]
+- When documentation is enabled, require a structured outcome for every non-cancelled
+  feature/change/bug task, including completed tasks during enablement preflight. Record updated
+  paths or a reasoned no-update decision; an outcome does not prove document accuracy.
+  [REQ-069; ADR-018; architecture.md, section 25]
 - Treat `cr impact` matches as evidence-linked candidates, not a complete blast-radius claim;
   owners confirm affected components and regression scope. Explicit paths must remain inside the
   repository, and impact analysis never runs discovered product commands. [REQ-053; architecture.md, section 20; ADR-012]
@@ -74,6 +78,9 @@ applyTo: "**"
   Never edit an approved baseline snapshot; record behavior-preserving clarifications as
   separate CL addenda linked to their CR, REQ and baseline. [REQ-060, REQ-063; architecture.md,
   section 22; ADR-015]
+- Keep the product user guide at `docs/business/user-guide.md`, developer guide at
+  `docs/technical/developer-guide.md`, operations guide at `docs/operations/operations-guide.md`,
+  and client handover index at `docs/business/client-handover.md`. [REQ-069; ADR-018]
 - During G1 re-baselining, pause work linked to affected or unknown-impact requirements and
   allow only unrelated existing work to continue under already-approved G1–G3 artifacts.
   Require owner confirmation before treating unknown impact as unrelated. [REQ-057; architecture.md,
@@ -132,6 +139,9 @@ applyTo: "**"
 
 - Never commit secrets; do not copy credentials or sensitive security evidence into reports,
   issues, instructions, or logs. [AGENTS.md; REQ-008]
+- Ground client documentation in approved sources and owner-supplied operational facts. Mark
+  missing details as input needed, keep secrets out, and require human review of accuracy and
+  operational safety. [REQ-069; ADR-018]
 - Keep gate and deployment approvals human-only. Do not run approval commands or edit tracker
   JSON to simulate a decision. [AGENTS.md]
 - Do not run DAST against a production or third-party target without explicit authorization and
@@ -182,6 +192,8 @@ applyTo: "**"
   inspiration licences, folders over 5 MB, missing screen requirement links and uncovered scoped
   UI requirements. Cover these rules with focused tests.
   [REQ-041; REQ-056; ADR-014; architecture.md, section 16]
+- Test opt-in defaults, completed-task backfill, structured documentation outcomes, review/done
+  enforcement, path safety, release validation, and legacy compatibility. [REQ-069; ADR-018]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 

@@ -44,7 +44,12 @@ principles as guidance for UI work, not as a start gate.
    (and the user guide, if one exists) and add an entry under the unreleased version in
    `CHANGELOG.md` (create it if missing). If no update is needed, say why. A task that adds
    or changes a user-facing feature is not ready for review until this is done.
-8. Record the evidence, including the docs outcome:
+8. Record the verification evidence. Check `docs status`: if product documentation is enabled,
+   review the relevant user, developer, operations, and handover documents for this task.
+   Update the applicable documents using [docs.md](docs.md), then add `--docs-updated <path>`
+   (repeat for each file) to the review transition, or add `--docs-not-needed "<reason>"` if
+   the change does not affect those documents. Include the outcome in the evidence. When
+   disabled, keep the existing documentation checks without requiring a structured outcome.
 
    ```
    python sdlc/tools/sdlc.py task update T-00x --status review --evidence "pytest -q: 24 passed; ruff: clean; docs: README + CHANGELOG updated"

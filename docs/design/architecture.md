@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.10 · Status: CR-021 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017
+Version: 0.11 · Status: CR-022 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018
 
 ## 1. Overview and architectural style
 
@@ -1477,3 +1477,103 @@ unowned files, exact per-file selections, stale plan hashes, safe pruning, manag
 preservation, dry-run no-write behavior, partial apply reporting, and validation through the
 trusted CLI without product-command execution. The required T2 synthetic-adopter walkthrough
 stops before any gate approval.
+
+## 25. CR-022: Product documentation lifecycle and maintenance support
+
+This design supports REQ-069. Product documentation is optional per repository. When enabled,
+the tracker requires a documentation outcome for every non-cancelled feature, change, or bug
+task, including tasks completed before enablement. Owners must backfill those outcomes before
+the capability can be enabled; completed tasks are not exempt.
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Product owner] -->|human-confirmed opt-in| docscli[Documentation CLI]
+  docscli --> project[.sdlc project configuration]
+  docscli --> inventory[Existing code-task outcome inventory]
+  author[Developer / agent] --> taskcli[Task CLI]
+  taskcli -->|updated paths or no-update rationale| taskstate[.sdlc task state and history]
+  taskcli -->|requires outcome before review or done| work[Implementation task]
+  work --> documents[Versioned product documentation]
+  validator[validate and release review] -->|report missing outcomes| taskstate
+  templates[Documentation templates] --> documents
+  reviewer[Product owner / client reviewer] --> documents
+```
+
+The CLI never infers documentation coverage from a code diff and does not certify prose quality.
+It requires an auditable outcome; reviewers remain responsible for accuracy and operational
+safety. Documentation drafts use approved requirements, design, code/configuration evidence,
+and owner-supplied operational facts. Unknown procedures remain `[Input needed]`; credentials
+and secret values are never documented.
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Documentation configuration | Show status and enable or disable documentation enforcement after named human confirmation | `sdlc/tools/sdlc.py docs`; `.sdlc/project.json`; default disabled | REQ-069 |
+| Enablement preflight | List every non-cancelled feature/change/bug task missing an outcome; refuse enablement until all are backfilled | Tracker task records and CLI; no automatic migration | REQ-069 |
+| Documentation outcome | Record one or more repository-relative document paths, or a non-empty reason that no update is needed | `task update`; `.sdlc/tasks.json` and append-only history | REQ-069 |
+| Transition enforcement | Require an outcome before an opted-in code task enters `review` or `done`; do not allow direct-to-done bypass | Existing task status transition checks | REQ-069 |
+| State and release validation | Identify opted-in code tasks without outcomes; block validation/release readiness until resolved | `validate`, `sdlc/workflows/review.md` | REQ-069 |
+| User guide | Explain user journeys, roles, setup, troubleshooting and support | Existing `docs/business/user-guide.md`; extend `sdlc/templates/user-guide.md` | REQ-069 |
+| Developer guide | Explain architecture, code layout, setup, interfaces, build/test and troubleshooting | `docs/technical/developer-guide.md`; new template | REQ-069 |
+| Operations guide | Explain infrastructure, environments, configuration, deployment, monitoring, recovery, maintenance and ownership | `docs/operations/operations-guide.md`; new template | REQ-069 |
+| Client handover index | Point to delivered code, documents, owners, revision, limitations and client actions | `docs/business/client-handover.md`; new template | REQ-069 |
+
+### Data model and compatibility
+
+- Add an optional `documentation` project setting with `enabled`, enable/disable actor and
+  timestamp metadata. Absence means disabled; legacy project state remains readable without a
+  migration. Enablement and disablement are explicit, named, interactive CLI decisions recorded
+  in history.
+- Add an optional per-task documentation outcome. Exactly one form is accepted: one or more
+  repository-relative updated paths, or a non-empty no-update rationale. Reject absolute paths,
+  traversal outside the repository, and paths that do not identify repository documentation.
+  Preserve prior outcomes when a task is otherwise updated.
+- When disabled, documentation outcomes are advisory task metadata and do not block existing
+  workflows. Before enabling, the CLI reports and requires outcomes for every non-cancelled
+  feature, change, or bug task, including completed tasks. Cancelled tasks are excluded because
+  they did not deliver a product change.
+- While enabled, `validate` checks all non-cancelled code tasks, and task transitions to `review`
+  or `done` reject missing outcomes. Disabling requires named human confirmation and a reason;
+  it does not erase recorded outcomes.
+- This adds no lifecycle gate, tracker file, network access, or automatic semantic documentation
+  generator.
+
+### Interfaces and lifecycle integration
+
+```text
+python sdlc/tools/sdlc.py docs status
+python sdlc/tools/sdlc.py docs enable --by "<name>"
+python sdlc/tools/sdlc.py docs disable --by "<name>" --reason "<why>"
+python sdlc/tools/sdlc.py task update T-xxx --docs-updated docs/business/user-guide.md
+python sdlc/tools/sdlc.py task update T-xxx --docs-not-needed "<reason>"
+```
+
+`--docs-updated` is repeatable and mutually exclusive with `--docs-not-needed`. An outcome may
+be recorded without changing task status, enabling owners to backfill existing tasks before
+enablement. The workflow records document paths or a reason in the task evidence. The review
+workflow checks the corresponding files and source alignment; `validate` checks the structured
+outcome, not semantic accuracy.
+
+The docs workflow drafts only the deliverables selected by the product owner. It links each
+document to relevant requirement IDs and its reviewed release/revision, identifies document
+owners, and distinguishes verified procedures from assumptions or input needed. Implementation
+and fix workflows record an outcome for each affected task; release review checks the same
+outcomes before G4. Existing `docs/business/user-guide.md` remains in place.
+
+### Security, verification and design risks
+
+- Reject unsafe document paths and do not follow links outside the repository.
+- Never copy credentials, secret values, private security findings, or unverified production
+  instructions into client-facing documents. Use placeholders and owner-provided facts.
+- Test disabled and legacy behavior, enablement preflight/backfill (including completed tasks),
+  updated-path and no-update outcomes, invalid paths, review/done transition enforcement,
+  `validate`, release readiness, and disablement without data loss.
+- The opt-in backfill may be substantial for repositories with long task histories; `docs status`
+  must make the task inventory visible before enablement.
+- CLI checks prove that an outcome was recorded, not that documents are complete, readable,
+  secure, or operationally correct. Human review remains mandatory.
+- Run the T2 synthetic-project walkthrough through opt-in, backfill, a documentation update and
+  review enforcement; stop before any gate approval.

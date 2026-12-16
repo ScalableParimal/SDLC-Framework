@@ -4071,5 +4071,186 @@
     "created_at": "2026-12-14T17:38:46+00:00",
     "updated_at": "2026-12-14T18:27:19+00:00",
     "issue": 283
+  },
+  {
+    "id": "T-174",
+    "title": "Add opt-in documentation configuration and enablement preflight",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M50",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069 -k req_040_ux: 5 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: exit 0. README and CHANGELOG updated. Live GitHub sync deferred to end per owner."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T03:58:29+00:00",
+    "issue": 290
+  },
+  {
+    "id": "T-175",
+    "title": "Record structured documentation outcomes and enforce task transitions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174"
+    ],
+    "milestone": "M50",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069 -k req_040_ux: 7 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. README and CHANGELOG updated. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T04:17:29+00:00",
+    "issue": 291
+  },
+  {
+    "id": "T-176",
+    "title": "Add user, developer, operations, and handover templates",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M51",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_docs.py: 17 passed; four template files and workflow links verified; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Docs workflow is the template catalog; README and changelog coverage for the complete delivery is planned in T-179. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T04:28:32+00:00",
+    "issue": 292
+  },
+  {
+    "id": "T-177",
+    "title": "Integrate documentation outcomes into implementation, fix, and review workflows",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174",
+      "T-175",
+      "T-176"
+    ],
+    "milestone": "M51",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Implement/fix gather outcomes and release review separates recorded status from content quality. User-facing rollup planned in T-179. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T04:32:12+00:00",
+    "issue": 293
+  },
+  {
+    "id": "T-178",
+    "title": "Test documentation opt-in, backfill, enforcement, and compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174",
+      "T-175",
+      "T-176",
+      "T-177"
+    ],
+    "milestone": "M52",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069: 6 passed, including custom docs root, link escape, and reopening cancelled work; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. No user-facing change in this test task. Live GitHub sync pending until end.",
+      "Full regression: python -X utf8 sdlc/tools/test_sdlc.py: 177 passed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T04:57:20+00:00",
+    "issue": 294
+  },
+  {
+    "id": "T-179",
+    "title": "Update README, changelog, proposal, and documentation guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-175",
+      "T-176",
+      "T-177"
+    ],
+    "milestone": "M52",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069: README, CHANGELOG, docs prompt, and proposal cover the workflow, deliverables, update timing, and G3-approved plan. python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T05:01:02+00:00",
+    "issue": 295
+  },
+  {
+    "id": "T-180",
+    "title": "Complete REQ-069 T2 sample walkthrough and final evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-178",
+      "T-179"
+    ],
+    "milestone": "M52",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069 T2 local evidence: python -X utf8 sdlc/tools/test_sdlc.py: 177 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python -X utf8 -: disposable synthetic walkthrough passed after correcting fixture setup, stopping at pending G4; validate and git diff --check: exit 0. See docs/test/test-report-CR-022.md. Hosted governance CI on reviewed commit and end-of-work live GitHub sync are pending.",
+      "CI-equivalent suite on current working tree: python -X utf8 -m unittest discover -s sdlc/tools -v: 301 passed, 0 failed, 0 skipped. Hosted CI unavailable for uncommitted candidate; prior successful runs are earlier SHAs. See docs/test/test-report-CR-022.md. Live issue sync deferred until end per owner."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T05:25:36+00:00",
+    "issue": 302
   }
 ]

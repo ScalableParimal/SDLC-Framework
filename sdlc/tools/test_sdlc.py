@@ -1675,6 +1675,177 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("validate"), 1)
         self.assertIn("UX gate configuration does not match history.jsonl", self.out)
 
+    def test_req_069_docs_preflight_includes_completed_code_tasks(self):
+        self.approve_planning_fixture()
+        for kind in ("feature", "change", "bug", "doc"):
+            self.assertEqual(self.run_cli("task", "add", "--title", kind, "--type", kind,
+                                          "--req", "REQ-001"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        completed, active, cancelled, _ = store.tasks
+        completed["status"] = "done"
+        cancelled["status"] = "cancelled"
+        store.save_all()
+        project_path = self.root / ".sdlc" / "project.json"
+        original = project_path.read_bytes()
+
+        self.assertEqual(self.run_cli("docs", "status"), 0, self.err)
+        self.assertIn("Product documentation: disabled", self.out)
+        self.assertIn("Tasks missing documentation outcomes: T-001, T-002\n", self.out)
+        enable = ("docs", "enable", "--by", "Pat")
+        self.assertEqual(self.human(*enable, typed="ENABLE DOCS"), 2)
+        self.assertIn("T-001, T-002", self.err)
+        self.assertEqual(project_path.read_bytes(), original)
+
+        completed["documentation_outcome"] = {"reason": "No user-visible change"}
+        (self.root / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+        active["documentation_outcome"] = {"paths": ["docs/guide.md"]}
+        store.save_all()
+        self.assertEqual(self.human(*enable, typed="ENABLE DOCS"), 0, self.err)
+        self.assertEqual(self.run_cli("docs", "status"), 0, self.err)
+        self.assertIn("Product documentation: enabled", self.out)
+        self.assertIn("Tasks missing documentation outcomes: none", self.out)
+
+        disable = ("docs", "disable", "--by", "Pat", "--reason", "Pilot finished")
+        self.assertEqual(self.human(*disable, typed="DISABLE DOCS"), 0, self.err)
+        saved = sdlc.Store(self.root).load_all()
+        self.assertEqual(saved.tasks, store.tasks)
+        self.assertFalse(saved.project["documentation"]["enabled"])
+        self.assertEqual(saved.project["documentation"]["reason"], "Pilot finished")
+        decisions = [e for e in saved.history() if e["event"].startswith("docs-")]
+        self.assertEqual([(e["event"], e["by"]) for e in decisions],
+                         [("docs-enable", "Pat"), ("docs-disable", "Pat")])
+
+    def test_req_069_docs_configuration_requires_named_interactive_confirmation(self):
+        enable = ("docs", "enable", "--by", "Pat")
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli(*enable), 2)
+        self.assertIn("interactive terminal", self.err)
+        self.assertEqual(self.human(*enable, typed="WRONG"), 2)
+        self.assertEqual(self.human("docs", "enable", "--by", " ", typed="ENABLE DOCS"), 2)
+        self.assertIn("decision maker", self.err)
+        self.assertNotIn("documentation", sdlc.Store(self.root).load_all().project)
+        self.assertEqual(self.human(*enable, typed="ENABLE DOCS"), 0, self.err)
+        self.assertEqual(self.human("docs", "disable", "--by", "Pat", "--reason", " ",
+                                    typed="DISABLE DOCS"), 2)
+        self.assertIn("non-empty reason", self.err)
+        self.assertTrue(sdlc.Store(self.root).load_all().project["documentation"]["enabled"])
+
+    def test_req_069_task_update_records_only_valid_documentation_outcomes(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli("task", "add", "--title", "Fix", "--type", "bug",
+                                      "--req", "REQ-001"), 0, self.err)
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Guide\n", encoding="utf-8")
+        (self.root / "README.md").write_text("# Project\n", encoding="utf-8")
+        update = ("task", "update", "T-001")
+        tasks = self.root / ".sdlc" / "tasks.json"
+        unchanged = tasks.read_bytes()
+        invalid = (
+            ("--docs-updated", str(guide)),
+            ("--docs-updated", "C:\\docs\\guide.md"),
+            ("--docs-updated", "docs\\..\\README.md"),
+            ("--docs-updated", "requirements/spec.md"),
+            ("--docs-updated", "docs/missing.md"),
+            ("--docs-updated", "docs"),
+            ("--docs-not-needed", " "),
+        )
+        for flags in invalid:
+            with self.subTest(flags=flags):
+                self.assertEqual(self.run_cli(*update, *flags), 2)
+                self.assertEqual(tasks.read_bytes(), unchanged)
+        with self.assertRaises(SystemExit) as conflict:
+            self.run_cli(*update, "--docs-updated", "docs/guide.md",
+                         "--docs-not-needed", "Not applicable")
+        self.assertEqual(conflict.exception.code, 2)
+        self.assertEqual(tasks.read_bytes(), unchanged)
+
+        self.assertEqual(self.run_cli(*update, "--docs-updated", "docs\\guide.md",
+                                      "--docs-updated", "README.md"), 0, self.err)
+        self.assertEqual(self.run_cli(*update, "--note", "Review later"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.tasks[0]["status"], "todo")
+        self.assertEqual(store.tasks[0]["documentation_outcome"],
+                         {"paths": ["docs/guide.md", "README.md"]})
+        self.assertEqual(self.run_cli(*update, "--docs-not-needed", " Internal correction "),
+                         0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        outcome = {"reason": "Internal correction"}
+        self.assertEqual(store.tasks[0]["documentation_outcome"], outcome)
+        self.assertEqual(store.history()[-1]["documentation_outcome"], outcome)
+
+    def test_req_069_enabled_project_blocks_transitions_validation_and_g4(self):
+        self.approve_planning_fixture()
+        self.approve("G2")
+        self.assertEqual(self.run_cli("task", "add", "--title", "Existing", "--type", "feature",
+                                      "--req", "REQ-001"), 0, self.err)
+        self.approve("G3")
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "done",
+                                      "--evidence", "Checked fixture"), 0, self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--docs-not-needed", "Internal"),
+                         0, self.err)
+        self.assertEqual(self.human("docs", "enable", "--by", "Pat", typed="ENABLE DOCS"), 0, self.err)
+        self.assertEqual(self.run_cli("task", "add", "--title", "New change", "--type", "change",
+                                      "--req", "REQ-001"), 0, self.err)
+        update = ("task", "update", "T-002")
+        for status in ("review", "done"):
+            self.assertEqual(self.run_cli(*update, "--status", status,
+                                          "--evidence", "Checked fixture"), 2)
+            self.assertIn("Missing documentation outcomes: T-002", self.err)
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("Missing documentation outcomes: T-002", self.out)
+        g4 = ("gate", "request", "G4", "--artifact", "docs/G3.md", "--summary", "Fixture")
+        self.assertEqual(self.run_cli(*g4), 2)
+        self.assertIn("Missing documentation outcomes: T-002", self.err)
+        self.assertEqual(self.run_cli(*update, "--status", "review",
+                                      "--docs-not-needed", "No behavior change"), 0, self.err)
+        self.assertEqual(self.run_cli(*update, "--status", "done",
+                                      "--evidence", "Checked fixture"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(self.run_cli(*g4), 0, self.err)
+
+    def test_req_069_reopening_cancelled_work_requires_an_outcome(self):
+        self.approve_planning_fixture()
+        self.approve("G2")
+        self.assertEqual(self.run_cli("task", "add", "--title", "Parked", "--type", "bug",
+                                      "--req", "REQ-001"), 0, self.err)
+        self.approve("G3")
+        update = ("task", "update", "T-001")
+        self.assertEqual(self.run_cli(*update, "--status", "cancelled"), 0, self.err)
+        self.assertEqual(self.human("docs", "enable", "--by", "Pat", typed="ENABLE DOCS"), 0, self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(self.run_cli(*update, "--status", "review"), 2)
+        self.assertIn("Missing documentation outcomes: T-001", self.err)
+        self.assertEqual(self.run_cli(*update, "--status", "review", "--docs-not-needed",
+                                      "Only test fixtures changed"), 0, self.err)
+
+    def test_req_069_docs_paths_respect_custom_root_and_link_destinations(self):
+        root = self.root / "custom"
+        root.mkdir()
+        self.assertEqual(self.run_cli_at(root, "init", "--name", "Demo", "--docs-dir", "manuals"),
+                         0, self.err)
+        store = sdlc.Store(root).load_all()
+        guide = root / "manuals" / "guide.md"
+        guide.write_text("# Guide\n", encoding="utf-8")
+        self.assertEqual(sdlc.documentation_update_path(store, "docs/guide.md"), "manuals/guide.md")
+        link = guide.with_name("linked")
+        with tempfile.TemporaryDirectory() as external:
+            target = Path(external) / "external.md"
+            target.write_text("# Outside\n", encoding="utf-8")
+            if os.name == "nt":
+                junction = subprocess.run(
+                    ["cmd.exe", "/c", "mklink", "/J", str(link), external],
+                    capture_output=True, text=True, check=False,
+                )
+                if junction.returncode != 0:
+                    self.skipTest(f"Directory junctions are unavailable: {junction.stderr.strip()}")
+            else:
+                try:
+                    link.symlink_to(external, target_is_directory=True)
+                except OSError as exc:
+                    self.skipTest(f"Directory symlinks are unavailable: {exc}")
+            with self.assertRaisesRegex(sdlc.SdlcError, "inside the project"):
+                sdlc.documentation_update_path(store, "manuals/linked/external.md")
+
     def test_init_detects_requirement_document(self):
         project = json.loads((self.root / ".sdlc" / "project.json").read_text())
         self.assertEqual(project["requirement_sources"], ["requirements/spec.md"])

@@ -306,5 +306,26 @@
     "due_date": null,
     "created_at": "2026-12-14T17:38:43+00:00",
     "issue": 274
+  },
+  {
+    "id": "M50",
+    "title": "CR-022 documentation CLI and tracking",
+    "due_date": null,
+    "created_at": "2026-12-15T17:27:46+00:00",
+    "issue": 298
+  },
+  {
+    "id": "M51",
+    "title": "CR-022 documents and lifecycle workflows",
+    "due_date": null,
+    "created_at": "2026-12-15T17:27:46+00:00",
+    "issue": 299
+  },
+  {
+    "id": "M52",
+    "title": "CR-022 tests, T2 walkthrough, and release readiness",
+    "due_date": null,
+    "created_at": "2026-12-15T17:27:46+00:00",
+    "issue": 300
   }
 ]

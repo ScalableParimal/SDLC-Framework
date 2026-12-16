@@ -411,5 +411,27 @@
     "note": "",
     "document_hash": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
     "baseline": "BL-014"
+  },
+  {
+    "id": "CR-022",
+    "title": "Product documentation lifecycle and maintenance support",
+    "requester": "Parimal Shere",
+    "reason": "Add an opt-in documentation capability for product repositories with templates for a user manual, technical/developer guide, infrastructure/operations guide and client handover index; require a documentation-impact assessment for every change and update applicable documents or record why not; add CLI validation/enforcement and release review checks.",
+    "requirements": [
+      "REQ-069"
+    ],
+    "document": "docs/requirements/changes/CR-022.md",
+    "status": "baselined",
+    "created_at": "2026-12-15T16:35:46+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-15T16:36:02+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-15T16:39:30+00:00",
+    "note": "",
+    "document_hash": "2a60c429ab018e8cf940f4d848d4a1d3b4ab7a03226e3a8ba980ed4db4ad1365",
+    "baseline": "BL-015"
   }
 ]
