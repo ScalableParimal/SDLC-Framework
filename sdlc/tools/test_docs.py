@@ -73,6 +73,37 @@ class ReadmeCommandTableTests(unittest.TestCase):
             self.assertEqual(missing_commands(root), ["/sdlc-security"])
 
 
+class ProductDocumentationReferenceTests(unittest.TestCase):
+    def test_req_069_current_baseline_and_adr_references(self):
+        sys.path.insert(0, str(ROOT / "sdlc" / "tools"))
+        from sdlc import Store, latest_baseline_id
+
+        store = Store(ROOT)
+        store.load_all()
+        baseline = latest_baseline_id(store)
+        self.assertIsNotNone(baseline)
+        decisions = (ROOT / "docs" / "adr").glob("ADR-*-*.md")
+        latest_adr = max(
+            (path.stem.split("-", 2)[1] for path in decisions), key=int
+        )
+        handover = (ROOT / "docs" / "business" / "client-handover.md").read_text(
+            encoding="utf-8"
+        )
+        developer = (ROOT / "docs" / "technical" / "developer-guide.md").read_text(
+            encoding="utf-8"
+        )
+        for document, prefix, reference in (
+            (handover, "| Requirements and approved baselines |", f"(latest {baseline})"),
+            (handover, "| Requirements and approved baselines |", f"G1 approved ({baseline})"),
+            (handover, "| Architecture and decisions |", f"–ADR-{latest_adr})"),
+            (developer, "Decisions:", f" to ADR-{latest_adr})"),
+            (developer, "| Tracker CLI |", "ADR-020"),
+        ):
+            with self.subTest(section=prefix, reference=reference):
+                line = next((line for line in document.splitlines() if line.startswith(prefix)), "")
+                self.assertIn(reference, line)
+
+
 class BrownfieldStartWorkflowTests(unittest.TestCase):
     def test_req_046_start_routes_brownfield_initial_g1_before_normal_menu(self):
         workflow = (ROOT / "sdlc" / "workflows" / "start.md").read_text(encoding="utf-8")

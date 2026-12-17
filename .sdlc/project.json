@@ -61,18 +61,18 @@
     },
     "G3": {
       "status": "approved",
-      "summary": "1 documentation task over 1 iteration: T-192 corrects three v1.15.0 guide revision labels",
+      "summary": "1 task in 1 iteration: BUG-011 regression coverage and current baseline/ADR reference correction",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "6d399d19a089de2bb24f1e948fa515694ee1617b69b2211a9f3ba55127b9ded3",
-        "docs/pm/traceability.md": "5daf3431bddc7c6928aaafac27a487c745961b7a76a60ea5a8624bd425ec7a0d"
+        "docs/plan/delivery-plan.md": "0d56cb977cdadef148c7118e390783e13f718d5a5992c0ed18569b7541f74f20",
+        "docs/pm/traceability.md": "32d1d36773b828e7469909125f00cdb2ebf24a5f2f0fa10237e36405d2ddc0be"
       },
-      "requested_at": "2026-12-17T10:15:00+00:00",
+      "requested_at": "2026-12-17T11:32:26+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T10:26:41+00:00",
+      "decided_at": "2026-12-17T11:35:27+00:00",
       "note": ""
     },
     "G4": {

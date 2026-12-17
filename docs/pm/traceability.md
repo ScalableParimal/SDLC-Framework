@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-17T10:13:52+00:00 by `sdlc trace`.
+Generated 2026-12-17T12:01:16+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -70,8 +70,8 @@ Generated 2026-12-17T10:13:52+00:00 by `sdlc trace`.
 | REQ-066 Preview and export a framework-free product snapshot | must | baselined | T-157 (done), T-158 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
-| REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (todo) | T-178 (done), T-180 (done) | no |
-| REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (todo) | T-183 (done), T-185 (done) | no |
+| REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (done), T-193 (done) | T-178 (done), T-180 (done) | yes |
+| REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (done) | T-183 (done), T-185 (done) | yes |
 
 ## Deployment baseline traceability
 

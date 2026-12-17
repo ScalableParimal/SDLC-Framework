@@ -372,5 +372,11 @@
     "title": "CR-027 v1.15.0 guide revision labels",
     "due_date": null,
     "created_at": "2026-12-17T10:11:38+00:00"
+  },
+  {
+    "id": "M60",
+    "title": "BUG-011 documentation currency",
+    "due_date": null,
+    "created_at": "2026-12-17T11:16:23+00:00"
   }
 ]

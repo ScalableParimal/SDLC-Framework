@@ -1477,3 +1477,47 @@ outcomes. A fresh G4 review is required after implementation and verification.
   adding M59/T-192 reports 11 creates, 15 updates, 8 closes, 2 reopens, 7 links, and 288
   unchanged. It would reopen #301 (REQ-069) and #306 (REQ-070) after BL-020 made those
   requirements active. No live sync was run.
+
+## BUG-011 G3 plan — current documentation references
+
+BUG-011 records stale baseline and ADR references in the draft client handover and developer
+guide. The defect is limited to documentation currency and its regression coverage; it does not
+change requirement wording, architecture, application behavior, deployment state, or release
+content. G1 and G2 remain unchanged. The earlier G3 approval did not include this newly registered
+task, so no implementation or test changes start until a fresh G3 approval covers this plan.
+
+The [bug report](../test/bugs/BUG-011-document-cross-reference-currency.md) links the defect to
+REQ-069. T-193 is registered in M60 and is estimated at one day. It will add focused regression
+coverage in `sdlc/tools/test_docs.py` for the current approved baseline and latest ADR references,
+then update only the corresponding stale references in `docs/business/client-handover.md` and
+`docs/technical/developer-guide.md`. Preserve the draft/unaccepted notices and all unrelated
+content. Do not edit the public v1.15.0 release body, deployment records, tag, or assets.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M60 — BUG-011 documentation currency | T-193 | After fresh G3 approval; one-week iteration | 1 day | Regression test demonstrates the stale-reference defect and passes after the exact current baseline/ADR references are corrected; focused docs suite and tracker validation recorded; no unrelated or public release changes. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-193 — BUG-011: Correct current baseline and ADR references | M60 | 1 day | None | Add REQ-069-tagged regression coverage; update only current baseline and ADR references in the handover and developer guide; run focused docs tests and tracker validation; record documentation outcome and reviewed diff. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A stale reference remains or the test only checks hard-coded values | Low | Medium | Derive the expected baseline and latest ADR from repository/tracker evidence; verify the test fails against the current stale references before fixing them. |
+| A reference correction is mistaken for document acceptance | Low | High | Preserve draft and unaccepted notices and do not infer owner approval. |
+| The defect fix is mistaken for a public v1.15.0 release edit | Low | High | Restrict changes to the test and the two local documentation files; review the final diff. |
+
+### Verification and sync status
+
+- Proposed checks after G3 approval: reproduce the failure with the focused regression test, run
+  `python -X utf8 sdlc\tools\test_docs.py`, then run
+  `python -X utf8 sdlc\tools\sdlc.py validate`. These are planned, not observed results.
+- After implementation, update BUG-011 with the root cause, fix, and regression test name; record
+  the task's documentation outcome and request a fresh G4 review after completion.
+- The required GitHub reconciliation preview after registering M60/T-193 was run. It reports
+  13 creates, 15 updates, 10 closes, 1 reopen, 8 links, and 288 unchanged. The live sync is
+  deferred until the end as directed; no GitHub write was made.

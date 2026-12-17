@@ -5187,7 +5187,7 @@
     "id": "T-192",
     "title": "Correct v1.15.0 guide revision labels",
     "type": "doc",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-069",
       "REQ-070"
@@ -5200,16 +5200,44 @@
     "milestone": "M59",
     "estimate": "1d",
     "evidence": [
-      "REQ-069 and REQ-070: compared each guide against HEAD and verified exactly one revision-header change (v1.15.0 candidate to v1.15.0), with all other lines unchanged. python -X utf8 sdlc/tools/test_docs.py: 18 passed. python -X utf8 sdlc/tools/sdlc.py validate: exit 0, 13 warnings (11 unmapped tracker items, 2 legacy deployment baseline links). git diff --check: exit 0. No product behavior change, so README and CHANGELOG updates are not needed. Hosted governance on the reviewed commit remains pending."
+      "REQ-069 and REQ-070: compared each guide against HEAD and verified exactly one revision-header change (v1.15.0 candidate to v1.15.0), with all other lines unchanged. python -X utf8 sdlc/tools/test_docs.py: 18 passed. python -X utf8 sdlc/tools/sdlc.py validate: exit 0, 13 warnings (11 unmapped tracker items, 2 legacy deployment baseline links). git diff --check: exit 0. No product behavior change, so README and CHANGELOG updates are not needed. Hosted governance on the reviewed commit remains pending.",
+      "python -X utf8 sdlc/tools/test_docs.py: 18 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with 13 disclosed warnings; git diff --check: exit 0; exact header-only diff verified; GitHub Actions run 50035198943 succeeded on reviewed commit 7326b8b."
     ],
     "notes": [],
     "created_at": "2026-12-17T10:12:00+00:00",
-    "updated_at": "2026-12-17T10:29:47+00:00",
+    "updated_at": "2026-12-17T10:50:14+00:00",
     "documentation_outcome": {
       "paths": [
         "docs/business/user-guide.md",
         "docs/technical/developer-guide.md",
         "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-193",
+    "title": "BUG-011: Correct current baseline and ADR references",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M60",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069 / BUG-011: python -X utf8 sdlc/tools/test_docs.py ProductDocumentationReferenceTests reproduced five stale-reference assertions; python -X utf8 sdlc/tools/test_docs.py passed 19 tests after the fix; git diff --check passed. Updated the two draft guides without changing acceptance or release state.",
+      "Owner accepted BUG-011 correction only. REQ-069 regression reproduced five stale-reference assertions; python -X utf8 sdlc/tools/test_docs.py passed 19 tests; python -X utf8 sdlc/tools/sdlc.py validate exited 0 with 15 warnings (13 unmapped GitHub items, two legacy deployment baselines); git diff --check passed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T11:16:49+00:00",
+    "updated_at": "2026-12-17T12:01:16+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/client-handover.md",
+        "docs/technical/developer-guide.md"
       ]
     }
   }

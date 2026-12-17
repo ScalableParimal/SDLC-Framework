@@ -20,7 +20,7 @@ Release/revision: v1.15.0 | Document owner:
 - GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
 
 Approved design: [docs/design/architecture.md](../design/architecture.md) (sections 1–26).
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-019). Requirements:
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-020). Requirements:
 [docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-070).
 
 ### Components
@@ -32,7 +32,7 @@ Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-019). Requirements:
 | Lifecycle core | [sdlc/core/](../../sdlc/core/) | Phases and gates, evidence policy, verification tiers | ADR-005, ADR-007 |
 | Workflows | [sdlc/workflows/](../../sdlc/workflows/) | One interactive workflow per activity (start, intake, design, ux, plan, implement, test, review, deploy, change, fix, status, docs, adopt, handover) | – |
 | Templates | [sdlc/templates/](../../sdlc/templates/) | SRS, ADR, architecture, plan, tests, review, deployment, CR, bug, BRD, proposal, UX, guides, CI pipelines | ADR-018 |
-| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-019 |
+| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020 |
 | Installer / upgrader | [sdlc/tools/install.py](../../sdlc/tools/install.py) | Greenfield install, brownfield adopt, receipt, reviewed upgrades and pruning | ADR-010, ADR-016, ADR-017 |
 | Handover export | [sdlc/tools/handover.py](../../sdlc/tools/handover.py) | Export-first handover planning and verification helpers | ADR-016 |
 | UX checker | [sdlc/tools/ux_check.py](../../sdlc/tools/ux_check.py) | Offline token, contrast, reference, and prototype checks | ADR-008, ADR-014 |
