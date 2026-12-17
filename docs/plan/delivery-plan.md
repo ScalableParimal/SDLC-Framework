@@ -1424,3 +1424,56 @@ The standard definition of done includes review, focused tests and CI, documente
 and requirement-linked evidence. G4 and deployment approvals are separate and human-only.
 GitHub Project writes remain deferred pending explicit confirmation; rerun the preview before
 G4 and deployment review.
+
+## CR-027 G3 plan — v1.15.0 guide revision labels
+
+CR-027 is approved, classified requirement-neutral by Parimal Shere, and baselined in BL-020.
+The [G1 review](../requirements/changes/CR-027-g1-review.md) records that no requirements
+changed. `gate check G2` was rechecked after G1 and remains approved; the design-impact assessment
+records G2 unchanged. No architecture, implementation, or UX scope is affected.
+
+This plan covers only the release/revision headers in the user, developer, and operations guides.
+T-192 does not extend T-191 and does not authorize edits to the public v1.15.0 release body,
+deployment records, tag, or assets. Preserve each guide's draft-for-owner-review status, review
+date, and all content other than the three candidate labels.
+
+No guide edits start before G3 approval. After approval, T-192 will make the three header-only
+changes, run focused documentation checks and tracker validation, and record documentation
+outcomes. A fresh G4 review is required after implementation and verification.
+
+- Target: no committed date; schedule after G3 approval, consistent with CR-027's Low urgency.
+- Team: Parimal Shere is owner and final approver; Copilot prepares the documentation update and
+  evidence; no additional capacity is assumed.
+- Iteration length: one week. T-192 is estimated at one day; this is not a schedule commitment.
+- The standard definition of done applies. No change to release content, code, deployment outcome,
+  tag, or assets is included.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M59 — CR-027 v1.15.0 guide revision labels | T-192 | After G3 approval; one-week iteration | 1 day | Exactly the three guide revision labels are corrected; focused docs checks and validation are recorded; no other guide or release content is changed. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-192 — Correct v1.15.0 guide revision labels | M59 | 1 day | None | Update only the three `Release/revision` labels; run `python -X utf8 sdlc\tools\test_docs.py` and `python -X utf8 sdlc\tools\sdlc.py validate`; record updated documentation paths and results; obtain hosted governance evidence on the reviewed commit. Preserve all draft status and release/deployment state. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| The edit is mistaken for guide acceptance or handover | Low | High | Preserve each draft notice, owner/review metadata, and `[Input needed]` content; change only the version label. |
+| The correction is mistaken for a public release update | Low | High | Keep T-192 limited to local guide headers; do not edit the public release body, tag, assets, or D-017. |
+| Unrelated guide content changes during a metadata edit | Low | Medium | Review the focused diff and reject unrelated edits before G4. |
+| Unsynced tracker warnings are mistaken for new validation failures | Low | Low | Report existing unsynced items and legacy D-001/D-002 warnings separately. |
+
+### Verification and sync status
+
+- Proposed T1 verification: focused documentation tests, tracker validation, and hosted
+  governance on the reviewed commit. These are planned checks, not observed results.
+- Request fresh G4 after T-192 is done and the verification evidence is reviewed. G4 and any
+  deployment/public-release action remain separate human decisions.
+- The live GitHub sync remains deferred until the end of the CR work. The latest dry run after
+  adding M59/T-192 reports 11 creates, 15 updates, 8 closes, 2 reopens, 7 links, and 288
+  unchanged. It would reopen #301 (REQ-069) and #306 (REQ-070) after BL-020 made those
+  requirements active. No live sync was run.

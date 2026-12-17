@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "BL-020",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-17T10:08:44+00:00",
+  "change_requests": [
+    {
+      "id": "CR-027",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T10:02:07+00:00",
+      "classification": {
+        "kind": "requirement-neutral",
+        "by": "Parimal Shere",
+        "at": "2026-12-17T10:02:32+00:00",
+        "rationale": "Only corrects release/revision metadata in three guides; REQ-069 and REQ-070 wording, scope, priority, and acceptance behavior remain unchanged."
+      }
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "c2f11a02a927ff5b1c91fcc8e8577f208fc797ea54271ecd2cb99b97b9389adc",
+      "bytes_sha256": "42a23f6f01f7012cda6395ea7817992f6a1afc451b6210015dfab8397a4fac30"
+    },
+    "docs/requirements/changes/CR-027.md": {
+      "sha256": "b47191b072e367fbf6052f8de5de7532f199e3bd3a2ca4b77e2557ffd4cd2a85",
+      "bytes_sha256": "a987625e991833fea0b465381fe35aaaa9b5998f7e6daf37a1eae8a7c4aa5868"
+    },
+    "docs/requirements/changes/CR-027-g1-review.md": {
+      "sha256": "a00a484b1657d2316e1f61ae6a94dc4ad8967d951624ab87a788176e41e48f22",
+      "bytes_sha256": "423d7ea64d312d6aef105580c9c59814b448ee7279075444cf4a2a31e3bae0b9"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "d6bd41209786b20225ccfc0770906c585e33e3904e4238cc32c8e09f7a5e4bc3",
+      "bytes_sha256": "83c6ff7d85e8440ba0ddd0ea7f27e44936cd2119fea5dde35bf6de2bced4abc3"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "9ade502f3bff80c5197ac00c09d5a2669614e3babfe581d9dd96bf80da4ae385",
+      "bytes_sha256": "5382c1955b1d077dc5c9779e2e0559ada689118c181efff77b4491749a3651ac"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
+      "bytes_sha256": "34bccfbdd2749e0bcb0067b3b0daabfdae63704345ce31a5ac0340f6e373ff37"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "116c3c8a21c4a5c5790730fedf4cba74f18969ac43ab1c8b4ed3921fe78bf77d",
+      "bytes_sha256": "3ce0c2a1ed8e04b0585b0c0efb996a572c81a77b923aa5dc683e3b809540fd49"
+    }
+  }
+}

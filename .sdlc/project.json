@@ -8,40 +8,33 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "G1 re-baseline from BL-018: include neutral CR-024 and CR-026",
+      "summary": "G1 re-baseline to include approved requirement-neutral CR-027; no requirement text changes",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/changes/CR-024-026-g1-review.md",
-        "docs/requirements/changes/CR-024-impact.md",
-        "docs/requirements/changes/CR-026-impact.md",
+        "docs/requirements/changes/CR-027.md",
+        "docs/requirements/changes/CR-027-g1-review.md",
         "docs/pm/traceability.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-024.md",
-        "docs/requirements/changes/CR-026.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
         "docs/requirements/srs.md": "c2f11a02a927ff5b1c91fcc8e8577f208fc797ea54271ecd2cb99b97b9389adc",
-        "docs/requirements/changes/CR-024-026-g1-review.md": "e5cb29289273db08a3149341fbbb7d10c8d46fd2f02014dc18ced0d7fefc694b",
-        "docs/requirements/changes/CR-024-impact.md": "8822ccc6dcea1b939d12324b26b7bb432316e03987e49ab95f2d4d570909d064",
-        "docs/requirements/changes/CR-026-impact.md": "c10efa58dd99adf38d843d96da53feeb93e723995474df100f09f230b54debbb",
-        "docs/pm/traceability.md": "ff5c8f06bc41aa260ef5a3e854d286bca7630a0c2a2994fa41e61ce36f0dec09",
+        "docs/requirements/changes/CR-027.md": "b47191b072e367fbf6052f8de5de7532f199e3bd3a2ca4b77e2557ffd4cd2a85",
+        "docs/requirements/changes/CR-027-g1-review.md": "a00a484b1657d2316e1f61ae6a94dc4ad8967d951624ab87a788176e41e48f22",
+        "docs/pm/traceability.md": "d6bd41209786b20225ccfc0770906c585e33e3904e4238cc32c8e09f7a5e4bc3",
         ".sdlc/requirements.json": "9ade502f3bff80c5197ac00c09d5a2669614e3babfe581d9dd96bf80da4ae385",
-        "docs/requirements/changes/CR-024.md": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95",
-        "docs/requirements/changes/CR-026.md": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "4693f0132b2f8c6058500c2b140bf2f582de8b68355ebbe608dab71d5d627832"
+        ".sdlc/change_requests.json": "116c3c8a21c4a5c5790730fedf4cba74f18969ac43ab1c8b4ed3921fe78bf77d"
       },
-      "requested_at": "2026-12-17T09:06:33+00:00",
+      "requested_at": "2026-12-17T10:07:46+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T09:09:00+00:00",
+      "decided_at": "2026-12-17T10:08:44+00:00",
       "note": "",
-      "baseline": "BL-019",
-      "manifest_sha256": "ddb19583d0d3abd1d1f2ae27804f1a8c4a3d7c2d8758c71e43e72dee0ee8a848",
+      "baseline": "BL-020",
+      "manifest_sha256": "c07dffd6e3e6ace1c8b57a4848e245cafa1347b78e50dc5136fb2a104eab606e",
       "baselined_changes": [
-        "CR-024",
-        "CR-026"
+        "CR-027"
       ]
     },
     "G2": {
@@ -68,18 +61,18 @@
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-024 successor plan: T-191 in M58, one documentation task",
+      "summary": "1 documentation task over 1 iteration: T-192 corrects three v1.15.0 guide revision labels",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "4de3bfd603506c3ff2ec354f0d5543ccc40cc61f3c43ab669f9b52897f3f6a2b",
-        "docs/pm/traceability.md": "88343d758815663a3db536bd8ee775597868ad936434b12e878e79d59773fd31"
+        "docs/plan/delivery-plan.md": "6d399d19a089de2bb24f1e948fa515694ee1617b69b2211a9f3ba55127b9ded3",
+        "docs/pm/traceability.md": "5daf3431bddc7c6928aaafac27a487c745961b7a76a60ea5a8624bd425ec7a0d"
       },
-      "requested_at": "2026-12-17T09:27:36+00:00",
+      "requested_at": "2026-12-17T10:15:00+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T09:29:40+00:00",
+      "decided_at": "2026-12-17T10:26:41+00:00",
       "note": ""
     },
     "G4": {
