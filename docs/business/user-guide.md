@@ -262,6 +262,9 @@ python sdlc/tools/sdlc.py cr triage CR-001 --by "BA" --priority high --urgency n
 python sdlc/tools/sdlc.py cr approve CR-001 --by "Approver Name"   # HUMAN ONLY
 ```
 
+Replace `CR-001` in these examples with the ID returned by `cr add`. In this repository,
+CR-001 is a historical record and cannot be approved or classified.
+
 - Only an approved CR that is not classified requirement-neutral can authorize edits to
   baselined requirements (`req update ... --cr CR-001`).
 - For an approved change that leaves its requirements unchanged, a named human can run

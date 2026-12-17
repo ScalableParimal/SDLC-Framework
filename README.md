@@ -339,7 +339,7 @@ python sdlc/tools/sdlc.py cr withdraw CR-001 --by NAME --rationale "No longer ne
 python sdlc/tools/sdlc.py cr impact CR-001
 python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
-python sdlc/tools/sdlc.py cr classify CR-001 --classification requirement-neutral --by NAME --rationale "..."  # HUMAN ONLY
+python sdlc/tools/sdlc.py cr classify CR-001 --classification requirement-neutral --by NAME --rationale "..."  # replace with an active approved CR ID; HUMAN ONLY
 python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
 python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
