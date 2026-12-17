@@ -15,13 +15,13 @@ baseline BL-018. Required tier: T3. Detailed requirement-to-test evidence is in
 | Documentation outcomes | `python -X utf8 sdlc\tools\sdlc.py docs status` | Enabled; no missing outcomes |
 | Traceability | `python -X utf8 sdlc\tools\sdlc.py trace --out docs\pm\traceability.md` | Generated for current tracker state |
 | GitHub Project preview | `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run` | 7 creates, 14 updates, 6 closes, 0 reopens, 5 links, 289 unchanged; live sync remains pending after owner declined |
-| Hosted governance on release candidate | Not run | Required on the exact final v1.16.0 candidate commit; the existing successful run 50003108039 was on implementation commit `76f4526473a4d84f57899db4a330888add9ba53b`, before release-candidate metadata |
+| Hosted governance on release candidate | [Run 50008428751](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50008428751) | Passed on the exact candidate commit `958a2bbbf63a27324a7ee242b6fed56a454e6ba3`; GitHub emitted a non-blocking Node.js 20 deprecation warning |
 | Release or deployment | Not run | No deployment request, tag, draft, or publication was created |
 | Patch whitespace | `git diff --check` | Passed for the current candidate worktree |
 
-No local failures, skips, or new Critical/High defects were observed. The exact candidate hosted
-run remains outstanding; the prior run is not represented as verification of the final release
-candidate. No live GitHub issue synchronization or deployment was performed.
+No local failures, skips, or new Critical/High defects were observed. Hosted governance passed on
+the exact candidate commit. The earlier run on the implementation commit is not used as candidate
+evidence. No live GitHub issue synchronization or deployment was performed.
 
 ## Scope and evidence boundaries
 
@@ -33,9 +33,8 @@ candidate. No live GitHub issue synchronization or deployment was performed.
   this candidate and sequenced after CR-025 is released.
 - Validation's legacy D-001/D-002 baseline warnings remain disclosed; no baseline is inferred.
 
-## Exit criteria: pending
+## Exit criteria: met
 
-Local test, documentation, traceability, and tracker-validation evidence is available. T3 exit for
-the release candidate is not complete until hosted governance succeeds on the exact final
-candidate commit. This report does not grant G4, deployment approval, or publication
-authorization.
+Local test, documentation, traceability, tracker-validation, synthetic walkthrough, and hosted
+governance evidence is complete for the candidate commit. This report does not grant G4,
+deployment approval, or publication authorization.
