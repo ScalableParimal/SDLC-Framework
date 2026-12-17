@@ -3139,6 +3139,184 @@ class SdlcCliTest(TrackerCase):
         baseline = self.root / "docs" / "requirements" / "baselines" / "BL-002"
         self.assertEqual((baseline / "files" / ".sdlc" / "change_requests.json").read_bytes(), archived_crs)
 
+    def test_req_057_req_062_neutral_cr_needs_g1_and_preserves_other_task_holds(self):
+        for title in ("Documented behavior", "Other behavior"):
+            self.assertEqual(self.run_cli("req", "add", "--title", title, "--priority", "should"), 0)
+        self.approve("G1")
+        neutral = self.approve_change("REQ-001")
+        other = self.approve_change("REQ-002")
+        for req_ids in (("REQ-001",), ("REQ-001", "REQ-002")):
+            scope = [arg for req_id in req_ids for arg in ("--req", req_id)]
+            self.assertEqual(self.run_cli("task", "add", "--title", "Docs", "--type", "doc",
+                                          "--cr", neutral, *scope), 0, self.err)
+        self.assertEqual(self.run_cli("task", "impact", "T-001", "--cr", other, "--decision", "unrelated",
+                                      "--by", "Pat", "--rationale", "Separate requirement."), 0, self.err)
+        classify = ("cr", "classify", neutral, "--classification", "requirement-neutral",
+                    "--by", "Pat", "--rationale", "Correct documentation without changing behavior.")
+        original = sdlc.Store(self.root).load_all().requirements
+        self.assertEqual(self.human(*classify, typed="CANCEL"), 2)
+        self.assertNotIn("classification", sdlc.Store(self.root).load_all().change_requests[0])
+        self.assertEqual(self.human(*classify, typed=f"CLASSIFY {neutral} REQUIREMENT-NEUTRAL"), 0, self.err)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--cr", neutral, "--title", "Changed"), 2)
+        self.assertIn("cannot authorize requirement revisions", self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 2)
+        self.assertIn("paused", self.err)
+        self.approve("G1")
+
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.requirements, original)
+        self.assertEqual(store.change_requests[0]["status"], "baselined")
+        self.assertEqual(store.change_requests[1]["status"], "approved")
+        manifest, _ = sdlc.load_baseline(store, "BL-002")
+        self.assertEqual([entry["id"] for entry in manifest["change_requests"]], [neutral])
+        decision = store.change_requests[0]["classification"]
+        self.assertEqual(manifest["change_requests"][0]["classification"], decision)
+        event, = (event for event in store.history() if event["event"] == "cr-classify")
+        self.assertEqual(event["classification"], decision)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0, self.err)
+        self.assertEqual(self.run_cli("task", "update", "T-002", "--status", "in-progress"), 2)
+        self.assertIn("paused until G1 baselines changes to REQ-002", self.err)
+
+    def test_req_062_neutral_classification_refuses_revised_or_stale_approved_cr(self):
+        self.approve_planning_fixture()
+        cr = self.approve_change("REQ-001")
+        command = ("cr", "classify", cr, "--classification", "requirement-neutral",
+                   "--by", "Pat", "--rationale", "Documentation only.")
+        store = sdlc.Store(self.root).load_all()
+        doc = self.root / store.change_requests[0]["document"]
+        original = doc.read_bytes()
+        doc.write_bytes(original + b"\nChanged after approval.\n")
+        self.assertEqual(self.human(*command, typed=f"CLASSIFY {cr} REQUIREMENT-NEUTRAL"), 2)
+        self.assertIn("document changed after approval", self.err)
+        doc.write_bytes(original)
+        self.assertEqual(self.run_cli("req", "update", "REQ-001", "--cr", cr, "--title", "Revised"), 0)
+        self.assertEqual(self.human(*command, typed=f"CLASSIFY {cr} REQUIREMENT-NEUTRAL"), 2)
+        self.assertIn("has requirement revisions", self.err)
+        self.assertNotIn("classification", sdlc.Store(self.root).load_all().change_requests[0])
+
+    def test_req_057_req_062_neutral_evidence_validation_and_reports(self):
+        self.approve_planning_fixture()
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.human(
+                "cr", "classify", cr, "--classification", "requirement-neutral",
+                "--by", "Pat", "--rationale", "Keep approved behavior unchanged.",
+                typed=f"CLASSIFY {cr} REQUIREMENT-NEUTRAL",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        self.assertEqual(self.run_cli("cr", "list"), 0, self.err)
+        self.assertIn("classification=requirement-neutral by Pat", self.out)
+        self.assertIn("baseline=BL-002", self.out)
+        self.assertEqual(self.run_cli("req", "report"), 0, self.err)
+        report = (self.root / "docs" / "requirements" / "requirements-history.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Classification: requirement-neutral by Pat", report)
+        self.assertIn("Baseline status: baselined in BL-002", report)
+        self.assertEqual(
+            self.run_cli("baseline", "diff", "BL-001", "BL-002", "--format", "business"),
+            0,
+            self.err,
+        )
+        self.assertIn("Classification: requirement-neutral by Pat", self.out)
+
+        manifest, _ = sdlc.load_baseline(store, "BL-002")
+        manifest["change_requests"][0]["classification"]["rationale"] = "Tampered."
+        issues = sdlc.baseline_change_request_issues(
+            store, "BL-002", manifest, sdlc.baseline_events(store)["BL-002"], store.history()
+        )
+        self.assertTrue(any("classification for CR-001 does not match" in issue for issue in issues))
+
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        classification_event = next(event for event in events if event["event"] == "cr-classify")
+        events.append(classification_event)
+        history.write_text(
+            "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events),
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("invalid or ambiguous requirement-neutral classification evidence", self.out)
+
+    def test_req_057_req_062_legacy_baseline_without_classification_remains_valid(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Login"), 0, self.err)
+        self.approve("G1")
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.run_cli("req", "update", "REQ-001", "--title", "Sign in", "--cr", cr),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+
+        store = sdlc.Store(self.root).load_all()
+        manifest, _ = sdlc.load_baseline(store, "BL-002")
+        self.assertNotIn("classification", manifest["change_requests"][0])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+        self.assertEqual(self.run_cli("cr", "list"), 0, self.err)
+        self.assertIn("baseline=BL-002", self.out)
+        self.assertNotIn("classification=requirement-neutral", self.out)
+
+    def test_req_057_req_062_req_070_neutral_g1_preserves_synthetic_release_state(self):
+        plan = self.prepare_approved_deployment()
+        self.assertEqual(
+            self.run_cli("deploy", "request", "--env", "fixture", "--version", "1.0", "--plan", str(plan)),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.human(
+                "deploy", "approve", "D-001", "--by", "Synthetic fixture only",
+                typed="DEPLOY D-001 TO fixture",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli("deploy", "record", "D-001", "--result", "succeeded",
+                         "--evidence", "Synthetic fixture only"),
+            0,
+            self.err,
+        )
+        release_notes = self.root / "docs" / "release" / "release-notes-1.0.0.md"
+        release_notes.parent.mkdir(parents=True, exist_ok=True)
+        release_notes.write_text("# Synthetic release notes\n", encoding="utf-8")
+        before = sdlc.Store(self.root).load_all()
+        deployments_before = json.loads(json.dumps(before.project["deployments"]))
+        deployment_events_before = [
+            event for event in before.history() if event["event"].startswith("deploy-")
+        ]
+        release_notes_before = release_notes.read_bytes()
+
+        cr = self.approve_change("REQ-001")
+        self.assertEqual(
+            self.human(
+                "cr", "classify", cr, "--classification", "requirement-neutral",
+                "--by", "Synthetic fixture only",
+                "--rationale", "Synthetic test leaves published artifacts unchanged.",
+                typed=f"CLASSIFY {cr} REQUIREMENT-NEUTRAL",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+
+        after = sdlc.Store(self.root).load_all()
+        self.assertEqual(after.project["deployments"], deployments_before)
+        self.assertEqual(
+            [event for event in after.history() if event["event"].startswith("deploy-")],
+            deployment_events_before,
+        )
+        self.assertEqual(release_notes.read_bytes(), release_notes_before)
+        self.assertEqual(after.project["deployments"][0]["status"], "succeeded")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
     def test_req_057_rebaseline_retains_effective_baseline_and_pauses_unknown_impact(self):
         for title in ("Affected", "Unrelated"):
             self.assertEqual(
@@ -4852,6 +5030,97 @@ class SdlcCliTest(TrackerCase):
         step("status")
         self.assertIn("Phase   : release", self.out)
         self.assertNotIn("Next    : Deployment D-001", self.out)
+
+    def test_req_057_req_062_req_070_t3_neutral_change_intake_to_release(self):
+        actor = "Synthetic fixture only"
+
+        def step(*args):
+            self.assertEqual(self.run_cli(*args), 0, f"{args}: {self.err}{self.out}")
+
+        def decide(gate):
+            artifact = self.root / "docs" / f"{gate}.md"
+            artifact.write_text(f"# {gate} evidence (synthetic fixture only)\n", encoding="utf-8")
+            step("gate", "request", gate, "--artifact", str(artifact), "--summary", actor)
+            self.assertEqual(
+                self.human("gate", "approve", gate, "--by", actor, typed=f"APPROVE {gate}"),
+                0,
+                self.err,
+            )
+
+        step("phase", "intake")
+        step("phase", "requirements")
+        step("req", "add", "--title", "Documented release behavior", "--acceptance", "Behavior stays unchanged")
+        self.prepare_g1_requirements(self.root)
+        decide("G1")
+
+        step(
+            "cr", "add", "--title", "Correct synthetic release-note wording", "--requester", actor,
+            "--reason", "Synthetic REQ-070 invariant walkthrough", "--req", "REQ-001",
+        )
+        cr = sdlc.Store(self.root).load_all().change_requests[-1]
+        cr_document = self.root / cr["document"]
+        cr_document.parent.mkdir(parents=True, exist_ok=True)
+        cr_document.write_text("Synthetic documentation-only change.\n", encoding="utf-8")
+        step("cr", "triage", cr["id"], "--by", actor, "--priority", "high", "--urgency", "normal")
+        self.assertEqual(
+            self.human("cr", "approve", cr["id"], "--by", actor, typed=f"APPROVE {cr['id']}"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.human(
+                "cr", "classify", cr["id"], "--classification", "requirement-neutral",
+                "--by", actor, "--rationale", "Synthetic requirements and application behavior are unchanged.",
+                typed=f"CLASSIFY {cr['id']} REQUIREMENT-NEUTRAL",
+            ),
+            0,
+            self.err,
+        )
+        synthetic_release_notes = self.root / "docs" / "release" / "release-notes-1.0.0.md"
+        synthetic_release_notes.parent.mkdir(parents=True, exist_ok=True)
+        synthetic_release_notes.write_text("# Synthetic release notes\n", encoding="utf-8")
+        release_notes_before = synthetic_release_notes.read_bytes()
+        deployments_before = json.loads(json.dumps(
+            sdlc.Store(self.root).load_all().project["deployments"]
+        ))
+        decide("G1")
+        after_g1 = sdlc.Store(self.root).load_all()
+        self.assertEqual(after_g1.project["deployments"], deployments_before)
+        self.assertEqual(synthetic_release_notes.read_bytes(), release_notes_before)
+        manifest, _ = sdlc.load_baseline(after_g1, "BL-002")
+        self.assertEqual(manifest["change_requests"][0]["id"], cr["id"])
+        self.assertEqual(
+            manifest["change_requests"][0]["classification"]["kind"], "requirement-neutral"
+        )
+
+        step("phase", "design")
+        decide("G2")
+        step("phase", "planning")
+        step("task", "add", "--title", "Prepare release", "--type", "doc", "--req", "REQ-001")
+        decide("G3")
+        step("phase", "implementation")
+        step("task", "update", "T-001", "--status", "in-progress")
+        step("task", "update", "T-001", "--status", "review", "--evidence", actor)
+        step("task", "update", "T-001", "--status", "done")
+        step("phase", "testing")
+        step("phase", "review")
+        decide("G4")
+        step("phase", "release")
+        plan = self.root / "docs" / "release" / "deployment-plan.md"
+        plan.write_text("# Synthetic deployment plan\n", encoding="utf-8")
+        step("deploy", "request", "--env", "fixture", "--version", "1.0", "--plan", str(plan))
+        self.assertEqual(
+            self.human(
+                "deploy", "approve", "D-001", "--by", actor, typed="DEPLOY D-001 TO fixture"
+            ),
+            0,
+            self.err,
+        )
+        step("deploy", "record", "D-001", "--result", "succeeded", "--evidence", actor)
+        step("validate")
+        self.assertIn("| D-001 | succeeded | fixture | 1.0 | BL-002 |", sdlc.trace_markdown(
+            sdlc.Store(self.root).load_all()
+        ))
 
     def test_req_029_deployment_records_latest_approved_baseline(self):
         plan = self.prepare_approved_deployment()

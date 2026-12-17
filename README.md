@@ -75,7 +75,9 @@ the GitHub CLI (`gh`) for Issues sync.
    Run `req report` to generate `docs/requirements/requirements-history.md`, combining source
    documents, approved baselines and their change requests, historical imports, linked
    deployments, and the current requirements grouped by area. Use `req report --out <path>` to
-   choose another project-relative output path.
+   choose another project-relative output path. `cr list` and the baseline reports show any
+   explicit requirement-neutral classification and its approved baseline association; `validate`
+   checks that classification against the CR audit record and G1 snapshot.
    During iterative BA discussions, use `req round capture --label "Workshop 1"` to save an
    immutable, hash-verified requirements register and question/decision snapshot under
    `docs/requirements/discussions/`. Compare snapshots with
@@ -337,6 +339,7 @@ python sdlc/tools/sdlc.py cr withdraw CR-001 --by NAME --rationale "No longer ne
 python sdlc/tools/sdlc.py cr impact CR-001
 python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
+python sdlc/tools/sdlc.py cr classify CR-001 --classification requirement-neutral --by NAME --rationale "..."  # HUMAN ONLY
 python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
 python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list

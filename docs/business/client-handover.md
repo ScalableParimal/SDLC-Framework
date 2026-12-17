@@ -1,13 +1,13 @@
 # Client handover index - Agentic SDLC Framework
 
-Release/revision: v1.15.0 candidate. Last published release:
-[v1.14.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0) (D-016) |
+Release/revision: v1.15.0. Published release:
+[v1.15.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.15.0) (D-017) |
 Document owner: [Input needed] | Reviewed: Draft reviewed for readiness preparation; handover not accepted
 
 > **Draft for owner review.** This index lists what would be handed over. It doesn't record
-> acceptance. CR-022 is included in published v1.14.0. The v1.15.0 candidate for CR-023 has fresh
-> G4 and D-017 deployment approval. Final commit verification, tag creation, and publication remain
-> pending. Update the revision column to the released tag after publication.
+> acceptance. CR-023 is included in published v1.15.0 and D-017 is recorded as succeeded. The
+> published release body still says it is a candidate and not published; any correction requires
+> a separate owner decision. Handover acceptance remains pending.
 
 ## Delivered assets and documentation
 
@@ -23,7 +23,7 @@ Document owner: [Input needed] | Reviewed: Draft reviewed for readiness preparat
 | Requirements and approved baselines | [docs/requirements/srs.md](../requirements/srs.md), [baselines/](../requirements/baselines/) (latest BL-016) | REQ-001–REQ-070 | [Input needed] | G1 approved (BL-016) |
 | Architecture and decisions | [docs/design/architecture.md](../design/architecture.md), [docs/adr/](../adr/) (ADR-001–ADR-019) | All | [Input needed] | G2 approved |
 | Delivery plan and traceability | [docs/plan/delivery-plan.md](../plan/delivery-plan.md), [docs/pm/traceability.md](../pm/traceability.md) | All | [Input needed] | G3 approved |
-| Candidate release notes and verification evidence | [CHANGELOG.md](../../CHANGELOG.md), [v1.15.0 candidate notes](../release/release-notes-1.15.0.md), [CR-023 test report](../test/test-report-1.15.0.md) | REQ-070 | [Input needed] | G4 and D-017 approved; final commit verification and publication pending |
+| Published release notes and verification evidence | [CHANGELOG.md](../../CHANGELOG.md), [v1.15.0 release notes](../release/release-notes-1.15.0.md), [CR-023 test report](../test/test-report-1.15.0.md) | REQ-070 | [Input needed] | G4 approved; D-017 succeeded; public notes require owner review because they retain candidate wording |
 | Tracker state and audit history | `.sdlc/` (committed) | All | [Input needed] | `validate` exit 0, with legacy warnings for D-001/D-002; D-015 superseded by D-016 |
 
 ## Ownership and access
@@ -42,8 +42,7 @@ Access transfer and training arrangements: [Input needed]. Support escalation pa
 
 | Item | Impact | Owner | Next step |
 |---|---|---|---|
-| CR-023 isn't released yet | Deployment supersession is available in the v1.15.0 candidate only | Owner | Verify final release commit and separately authorize publication |
-| Existing G4 predates CR-023 | It can't be reused for this release | Owner | Request a fresh G4 |
+| Published v1.15.0 release body has stale candidate wording | The body says the release is not published, although it is public | Owner | Decide whether to pursue a corrected release through change control |
 | Documentation tracking is enabled in this repository | `docs status` reports no missing outcomes; this does not verify guide accuracy | Maintainers | Keep outcomes current as work changes |
 | Guides contain `[Input needed]` items | They aren't ready for client use until completed | Document owner | Supply the facts and review |
 | No licence file | Reuse rights are unclear | Owner | Add or confirm the licence |

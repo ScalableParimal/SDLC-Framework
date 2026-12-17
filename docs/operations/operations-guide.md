@@ -88,6 +88,16 @@ old request, and `validate` reports no audit inconsistency. If validation or the
 fails, stop and involve the maintainer; don't edit the tracker by hand, deploy again, or touch
 the tag or release.
 
+### Requirement-neutral changes
+
+An approved requirement-neutral CR is a tracker change-control decision, not release
+authorization. Confirm with `cr list` that a named human recorded the classification, then require
+G1 approval before treating the CR as baselined or releasing its task hold. Run `validate` to
+confirm the live CR, audit record, and approved baseline snapshot agree. Reassess affected gates
+and obtain separate G4, publication, and deployment approvals as required. Classification or G1
+approval alone must not change published release notes, tags, deployment outcomes, or
+supersession records.
+
 ### Post-deployment checks
 
 - The tag peels to the intended commit, `isDraft=false`, and the body matches the release notes.

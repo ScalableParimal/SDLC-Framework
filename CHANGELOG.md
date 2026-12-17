@@ -4,6 +4,13 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+- Let a named human classify an approved change as requirement-neutral and include it in a
+  reviewed G1 baseline without inventing requirement revisions (CR-025, REQ-057, REQ-062).
+- Validate neutral classification evidence across CR state, audit history and G1 snapshots, and
+  surface its baseline association in CR and requirements reports (CR-025, REQ-057, REQ-062).
+- Document the requirement-neutral classification and G1 workflow, its task-hold behavior, and
+  the separate release and deployment approvals (CR-025, REQ-057, REQ-062).
+
 ## 1.15.0 - Candidate (unreleased)
 
 - Allow a named human to retire an unused deployment approval after a matching, later

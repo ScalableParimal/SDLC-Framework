@@ -262,7 +262,19 @@ python sdlc/tools/sdlc.py cr triage CR-001 --by "BA" --priority high --urgency n
 python sdlc/tools/sdlc.py cr approve CR-001 --by "Approver Name"   # HUMAN ONLY
 ```
 
-- Only an approved CR authorizes edits to baselined requirements (`req update ... --cr CR-001`).
+- Only an approved CR that is not classified requirement-neutral can authorize edits to
+  baselined requirements (`req update ... --cr CR-001`).
+- For an approved change that leaves its requirements unchanged, a named human can run
+  `cr classify CR-001 --classification requirement-neutral --by "Name" --rationale "..."` and
+  type `CLASSIFY CR-001 REQUIREMENT-NEUTRAL`. Then request G1 review. Classification alone
+  neither closes the CR nor clears task holds. It does not authorize a public release edit.
+- Use this route only when every requirement in the CR scope still matches the approved G1
+  baseline and no requirement revision was made. Do not infer neutrality from the CR title or
+  from an unchanged SRS. G1 must review the classification with the CR register; only G1 approval
+  baselines the CR and releases its task hold. Other CR holds and required G2/G3/G4, release, or
+  deployment approvals remain separate.
+- `cr list` shows the classification and baseline association. `validate` checks the CR state,
+  classification audit evidence and G1 snapshot agree; inconsistent evidence fails validation.
 - `cr impact CR-001 --gate-impact G1 affected ...` recommends which gates to re-request. Unknown
   impact is treated as affected.
 - `cr defer` and `cr withdraw` require a rationale. Deferred requests can return to triage;
@@ -309,6 +321,8 @@ Defer an item with `req maturity REQ-002 --value proposed --defer-reason "..." -
 | Compare baselines | `baseline diff BL-001 BL-002 --format md` (or `--format business` for stakeholders) |
 | Generate an approved SRS edition | `baseline edition BL-001` → `docs/requirements/approved/SRS-BL-001.md` |
 | Requirement history report | `req report` → `docs/requirements/requirements-history.md` |
+| Show CR classification and baseline association | `cr list`; also included in applicable baseline and requirement reports |
+| Verify tracker and classification evidence | `validate` |
 | Field-level history of one requirement | `req history REQ-001` |
 | Traceability matrix | `trace` |
 

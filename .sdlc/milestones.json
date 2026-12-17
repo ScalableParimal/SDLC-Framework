@@ -348,5 +348,17 @@
     "due_date": null,
     "created_at": "2026-12-16T13:19:15+00:00",
     "issue": 305
+  },
+  {
+    "id": "M56",
+    "title": "CR-024 v1.15.0 release-note correction",
+    "due_date": null,
+    "created_at": "2026-12-17T05:03:32+00:00"
+  },
+  {
+    "id": "M57",
+    "title": "CR-025 requirement-neutral change lifecycle",
+    "due_date": null,
+    "created_at": "2026-12-17T06:52:37+00:00"
   }
 ]

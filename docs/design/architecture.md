@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.11 · Status: CR-022 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018
+Version: 0.12 · Status: CR-025 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020
 
 ## 1. Overview and architectural style
 
@@ -1573,6 +1573,10 @@ outcomes before G4. Existing `docs/business/user-guide.md` remains in place.
   `validate`, release readiness, and disablement without data loss.
 - The opt-in backfill may be substantial for repositories with long task histories; `docs status`
   must make the task inventory visible before enablement.
+- CLI checks prove that an outcome was recorded, not that documents are complete, readable,
+  secure, or operationally correct. Human review remains mandatory.
+- Run the T2 synthetic-project walkthrough through opt-in, backfill, a documentation update and
+  review enforcement; stop before any gate approval.
 
   ## 26. CR-023: Explicitly supersede unused deployment approvals
 
@@ -1658,7 +1662,81 @@ outcomes before G4. Existing `docs/business/user-guide.md` remains in place.
     walkthrough cannot approve real gates.
   - After implementation and verification, the only planned tracker reconciliation is D-015 to
     D-016. It must not modify the published v1.14.0 release or tag.
-- CLI checks prove that an outcome was recorded, not that documents are complete, readable,
-  secure, or operationally correct. Human review remains mandatory.
-- Run the T2 synthetic-project walkthrough through opt-in, backfill, a documentation update and
-  review enforcement; stop before any gate approval.
+
+## 27. CR-025: Requirement-neutral change request baselining
+
+This design supports the CR-025 amendments to REQ-057, REQ-062, and REQ-070. It extends the
+local change-request and affected-task model in
+[ADR-015](../adr/ADR-015-business-analyst-requirements-workspace.md) without creating
+requirement revisions for a change that leaves requirement wording, scope, priority, and
+acceptance behavior unchanged.
+The deployment and release invariants in [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md)
+remain unchanged. The classification design is recorded in
+[ADR-020](../adr/ADR-020-requirement-neutral-change-request-baselining.md).
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  approved[Approved CR] --> classify[Named human classifies as requirement-neutral]
+  classify -->|classification decision and rationale| register[CR register and audit history]
+  register -->|no requirement revisions; approved CR document| g1[G1 review]
+  g1 -->|CR explicitly included| baseline[Immutable baseline manifest]
+  baseline -->|status baselined and baseline link| cr[CR record]
+  cr -->|this CR is no longer pending| guard[Task work guard]
+  other[Other pending CRs or unresolved impacts] --> guard
+```
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| CR classification command | Require an approved CR, a named human, a non-blank rationale, and interactive typed confirmation; verify its approved document and ensure no requirement revision exists for that CR | Existing `cr` command family in `sdlc/tools/sdlc.py` | REQ-062 |
+| CR classification state | Store the explicit `requirement-neutral` classification and decision metadata on the CR record; append the same decision to audit history | `.sdlc/change_requests.json`; `.sdlc/history.jsonl` | REQ-062 |
+| G1 baseline selection | Include a CR only when its approved scope is fully revised through the normal route, or when it is explicitly classified neutral and has no requirement revisions; bind the CR document, register, and decision into the reviewed snapshot | Existing G1 gate, `changes_for_baseline`, and `docs/requirements/baselines/BL-<n>/` | REQ-057; REQ-062 |
+| Baseline and task state | On approved G1, mark an included neutral CR baselined with its baseline ID; keep unrelated approved CRs pending and preserve the existing affected-task guard | Existing `.sdlc/project.json`, `.sdlc/change_requests.json`, and task transition checks | REQ-057 |
+| Release/deployment boundary | Keep release notes, tags, assets, deployment outcomes, approval eligibility, and supersession links unchanged; classification or G1 approval never authorizes a public release edit | Existing release and deployment records; separate release/deployment approvals remain required | REQ-070; ADR-019 |
+| Reporting and validation | Show the classification and baseline association; verify CR state, classification audit, baseline membership, and snapshot evidence without repairing inconsistencies | Existing `cr list`, baseline reports, `req report`, and `validate` | REQ-057; REQ-062 |
+
+### Data model and compatibility
+
+- Add an optional classification object to an approved CR record containing the classification
+  (`requirement-neutral`), decision maker, timestamp, and non-blank rationale. Record a matching
+  append-only `cr-classify` event. Classification is a human assertion, not an inferred property
+  of a document-only label or missing requirement history.
+- The `cr classify` command is explicit, named, and interactively confirmed. It refuses CRs that
+  are not approved, whose approved document hash does not match, or that have any requirement
+  revision recorded under the CR. Classification cannot create, rewrite, or suppress requirement
+  history.
+- A G1 request includes an explicitly classified neutral CR only when the approved CR document,
+  unchanged requirement scope, CR register, classification decision, and audit event agree. The
+  baseline manifest records the CR and its classification decision; the exact CR register and
+  approved CR document are retained with the reviewed artifacts.
+- On G1 approval, the included CR becomes `baselined` and records the new baseline ID. An
+  unclassified approved CR is not automatically included or closed; its tasks remain paused.
+  Requirement-changing CRs continue to require actual revisions for every requirement in their
+  approved scope and retain the existing partial-application refusal.
+- Existing records with no classification remain unclassified. Existing baseline manifests
+  remain valid without migration. No classification or ownership is inferred from paths,
+  document titles, task links, or absent requirement revisions.
+
+### Interfaces, guards, security and verification
+
+Proposed interface:
+
+```text
+python sdlc/tools/sdlc.py cr classify CR-xxx --classification requirement-neutral --by "<name>" --rationale "<why>"
+```
+
+The G1 route remains the only way to baseline and close an approved neutral CR. The task guard
+continues to pause work linked to any approved CR or its requirements. Once G1 baselines one CR,
+only that CR's pause is removed; other approved changes, unresolved impact assessments, and the
+normal G1–G3 guards continue to apply. This route does not authorize editing or publishing
+release notes.
+
+Focused tests cover explicit classification and audit evidence; rejection of unapproved, stale,
+or requirement-revised CRs; inclusion only after G1; absence of automatic classification for
+legacy CRs; refusal of partial requirement-changing CRs; task unblocking only for the baselined
+CR; preservation of other pending-change pauses; baseline reporting and validation; and unchanged
+deployment/release state. The T3 synthetic walkthrough exercises nominal and refusal paths using
+synthetic decisions only; it cannot approve real project gates.

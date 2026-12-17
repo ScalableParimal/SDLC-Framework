@@ -1550,6 +1550,142 @@ def verify_gate_artifacts(s: Store, gate_id: str, gate: dict) -> dict[str, bytes
     return contents
 
 
+def neutral_classification(cr: dict, events: list[dict]) -> dict | None:
+    cr_id = cr["id"]
+    decisions = [
+        event for event in events
+        if event.get("event") == "cr-classify" and event.get("id") == cr_id
+    ]
+    if "classification" not in cr and not decisions:
+        return None
+    decision = cr.get("classification")
+    if (
+        cr.get("status") not in ("approved", "baselined")
+        or not isinstance(decision, dict)
+        or decision.get("kind") != "requirement-neutral"
+        or any(
+            not isinstance(decision.get(key), str) or not decision[key].strip()
+            for key in ("by", "at", "rationale")
+        )
+        or len(decisions) != 1
+        or decisions[0].get("classification") != decision
+        or decisions[0].get("requirements") != cr.get("requirements")
+        or decisions[0].get("document_hash") != cr.get("document_hash")
+    ):
+        raise SdlcError(f"{cr_id} has invalid or ambiguous requirement-neutral classification evidence.")
+    return decision
+
+
+def baseline_change_request_issues(
+    s: Store, baseline_id: str, manifest: dict, approval_event: dict, events: list[dict]
+) -> list[str]:
+    errors = []
+    changes = manifest.get("change_requests", [])
+    if not isinstance(changes, list) or any(
+        not isinstance(change, dict) or not isinstance(change.get("id"), str)
+        for change in changes
+    ):
+        return [f"{baseline_id} has invalid approved change-request links."]
+    change_ids = [change["id"] for change in changes]
+    if len(set(change_ids)) != len(change_ids):
+        errors.append(f"{baseline_id} has duplicate approved change-request links.")
+    approved_ids = approval_event.get("baselined_changes")
+    if approved_ids is not None and approved_ids != change_ids:
+        errors.append(f"{baseline_id} change-request links do not match G1 approval history.")
+
+    artifacts = manifest.get("artifacts", {})
+    if not isinstance(artifacts, dict):
+        return [*errors, f"{baseline_id} has invalid snapshot artifact metadata."]
+    if CR_ARTIFACT not in artifacts:
+        if any("classification" in change for change in changes):
+            errors.append(f"{baseline_id} classifies a change request without a CR register snapshot.")
+        return errors
+
+    cr_path = (
+        f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
+    )
+    try:
+        snapshot_records = json.loads(artifact_bytes(s, cr_path))
+    except (SdlcError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return [*errors, f"{baseline_id} has invalid change-request snapshot data: {exc}"]
+    if not isinstance(snapshot_records, list) or any(
+        not isinstance(record, dict) or not isinstance(record.get("id"), str)
+        for record in snapshot_records
+    ):
+        return [*errors, f"{baseline_id} has an invalid change-request register snapshot."]
+    snapshots = {record["id"]: record for record in snapshot_records}
+    if len(snapshots) != len(snapshot_records):
+        errors.append(f"{baseline_id} has duplicate change requests in its register snapshot.")
+
+    live_crs = {record.get("id"): record for record in s.change_requests}
+    for change in changes:
+        cr_id = change["id"]
+        snapshot = snapshots.get(cr_id)
+        if snapshot is None:
+            errors.append(f"{baseline_id} is missing the snapshot for linked change request {cr_id}.")
+            continue
+        if any(change.get(field) != snapshot.get(field) for field in ("decided_by", "decided_at")):
+            errors.append(f"{baseline_id} decision details for {cr_id} do not match its CR snapshot.")
+        try:
+            classification = neutral_classification(snapshot, events)
+        except SdlcError as exc:
+            errors.append(str(exc))
+            continue
+        if classification is None:
+            if "classification" in change:
+                errors.append(f"{baseline_id} has classification details for unclassified {cr_id}.")
+        elif change.get("classification") != classification:
+            errors.append(f"{baseline_id} classification for {cr_id} does not match its CR snapshot.")
+        live_cr = live_crs.get(cr_id)
+        if classification is not None and live_cr is not None:
+            try:
+                live_classification = neutral_classification(live_cr, events)
+            except SdlcError as exc:
+                errors.append(str(exc))
+            else:
+                if live_classification != classification:
+                    errors.append(f"{cr_id} classification does not match its approved baseline snapshot.")
+        if live_cr is not None and live_cr.get("status") == "baselined" and (
+            live_cr.get("baseline") != baseline_id
+        ):
+            errors.append(f"{cr_id} baseline association does not match {baseline_id}.")
+    return errors
+
+
+def require_no_cr_revisions(s: Store, cr_id: str, events: list[dict]) -> None:
+    if any(
+        revision.get("cr") == cr_id
+        for requirement in s.requirements for revision in requirement.get("history", [])
+    ) or any(
+        event.get("cr") == cr_id and "revision" in event
+        for event in events
+    ):
+        raise SdlcError(f"{cr_id} has requirement revisions and cannot use the requirement-neutral route.")
+
+
+def require_unchanged_cr_scope(s: Store, cr: dict, approved_register: list[dict]) -> None:
+    scope = cr.get("requirements")
+    if not isinstance(scope, list) or not scope or any(not isinstance(rid, str) for rid in scope):
+        raise SdlcError(f"{cr['id']} needs a valid, non-empty requirement scope.")
+    approved = {req["id"]: req for req in approved_register}
+    live = {req["id"]: req for req in s.requirements}
+    fields = ("title", "type", "priority", "acceptance", "deferral_reason", "target_release")
+    for rid in scope:
+        before, after = approved.get(rid), live.get(rid)
+        if (
+            before is None or after is None
+            or (before["status"] == "removed") != (after["status"] == "removed")
+            or any(before.get(field) != after.get(field) for field in fields)
+        ):
+            raise SdlcError(f"{cr['id']} requirement scope differs from the approved baseline at {rid}.")
+
+
+def approved_register_for_neutral_cr(s: Store) -> list[dict]:
+    if not (baseline_id := latest_baseline_id(s)):
+        raise SdlcError("Requirement-neutral classification requires an existing approved G1 baseline.")
+    return load_baseline(s, baseline_id)[1]
+
+
 def changes_for_baseline(s: Store) -> list[dict]:
     applied: dict[str, set[str]] = {}
     for requirement in s.requirements:
@@ -1560,15 +1696,25 @@ def changes_for_baseline(s: Store) -> list[dict]:
     if issues := missing_change_records(s, events):
         raise SdlcError(issues[0])
     changes = []
+    approved_register = None
     for cr in s.change_requests:
         ids = applied.get(cr["id"])
-        if cr["status"] != "approved" or not ids:
+        if cr["status"] != "approved":
+            continue
+        classification = neutral_classification(cr, events)
+        if not ids and classification is None:
             continue
         if issues := cr_audit_issues(cr, events):
             raise SdlcError(issues[0])
-        missing = sorted(set(cr["requirements"]) - ids)
-        if missing:
-            raise SdlcError(f"{cr['id']} is partially applied; finish changes for {', '.join(missing)} before requesting G1.")
+        if classification is not None:
+            require_no_cr_revisions(s, cr["id"], events)
+            if approved_register is None:
+                approved_register = approved_register_for_neutral_cr(s)
+            require_unchanged_cr_scope(s, cr, approved_register)
+        else:
+            missing = sorted(set(cr["requirements"]) - (ids or set()))
+            if missing:
+                raise SdlcError(f"{cr['id']} is partially applied; finish changes for {', '.join(missing)} before requesting G1.")
         changes.append(cr)
     return changes
 
@@ -1726,7 +1872,8 @@ def cmd_gate_request(args) -> int:
     if changes and s.project.get("mode") == "brownfield":
         srs = s.docs_relative("requirements", "srs.md")
         if srs not in artifacts:
-            raise SdlcError(f"Include the revised SRS with --artifact {srs} before requesting G1.")
+            label = "revised " if any("classification" not in cr for cr in changes) else ""
+            raise SdlcError(f"Include the {label}SRS with --artifact {srs} before requesting G1.")
     if gate_id == "UX":
         required_ux_artifacts = {s.rel(artifact) for artifact in UX_REQUIRED_ARTIFACTS}
         if missing := required_ux_artifacts.difference(artifacts):
@@ -1892,7 +2039,13 @@ def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str,
         "id": baseline_id,
         "approved_by": by,
         "approved_at": at,
-        "change_requests": [{key: cr[key] for key in ("id", "decided_by", "decided_at")} for cr in changes],
+        "change_requests": [
+            {
+                **{key: cr[key] for key in ("id", "decided_by", "decided_at")},
+                **({"classification": cr["classification"]} if "classification" in cr else {}),
+            }
+            for cr in changes
+        ],
         "artifacts": {
             path: {"sha256": gate["artifact_hashes"][path], "bytes_sha256": hashlib.sha256(data).hexdigest()}
             for path, data in contents.items()
@@ -2009,6 +2162,8 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
         if baseline_number(baseline_id) > target_number:
             break
         manifest, _ = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(s, baseline_id, manifest, event, audit_events):
+            raise SdlcError(issues[0])
         manifest_crs = manifest.get("change_requests", [])
         cr_registry_path = (
             f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
@@ -2039,6 +2194,11 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
                 "details": (
                     f"{title}; requested by {requester}; approved by {cr.get('decided_by', 'not recorded')}; "
                     f"included in {baseline_id}."
+                    + (
+                        f" Classified requirement-neutral by {cr['classification'].get('by')}: "
+                        f"{cr['classification'].get('rationale')}."
+                        if isinstance(cr.get("classification"), dict) else ""
+                    )
                 ),
             })
 
@@ -2383,6 +2543,10 @@ def business_baseline_diff_markdown(
         if not low_number < number <= high_number:
             continue
         interval_manifest, _ = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(
+            s, baseline_id, interval_manifest, event, s.history()
+        ):
+            raise SdlcError(issues[0])
         interval_crs = approved_baseline_change_requests(s, interval_manifest)
         for change in interval_manifest.get("change_requests", []):
             cr_id = change["id"]
@@ -2517,6 +2681,14 @@ def business_baseline_diff_markdown(
             f"- Business reason: {rationale_text(cr.get('reason'))}",
             f"- Approved by: {markdown_table_cell(change.get('decided_by', 'Not recorded'))}",
             f"- Approved at: {markdown_table_cell(change.get('decided_at', 'Not recorded'))}",
+            *(
+                [
+                    f"- Classification: requirement-neutral by "
+                    f"{markdown_table_cell(change['classification'].get('by'))}; "
+                    f"rationale: {markdown_table_cell(change['classification'].get('rationale'))}"
+                ]
+                if isinstance(change.get("classification"), dict) else []
+            ),
             f"- Affected scope: {', '.join(scope) if scope else 'Not recorded'}",
             f"- Baseline delta scope: {', '.join(affected) if affected else 'No register delta recorded'}",
         ))
@@ -2753,6 +2925,7 @@ def cmd_cr_import(args) -> int:
 
 def cmd_cr_list(args) -> int:
     s = open_store(args)
+    events = s.history()
     for cr in s.change_requests:
         label = "historical - decision outside tracker" if cr["status"] == "historical" else cr["status"]
         print(f"{cr['id']} [{label}] {cr['title']}")
@@ -2764,6 +2937,12 @@ def cmd_cr_list(args) -> int:
                 details.append(f"triaged by={cr['triage_owner']}")
             if cr.get("disposition_rationale"):
                 details.append(f"rationale={cr['disposition_rationale']}")
+            if classification := neutral_classification(cr, events):
+                details.append(
+                    f"classification=requirement-neutral by {classification['by']} "
+                    f"at {classification['at']}: {classification['rationale']}"
+                )
+            details.append(f"baseline={cr.get('baseline', 'not baselined')}")
             print("  " + "; ".join(details))
     if not s.change_requests:
         print("No tracked change requests.")
@@ -2809,8 +2988,11 @@ def cmd_clarification_add(args) -> int:
     cr_id = args.cr.upper()
     baseline_id = args.baseline.upper()
     cr = s.find(s.change_requests, cr_id, "change request")
-    if cr.get("status") != "approved" or cr_audit_issues(cr, s.history(), s):
+    events = s.history()
+    if cr.get("status") != "approved" or cr_audit_issues(cr, events, s):
         raise SdlcError(f"{cr_id} must have a valid human approval before clarification.")
+    if neutral_classification(cr, events) is not None:
+        raise SdlcError(f"{cr_id} is requirement-neutral and must be baselined through G1.")
     if issues := clarification_state_issues(s):
         raise SdlcError(issues[0])
 
@@ -3264,6 +3446,41 @@ def cmd_cr_impact(args) -> int:
     return 0
 
 
+def cmd_cr_classify(args) -> int:
+    s = open_store(args)
+    cr_id = args.id.upper()
+    by, rationale = args.by.strip(), args.rationale.strip()
+    if not by or not rationale:
+        raise SdlcError(f"{cr_id} requires a named decision maker and a non-blank rationale.")
+
+    def eligible_cr() -> dict:
+        cr = s.find(s.change_requests, cr_id, "change request")
+        events = s.history()
+        if cr.get("status") != "approved" or cr_audit_issues(cr, events):
+            raise SdlcError(f"{cr_id} must have a valid human approval before classification.")
+        if neutral_classification(cr, events) is not None:
+            raise SdlcError(f"{cr_id} already has a requirement-neutral classification.")
+        verify_cr_document(cr, artifact_bytes(s, cr["document"]))
+        require_no_cr_revisions(s, cr_id, events)
+        require_unchanged_cr_scope(s, cr, approved_register_for_neutral_cr(s))
+        return cr
+
+    cr = eligible_cr()
+    print(f"{cr_id}: {cr['title']}; review {cr['document']} and confirm its requirement scope is unchanged.")
+    confirm_human(f"CLASSIFY {cr_id} REQUIREMENT-NEUTRAL")
+    s.load_all()
+    current = eligible_cr()
+    if current != cr:
+        raise SdlcError(f"{cr_id} changed during confirmation. Review it again.")
+    decision = {"kind": args.classification, "by": by, "at": now(), "rationale": rationale}
+    current["classification"] = decision
+    s._save(CR_FILENAME, s.change_requests)
+    s.log("cr-classify", id=cr_id, at=decision["at"], classification=decision,
+          requirements=current["requirements"], document_hash=current["document_hash"])
+    print(f"{cr_id} classified as requirement-neutral by {by}; request G1 to baseline it.")
+    return 0
+
+
 def cmd_cr_decide(args) -> int:
     s = open_store(args)
     cr = s.find(s.change_requests, args.id, "change request")
@@ -3309,6 +3526,8 @@ def authorize_requirement_edit(s: Store, req_id: str, cr_id: str | None) -> str 
     cr = s.find(s.change_requests, cr_id, "change request")
     if cr["status"] != "approved" or cr_audit_issues(cr, events):
         raise SdlcError(f"{cr['id']} has no valid pending-baseline approval for requirement edits.")
+    if neutral_classification(cr, events) is not None:
+        raise SdlcError(f"{cr['id']} is requirement-neutral and cannot authorize requirement revisions.")
     if req_id not in cr["requirements"]:
         raise SdlcError(f"{cr['id']} does not cover {req_id}.")
     path = cr["document"]
@@ -3863,15 +4082,17 @@ def requirements_history_markdown(s: Store) -> str:
     baselines = baseline_events(s)
     ordered = sorted(baselines.items(), key=lambda item: baseline_number(item[0]))
     snapshots = []
+    audit_events = s.history()
     for baseline_id, event in ordered:
         manifest, register = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(s, baseline_id, manifest, event, audit_events):
+            raise SdlcError(issues[0])
         snapshots.append((baseline_id, manifest, register))
 
     lines.extend(("", "## Approved baselines", ""))
     if not snapshots:
         lines.append("_No approved requirement baseline is recorded._")
     previous: dict[str, dict] = {}
-    audit_events = s.history()
     for index, (baseline_id, manifest, register) in enumerate(snapshots):
         baseline_requirements_by_id = {requirement["id"]: requirement for requirement in register}
         initial = index == 0
@@ -3912,7 +4133,15 @@ def requirements_history_markdown(s: Store) -> str:
                 f"- Requested by: {markdown_table_cell(cr.get('requester', 'not recorded'))}",
                 f"- Approved by: {markdown_table_cell(manifest_cr.get('decided_by', 'not recorded'))}",
                 f"- Decision time: {markdown_table_cell(manifest_cr.get('decided_at', 'not recorded'))}",
+                f"- Baseline status: baselined in {baseline_id}",
             ))
+            if classification := manifest_cr.get("classification"):
+                lines.append(
+                    f"- Classification: requirement-neutral by "
+                    f"{markdown_table_cell(classification.get('by'))} at "
+                    f"{markdown_table_cell(classification.get('at'))}; rationale: "
+                    f"{markdown_table_cell(classification.get('rationale'))}"
+                )
             changes = baseline_cr_requirements(cr_id, previous, baseline_requirements_by_id)
             for category in ("added", "changed", "removed"):
                 descriptions = [
@@ -6413,10 +6642,13 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     warnings.extend(product_instruction_warnings(s))
     for baseline_id, event in baseline_events(s).items():
         try:
-            read_baseline(s, baseline_id, event)
+            manifest, _ = read_baseline(s, baseline_id, event)
         except SdlcError as exc:
             errors.append(str(exc))
             continue
+        errors.extend(
+            baseline_change_request_issues(s, baseline_id, manifest, event, s.history())
+        )
         if warning := approved_edition_drift_warning(s, baseline_id):
             warnings.append(warning)
     errors.extend(audit_issues(s))
@@ -6480,6 +6712,10 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
                 errors.append(str(exc))
         return errors
 
+    try:
+        neutral_classification(cr, events)
+    except SdlcError as exc:
+        errors.append(str(exc))
     added = next((e for e in events if e["event"] == "cr-add" and e.get("id") == cr_id), {})
     if any(added.get(key) != cr[key] for key in ("title", "requester", "reason", "requirements", "document")):
         errors.append(f"{cr_id} does not match its change registration in history.jsonl.")
@@ -8481,6 +8717,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable)")
     p.add_argument("--rationale", help="Document the artifact and risk assessment for this approved change")
     p.set_defaults(func=cmd_cr_impact)
+    p = cr.add_parser("classify", help="Human only; classify an approved CR as requirement-neutral")
+    p.add_argument("id")
+    p.add_argument("--classification", choices=["requirement-neutral"], required=True)
+    p.add_argument("--by", required=True)
+    p.add_argument("--rationale", required=True)
+    p.set_defaults(func=cmd_cr_classify)
     for action in ("approve", "reject"):
         p = cr.add_parser(action, help="Human only; interactive confirmation required")
         p.add_argument("id")

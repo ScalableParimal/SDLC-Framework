@@ -2379,13 +2379,14 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-018.md#REQ-057",
     "acceptance": [
-      "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals."
+      "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals.",
+      "A task linked to a requirement-neutral CR remains paused until a human-approved G1 baseline explicitly includes that CR and the task's applicable delivery approvals are in place. Baselining that CR removes only that CR's pause: other pending changes, unresolved impact, and normal task guards still apply."
     ],
     "created_at": "2026-12-13T15:56:12+00:00",
     "rationale": "Prevent proposed changes from freezing unrelated delivery while protecting affected work from proceeding on unapproved scope.",
     "verification": "test",
     "area": "Requirements lifecycle",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -2431,9 +2432,89 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-025",
+        "at": "2026-12-17T05:37:42+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals."
+            ],
+            "new": [
+              "Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1\u2013G3 artifacts. Work implementing the proposed change cannot start before the required approvals.",
+              "A task linked to a requirement-neutral CR remains paused until a human-approved G1 baseline explicitly includes that CR and the task's applicable delivery approvals are in place. Baselining that CR removes only that CR's pause: other pending changes, unresolved impact, and normal task guards still apply."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:02:01+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:05:43+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-17T06:05:43+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:06:19+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 230
+    "issue": 230,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-17T06:05:43+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-058",
@@ -2699,13 +2780,14 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-018.md#REQ-062",
     "acceptance": [
-      "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits."
+      "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits.",
+      "A named human explicitly confirms that an approved CR does not change requirement wording, scope, priority, or acceptance behavior. G1 review binds the unchanged requirement scope, the approved CR document, and the classification decision to the new baseline and audit history. No requirement revision is fabricated. If the classification is missing, ambiguous, or contradicted by a requirement revision under that CR, the neutral route is refused; requirement-changing CRs still require revisions covering their full approved scope. Existing CRs are not automatically classified or baselined."
     ],
     "created_at": "2026-12-13T15:56:13+00:00",
     "rationale": "Give the BA a visible intake and triage queue while retaining human authority over change approval.",
     "verification": "test",
     "area": "Requirements lifecycle",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -2751,9 +2833,89 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-025",
+        "at": "2026-12-17T05:43:42+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits."
+            ],
+            "new": [
+              "A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits.",
+              "A named human explicitly confirms that an approved CR does not change requirement wording, scope, priority, or acceptance behavior. G1 review binds the unchanged requirement scope, the approved CR document, and the classification decision to the new baseline and audit history. No requirement revision is fabricated. If the classification is missing, ambiguous, or contradicted by a requirement revision under that CR, the neutral route is refused; requirement-changing CRs still require revisions covering their full approved scope. Existing CRs are not automatically classified or baselined."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:02:02+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:05:43+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-17T06:05:43+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:06:19+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 235
+    "issue": 235,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-17T06:05:43+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-063",
@@ -3565,19 +3727,20 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-16T11:41:16+00:00"
+        "at": "2026-12-17T06:05:44+00:00"
       }
     ],
     "deferral_reason": null,
     "target_release": null,
     "source": "docs/requirements/changes/CR-023.md#REQ-070",
     "acceptance": [
-      "Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments."
+      "Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments.",
+      "Reviewing or baselining a requirement-neutral correction to published release notes leaves recorded deployment outcomes, approval eligibility, supersession links, tags, and assets unchanged. It neither edits the public release nor authorizes such an edit; applicable release and deployment approvals and separate owner authorization still apply."
     ],
     "created_at": "2026-12-16T11:36:16+00:00",
     "rationale": "Preserve approval history without leaving an already-replaced deployment as an actionable next step.",
     "verification": "test",
-    "revision": 4,
+    "revision": 7,
     "history": [
       {
         "revision": 1,
@@ -3669,6 +3832,68 @@
         "changes": {
           "maturity": {
             "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-025",
+        "at": "2026-12-17T05:37:42+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments."
+            ],
+            "new": [
+              "Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments.",
+              "Reviewing or baselining a requirement-neutral correction to published release notes leaves recorded deployment outcomes, approval eligibility, supersession links, tags, and assets unchanged. It neither edits the public release nor authorizes such an edit; applicable release and deployment approvals and separate owner authorization still apply."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-16T11:41:16+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:05:44+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-17T06:05:44+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-025",
+        "at": "2026-12-17T06:06:19+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
             "new": "agreed"
           }
         }

@@ -92,6 +92,11 @@ applyTo: "**"
   allow only unrelated existing work to continue under already-approved G1–G3 artifacts.
   Require owner confirmation before treating unknown impact as unrelated. [REQ-057; architecture.md,
   section 22; ADR-015]
+- Keep requirement-neutral classifications on the approved CR with a named human, rationale,
+  typed confirmation, and matching audit evidence. Refuse CRs with requirement revisions;
+  include explicitly classified neutral CRs only through human G1, without inventing revisions
+  or clearing other pending work guards. Do not infer classification for legacy CRs or use it
+  to authorize release edits. [REQ-057, REQ-062, REQ-070; architecture.md, section 27; ADR-020]
 - Keep new change requests in BA triage before human approval; retain rationales for deferred
   or withdrawn requests and preserve the existing human-only approval controls. [REQ-024,
   REQ-062; architecture.md, section 22; ADR-015]

@@ -1316,3 +1316,113 @@ T-183 and T-184 can proceed in parallel after T-182. Estimates are provisional.
 - `python sdlc\tools\sdlc.py validate`: exit 0. Warnings are limited to missing GitHub issue
   numbers for the new REQ-070 tasks/milestones and legacy D-001/D-002 baseline links. Issue sync
   remains deferred as stated above.
+
+## CR-024 G3 plan — Correct published v1.15.0 release notes
+
+[CR-024](../requirements/changes/CR-024.md) is approved with Low priority and Low urgency.
+The requested change corrects stale candidate/not-published wording in the local v1.15.0 notes
+and prepares a matching update to the existing public GitHub release. It does not change
+REQ-070, its acceptance criteria, implementation, the v1.15.0 tag, assets, or succeeded
+deployment D-017. BL-017 was approved on 2026-12-17 as a metadata-only G1 re-review; the latest
+`cr impact CR-024` assessment recommends reusing G1 and G2 and requesting G3.
+
+This plan requests G3 review only. No local or public release-note content is changed before
+G3 approval. After G3 approval, T-186 will update the local release notes and prepare the exact
+public body for review. The public body must not be changed until the corrected content has a
+fresh G4 approval, a separate deployment approval for the `github-release` content update, and
+separate explicit owner authorization. Preserve D-017's succeeded outcome; do not move the tag,
+replace assets, or edit the prior approved G4 reports.
+
+### Delivery assumptions and estimate
+
+- Target: no committed date; schedule after G3 approval, consistent with the owner-selected Low
+  urgency.
+- Team: Parimal Shere is owner and final approver; Copilot prepares documentation and evidence;
+  no additional capacity is assumed.
+- Iteration length: one week. This correction is planned as one documentation task estimated at
+  one day; the estimate is not a schedule commitment.
+- The repository standard definition of done applies. In addition, the local notes and proposed
+  public body must match; the eventual public edit remains gated by G4, a deployment approval,
+  and explicit owner authorization.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M56 — CR-024 v1.15.0 release-note correction | T-186 | After G3 approval; one-week iteration | 1 day | Local notes accurately describe the published release; the proposed public body matches; focused documentation checks and validation are recorded. No public edit occurs in this milestone before its separate release approvals. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-186 — Correct v1.15.0 release-note wording and prepare public update | M56 | 1 day | None | Updated local notes remove stale candidate/not-published wording; proposed body is byte-for-byte reviewable against them; focused documentation checks and validation pass; task documentation outcome is recorded. Do not edit the remote body before G4 and separate deployment/owner approval. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Public notes are edited before the corrected wording is reviewed | Low | High | Keep the task limited to local notes and a proposed body; require G4, deployment approval, and separate owner authorization before the remote edit. |
+| Local and public release notes diverge | Medium | Medium | Compare the full proposed body with the local release-notes file before the public edit and verify the remote body after it. |
+| The correction is mistaken for a new build or tag | Low | High | Keep v1.15.0 tag, assets, code, and D-017 unchanged; treat this as a release-content update only. |
+| Previous G4 evidence is altered | Low | High | Preserve the approved review/test reports; create new review evidence for the corrected content. |
+| Legacy baseline warnings are misrepresented as new failures | Low | Low | Record D-001/D-002 warnings separately; do not infer missing baselines. |
+
+### Verification and gate sequence
+
+- G1 and G2 are recommended for reuse after review of approved artifacts and relevant risks;
+  G3 is affected and is requested with this plan and generated traceability.
+- After G3 approval, verify the local correction with `python -X utf8
+  sdlc\tools\test_docs.py` and `python sdlc\tools\sdlc.py validate`; review the exact proposed
+  public body. These are planned checks, not observed results.
+- Re-request G4 against the corrected content and fresh verification evidence. Then follow the
+  deployment workflow for the public release-body update. D-017 remains the completed v1.15.0
+  publication record; no remote edit is authorized by this G3 plan.
+- GitHub issue synchronization remains deferred until the end of the CR-024 work, per the
+  owner's direction. Run and show the required dry-run previews; do not run a live sync without
+  explicit confirmation. The current dry run after registering M56/T-186 reports 2 creates, 1
+  update, 1 reopen, 1 link, 2 Project items added, 10 Project field sets, and 302 unchanged.
+  No live sync was run; reconciliation remains pending until the end of CR-024.
+
+### CR-026 disposition of T-186
+
+Under approved [CR-026](../requirements/changes/CR-026.md), T-186 was cancelled as deferred,
+not delivered. CR-024 remains approved and unbaselined. No v1.15.0 release-note correction was
+made, and deployment records were unchanged.
+
+After CR-025 is released, explicitly classify and baseline CR-024 and CR-026 through human G1,
+then request a fresh G3 for the successor task. Fresh G4, separate deployment approval, and
+explicit owner authorization still precede any public release-body edit. GitHub Project
+reconciliation remains pending; no live sync was authorized.
+
+## CR-025 G3 plan — Requirement-neutral change request baselining
+
+BL-018 and the CR-025 G2 design are approved. See [architecture section 27](../design/architecture.md#27-cr-025-requirement-neutral-change-request-baselining)
+and [ADR-020](../adr/ADR-020-requirement-neutral-change-request-baselining.md). The owner
+confirmed approval-based scheduling, one-week iterations, existing roles (Parimal Shere as
+owner and approver; Copilot prepares changes and evidence), and the standard definition of
+done. Estimates are provisional; no dates or release version are committed.
+
+M57 covers four tasks over two iterations, approximately six person-days excluding approval
+and review waits. The critical path is T-187 → T-188 → T-189 → T-190.
+
+| Iteration | Task | Requirements | Estimate | Exit evidence |
+|---|---|---|---:|---|
+| 1 | T-187 — Explicit neutral classification and G1 inclusion | REQ-057, REQ-062 | 2d | Named interactive decision, auditable G1 inclusion, no fabricated revisions, existing CR path preserved. |
+| 1 | T-188 — Validate and report neutral CR evidence and approval boundaries | REQ-057, REQ-062 | 1d | State, audit, snapshot and task guard agree; mismatches fail closed and legacy records stay readable. |
+| 2 | T-189 — Document the requirement-neutral change workflow | REQ-057, REQ-062 | 1d | Workflow and relevant user, developer and operations guidance describe classification, G1 and remaining approvals. |
+| 2 | T-190 — Verify neutral CR lifecycle and complete T3 readiness evidence | REQ-057, REQ-062 | 2d | Focused tracker and docs tests, tracker validation, isolated T3 walkthrough and hosted governance on the reviewed commit. Record REQ-070 invariant evidence using synthetic release/deployment state; do not make real release edits or change deployment behavior. |
+
+| Risk | Mitigation |
+|---|---|
+| A normative CR enters the neutral path | Refuse mixed or partial states; verify revision and scope checks in focused tests. |
+| Classification evidence diverges | Cross-check the decision, approved document, audit event and G1 snapshot; test stale and inconsistent evidence. |
+| Baselining one CR clears unrelated holds | Test linked and unresolved-impact cases with another pending CR. |
+| The release-note correction is mistaken for part of CR-025 | Keep T-186 deferred, verify the release/deployment invariant in isolation, and retain separate approvals for the successor. |
+| Legacy records or hosted evidence are misinterpreted | Test legacy reads without migration; bind hosted results to the reviewed revision and label synthetic decisions. |
+
+No work starts before fresh G3 approval. The owner confirmed CR-024 and CR-026 are unrelated
+to these bounded implementation tasks; both decisions are recorded on each task. Reassess
+before work if task scope changes. The owner also confirmed review of the updated
+[product instructions](../../.github/instructions/product.instructions.md).
+The standard definition of done includes review, focused tests and CI, documented outcomes,
+and requirement-linked evidence. G4 and deployment approvals are separate and human-only.
+GitHub Project writes remain deferred pending explicit confirmation; rerun the preview before
+G4 and deployment review.

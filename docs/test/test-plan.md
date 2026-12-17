@@ -160,12 +160,12 @@ Exit criteria (confirmed by the product owner on 2026-12-03):
 | REQ-053 | `test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; explicit-path candidates are not owner-confirmed impact |
 | REQ-054 | `test_req_054_*` in `test_sdlc.py`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; GitHub issue behavior uses a fake CLI, no live source issue is requested |
 | REQ-055 | `StateReconcileUnitTest.test_req_055_*`; `StateReconcileWorktreeTest.test_req_055_real_worktrees_merge_independent_records_and_preserve_audit`; `Cr015WalkthroughTest.test_req_053_054_055_adopted_product_two_worktree_walkthrough` | CLI integration and T2 walkthrough | Yes; two temporary Git worktrees and synthetic approval history |
-| REQ-057 | `test_req_057_rebaseline_retains_effective_baseline_and_pauses_unknown_impact`; `test_req_022_req_024_apply_changes_before_baselining_and_resume_linked_work`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; fixture-only confirmations |
+| REQ-057 | `test_req_057_rebaseline_retains_effective_baseline_and_pauses_unknown_impact`; `test_req_022_req_024_apply_changes_before_baselining_and_resume_linked_work`; `test_req_057_req_062_neutral_cr_needs_g1_and_preserves_other_task_holds`; CR-018 and CR-025 synthetic walkthroughs | CLI integration and T3 walkthrough | Yes; fixture-only confirmations |
 | REQ-058 | `test_req_058_061_new_requirement_defaults_and_legacy_maturity_are_read_only`; `test_req_058_059_g1_requires_agreement_or_deferral_and_exports_questions`; `test_req_058_061_maturity_requires_current_owner_endorsements`; `test_req_058_deferral_metadata_and_reactivation`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
 | REQ-059 | `test_req_059_discussion_records_are_audited_and_legacy_load_is_read_only`; `test_req_059_discussion_rejects_bad_links_and_detects_state_audit_drift`; `test_req_058_059_g1_requires_agreement_or_deferral_and_exports_questions`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
 | REQ-060 | `test_req_060_discussion_round_capture_and_diff_show_requirement_and_decision_changes`; `test_req_060_discussion_round_labels_are_unique_and_artifacts_are_verified`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
 | REQ-061 | `test_req_058_061_material_requirement_edit_requires_new_owner_endorsement`; `test_req_058_061_maturity_requires_current_owner_endorsements`; `test_req_061_owner_changes_after_g1_require_an_approved_cr`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
-| REQ-062 | `test_req_062_triage_dispositions_and_retriage_are_audited`; `test_req_062_audit_rejects_formal_decision_without_triage`; `test_req_062_legacy_proposed_change_requests_remain_readable_without_rewrite`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes |
+| REQ-062 | `test_req_062_triage_dispositions_and_retriage_are_audited`; `test_req_062_audit_rejects_formal_decision_without_triage`; `test_req_062_legacy_proposed_change_requests_remain_readable_without_rewrite`; `test_req_057_req_062_neutral_evidence_validation_and_reports`; `test_req_057_req_062_legacy_baseline_without_classification_remains_valid`; CR-018 and CR-025 synthetic walkthroughs | CLI integration and T3 walkthrough | Yes; fixture-only confirmations |
 | REQ-063 | `test_req_063_clarification_requires_human_review_and_preserves_approved_baseline`; `test_req_063_unapproved_change_request_cannot_be_clarified`; `test_req_063_clarification_legacy_load_and_reconcile_are_supported`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; confirmations are test fixtures |
 | REQ-064 | `test_req_064_business_baseline_diff_separates_clarification_addenda`; CR-018 synthetic walkthrough | CLI integration and T3 walkthrough | Yes; deterministic output is asserted |
 
@@ -403,3 +403,25 @@ temporary test projects are not approvals of this repository.
 Proposed Windows command: `python -X utf8 -m unittest discover -s sdlc\tools -v`, followed by
 `python sdlc\tools\sdlc.py validate`. Exit requires passing REQ-070 checks and the T3 walkthrough,
 no open Critical or High defects in scope, and hosted governance on the reviewed commit.
+
+## CR-025 requirement-neutral change lifecycle verification (T3)
+
+[CR-025](../requirements/changes/CR-025.md) changes G1 inclusion and the task guard for approved
+CRs. T3 requires the tracker and documentation suites, `validate`, an isolated intake-to-release
+walkthrough, synthetic REQ-070 invariant evidence, and hosted governance on the reviewed commit.
+All simulated decisions and release/deployment state must remain in temporary test fixtures.
+
+| Suite | Tasks | Acceptance coverage |
+|---|---|---|
+| `sdlc/tools/test_sdlc.py` (`test_req_057_*`, `test_req_062_*`) | T-187–T-188, T-190 | Explicit human classification, unchanged requirement scope, no fabricated revisions, G1 inclusion, task holds, audit/snapshot consistency, report output, and legacy baseline compatibility. |
+| `sdlc/tools/test_sdlc.py` (`test_req_057_req_062_req_070_t3_neutral_change_intake_to_release`) | T-190 | Exercise intake through G1–G4 and synthetic release; baseline a neutral CR at G1 and verify the deployment links to that baseline. |
+| `sdlc/tools/test_sdlc.py` (`test_req_057_req_062_req_070_neutral_g1_preserves_synthetic_release_state`) | T-190 | With synthetic release notes and a succeeded fixture deployment present, classify and baseline a neutral CR; assert release notes and deployment records/events remain unchanged. |
+| `sdlc/tools/test_sdlc.py` (`test_req_070_t3_synthetic_intake_to_release_walkthrough`) | T-190 | Preserve REQ-070's existing synthetic deployment supersession walkthrough; no real release or deployment. |
+| `sdlc/tools/test_docs.py` | T-189–T-190 | Check README, changelog, and documentation consistency. |
+
+Proposed Windows commands: `python -X utf8 sdlc\tools\test_sdlc.py`,
+`python -X utf8 sdlc\tools\test_docs.py`, `python sdlc\tools\sdlc.py validate`, and
+`git diff --check`. Exit requires all local checks and walkthroughs to pass, no open Critical or
+High defects in scope, and hosted governance on the exact reviewed commit. Hosted results are
+pending until that commit is authorized for publication. See
+[test-report-CR-025.md](test-report-CR-025.md) for observed evidence and limits.

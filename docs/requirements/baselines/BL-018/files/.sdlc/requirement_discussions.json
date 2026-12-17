@@ -1,0 +1,31 @@
+{
+  "questions": [],
+  "decisions": [
+    {
+      "id": "D-001",
+      "outcome": "Block export for selected submodules, Git LFS pointers or symlinks until explicitly excluded or resolved offline and reviewed in a new plan.",
+      "rationale": "CR-019 / Q-026: avoid incomplete snapshots, automatic fetching and link traversal.",
+      "requirements": [
+        "REQ-066"
+      ],
+      "questions": [],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-14T10:27:14+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-14T10:27:14+00:00"
+    },
+    {
+      "id": "D-002",
+      "outcome": "Block known build, CI or operational dependencies on excluded framework assets and require owner review of uncertain references.",
+      "rationale": "CR-019 / Q-027: prevent known broken deliveries without claiming static analysis is exhaustive.",
+      "requirements": [
+        "REQ-067"
+      ],
+      "questions": [],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-14T10:27:15+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-14T10:27:15+00:00"
+    }
+  ]
+}

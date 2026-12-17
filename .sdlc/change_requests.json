@@ -455,5 +455,71 @@
     "note": "",
     "document_hash": "7853d7561579c5ff3cc430df7dccd7e39ffe40f8b43db1ac53432e30bee2f7cb",
     "baseline": "BL-016"
+  },
+  {
+    "id": "CR-024",
+    "title": "Correct v1.15.0 published release notes",
+    "requester": "Parimal Shere",
+    "reason": "The public v1.15.0 GitHub release body and matching release-notes file still describe the release as a candidate and say publication has not occurred. Propose correcting that stale status wording without changing the release tag or implementation.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-024.md",
+    "status": "approved",
+    "created_at": "2026-12-16T18:25:03+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-16T18:31:24+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-16T18:34:03+00:00",
+    "note": "",
+    "document_hash": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95"
+  },
+  {
+    "id": "CR-025",
+    "title": "Support requirement-neutral change requests in lifecycle gating",
+    "requester": "Parimal Shere",
+    "reason": "CR-024 is an approved documentation-only change linked to REQ-070. BL-017 re-reviewed the unchanged requirements but recorded no included CR because no requirement revision exists; the task guard still treats every approved CR as pending and blocks T-186. Define a safe lifecycle path for approved requirement-neutral CRs so they can be worked after their appropriate review without inventing requirement edits or bypassing approval and G1 controls.",
+    "requirements": [
+      "REQ-057",
+      "REQ-062",
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-025.md",
+    "status": "baselined",
+    "created_at": "2026-12-17T05:22:28+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-17T05:25:00+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T05:26:20+00:00",
+    "note": "",
+    "document_hash": "6afa15ae20233bff2fa0bfdaeedcb29755656d4ae6bb9115757d00e8aaa09328",
+    "baseline": "BL-018"
+  },
+  {
+    "id": "CR-026",
+    "title": "Defer CR-024 T-186 until CR-025 lifecycle support is released",
+    "requester": "Parimal Shere",
+    "reason": "Formally defer the CR-024 delivery task so CR-025 can be reviewed and released without engineering the CR-024 release-note correction; keep the public update separately gated.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-026.md",
+    "status": "approved",
+    "created_at": "2026-12-17T06:40:37+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-17T06:45:44+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T06:49:29+00:00",
+    "note": "",
+    "document_hash": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314"
   }
 ]

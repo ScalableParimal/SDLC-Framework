@@ -74,6 +74,19 @@ Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-019). Requirements:
 Never edit these files by hand. Legacy records must remain readable without rewriting them on
 load (ADR-015, ADR-017).
 
+### Requirement-neutral change requests
+
+The approved CR record stores the explicit `requirement-neutral` classification, named decision
+maker, timestamp, and rationale. A matching `cr-classify` event records the same classification,
+scope, and approved document hash. G1 snapshots copy the classification into the baseline
+manifest and retain the CR register used for review.
+
+`validate` checks that classification evidence matches between live state and audit history,
+that the G1 manifest agrees with its snapshotted CR register and approval event, and that the CR's
+baseline association is consistent. Mismatches fail validation. Legacy baselines without
+classification remain readable. The task guard continues to hold approved CR work until G1
+baselines that CR; classifying one CR does not clear other CR or requirement-impact holds.
+
 For REQ-070, the source deployment stores the `superseded` status and a `supersession` object
 with `replacement_id`, `by`, `reason`, and `at`. `deploy-supersede` mirrors those decision fields
 in the audit log. Eligibility and validation use the order of the request events in the log,
