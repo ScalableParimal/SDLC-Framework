@@ -465,7 +465,7 @@
       "REQ-070"
     ],
     "document": "docs/requirements/changes/CR-024.md",
-    "status": "approved",
+    "status": "baselined",
     "created_at": "2026-12-16T18:25:03+00:00",
     "verification_tier_required": true,
     "triage_owner": "Copilot (BA triage)",
@@ -475,7 +475,14 @@
     "decided_by": "Parimal Shere",
     "decided_at": "2026-12-16T18:34:03+00:00",
     "note": "",
-    "document_hash": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95"
+    "document_hash": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-17T08:57:07+00:00",
+      "rationale": "Correct only the published v1.15.0 release notes; REQ-070 wording, scope, priority, and acceptance behavior do not change. G1 re-review is needed because the live register's GitHub issue mapping differs from BL-016."
+    },
+    "baseline": "BL-019"
   },
   {
     "id": "CR-025",
@@ -510,7 +517,7 @@
       "REQ-070"
     ],
     "document": "docs/requirements/changes/CR-026.md",
-    "status": "approved",
+    "status": "baselined",
     "created_at": "2026-12-17T06:40:37+00:00",
     "verification_tier_required": true,
     "triage_owner": "Copilot (BA triage)",
@@ -520,6 +527,13 @@
     "decided_by": "Parimal Shere",
     "decided_at": "2026-12-17T06:49:29+00:00",
     "note": "",
-    "document_hash": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314"
+    "document_hash": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-17T08:57:35+00:00",
+      "rationale": "Record only the delivery deferral for T-186 until CR-025 is released; CR-025 is now released and no REQ-070 wording, scope, priority, or acceptance behavior changes."
+    },
+    "baseline": "BL-019"
   }
 ]

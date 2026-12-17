@@ -360,5 +360,11 @@
     "title": "CR-025 requirement-neutral change lifecycle",
     "due_date": null,
     "created_at": "2026-12-17T06:52:37+00:00"
+  },
+  {
+    "id": "M58",
+    "title": "CR-024 v1.15.0 release-note correction - successor",
+    "due_date": null,
+    "created_at": "2026-12-17T09:22:22+00:00"
   }
 ]

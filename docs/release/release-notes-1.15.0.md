@@ -1,9 +1,6 @@
-# Release notes - v1.15.0 (candidate, 2026-12-16)
+# Release notes - v1.15.0
 
 Requirement baseline: BL-016.
-
-> **Candidate notes; not a published release.** Gate and deployment approval status is
-> maintained in the SDLC tracker. Publication requires separate explicit owner authorization.
 
 ## Highlights
 
@@ -24,8 +21,7 @@ deployment for the same version and environment succeeds.
 ## Changes
 
 The user guide, developer guide, operations guide, and client handover index now document the
-CR-023 behavior and distinguish the v1.15.0 candidate from the published v1.14.0 release.
-The guides remain drafts and are not client-approved handover documents.
+CR-023 behavior. The guides remain drafts and are not client-approved handover documents.
 
 ## Fixes (BUG IDs)
 

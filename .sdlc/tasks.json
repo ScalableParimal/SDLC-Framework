@@ -5155,5 +5155,32 @@
         "docs/pm/traceability.md"
       ]
     }
+  },
+  {
+    "id": "T-191",
+    "title": "Correct v1.15.0 release notes and prepare a reviewed public update",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-024"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M58",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-070 / CR-024: python -X utf8 sdlc/tools/test_docs.py: 18 passed; python sdlc/tools/sdlc.py validate: exit 0 with 11 warnings; git diff --check: exit 0. Verified v1.15.0 title, BL-016 retained, stale candidate wording removed, D-017 succeeded. The local notes are the proposed public body; no public changes. Guides and handover unchanged: no product behavior changed and public wording is still outstanding. Hosted governance on the reviewed revision remains pending for G4."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T09:22:22+00:00",
+    "updated_at": "2026-12-17T09:35:04+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/release/release-notes-1.15.0.md"
+      ]
+    }
   }
 ]

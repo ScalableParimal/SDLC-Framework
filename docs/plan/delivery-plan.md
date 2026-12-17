@@ -1317,21 +1317,26 @@ T-183 and T-184 can proceed in parallel after T-182. Estimates are provisional.
   numbers for the new REQ-070 tasks/milestones and legacy D-001/D-002 baseline links. Issue sync
   remains deferred as stated above.
 
-## CR-024 G3 plan — Correct published v1.15.0 release notes
+## CR-024 G3 plan — Successor after BL-019
 
-[CR-024](../requirements/changes/CR-024.md) is approved with Low priority and Low urgency.
-The requested change corrects stale candidate/not-published wording in the local v1.15.0 notes
-and prepares a matching update to the existing public GitHub release. It does not change
-REQ-070, its acceptance criteria, implementation, the v1.15.0 tag, assets, or succeeded
-deployment D-017. BL-017 was approved on 2026-12-17 as a metadata-only G1 re-review; the latest
-`cr impact CR-024` assessment recommends reusing G1 and G2 and requesting G3.
+[CR-024](../requirements/changes/CR-024.md) and [CR-026](../requirements/changes/CR-026.md)
+are approved, classified requirement-neutral by Parimal Shere, and included in BL-019. G1
+approval is recorded in the tracker. `gate check G2` was rechecked after G1 and remains
+approved. The [G1 review](../requirements/changes/CR-024-026-g1-review.md) records the
+requirement-neutral scope and evidence.
+The approved business diff from BL-018 to BL-019 contains no requirement additions, changes,
+deferrals, or removals; it records CR-024 and CR-026 and their neutral classifications.
 
-This plan requests G3 review only. No local or public release-note content is changed before
-G3 approval. After G3 approval, T-186 will update the local release notes and prepare the exact
-public body for review. The public body must not be changed until the corrected content has a
-fresh G4 approval, a separate deployment approval for the `github-release` content update, and
-separate explicit owner authorization. Preserve D-017's succeeded outcome; do not move the tag,
-replace assets, or edit the prior approved G4 reports.
+The original T-186 remains cancelled as a deferral under CR-026; it is not reopened. Its
+successor is T-191 in M58, linked to CR-024 and REQ-070. This G3 plan covers only the local
+v1.15.0 release-note correction and preparation of the matching public body. It does not change
+REQ-070 or authorize an edit to the public release.
+
+No v1.15.0 release-note content is changed before G3 approval. After G3 approval, T-191 will
+correct the local release notes and prepare the exact proposed public body for review. A public
+body update still requires fresh G4 approval, a separate deployment approval for the
+`github-release` content update, and separate explicit owner authorization. Preserve D-017's
+succeeded outcome, the v1.15.0 tag and assets, and the original approved G4 evidence.
 
 ### Delivery assumptions and estimate
 
@@ -1339,58 +1344,51 @@ replace assets, or edit the prior approved G4 reports.
   urgency.
 - Team: Parimal Shere is owner and final approver; Copilot prepares documentation and evidence;
   no additional capacity is assumed.
-- Iteration length: one week. This correction is planned as one documentation task estimated at
-  one day; the estimate is not a schedule commitment.
-- The repository standard definition of done applies. In addition, the local notes and proposed
-  public body must match; the eventual public edit remains gated by G4, a deployment approval,
-  and explicit owner authorization.
+- Iteration length: one week. T-191 is estimated at one day; this is not a schedule commitment.
+- The repository standard definition of done applies. The local notes and proposed public body
+  must match; the eventual public edit remains gated by fresh G4, a deployment approval, and
+  explicit owner authorization.
 
 ### Milestone and task plan
 
 | Milestone | Scope | Target | Estimate | Exit criteria |
 |---|---|---|---:|---|
-| M56 — CR-024 v1.15.0 release-note correction | T-186 | After G3 approval; one-week iteration | 1 day | Local notes accurately describe the published release; the proposed public body matches; focused documentation checks and validation are recorded. No public edit occurs in this milestone before its separate release approvals. |
+| M58 — CR-024 v1.15.0 release-note correction - successor | T-191 | After G3 approval; one-week iteration | 1 day | Local notes accurately describe the published release; the proposed public body matches; focused documentation checks and validation are recorded. No public edit occurs in this milestone before its separate release approvals. |
 
 | Task | Milestone | Estimate | Dependencies | Exit evidence |
 |---|---|---:|---|---|
-| T-186 — Correct v1.15.0 release-note wording and prepare public update | M56 | 1 day | None | Updated local notes remove stale candidate/not-published wording; proposed body is byte-for-byte reviewable against them; focused documentation checks and validation pass; task documentation outcome is recorded. Do not edit the remote body before G4 and separate deployment/owner approval. |
+| T-191 — Correct v1.15.0 release notes and prepare a reviewed public update | M58 | 1 day | None | Updated local notes remove stale candidate/not-published wording; proposed body is byte-for-byte reviewable against them; focused documentation checks and validation pass; task documentation outcome is recorded. Do not edit the remote body before G4 and separate deployment/owner approval. |
 
 ### Risks and mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Public notes are edited before the corrected wording is reviewed | Low | High | Keep the task limited to local notes and a proposed body; require G4, deployment approval, and separate owner authorization before the remote edit. |
+| Public notes are edited before the corrected wording is reviewed | Low | High | Keep T-191 limited to local notes and a proposed body; require fresh G4, deployment approval, and separate owner authorization before the remote edit. |
 | Local and public release notes diverge | Medium | Medium | Compare the full proposed body with the local release-notes file before the public edit and verify the remote body after it. |
-| The correction is mistaken for a new build or tag | Low | High | Keep v1.15.0 tag, assets, code, and D-017 unchanged; treat this as a release-content update only. |
+| The correction is mistaken for a new build or tag | Low | High | Keep the v1.15.0 tag, assets, code, and D-017 unchanged; treat this as a release-content update only. |
 | Previous G4 evidence is altered | Low | High | Preserve the approved review/test reports; create new review evidence for the corrected content. |
 | Legacy baseline warnings are misrepresented as new failures | Low | Low | Record D-001/D-002 warnings separately; do not infer missing baselines. |
 
 ### Verification and gate sequence
 
-- G1 and G2 are recommended for reuse after review of approved artifacts and relevant risks;
-  G3 is affected and is requested with this plan and generated traceability.
+- G1 is approved as BL-019 and G2 remains approved after recheck. G3 is affected and is
+  requested with this plan and refreshed traceability.
 - After G3 approval, verify the local correction with `python -X utf8
   sdlc\tools\test_docs.py` and `python sdlc\tools\sdlc.py validate`; review the exact proposed
   public body. These are planned checks, not observed results.
-- Re-request G4 against the corrected content and fresh verification evidence. Then follow the
-  deployment workflow for the public release-body update. D-017 remains the completed v1.15.0
+- Request fresh G4 against the corrected content and verification evidence. Then follow the
+  deployment workflow for any public release-body update. D-017 remains the completed v1.15.0
   publication record; no remote edit is authorized by this G3 plan.
-- GitHub issue synchronization remains deferred until the end of the CR-024 work, per the
-  owner's direction. Run and show the required dry-run previews; do not run a live sync without
-  explicit confirmation. The current dry run after registering M56/T-186 reports 2 creates, 1
-  update, 1 reopen, 1 link, 2 Project items added, 10 Project field sets, and 302 unchanged.
-  No live sync was run; reconciliation remains pending until the end of CR-024.
+- GitHub issue synchronization remains deferred until the end of the CR-024 work. The current
+  dry run reports 9 creates, 14 updates, 6 closes, 1 reopen, 6 links, and 289 unchanged. It
+  includes reopening #306 (REQ-070) and creating the successor milestone/task records. No live
+  sync was run.
 
 ### CR-026 disposition of T-186
 
-Under approved [CR-026](../requirements/changes/CR-026.md), T-186 was cancelled as deferred,
-not delivered. CR-024 remains approved and unbaselined. No v1.15.0 release-note correction was
-made, and deployment records were unchanged.
-
-After CR-025 is released, explicitly classify and baseline CR-024 and CR-026 through human G1,
-then request a fresh G3 for the successor task. Fresh G4, separate deployment approval, and
-explicit owner authorization still precede any public release-body edit. GitHub Project
-reconciliation remains pending; no live sync was authorized.
+Under approved CR-026, T-186 remains cancelled as deferred, not delivered. CR-024 and CR-026
+are now baselined in BL-019. T-191 is the successor for CR-024; it does not include a public
+release-body edit. No v1.15.0 release-note correction has been made, and D-017 remains unchanged.
 
 ## CR-025 G3 plan — Requirement-neutral change request baselining
 

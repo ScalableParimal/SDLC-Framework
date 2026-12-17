@@ -1,9 +1,6 @@
-# Release notes - v1.16.0 (candidate, 2026-12-17)
+# Release notes - v1.16.0
 
 Requirement baseline: BL-018.
-
-> **Candidate notes; not a published release.** Gate and deployment approval status is
-> maintained in the SDLC tracker. Publication requires separate explicit owner authorization.
 
 ## Highlights
 
