@@ -1,7 +1,7 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "implementation",
+  "phase": "review",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
@@ -77,22 +77,20 @@
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.16.0 release readiness after release-note wording update: Go",
+      "summary": "v1.15.0 documentation corrections: Go to review (T-191, T-192, T-193); no public release edit",
       "artifacts": [
-        "docs/review/review-1.16.0.md",
-        "docs/test/test-report-1.16.0.md",
-        "docs/review/review-1.16.0-notes-addendum.md",
-        "docs/test/test-report-1.16.0-notes-addendum.md"
+        "docs/review/review-1.15.0-documentation-addendum.md",
+        "docs/test/test-report-1.15.0-documentation-addendum.md",
+        "docs/release/release-notes-1.15.0.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.16.0.md": "d11e15d0280a11935f59709d9b14cdc2f56d098ecf158e43c24a88aa1832a692",
-        "docs/test/test-report-1.16.0.md": "932fe6d03a66201ce4cddb32461a1d6a42d427f2d0f922064ad66d3286afe894",
-        "docs/review/review-1.16.0-notes-addendum.md": "36e15173e4ec0e84e4d0fa3824ab2942f3d29152ae747512e7c341c58f2866c4",
-        "docs/test/test-report-1.16.0-notes-addendum.md": "2d37109a4aee70b03a7e9063fc8f828cc65dac78bf89f4a4b1f99eb0ed019aef"
+        "docs/review/review-1.15.0-documentation-addendum.md": "eeaded5088dd8cf1b85698190a40d31db01c67f27ef67864464fe2b7917f7d15",
+        "docs/test/test-report-1.15.0-documentation-addendum.md": "a1dbcd2e901398775fda26190e995fe7c7fb99ca1eaf32c3c7554279def32a22",
+        "docs/release/release-notes-1.15.0.md": "c40f53f414e61640d004d3fbb9b3265bd46771a421922ce84e4cd42050e493cd"
       },
-      "requested_at": "2026-12-17T08:40:43+00:00",
+      "requested_at": "2026-12-17T13:00:16+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T08:46:10+00:00",
+      "decided_at": "2026-12-17T13:03:07+00:00",
       "note": ""
     }
   },
@@ -332,6 +330,15 @@
       "approved_at": "2026-12-17T08:27:22+00:00",
       "evidence": "GitHub release published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.16.0; tag v1.16.0 resolves to 958a2bbbf63a27324a7ee242b6fed56a454e6ba3; publishedAt 2026-12-17T08:50:49Z; release body matches reviewed notes; draft=false; 0 assets",
       "finished_at": "2026-12-17T08:51:18+00:00"
+    },
+    {
+      "id": "D-019",
+      "env": "github-release",
+      "version": "1.15.0",
+      "plan": "docs/release/deployment-plan-1.15.0-release-notes-correction.md",
+      "baseline_id": "BL-020",
+      "status": "requested",
+      "requested_at": "2026-12-17T13:12:13+00:00"
     }
   ],
   "github_project": "ScalableParimal/5",
