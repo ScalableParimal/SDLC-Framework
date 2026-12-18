@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "id": "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+  "category": "business-rule",
+  "claim": "After a baseline, requirement additions and edits require an approved CR that covers the affected requirement; requirement history records old/new field values and the CR.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-024",
+    "REQ-025"
+  ],
+  "adr_ids": [
+    "ADR-011"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions",
+      "line": 3044,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

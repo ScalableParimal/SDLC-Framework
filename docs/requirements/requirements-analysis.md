@@ -77,3 +77,89 @@ workflow schedules task planning only after G1. It also reports missing issue-nu
 for the new requirements, unapproved-change warnings while they await G1, existing legacy
 deployment-baseline warnings, and proposal-coverage warnings. These are recorded as outstanding
 follow-up evidence, not treated as passing validation.
+
+## APICM (CR-028) requirements analysis
+
+Date: 2026-12-17
+
+### Sources and scope
+
+- [CR-028](changes/CR-028.md), approved by Parimal Shere and recorded in the tracker.
+- [APICM FRD](apicm-frd.md), revision 0.3, draft for owner review.
+- [Working SRS](srs.md), revision 1.14 draft; BL-020 remains the last approved baseline.
+- Tracker questions Q-001 through Q-006 and discussion snapshot
+  [RD-001](discussions/RD-001/manifest.json).
+- Existing brownfield adoption, change/fix, implementation, agent, evidence, and impact
+  workflows cited in the FRD.
+
+This analysis addresses only APICM requirements. The approved CR authorizes planned REQ-071.
+Parimal Shere is assigned as owner; endorsement has not been recorded. No G1 approval, design,
+implementation plan, or development is implied.
+
+### Completeness review
+
+| Topic | Source / evidence | Result | Questions |
+|---|---|---|---|
+| Purpose | CR-028; FRD §1; reduce repeated discovery and preserve evidence quality | Covered | Q-004 records proposed pilot success targets |
+| Scope | CR-028; FRD §§1, 3–4; stakeholder selected a brownfield workflow pilot with portable inventory and deeper Python analysis | Covered | Q-001, Q-005 answered |
+| Stakeholders | FRD §1; product owner/delegate accepts knowledge proposals; Parimal Shere owns and endorsed REQ-071 | Covered | Formal G1 approval remains pending |
+| Functions | FRD FR-01–FR-09; repository discovery, behavior reconstruction, knowledge, retrieval, impact, updates, validation, workflow reuse, incremental refresh | Covered | Exact parser coverage is a design concern |
+| Quality attributes | FRD NFR-01–NFR-04; local-only boundary, governance, Windows/Linux on Python 3.10+, and measurable retrieval targets | Partial | Sensitive-content exclusion policy needs design validation |
+| Interfaces | FRD §5; common local retrieval interface through existing workflows | Partial | API/CLI contract and workflow-specific handoff are for G2 |
+| Data | FRD §5; reviewed claims and citations versioned, raw source and rebuildable index not versioned | Partial | Cache location, retention, invalidation and dirty-worktree policy are for G2 |
+| Constraints | Approved CR; no hosted service, automatic requirement approval, or product-command execution in discovery | Covered | No new gate is proposed |
+| Assumptions and dependencies | FRD §§1, 5–6; eligible Git repository, pilot tasks, owner/SME and controlled verification | Partial | Pilot corpus and hardware must be selected before measuring targets |
+| Verification | Thirteen Must criteria under REQ-071; each has a keyed acceptance criterion in the FRD; ten labelled tasks proposed | Partial | Targets are proposed and have not been measured |
+
+### Requirement quality review
+
+| Requirement | Quality review |
+|---|---|
+| REQ-071 | Thirteen independently testable acceptance criteria are grouped under the one identifier authorized by CR-028. This preserves approved scope but makes the umbrella broad; preserve FR/NFR criterion keys in tests and impact evidence. The two Should-level NFRs are excluded from the G1 scope. |
+
+### Agreement and scope readiness
+
+| REQ ID | Scope | Maturity | Owner(s) | Endorsements | Linked Q/D IDs | Rationale or target release |
+|---|---|---|---|---|---|---|
+| REQ-071 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | Q-001–Q-007 | High-level APICM capability; G1 approval is still required for the active baseline. |
+
+Q-001 through Q-006 are answered and captured in [RD-001](discussions/RD-001/manifest.json);
+Q-007 and the owner endorsement are captured in
+[RD-002](discussions/RD-002/manifest.json). They record pilot scope, local data handling,
+refresh/review ownership, evaluation targets, requirement mapping, requirement ownership, and
+the Windows/Linux, Python 3.10+ pilot matrix. The owner endorsement is not G1 approval. NFR-05
+and NFR-06 remain outside the active scope unless separately authorized.
+
+### Impact and verification
+
+The post-approval impact scan was run as:
+
+`python sdlc/tools/sdlc.py cr impact CR-028 --path sdlc/tools/sdlc.py --path sdlc/tools/test_sdlc.py`
+
+It found candidate code in `sdlc/tools/sdlc.py`, tests in `sdlc/tools/test_sdlc.py`, and
+documents in `docs/business/proposal.md`, the APICM FRD, CR-028, the open-question log, this
+analysis, and the SRS. It found no existing tasks or ADR matches; no owner-confirmed impact has
+been recorded. Static matches are not a complete blast-radius claim, and the report lists
+historical GitHub-release deployments for review. Existing source confirms reuse candidates in
+brownfield adoption and impact workflows.
+
+The discussion-round comparison `python sdlc/tools/sdlc.py req round diff RD-001 RD-002`
+shows REQ-071 owner endorsement and maturity changing to agreed, plus Q-007 answered. It also
+lists REQ-007 and REQ-027 as removed between snapshots; both were already marked removed before
+CR-028 and were not changed by this work. Their historical removal rationale is absent from the
+round snapshots.
+
+`python sdlc/tools/sdlc.py issues sync --dry-run` proposed creating one GitHub issue for REQ-071,
+adding it to Project ScalableParimal/5, and setting four Project fields. Live synchronization
+has not been run; explicit owner authorization is still required.
+
+`python sdlc/tools/sdlc.py validate` exited 1. It reports one error because Must-have REQ-071
+has no task; task planning is deferred until after G1. It also reports that the GitHub issue is
+not yet mapped, the requirement change is unapproved by G1, and the two existing legacy
+deployment-baseline warnings. No tests or product commands were run for this requirements-only
+step. The proposed T2 tier remains appropriate because eventual changes are expected in
+assistant-facing workflows or prompts; verify the affected workflow set during design.
+
+All APICM discussion questions are answered and REQ-071 is agreed and owner-endorsed. G1 has not
+been requested or approved. Confirm the working SRS and FRD with the owner before requesting the
+human G1 decision. G2 technology choices and delivery planning remain out of scope here.

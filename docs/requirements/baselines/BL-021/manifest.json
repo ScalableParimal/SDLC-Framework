@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "BL-021",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-17T16:29:18+00:00",
+  "change_requests": [
+    {
+      "id": "CR-028",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T15:36:15+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "57e977b216aa3904edc4aecf8082c9ea62834fff01fc7935d7286182224616ad",
+      "bytes_sha256": "91378e997f06f4991e7ac4966410b477c38e1330f2a3d7af41b3dd9d6481dd2d"
+    },
+    "docs/requirements/apicm-frd.md": {
+      "sha256": "aa2237f2fdbd8e75281a5c2a513a7cc5d0310e86dbf84140a11c725c54cf1cf1",
+      "bytes_sha256": "0469ecaa531583a7b6763dbaa11852f4d1a0ac02a5c01583a4fb3b56d172fd0f"
+    },
+    "docs/requirements/requirements-analysis.md": {
+      "sha256": "e308578f5996ded2761d95e79f6bcf12fe270275783bbf63a44795b00b875094",
+      "bytes_sha256": "00613797be3d6154a4611c4ef8f9817e4222a99e909887897bc666b90404b95d"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "80e9796a2837dbaa9bc07f21b84a8dfbf9dd82d3320d2158dd5dfa6aaf7f05c5",
+      "bytes_sha256": "6919891b383aad6a6452703eb83b1d0e139a124d1f61a5d11d42df6ab5fb8207"
+    },
+    "docs/business/proposal.md": {
+      "sha256": "6f968ae44717767e776159943bf717002406d5f547d991e7f77b0754af5c98a9",
+      "bytes_sha256": "77deea79e0703a288ae19b509d616bc6fd90061802dd4f4b633ea3402f807b09"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "bef8e59970bbcf5598ddd3156492b4e7a7e18b05faa9a2fb03807c62a0392f1a",
+      "bytes_sha256": "d3b139752c1559b501cc335a8d3215b806ba2dd88eedaf7f091980d9fc38f0df"
+    },
+    "docs/requirements/changes/CR-028.md": {
+      "sha256": "2140aaa8b67077ea2cd5912183e18876f105fccff849d5a0b00acf6242e1468e",
+      "bytes_sha256": "ccbc02e08bf2facd21c610b4c9672c2842e8ae0d889ffa312cfa2dbc306811d0"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "e45c19f9aba13f948af2b2fa962214a5cef1fff3c626f5b76afe6edd71625f53",
+      "bytes_sha256": "8e3eaaf23a348e272a21bcdba65c539fe28228d878662684ce87c83de0dc3acb"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "d91b8d7e478d1939aef325a74162d888baf85ef29667f42be54ffddde7c98414",
+      "bytes_sha256": "3425926d348aba150405a2f6975827a727e077719ed4aa237c52c97af364d2a4"
+    }
+  }
+}

@@ -5248,5 +5248,535 @@
       ]
     },
     "issue": 324
+  },
+  {
+    "id": "T-194",
+    "title": "Create APICM module, CLI skeleton, and opt-in configuration",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M61",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_071 -v: 2 passed. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 warnings; git diff --check: clean. python -X utf8 sdlc\\tools\\test_docs.py: 21? documentation checks report 4 failing REQ-069 reference assertions on unchanged handover/developer guide (BL-021 and ADR-022); broader APICM documentation remains in T-208.",
+      "Correction: python -X utf8 sdlc\\tools\\test_docs.py ran 19 tests. One REQ-069 test reported four failing subtest assertions about pre-existing baseline and ADR references; the earlier uncertain test count is superseded."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:14+00:00",
+    "updated_at": "2026-12-18T04:33:16+00:00",
+    "issue": 330,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-195",
+    "title": "Add APICM temporary-repository unittest harness and first passing case",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-194"
+    ],
+    "milestone": "M61",
+    "estimate": "0.5d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc\\tools -p test_*.py -k req_071 -v: 3 passed, including repository-isolation fixture. git diff --check: clean. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 warnings. Test harness only; no user documentation change."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:37+00:00",
+    "updated_at": "2026-12-18T04:39:31+00:00",
+    "issue": 331
+  },
+  {
+    "id": "T-196",
+    "title": "Add Windows/Linux Python 3.10+ unittest CI matrix",
+    "type": "chore",
+    "status": "review",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-195"
+    ],
+    "milestone": "M61",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 1 passed locally on Windows/Python 3.14. YAML parsed and exact Ubuntu/Windows x Python 3.10/3.14 combinations verified locally. Hosted matrix unrun: workflow is not pushed. CI-only change; no user documentation change."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:38+00:00",
+    "updated_at": "2026-12-18T04:56:01+00:00",
+    "issue": 332
+  },
+  {
+    "id": "T-197",
+    "title": "Build local discovery-to-context walking skeleton in a temporary project",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-194",
+      "T-195"
+    ],
+    "milestone": "M61",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc/tools -p test_*.py -k req_071 -v: 4 passed on Windows/Python 3.14. python sdlc/tools/sdlc.py apicm status: disabled in the product repository. python sdlc/tools/sdlc.py validate: exited 0 with legacy D-001/D-002 warnings; git diff --check: clean. Walking-skeleton fixture confirms discovery excludes framework metadata, reads no file contents, and task matching returns cited paths. The documentation suite was not rerun here; prior run reported 4 failing REQ-069 assertions for stale references in unchanged handover/developer documents."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:38+00:00",
+    "updated_at": "2026-12-18T05:14:36+00:00",
+    "issue": 333,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-198",
+    "title": "Implement read-only inventory, Python AST evidence, and exclusions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-197"
+    ],
+    "milestone": "M61",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc/tools -p test_*.py -k req_071 -v: 5 passed; python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 192 passed; APICM fixture suite: 3 passed. python -m py_compile sdlc/tools/apicm.py sdlc/tools/sdlc.py sdlc/tools/test_apicm.py sdlc/tools/test_sdlc.py: passed. python sdlc/tools/sdlc.py validate: exited 0 with legacy D-001/D-002 warnings; docs status: enabled, no missing outcomes; git diff --check: clean. python -X utf8 sdlc/tools/test_docs.py: 19 tests, 4 failing REQ-069 assertions for stale BL-020/ADR-020 references in unchanged client handover/developer guide; unrelated to files updated by T-198."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:39+00:00",
+    "updated_at": "2026-12-18T05:34:34+00:00",
+    "issue": 334,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-199",
+    "title": "Define versioned knowledge records, citations, provenance, and validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-198"
+    ],
+    "milestone": "M61",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-071: python -m unittest discover -s sdlc/tools -p test_*.py -k req_071 -v: 6 passed. python -m unittest discover -s sdlc/tools -p test_sdlc.py -v: 192 passed. python -m py_compile sdlc/tools/apicm.py sdlc/tools/sdlc.py sdlc/tools/test_apicm.py: passed; record.schema.json parsed with stdlib json. python sdlc/tools/sdlc.py validate: exited 0 with legacy D-001/D-002 warnings; docs status enabled with no missing outcomes; git diff --check clean. python -X utf8 sdlc/tools/test_docs.py: 19 tests; 4 existing REQ-069 assertions fail for stale BL-020/ADR-020 references in unchanged handover/developer docs."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:39+00:00",
+    "updated_at": "2026-12-18T06:03:37+00:00",
+    "issue": 335,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-200",
+    "title": "Implement local FTS5 index, fallback, isolation, and incremental invalidation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-199"
+    ],
+    "milestone": "M62",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 7 tests passed",
+      "python -m unittest discover -s sdlc/tools -p test_sdlc.py: 192 tests passed",
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 19 tests passed",
+      "python -m py_compile sdlc/tools/apicm.py sdlc/tools/apicm_index.py sdlc/tools/sdlc.py sdlc/tools/test_apicm.py: passed",
+      "python sdlc/tools/sdlc.py validate: exit 0; legacy warnings for D-001 and D-002",
+      "git diff --check: passed"
+    ],
+    "notes": [
+      "2026-12-18T06:23:43+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:39+00:00",
+    "updated_at": "2026-12-18T06:23:43+00:00",
+    "issue": 336,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/business/client-handover.md"
+      ]
+    }
+  },
+  {
+    "id": "T-201",
+    "title": "Implement budgeted context retrieval with ranked citations and omissions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-200"
+    ],
+    "milestone": "M62",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 10 tests passed",
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 19 tests passed",
+      "python -m py_compile sdlc/tools/apicm.py sdlc/tools/apicm_index.py sdlc/tools/sdlc.py sdlc/tools/test_apicm.py: passed",
+      "python sdlc/tools/sdlc.py validate: exit 0; legacy warnings for D-001 and D-002",
+      "git diff --check: passed"
+    ],
+    "notes": [
+      "2026-12-18T06:31:26+00:00 Owner approved deterministic approximate UTF-8-size context budget and explicit path-only fallback.",
+      "2026-12-18T06:32:30+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:40+00:00",
+    "updated_at": "2026-12-18T06:32:30+00:00",
+    "issue": 337,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-202",
+    "title": "Implement relationship-based impact candidates and unresolved-edge reporting",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-199"
+    ],
+    "milestone": "M62",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 11 tests passed",
+      "python -m unittest discover -s sdlc/tools -p test_docs.py: 19 tests passed",
+      "python -m py_compile sdlc/tools/apicm.py sdlc/tools/apicm_index.py sdlc/tools/sdlc.py sdlc/tools/test_apicm.py: passed",
+      "python sdlc/tools/sdlc.py validate: exit 0; legacy warnings for D-001 and D-002",
+      "git diff --check: passed"
+    ],
+    "notes": [
+      "2026-12-18T06:45:20+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:40+00:00",
+    "updated_at": "2026-12-18T06:45:20+00:00",
+    "issue": 338,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-203",
+    "title": "Implement freshness validation and owner-reviewed update proposals",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-200",
+      "T-202"
+    ],
+    "milestone": "M62",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest test_apicm: 15 passed; python -m unittest test_sdlc: 192 passed; python -m unittest test_docs: 19 passed; py_compile and git diff --check: passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings"
+    ],
+    "notes": [
+      "2026-12-18T07:26:39+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:40+00:00",
+    "updated_at": "2026-12-18T07:26:39+00:00",
+    "issue": 339,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-204",
+    "title": "Integrate opt-in APICM across shared workflows with existing-flow fallback",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-201",
+      "T-203"
+    ],
+    "milestone": "M63",
+    "estimate": "2d",
+    "evidence": [
+      "python -m unittest test_docs: 20 passed; git diff --check: passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; workflow docs updated: sdlc/workflows/apicm-context.md and adopt.md, change.md, fix.md, implement.md, test.md, review.md"
+    ],
+    "notes": [
+      "2026-12-18T07:41:29+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:41+00:00",
+    "updated_at": "2026-12-18T07:41:29+00:00",
+    "issue": 340,
+    "documentation_outcome": {
+      "reason": "Shared workflow guidance was updated under sdlc/workflows; product user/developer/operations/handover documentation is consolidated in T-208 and did not need a separate update for this task."
+    }
+  },
+  {
+    "id": "T-205",
+    "title": "Test APICM security boundaries, exclusions, and untrusted repository content",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-198",
+      "T-199",
+      "T-200",
+      "T-203"
+    ],
+    "milestone": "M63",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest test_apicm: 17 passed; py_compile and git diff --check: passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings"
+    ],
+    "notes": [
+      "2026-12-18T08:12:11+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:41+00:00",
+    "updated_at": "2026-12-18T08:12:11+00:00",
+    "issue": 341,
+    "documentation_outcome": {
+      "reason": "Test-only security-boundary coverage; no product documentation behavior changed."
+    }
+  },
+  {
+    "id": "T-206",
+    "title": "Test incremental refresh, clean-rebuild equivalence, and legacy compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-200",
+      "T-203",
+      "T-204"
+    ],
+    "milestone": "M63",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest test_apicm: 19 passed; py_compile and git diff --check: passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings"
+    ],
+    "notes": [
+      "2026-12-18T08:18:18+00:00 Accepted by owner after review."
+    ],
+    "created_at": "2026-12-17T16:57:42+00:00",
+    "updated_at": "2026-12-18T08:18:18+00:00",
+    "issue": 342,
+    "documentation_outcome": {
+      "reason": "Test-only incremental, clean-rebuild, and legacy-compatibility coverage; no product documentation behavior changed."
+    }
+  },
+  {
+    "id": "T-207",
+    "title": "Evaluate the 10-task retrieval and token-reduction pilot",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-201",
+      "T-204",
+      "T-205",
+      "T-206"
+    ],
+    "milestone": "M64",
+    "estimate": "2d",
+    "evidence": [
+      "10-task pilot: mean recall@10 100%, 0 critical misses; conservative estimated median token reduction -47.5%, so NFR-04's 30% target is not met. Estimate is UTF-8 bytes/3, not same-model tokens. Evidence JSON consistency and documentation checks passed; see docs/test/test-report-CR-028.md and docs/test/apicm-pilot-evidence.json.",
+      "10-task pilot measurement completed and owner accepted as an accurate result: mean recall@10 100%, 0 critical misses; conservative estimated median token reduction -47.5%, so NFR-04's 30% target remains unmet. UTF-8 bytes/3 estimate, not same-model tokens. Evidence JSON consistency and documentation checks passed; see docs/test/test-report-CR-028.md and docs/test/apicm-pilot-evidence.json."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:42+00:00",
+    "updated_at": "2026-12-18T09:59:57+00:00",
+    "issue": 343,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-CR-028.md",
+        "docs/test/test-plan.md",
+        "docs/test/apicm-pilot-evidence.json",
+        "docs/requirements/changes/CR-028.md"
+      ]
+    }
+  },
+  {
+    "id": "T-208",
+    "title": "Update APICM user, developer, operations, and release documentation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-204"
+    ],
+    "milestone": "M64",
+    "estimate": "1.5d",
+    "evidence": [
+      "Updated APICM user, developer, operations, test-plan, CHANGELOG, and v1.16.0 candidate release documentation. Manual content review completed. python -X utf8 sdlc\\\\tools\\\\test_docs.py: 20 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 baseline warnings; git diff --check: clean. NFR-04 shortfall is disclosed; T-209 must reconcile the deployment plan's BL-018/pre-CR-028 candidate CI before G4 or deployment.",
+      "Owner reviewed and accepted T-208 documentation: APICM opt-in, local storage/cache boundaries, limitations, and supported workflows documented in user/developer/operations guides, CHANGELOG, and v1.16.0 candidate notes. python -X utf8 sdlc\\\\tools\\\\test_docs.py: 20 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean. Client handover unchanged because it describes the published v1.15.0 release; CR-028 remains unreleased. T-209 must reconcile the deployment plan's BL-018 and stale candidate CI before G4 or deployment."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:42+00:00",
+    "updated_at": "2026-12-18T10:14:04+00:00",
+    "issue": 344,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/release/release-notes-1.16.0.md",
+        "CHANGELOG.md",
+        "docs/test/test-plan.md",
+        "docs/requirements/changes/CR-028.md"
+      ]
+    }
+  },
+  {
+    "id": "T-209",
+    "title": "Complete T2 walkthrough, traceability, validation, and readiness evidence",
+    "type": "test",
+    "status": "in-progress",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-205",
+      "T-206",
+      "T-207",
+      "T-208"
+    ],
+    "milestone": "M64",
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-17T16:57:43+00:00",
+    "updated_at": "2026-12-18T10:16:00+00:00",
+    "issue": 345
   }
 ]

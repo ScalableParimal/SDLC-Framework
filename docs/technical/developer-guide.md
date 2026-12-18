@@ -1,7 +1,7 @@
 # Developer guide - Agentic SDLC Framework
 
-Release/revision: v1.15.0 | Document owner:
-[Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
+Release/revision: v1.16.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: CR-028 updates pending owner review
 
 > **Draft for owner review.** Written for maintainers who change, test, or release the framework
 > itself. Its sources are the approved architecture, ADRs, the README, product instructions, and
@@ -19,9 +19,9 @@ Release/revision: v1.15.0 | Document owner:
   versioned record ([architecture.md](../design/architecture.md), sections 4, 12, 22).
 - GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
 
-Approved design: [docs/design/architecture.md](../design/architecture.md) (sections 1–26).
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-020). Requirements:
-[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-070).
+Approved design: [docs/design/architecture.md](../design/architecture.md) (sections 1–28).
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-022). Requirements:
+[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-071).
 
 ### Components
 
@@ -35,6 +35,7 @@ Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-020). Requirements:
 | Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020 |
 | Installer / upgrader | [sdlc/tools/install.py](../../sdlc/tools/install.py) | Greenfield install, brownfield adopt, receipt, reviewed upgrades and pruning | ADR-010, ADR-016, ADR-017 |
 | Handover export | [sdlc/tools/handover.py](../../sdlc/tools/handover.py) | Export-first handover planning and verification helpers | ADR-016 |
+| APICM | [sdlc/tools/apicm.py](../../sdlc/tools/apicm.py), [sdlc/tools/apicm_index.py](../../sdlc/tools/apicm_index.py) | Opt-in product inventory and record validation; disposable, worktree-scoped record index | ADR-021, ADR-022 |
 | UX checker | [sdlc/tools/ux_check.py](../../sdlc/tools/ux_check.py) | Offline token, contrast, reference, and prototype checks | ADR-008, ADR-014 |
 | Security layer | `sdlc/tools/security_*.py`, [security/](../../security/) | Opt-in scanners, normalization, SARIF/SBOM reports, policy | ADR-001–ADR-003 |
 | CI | [.github/workflows/](../../.github/workflows/) | Governance on push to `main` and on PRs; manual security scan | architecture §8 |
@@ -53,6 +54,28 @@ Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-020). Requirements:
    recorded as human decisions are detected.
 5. Optionally, `issues sync` projects the state to GitHub through `gh`, after a dry-run preview
    and explicit confirmation.
+
+APICM is opt-in and local. `apicm.py` handles static discovery and accepted-record validation;
+`apicm_index.py` incrementally indexes accepted record text and metadata in an ignored
+`.sdlc/cache/apicm/` SQLite cache separated by worktree. It uses FTS5 when available and a
+deterministic standard-library fallback otherwise. Cited source contents are fingerprinted for
+staleness checks but are not stored in the index. Context retrieval refreshes citations before
+returning ranked claims and citations, applies a clearly labeled approximate UTF-8-size budget,
+and falls back to path-only matching with an explicit warning when current indexed context is
+unavailable. The impact operation seeds from a tracker task title, traverses current record
+relationships in both directions, and preserves declared edge direction in each cited path.
+Missing or non-current targets remain visible as unresolved edges; results are candidates only.
+Refresh proposals and review state stay in the ignored, worktree-scoped cache. Only the configured
+owner or delegate can accept or reject through the CLI's typed interactive confirmation. An
+accepted invalidation marks the versioned record stale and records the reviewer; it never
+rewrites the claim or evidence. Rejection changes only the disposable proposal. Acceptance is
+resumable after a partial write, and stale records remain unavailable to retrieval.
+
+Workflow integrations use the shared [APICM context procedure](../../sdlc/workflows/apicm-context.md)
+only at linked checkpoints. They pass task-specific context, verify cited source and test
+evidence, disclose omissions, and preserve the existing investigation path when APICM is disabled
+or insufficient. Retrieved repository content is untrusted evidence; APICM does not alter
+requirements or lifecycle approvals.
 
 ### Tracker state (`.sdlc/`)
 
@@ -100,6 +123,7 @@ All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/)
 | Suite | Covers |
 |---|---|
 | `test_sdlc.py` | Tracker commands, gates, CRs, BA workflow, sync planning, reconcile, docs outcomes |
+| `test_apicm.py` | APICM opt-in, record validation, local indexing, fallback, and evidence invalidation |
 | `test_install.py` | Install, adopt, receipts, upgrade plans, pruning |
 | `test_docs.py` | README command table and documentation consistency |
 | `test_security_*.py` | Security profile, adapters, normalization, reports, schemas, policy, DAST safety |

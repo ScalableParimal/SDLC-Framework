@@ -1,0 +1,1416 @@
+{
+  "format_version": 1,
+  "change_request": "CR-028",
+  "requirement_id": "REQ-071",
+  "tracker_task_id": "T-207",
+  "status": "conservative-estimated-comparison-complete; owner-review-pending",
+  "accepted_record_count": 20,
+  "index_mode": "fts5",
+  "token_estimator": "ceil(UTF-8 bytes / 3), approximate; not a model tokenizer",
+  "comparison_method": "Baseline is the exact implementation-function plus regression-test/documentation AST bundle per task. APICM is the actual 2,000-budget record/reference estimate plus the same implementation excerpts and the cited test/documentation excerpts needed to validate owner-labeled gold records. Both payloads use ceil(UTF-8 bytes / 3); task briefs are excluded from both.",
+  "mean_recall_at_10": 1.0,
+  "critical_misses": [],
+  "median_estimated_reduction_percent": -47.5,
+  "token_target_estimate_met": false,
+  "same_model_token_measurement": false,
+  "rank_limit": 20,
+  "rank_inspection_budget": 100000,
+  "task_context_budget": 2000,
+  "tasks": [
+    {
+      "task_id": "T-032",
+      "task_type": "change",
+      "historical_title": "Add tracker milestone records, task assignment, validation and status counts",
+      "brief": "Keep milestone assignment and status counts consistent as tasks change.",
+      "gold_record_ids": [
+        "PK-MILESTONE-TASK-STATUS"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-MILESTONE-TASK-STATUS",
+        "PK-GITHUB-PARENT-ROLLUP",
+        "PK-BASELINE-DIFF",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-APICM-IMPACT-CANDIDATES",
+        "PK-UX-REFERENCES-OFFLINE",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-APICM-OWNER-REVIEW",
+        "PK-NEUTRAL-CR-AUDIT"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_add",
+          "start_line": 4932,
+          "end_line": 4962,
+          "utf8_bytes": 1273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_list",
+          "start_line": 4965,
+          "end_line": 4982,
+          "utf8_bytes": 718,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_014_milestones_track_task_assignments_and_status_counts",
+          "start_line": 1990,
+          "end_line": 2018,
+          "utf8_bytes": 1303,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 1098,
+      "apicm_context_estimated_tokens": 1973,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 11,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_add",
+          "start_line": 4932,
+          "end_line": 4962,
+          "utf8_bytes": 1273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_list",
+          "start_line": 4965,
+          "end_line": 4982,
+          "utf8_bytes": 718,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_014_milestones_track_task_assignments_and_status_counts",
+          "start_line": 1990,
+          "end_line": 2018,
+          "utf8_bytes": 1303,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 1098,
+      "apicm_total_estimated_tokens": 3071,
+      "estimated_reduction_percent": -179.69
+    },
+    {
+      "task_id": "T-056",
+      "task_type": "change",
+      "historical_title": "Require approved CRs for requirement edits and record field revisions",
+      "brief": "Require an approved CR for post-G1 requirement edits and preserve field-level revisions.",
+      "gold_record_ids": [
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-BASELINE-DIFF",
+        "PK-AUDIT-EVENT-MULTIPLICITY",
+        "PK-APICM-OWNER-REVIEW",
+        "PK-APICM-OPT-IN-FALLBACK",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-GITHUB-PARENT-ROLLUP",
+        "PK-MILESTONE-TASK-STATUS",
+        "PK-REQ-MATURITY-ENDORSEMENTS"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "authorize_requirement_edit",
+          "start_line": 3732,
+          "end_line": 3747,
+          "utf8_bytes": 959,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "record_requirement_revision",
+          "start_line": 3750,
+          "end_line": 3764,
+          "utf8_bytes": 804,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_add",
+          "start_line": 4129,
+          "end_line": 4161,
+          "utf8_bytes": 1217,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_update",
+          "start_line": 4164,
+          "end_line": 4193,
+          "utf8_bytes": 1215,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_history",
+          "start_line": 4217,
+          "end_line": 4222,
+          "utf8_bytes": 273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions",
+          "start_line": 3044,
+          "end_line": 3071,
+          "utf8_bytes": 1855,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 2108,
+      "apicm_context_estimated_tokens": 1942,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 14,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "authorize_requirement_edit",
+          "start_line": 3732,
+          "end_line": 3747,
+          "utf8_bytes": 959,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "record_requirement_revision",
+          "start_line": 3750,
+          "end_line": 3764,
+          "utf8_bytes": 804,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_add",
+          "start_line": 4129,
+          "end_line": 4161,
+          "utf8_bytes": 1217,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_update",
+          "start_line": 4164,
+          "end_line": 4193,
+          "utf8_bytes": 1215,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_req_history",
+          "start_line": 4217,
+          "end_line": 4222,
+          "utf8_bytes": 273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_024_req_025_post_baseline_edits_require_approved_cr_and_record_revisions",
+          "start_line": 3044,
+          "end_line": 3071,
+          "utf8_bytes": 1855,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 2108,
+      "apicm_total_estimated_tokens": 4050,
+      "estimated_reduction_percent": -92.13
+    },
+    {
+      "task_id": "T-064",
+      "task_type": "change",
+      "historical_title": "Add readable Markdown baseline comparisons",
+      "brief": "Make baseline diffs include requirement-register and snapshot-artifact changes.",
+      "gold_record_ids": [
+        "PK-BASELINE-DIFF"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-BASELINE-DIFF",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-ISSUE-IMPORT-REPOSITORY-IDENTITY",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-GITHUB-PARENT-ROLLUP",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-MILESTONE-TASK-STATUS",
+        "PK-APICM-BOUNDED-CONTEXT"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "baseline_diff_markdown",
+          "start_line": 2581,
+          "end_line": 2652,
+          "utf8_bytes": 3305,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "business_baseline_diff_markdown",
+          "start_line": 2702,
+          "end_line": 2933,
+          "utf8_bytes": 10770,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_baseline_diff",
+          "start_line": 2936,
+          "end_line": 2952,
+          "utf8_bytes": 762,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes",
+          "start_line": 2624,
+          "end_line": 2718,
+          "utf8_bytes": 4881,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 6573,
+      "apicm_context_estimated_tokens": 1773,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 11,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "baseline_diff_markdown",
+          "start_line": 2581,
+          "end_line": 2652,
+          "utf8_bytes": 3305,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "business_baseline_diff_markdown",
+          "start_line": 2702,
+          "end_line": 2933,
+          "utf8_bytes": 10770,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_baseline_diff",
+          "start_line": 2936,
+          "end_line": 2952,
+          "utf8_bytes": 762,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes",
+          "start_line": 2624,
+          "end_line": 2718,
+          "utf8_bytes": 4881,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 6573,
+      "apicm_total_estimated_tokens": 8346,
+      "estimated_reduction_percent": -26.97
+    },
+    {
+      "task_id": "T-098",
+      "task_type": "change",
+      "historical_title": "Add safe adopt installer with marker merge and dry-run preflight",
+      "brief": "Safely adopt a brownfield repository without overwriting product-owned files or instructions.",
+      "gold_record_ids": [
+        "PK-BROWNFIELD-ADOPTION-SAFETY",
+        "PK-SAFE-UPGRADE-PRUNING"
+      ],
+      "critical_record_ids": [
+        "PK-BROWNFIELD-ADOPTION-SAFETY",
+        "PK-SAFE-UPGRADE-PRUNING"
+      ],
+      "ranked_top10_record_ids": [
+        "PK-BROWNFIELD-ADOPTION-SAFETY",
+        "PK-SAFE-UPGRADE-PRUNING",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-ISSUE-IMPORT-REPOSITORY-IDENTITY",
+        "PK-APICM-OPT-IN-FALLBACK",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-UX-REFERENCES-OFFLINE",
+        "PK-DOCS-OUTCOME-REQUIRED",
+        "PK-VERIFICATION-COMMAND-CONSENT",
+        "PK-REQ-MATURITY-ENDORSEMENTS"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "classify_ownership",
+          "start_line": 444,
+          "end_line": 464,
+          "utf8_bytes": 1123,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "plan_upgrade",
+          "start_line": 597,
+          "end_line": 721,
+          "utf8_bytes": 7257,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "apply_upgrade",
+          "start_line": 752,
+          "end_line": 815,
+          "utf8_bytes": 3240,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "install",
+          "start_line": 913,
+          "end_line": 933,
+          "utf8_bytes": 845,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_046_adopt_preserves_existing_product_files",
+          "start_line": 553,
+          "end_line": 577,
+          "utf8_bytes": 1311,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_048_adopt_merges_instruction_markers_and_is_idempotent",
+          "start_line": 426,
+          "end_line": 451,
+          "utf8_bytes": 1324,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_068_prunes_only_verified_obsolete_content_with_opt_in",
+          "start_line": 205,
+          "end_line": 250,
+          "utf8_bytes": 3106,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 6069,
+      "apicm_context_estimated_tokens": 1944,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 14,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "classify_ownership",
+          "start_line": 444,
+          "end_line": 464,
+          "utf8_bytes": 1123,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "plan_upgrade",
+          "start_line": 597,
+          "end_line": 721,
+          "utf8_bytes": 7257,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "apply_upgrade",
+          "start_line": 752,
+          "end_line": 815,
+          "utf8_bytes": 3240,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/install.py",
+          "symbol": "install",
+          "start_line": 913,
+          "end_line": 933,
+          "utf8_bytes": 845,
+          "source_file_sha256": "9744307dde22c7aa19cab5e9a7019c626cfe46bcc10394a76f6017f5ef0d5dea",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_046_adopt_preserves_existing_product_files",
+          "start_line": 553,
+          "end_line": 577,
+          "utf8_bytes": 1311,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_048_adopt_merges_instruction_markers_and_is_idempotent",
+          "start_line": 426,
+          "end_line": 451,
+          "utf8_bytes": 1324,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_install.py",
+          "symbol": "test_req_068_prunes_only_verified_obsolete_content_with_opt_in",
+          "start_line": 205,
+          "end_line": 250,
+          "utf8_bytes": 3106,
+          "source_file_sha256": "9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 6069,
+      "apicm_total_estimated_tokens": 8013,
+      "estimated_reduction_percent": -32.03
+    },
+    {
+      "task_id": "T-127",
+      "task_type": "bug",
+      "historical_title": "BUG-008 Preserve repeated audit events during reconciliation",
+      "brief": "Preserve repeated identical audit events when reconciling worktrees.",
+      "gold_record_ids": [
+        "PK-AUDIT-EVENT-MULTIPLICITY"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-AUDIT-EVENT-MULTIPLICITY",
+        "PK-BROWNFIELD-ADOPTION-SAFETY",
+        "PK-DEPLOYMENT-SUPERSESSION",
+        "PK-DOCS-OUTCOME-REQUIRED",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-SAFE-UPGRADE-PRUNING",
+        "PK-APICM-OPT-IN-FALLBACK"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "_reconcile_parse_history",
+          "start_line": 8080,
+          "end_line": 8083,
+          "utf8_bytes": 191,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "_reconcile_merge_history",
+          "start_line": 8104,
+          "end_line": 8153,
+          "utf8_bytes": 2339,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_055_preserves_repeated_identical_audit_occurrences",
+          "start_line": 6467,
+          "end_line": 6478,
+          "utf8_bytes": 510,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_055_rejects_divergent_approval_events_on_same_scope",
+          "start_line": 6480,
+          "end_line": 6490,
+          "utf8_bytes": 553,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 1198,
+      "apicm_context_estimated_tokens": 1903,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 2,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "_reconcile_parse_history",
+          "start_line": 8080,
+          "end_line": 8083,
+          "utf8_bytes": 191,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "_reconcile_merge_history",
+          "start_line": 8104,
+          "end_line": 8153,
+          "utf8_bytes": 2339,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_055_preserves_repeated_identical_audit_occurrences",
+          "start_line": 6467,
+          "end_line": 6478,
+          "utf8_bytes": 510,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_055_rejects_divergent_approval_events_on_same_scope",
+          "start_line": 6480,
+          "end_line": 6490,
+          "utf8_bytes": 553,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 1198,
+      "apicm_total_estimated_tokens": 3101,
+      "estimated_reduction_percent": -158.85
+    },
+    {
+      "task_id": "T-165",
+      "task_type": "bug",
+      "historical_title": "BUG-010 Correct GitHub parent delivery roll-ups",
+      "brief": "Derive GitHub parent delivery status from all assigned tasks and linked requirements.",
+      "gold_record_ids": [
+        "PK-GITHUB-PARENT-ROLLUP",
+        "PK-MILESTONE-TASK-STATUS"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-GITHUB-PARENT-ROLLUP",
+        "PK-MILESTONE-TASK-STATUS",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-ISSUE-IMPORT-REPOSITORY-IDENTITY",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-APICM-BOUNDED-CONTEXT",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-DEPLOYMENT-SUPERSESSION"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "milestone_rollup_tasks",
+          "start_line": 5453,
+          "end_line": 5454,
+          "utf8_bytes": 150,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "requirement_rollup_tasks",
+          "start_line": 5457,
+          "end_line": 5458,
+          "utf8_bytes": 155,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "issue_rollup_status",
+          "start_line": 5461,
+          "end_line": 5473,
+          "utf8_bytes": 446,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "milestone_issue_body",
+          "start_line": 5487,
+          "end_line": 5509,
+          "utf8_bytes": 793,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "requirement_issue_body",
+          "start_line": 5512,
+          "end_line": 5540,
+          "utf8_bytes": 992,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_issues_sync",
+          "start_line": 5547,
+          "end_line": 6022,
+          "utf8_bytes": 20489,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_add",
+          "start_line": 4932,
+          "end_line": 4962,
+          "utf8_bytes": 1273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_list",
+          "start_line": 4965,
+          "end_line": 4982,
+          "utf8_bytes": 718,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links",
+          "start_line": 6846,
+          "end_line": 6921,
+          "utf8_bytes": 3246,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_014_milestones_track_task_assignments_and_status_counts",
+          "start_line": 1990,
+          "end_line": 2018,
+          "utf8_bytes": 1303,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 9855,
+      "apicm_context_estimated_tokens": 1778,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 11,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "milestone_rollup_tasks",
+          "start_line": 5453,
+          "end_line": 5454,
+          "utf8_bytes": 150,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "requirement_rollup_tasks",
+          "start_line": 5457,
+          "end_line": 5458,
+          "utf8_bytes": 155,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "issue_rollup_status",
+          "start_line": 5461,
+          "end_line": 5473,
+          "utf8_bytes": 446,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "milestone_issue_body",
+          "start_line": 5487,
+          "end_line": 5509,
+          "utf8_bytes": 793,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "requirement_issue_body",
+          "start_line": 5512,
+          "end_line": 5540,
+          "utf8_bytes": 992,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_issues_sync",
+          "start_line": 5547,
+          "end_line": 6022,
+          "utf8_bytes": 20489,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_add",
+          "start_line": 4932,
+          "end_line": 4962,
+          "utf8_bytes": 1273,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_milestone_list",
+          "start_line": 4965,
+          "end_line": 4982,
+          "utf8_bytes": 718,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links",
+          "start_line": 6846,
+          "end_line": 6921,
+          "utf8_bytes": 3246,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_014_milestones_track_task_assignments_and_status_counts",
+          "start_line": 1990,
+          "end_line": 2018,
+          "utf8_bytes": 1303,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 9855,
+      "apicm_total_estimated_tokens": 11633,
+      "estimated_reduction_percent": -18.04
+    },
+    {
+      "task_id": "T-181",
+      "task_type": "change",
+      "historical_title": "Add explicit deployment supersession command and source transition",
+      "brief": "Supersede an unused deployment approval only after a matching successful replacement.",
+      "gold_record_ids": [
+        "PK-DEPLOYMENT-SUPERSESSION"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-DEPLOYMENT-SUPERSESSION",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-AUDIT-EVENT-MULTIPLICITY",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-SAFE-UPGRADE-PRUNING",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-DOCS-OUTCOME-REQUIRED",
+        "PK-ISSUE-IMPORT-REPOSITORY-IDENTITY",
+        "PK-VERIFICATION-COMMAND-CONSENT",
+        "PK-BROWNFIELD-ADOPTION-SAFETY"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "check_supersession_evidence",
+          "start_line": 6093,
+          "end_line": 6131,
+          "utf8_bytes": 2293,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "supersession_candidates",
+          "start_line": 6134,
+          "end_line": 6153,
+          "utf8_bytes": 1320,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_deploy_supersede",
+          "start_line": 6156,
+          "end_line": 6184,
+          "utf8_bytes": 1548,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_deploy_check",
+          "start_line": 6198,
+          "end_line": 6202,
+          "utf8_bytes": 270,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_070_supersede_preserves_request_approval_and_replacement",
+          "start_line": 4838,
+          "end_line": 4862,
+          "utf8_bytes": 1355,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_070_superseded_deployment_is_reported_but_not_actionable",
+          "start_line": 4864,
+          "end_line": 4887,
+          "utf8_bytes": 1500,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 2762,
+      "apicm_context_estimated_tokens": 1941,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 14,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "check_supersession_evidence",
+          "start_line": 6093,
+          "end_line": 6131,
+          "utf8_bytes": 2293,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "supersession_candidates",
+          "start_line": 6134,
+          "end_line": 6153,
+          "utf8_bytes": 1320,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_deploy_supersede",
+          "start_line": 6156,
+          "end_line": 6184,
+          "utf8_bytes": 1548,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_deploy_check",
+          "start_line": 6198,
+          "end_line": 6202,
+          "utf8_bytes": 270,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_070_supersede_preserves_request_approval_and_replacement",
+          "start_line": 4838,
+          "end_line": 4862,
+          "utf8_bytes": 1355,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_070_superseded_deployment_is_reported_but_not_actionable",
+          "start_line": 4864,
+          "end_line": 4887,
+          "utf8_bytes": 1500,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 2762,
+      "apicm_total_estimated_tokens": 4703,
+      "estimated_reduction_percent": -70.28
+    },
+    {
+      "task_id": "T-188",
+      "task_type": "change",
+      "historical_title": "Validate and report neutral CR evidence and approval boundaries",
+      "brief": "Validate neutral-CR evidence without inventing requirement revisions or bypassing approvals.",
+      "gold_record_ids": [
+        "PK-NEUTRAL-CR-AUDIT"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-APICM-OWNER-REVIEW",
+        "PK-VERIFICATION-COMMAND-CONSENT",
+        "PK-ISSUE-IMPORT-READONLY",
+        "PK-DEPLOYMENT-SUPERSESSION",
+        "PK-APICM-OPT-IN-FALLBACK",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-UX-REFERENCES-OFFLINE"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "neutral_classification",
+          "start_line": 1765,
+          "end_line": 1788,
+          "utf8_bytes": 1026,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "baseline_change_request_issues",
+          "start_line": 1791,
+          "end_line": 1864,
+          "utf8_bytes": 3833,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_cr_classify",
+          "start_line": 3661,
+          "end_line": 3693,
+          "utf8_bytes": 1722,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_057_req_062_neutral_evidence_validation_and_reports",
+          "start_line": 3231,
+          "end_line": 3279,
+          "utf8_bytes": 2428,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": ".github/instructions/product.instructions.md",
+          "symbol": null,
+          "start_line": 96,
+          "end_line": 100,
+          "utf8_bytes": 395,
+          "source_file_sha256": "a810ae11b5fab9e63499923c13a36ca59781351e23446a3741d7a050ca5c2e51",
+          "evidence_role": "documentation-evidence"
+        }
+      ],
+      "baseline_estimated_tokens": 3135,
+      "apicm_context_estimated_tokens": 1974,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 7,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "neutral_classification",
+          "start_line": 1765,
+          "end_line": 1788,
+          "utf8_bytes": 1026,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "baseline_change_request_issues",
+          "start_line": 1791,
+          "end_line": 1864,
+          "utf8_bytes": 3833,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/sdlc.py",
+          "symbol": "cmd_cr_classify",
+          "start_line": 3661,
+          "end_line": 3693,
+          "utf8_bytes": 1722,
+          "source_file_sha256": "9c821cef76361e39dd14572552c6e3be4a42f54ed9372d6cea3ba9139c036913",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_sdlc.py",
+          "symbol": "test_req_057_req_062_neutral_evidence_validation_and_reports",
+          "start_line": 3231,
+          "end_line": 3279,
+          "utf8_bytes": 2428,
+          "source_file_sha256": "d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": ".github/instructions/product.instructions.md",
+          "symbol": null,
+          "start_line": 96,
+          "end_line": 100,
+          "utf8_bytes": 395,
+          "source_file_sha256": "a810ae11b5fab9e63499923c13a36ca59781351e23446a3741d7a050ca5c2e51",
+          "evidence_role": "documentation-evidence"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 3135,
+      "apicm_total_estimated_tokens": 5109,
+      "estimated_reduction_percent": -62.97
+    },
+    {
+      "task_id": "T-200",
+      "task_type": "change",
+      "historical_title": "Implement local FTS5 index, fallback, isolation, and incremental invalidation",
+      "brief": "Keep the APICM index incremental, invalidate changed evidence, and isolate worktrees.",
+      "gold_record_ids": [
+        "PK-APICM-INDEX-FRESHNESS"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-APICM-OWNER-REVIEW",
+        "PK-VERIFICATION-COMMAND-CONSENT",
+        "PK-APICM-OPT-IN-FALLBACK",
+        "PK-REQ-MATURITY-ENDORSEMENTS",
+        "PK-APICM-IMPACT-CANDIDATES",
+        "PK-APICM-BOUNDED-CONTEXT",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-REQUIREMENT-CHANGE-AUTHORIZATION",
+        "PK-MILESTONE-TASK-STATUS"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "_evidence_snapshot",
+          "start_line": 432,
+          "end_line": 476,
+          "utf8_bytes": 2330,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "refresh_index",
+          "start_line": 498,
+          "end_line": 693,
+          "utf8_bytes": 8494,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "search_index",
+          "start_line": 696,
+          "end_line": 778,
+          "utf8_bytes": 3750,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_index_refresh_incremental_invalidation_and_removal",
+          "start_line": 322,
+          "end_line": 371,
+          "utf8_bytes": 2505,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 5693,
+      "apicm_context_estimated_tokens": 1762,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 13,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "_evidence_snapshot",
+          "start_line": 432,
+          "end_line": 476,
+          "utf8_bytes": 2330,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "refresh_index",
+          "start_line": 498,
+          "end_line": 693,
+          "utf8_bytes": 8494,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "search_index",
+          "start_line": 696,
+          "end_line": 778,
+          "utf8_bytes": 3750,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_index_refresh_incremental_invalidation_and_removal",
+          "start_line": 322,
+          "end_line": 371,
+          "utf8_bytes": 2505,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 5693,
+      "apicm_total_estimated_tokens": 7455,
+      "estimated_reduction_percent": -30.95
+    },
+    {
+      "task_id": "T-201",
+      "task_type": "change",
+      "historical_title": "Implement budgeted context retrieval with ranked citations and omissions",
+      "brief": "Return ranked, cited APICM context within budget and report omissions.",
+      "gold_record_ids": [
+        "PK-APICM-BOUNDED-CONTEXT",
+        "PK-APICM-INDEX-FRESHNESS"
+      ],
+      "critical_record_ids": [],
+      "ranked_top10_record_ids": [
+        "PK-APICM-BOUNDED-CONTEXT",
+        "PK-APICM-IMPACT-CANDIDATES",
+        "PK-APICM-INDEX-FRESHNESS",
+        "PK-APICM-OPT-IN-FALLBACK",
+        "PK-APICM-OWNER-REVIEW",
+        "PK-NEUTRAL-CR-AUDIT",
+        "PK-BASELINE-DIFF",
+        "PK-MILESTONE-TASK-STATUS",
+        "PK-DEPLOYMENT-SUPERSESSION",
+        "PK-GITHUB-PARENT-ROLLUP"
+      ],
+      "recall_at_10": 1.0,
+      "baseline_bundle": [
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "_context_token_estimate",
+          "start_line": 521,
+          "end_line": 528,
+          "utf8_bytes": 307,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "_bounded_context",
+          "start_line": 531,
+          "end_line": 576,
+          "utf8_bytes": 1568,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "context_for_task",
+          "start_line": 579,
+          "end_line": 606,
+          "utf8_bytes": 1197,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "retrieve_context",
+          "start_line": 816,
+          "end_line": 861,
+          "utf8_bytes": 1763,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "_evidence_snapshot",
+          "start_line": 432,
+          "end_line": 476,
+          "utf8_bytes": 2330,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "refresh_index",
+          "start_line": 498,
+          "end_line": 693,
+          "utf8_bytes": 8494,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "search_index",
+          "start_line": 696,
+          "end_line": 778,
+          "utf8_bytes": 3750,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_budgeted_context_returns_ranked_record_citations",
+          "start_line": 762,
+          "end_line": 818,
+          "utf8_bytes": 2615,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_index_refresh_incremental_invalidation_and_removal",
+          "start_line": 322,
+          "end_line": 371,
+          "utf8_bytes": 2505,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "baseline_estimated_tokens": 8177,
+      "apicm_context_estimated_tokens": 1835,
+      "apicm_context_truncated": true,
+      "apicm_omitted_records": 11,
+      "apicm_verification_bundle": [
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "_context_token_estimate",
+          "start_line": 521,
+          "end_line": 528,
+          "utf8_bytes": 307,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "_bounded_context",
+          "start_line": 531,
+          "end_line": 576,
+          "utf8_bytes": 1568,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm.py",
+          "symbol": "context_for_task",
+          "start_line": 579,
+          "end_line": 606,
+          "utf8_bytes": 1197,
+          "source_file_sha256": "f6b1b3c2c820c4475d5e948a97a75bc70d3936f00f5e871ade51fc4a919f671e",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "retrieve_context",
+          "start_line": 816,
+          "end_line": 861,
+          "utf8_bytes": 1763,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "_evidence_snapshot",
+          "start_line": 432,
+          "end_line": 476,
+          "utf8_bytes": 2330,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "refresh_index",
+          "start_line": 498,
+          "end_line": 693,
+          "utf8_bytes": 8494,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/apicm_index.py",
+          "symbol": "search_index",
+          "start_line": 696,
+          "end_line": 778,
+          "utf8_bytes": 3750,
+          "source_file_sha256": "50ae226a1c02d6e4d31067f23f23bb2abfd3ebcf9278cec94cadc6970121fc9b",
+          "evidence_role": "implementation"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_budgeted_context_returns_ranked_record_citations",
+          "start_line": 762,
+          "end_line": 818,
+          "utf8_bytes": 2615,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        },
+        {
+          "path": "sdlc/tools/test_apicm.py",
+          "symbol": "test_req_071_index_refresh_incremental_invalidation_and_removal",
+          "start_line": 322,
+          "end_line": 371,
+          "utf8_bytes": 2505,
+          "source_file_sha256": "5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0",
+          "evidence_role": "regression-test"
+        }
+      ],
+      "apicm_verification_estimated_tokens": 8177,
+      "apicm_total_estimated_tokens": 10012,
+      "estimated_reduction_percent": -22.44
+    }
+  ],
+  "limitations": [
+    "This is an estimated text-size comparison, not observed same-model token usage; no model tokenizer or model-run instrumentation was available.",
+    "The baseline is a human-selected minimal task-specific source bundle; results are not a controlled comparison against full-repository discovery.",
+    "APICM context adds record/reference payload to the same implementation excerpts needed for source verification, so this strict comparison does not isolate savings in discovery effort.",
+    "Task briefs are retrospective paraphrases from the same repository and may favor the indexed records.",
+    "The APICM context output is truncated at budget 2,000 and reports omitted records; estimates are not actual model prompt accounting."
+  ]
+}

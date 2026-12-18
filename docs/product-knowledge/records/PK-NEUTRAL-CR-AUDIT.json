@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "id": "PK-NEUTRAL-CR-AUDIT",
+  "category": "business-rule",
+  "claim": "A requirement-neutral CR classification is named and reasoned, requires typed confirmation, is checked against audit history, and appears in baseline and requirement reporting without creating requirement revisions.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-057",
+    "REQ-062"
+  ],
+  "adr_ids": [
+    "ADR-020"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_057_req_062_neutral_evidence_validation_and_reports",
+      "line": 3231,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    },
+    {
+      "path": ".github/instructions/product.instructions.md",
+      "line": 96,
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:a810ae11b5fab9e63499923c13a36ca59781351e23446a3741d7a050ca5c2e51"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

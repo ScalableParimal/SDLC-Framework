@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "id": "PK-APICM-IMPACT-CANDIDATES",
+  "category": "workflow",
+  "claim": "APICM impact traversal returns cited relationship candidates and reports unresolved edges rather than treating an incomplete graph as exhaustive.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-071"
+  ],
+  "adr_ids": [
+    "ADR-022"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_apicm.py",
+      "symbol": "test_req_071_impact_traverses_relationships_and_reports_unresolved_edges",
+      "line": 865,
+      "evidence_type": "test",
+      "fingerprint": "sha256:5d310aeab2a3ced575df457c89a43545eff5c5c8c5bbf61c4d5b0f85fef668f0"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

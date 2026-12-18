@@ -3900,5 +3900,159 @@
       }
     ],
     "issue": 306
+  },
+  {
+    "id": "REQ-071",
+    "title": "Provide evidence-backed product intelligence and context management",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-17T16:16:29+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/apicm-frd.md#FR-01",
+    "acceptance": [
+      "FR-01: On an in-scope repository, report a portable inventory of detected stack, modules, dependencies, APIs, schema and migrations, integrations, tests, and architecture signals with source references; identify unsupported or excluded evidence and execute no product scripts.",
+      "FR-02: On a repository without a formal SRS, identify candidate capabilities, workflows, and business rules while distinguishing direct observations, inferences, conflicts, and unknowns from approved requirements; an unrun test is not verification.",
+      "FR-03: Persist stable, structured, version-controlled knowledge with relationships, provenance, source revision, and review state; in a fresh checkout, rebuild local retrieval data and recover equivalent reviewed records without session history.",
+      "FR-04: For a task brief, module, symbol, or requirement link, return ranked relevant knowledge and source/test references within a requested context budget, with revision, freshness, match rationale, omissions, and truncation explicitly shown.",
+      "FR-05: Report evidence-linked direct and indirect impact candidates across modules, business rules, APIs, schema, integrations, and regression areas; unresolved relationships remain visible and zero candidates is not reported as zero impact.",
+      "FR-06: At the existing review checkpoint for approved changes, detect changed eligible evidence and propose focused knowledge changes; rejection preserves reviewed knowledge, while only owner or delegate acceptance publishes a proposal with reviewer and revision recorded.",
+      "FR-07: Identify missing, stale, conflicting, and unsupported evidence and report freshness separately from confidence, verification, and human review; stale or conflicting knowledge is not presented as current verified context.",
+      "FR-08: Expose one reusable retrieval interface to the agreed brownfield adoption, change/fix, implementation, and test/review pilot workflows; when APICM is disabled, unavailable, or insufficient, existing repository investigation remains available without new knowledge artifacts.",
+      "FR-09: Incrementally refresh additions, edits, renames, deletions, revision changes, and indexing-policy changes; unchanged evidence is not re-extracted, deleted results disappear, and incremental results match a clean rebuild for the same revision and configuration.",
+      "NFR-01: Keep processing local; exclude sensitive and ineligible content from indexed context, proposed/versioned knowledge, logs, and outputs; treat repository content as untrusted data and never execute its instructions or product commands during discovery.",
+      "NFR-02: Discovery, retrieval, refresh, validation, and knowledge review do not mutate approved requirements or artifacts or grant lifecycle approvals; reconstructed behavior enters an approved baseline only through existing human review.",
+      "NFR-03: Provide portable inventory and deeper Python analysis on the agreed pilot matrix, report parser/dependency coverage gaps, and require no hosted model or account for core local retrieval.",
+      "NFR-04: On 10 reviewer-labelled change/fix tasks, with comparable task inputs and the same model, reduce median context tokens by at least 30% from baseline, achieve mean recall@10 of at least 80%, and miss no item labelled critical; label estimated tokens and do not claim measured savings when exact counts are unavailable."
+    ],
+    "created_at": "2026-12-17T15:53:25+00:00",
+    "rationale": "Reduce repeated repository analysis by providing reusable, evidence-backed product knowledge and task-specific context to existing SDLC workflows.",
+    "verification": "test",
+    "area": "AI Product Intelligence",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-028",
+        "at": "2026-12-17T15:53:25+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "FR-01: On an in-scope repository, report a portable inventory of detected stack, modules, dependencies, APIs, schema and migrations, integrations, tests, and architecture signals with source references; identify unsupported or excluded evidence and execute no product scripts.",
+              "FR-02: On a repository without a formal SRS, identify candidate capabilities, workflows, and business rules while distinguishing direct observations, inferences, conflicts, and unknowns from approved requirements; an unrun test is not verification.",
+              "FR-03: Persist stable, structured, version-controlled knowledge with relationships, provenance, source revision, and review state; in a fresh checkout, rebuild local retrieval data and recover equivalent reviewed records without session history.",
+              "FR-04: For a task brief, module, symbol, or requirement link, return ranked relevant knowledge and source/test references within a requested context budget, with revision, freshness, match rationale, omissions, and truncation explicitly shown.",
+              "FR-05: Report evidence-linked direct and indirect impact candidates across modules, business rules, APIs, schema, integrations, and regression areas; unresolved relationships remain visible and zero candidates is not reported as zero impact.",
+              "FR-06: At the existing review checkpoint for approved changes, detect changed eligible evidence and propose focused knowledge changes; rejection preserves reviewed knowledge, while only owner or delegate acceptance publishes a proposal with reviewer and revision recorded.",
+              "FR-07: Identify missing, stale, conflicting, and unsupported evidence and report freshness separately from confidence, verification, and human review; stale or conflicting knowledge is not presented as current verified context.",
+              "FR-08: Expose one reusable retrieval interface to the agreed brownfield adoption, change/fix, implementation, and test/review pilot workflows; when APICM is disabled, unavailable, or insufficient, existing repository investigation remains available without new knowledge artifacts.",
+              "FR-09: Incrementally refresh additions, edits, renames, deletions, revision changes, and indexing-policy changes; unchanged evidence is not re-extracted, deleted results disappear, and incremental results match a clean rebuild for the same revision and configuration.",
+              "NFR-01: Keep processing local; exclude sensitive and ineligible content from indexed context, proposed/versioned knowledge, logs, and outputs; treat repository content as untrusted data and never execute its instructions or product commands during discovery.",
+              "NFR-02: Discovery, retrieval, refresh, validation, and knowledge review do not mutate approved requirements or artifacts or grant lifecycle approvals; reconstructed behavior enters an approved baseline only through existing human review.",
+              "NFR-03: Provide portable inventory and deeper Python analysis on the agreed pilot matrix, report parser/dependency coverage gaps, and require no hosted model or account for core local retrieval.",
+              "NFR-04: On 10 reviewer-labelled change/fix tasks, with comparable task inputs and the same model, reduce median context tokens by at least 30% from baseline, achieve mean recall@10 of at least 80%, and miss no item labelled critical; label estimated tokens and do not claim measured savings when exact counts are unavailable."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "AI Product Intelligence"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Reduce repeated repository analysis by providing reusable, evidence-backed product knowledge and task-specific context to existing SDLC workflows."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/apicm-frd.md#FR-01"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide evidence-backed product intelligence and context management"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-028",
+        "at": "2026-12-17T15:55:02+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-028",
+        "at": "2026-12-17T16:16:29+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-17T16:16:29+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-028",
+        "at": "2026-12-17T16:16:30+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 325
   }
 ]

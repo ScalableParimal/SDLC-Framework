@@ -383,5 +383,33 @@
     "due_date": null,
     "created_at": "2026-12-17T11:16:23+00:00",
     "issue": 316
+  },
+  {
+    "id": "M61",
+    "title": "CR-028 APICM foundations and discovery",
+    "due_date": null,
+    "created_at": "2026-12-17T16:57:01+00:00",
+    "issue": 326
+  },
+  {
+    "id": "M62",
+    "title": "CR-028 local indexing and context retrieval",
+    "due_date": null,
+    "created_at": "2026-12-17T16:57:02+00:00",
+    "issue": 327
+  },
+  {
+    "id": "M63",
+    "title": "CR-028 impact, refresh, and workflow integration",
+    "due_date": null,
+    "created_at": "2026-12-17T16:57:02+00:00",
+    "issue": 328
+  },
+  {
+    "id": "M64",
+    "title": "CR-028 pilot, documentation, and readiness",
+    "due_date": null,
+    "created_at": "2026-12-17T16:57:03+00:00",
+    "issue": 329
   }
 ]

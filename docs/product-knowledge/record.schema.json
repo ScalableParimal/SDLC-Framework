@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APICM accepted product knowledge record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "id",
+    "category",
+    "claim",
+    "certainty",
+    "freshness",
+    "verification",
+    "relationships",
+    "requirement_ids",
+    "adr_ids",
+    "evidence",
+    "review"
+  ],
+  "properties": {
+    "format_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^PK-[A-Z0-9][A-Z0-9._-]*$"
+    },
+    "category": {
+      "enum": [
+        "architecture",
+        "module",
+        "business-rule",
+        "api",
+        "database",
+        "integration",
+        "dependency",
+        "test",
+        "workflow",
+        "decision"
+      ]
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "certainty": {
+      "enum": [
+        "observed",
+        "inferred",
+        "conflicting",
+        "unknown"
+      ]
+    },
+    "freshness": {
+      "enum": [
+        "current",
+        "changed",
+        "stale",
+        "invalidated"
+      ]
+    },
+    "verification": {
+      "enum": [
+        "untested",
+        "test-referenced",
+        "verified"
+      ]
+    },
+    "verification_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "relation"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "pattern": "^PK-[A-Z0-9][A-Z0-9._-]*$"
+          },
+          "relation": {
+            "enum": [
+              "references",
+              "implements",
+              "depends-on",
+              "calls",
+              "tests",
+              "exposes",
+              "stores",
+              "uses"
+            ]
+          }
+        }
+      }
+    },
+    "requirement_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^REQ-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "adr_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ADR-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "evidence_type"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "revision"
+            ]
+          },
+          {
+            "required": [
+              "fingerprint"
+            ]
+          }
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fingerprint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_type": {
+            "enum": [
+              "source",
+              "test",
+              "manifest",
+              "documentation",
+              "configuration",
+              "ci"
+            ]
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "accepted_at",
+        "source_revision"
+      ],
+      "properties": {
+        "status": {
+          "const": "accepted"
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "verification"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification_evidence"
+        ],
+        "properties": {
+          "verification_evidence": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

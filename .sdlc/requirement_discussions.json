@@ -1,5 +1,118 @@
 {
-  "questions": [],
+  "questions": [
+    {
+      "id": "Q-001",
+      "text": "Which stacks and workflows are required for initial APICM acceptance?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "Portable repository inventory, deeper Python support, and a brownfield pilot through adoption, change/fix, implementation, and test/review.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Portable repository inventory, deeper Python support, and a brownfield pilot through adoption, change/fix, implementation, and test/review.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:55:41+00:00",
+      "answered_at": "2026-12-17T15:55:41+00:00"
+    },
+    {
+      "id": "Q-002",
+      "text": "Which evidence and data may be persisted or shared?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "Local-only processing; version reviewed records and citations, not raw code or the rebuildable cache; exclude sensitive paths and content.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Local-only processing; version reviewed records and citations, not raw source or the rebuildable index; exclude sensitive paths and content even if tracked.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:55:42+00:00",
+      "answered_at": "2026-12-17T15:55:42+00:00"
+    },
+    {
+      "id": "Q-003",
+      "text": "When should knowledge refresh and who accepts a proposed update?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "Detect changes at the existing review checkpoint for approved changes; the product owner or delegate accepts proposals.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Detect changes at the existing review checkpoint for approved changes; the product owner or delegate accepts proposals.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:55:42+00:00",
+      "answered_at": "2026-12-17T15:55:43+00:00"
+    },
+    {
+      "id": "Q-004",
+      "text": "What pilot corpus and thresholds define useful retrieval and token reduction?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "10 reviewer-labelled change/fix tasks; at least 30% median token reduction, 80% recall@10, and no critical misses; latency targets remain provisional.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "10 reviewer-labelled change/fix tasks; at least 30% median token reduction, 80% recall@10, and no critical misses; latency targets remain provisional.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:55:43+00:00",
+      "answered_at": "2026-12-17T15:55:43+00:00"
+    },
+    {
+      "id": "Q-005",
+      "text": "How should APICM detailed requirement items map to the approved CR-028 scope?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "Use the authorized REQ-071 for the 13 Must items; keep NFR-05 and NFR-06 outside the G1 baseline until separately authorized.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Use REQ-071 for the 13 Must items; keep NFR-05 and NFR-06 as non-baseline candidates until a later approved CR.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:56:28+00:00",
+      "answered_at": "2026-12-17T15:56:28+00:00"
+    },
+    {
+      "id": "Q-006",
+      "text": "Who owns REQ-071 and will provide its endorsement before G1?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD stakeholder review, 2026-12-17",
+      "recommended_default": "Parimal Shere owns REQ-071; record endorsement only after reviewing the SRS and FRD.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Parimal Shere owns REQ-071; endorsement remains pending review of the SRS and FRD.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T15:56:29+00:00",
+      "answered_at": "2026-12-17T15:56:29+00:00"
+    },
+    {
+      "id": "Q-007",
+      "text": "Which operating systems and Python versions belong in the APICM pilot verification matrix?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "APICM FRD requirements review, 2026-12-17",
+      "recommended_default": "Reuse the framework-supported OS matrix and Python 3.10+; confirm before G1.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Windows and Linux, Python 3.10+ for the pilot verification matrix.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-17T16:09:57+00:00",
+      "answered_at": "2026-12-17T16:16:30+00:00"
+    }
+  ],
   "decisions": [
     {
       "id": "D-001",

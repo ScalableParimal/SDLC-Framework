@@ -64,6 +64,11 @@ reconciliation of parallel tracker work. It retains existing product layouts and
 preserves human approvals, and treats unresolved integration and reconciliation choices as G2
 design questions.
 
+CR-028 proposes AI Product Intelligence & Context Management (APICM) as an optional,
+framework-integrated capability for evidence-backed product knowledge and task-specific context
+retrieval. Proposed REQ-071 remains under requirements review; this proposal records the intended
+business direction only and does not approve the requirement baseline or implementation.
+
 ## 2. Business need and objectives
 
 The current framework provides interactive clarification and a G1 approval gate, but the
