@@ -5323,12 +5323,16 @@
     "milestone": "M61",
     "estimate": "1d",
     "evidence": [
-      "REQ-071: python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 1 passed locally on Windows/Python 3.14. YAML parsed and exact Ubuntu/Windows x Python 3.10/3.14 combinations verified locally. Hosted matrix unrun: workflow is not pushed. CI-only change; no user documentation change."
+      "REQ-071: python -m unittest discover -s sdlc/tools -p test_apicm.py -v: 1 passed locally on Windows/Python 3.14. YAML parsed and exact Ubuntu/Windows x Python 3.10/3.14 combinations verified locally. Hosted matrix unrun: workflow is not pushed. CI-only change; no user documentation change.",
+      "REQ-071: hosted APICM CI run 50293927013 on commit 4fc79f068b5e4cbca7ce9c750a1df8f114f5215d passed all four Ubuntu/Windows x Python 3.10/3.14 jobs; observed via GitHub check status, raw logs not fetched."
     ],
     "notes": [],
     "created_at": "2026-12-17T16:57:38+00:00",
-    "updated_at": "2026-12-18T04:56:01+00:00",
-    "issue": 332
+    "updated_at": "2026-12-18T15:37:23+00:00",
+    "issue": 332,
+    "documentation_outcome": {
+      "reason": "CI-matrix-only task; no user-facing behavior or product documentation changed."
+    }
   },
   {
     "id": "T-197",
@@ -5757,7 +5761,7 @@
     "id": "T-209",
     "title": "Complete T2 walkthrough, traceability, validation, and readiness evidence",
     "type": "test",
-    "status": "in-progress",
+    "status": "review",
     "requirements": [
       "REQ-071"
     ],
@@ -5773,10 +5777,21 @@
     ],
     "milestone": "M64",
     "estimate": "1d",
-    "evidence": [],
+    "evidence": [
+      "REQ-071: full unittest discovery on Windows/Python 3.12.10 passed 338 tests; validate exited 0 with legacy D-001/D-002 warnings. Hosted governance run 50293927011 and APICM matrix run 50293927013 passed on commit 4fc79f068b5e4cbca7ce9c750a1df8f114f5215d; outcomes observed via GitHub checks, raw logs not fetched. Initial governance attempts exposed line-ending drift in RD-001/RD-002 snapshots; byte-preserving .gitattributes fixed it and the follow-up workflow passed."
+    ],
     "notes": [],
     "created_at": "2026-12-17T16:57:43+00:00",
-    "updated_at": "2026-12-18T10:16:00+00:00",
-    "issue": 345
+    "updated_at": "2026-12-18T15:37:23+00:00",
+    "issue": 345,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-CR-028.md",
+        "docs/test/test-plan.md",
+        "docs/requirements/changes/CR-028.md",
+        "docs/release/deployment-plan-1.16.0.md",
+        "docs/pm/traceability.md"
+      ]
+    }
   }
 ]

@@ -14,8 +14,12 @@ recorded by the deployment request before execution.
 - The previously recorded candidate commit `958a2bbbf63a27324a7ee242b6fed56a454e6ba3` and
   hosted governance run [50008428751](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50008428751)
   predate CR-028 and BL-021; they do not verify this expanded candidate. A new reviewed commit
-  and hosted governance result are required. The T-196 Windows/Linux APICM CI evidence is also
-  pending.
+  and hosted governance result are required for the release candidate. The draft CR-028 PR commit
+  `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d` passed hosted governance run
+  [50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011) and
+  the T-196 Windows/Linux APICM matrix in
+  [run 50293927013](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013).
+  These results do not replace fresh CI on the exact final release candidate after G4 review.
 - The GitHub Issues/Project sync preview currently has outstanding changes. The owner previously
   declined live synchronization; record it as pending unless the owner later authorizes it.
   Outstanding sync alone does not block a deployment request.

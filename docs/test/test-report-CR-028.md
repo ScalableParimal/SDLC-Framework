@@ -2,9 +2,10 @@
 
 Date: 2026-12-18
 
-Commit/build: base revision `b7e95ae`; pilot evidence generated from the current worktree
+Commit/build: reviewed APICM PR revision `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d`
 
-Environment: Windows; Python 3.14.7
+Environment: Local Windows; Python 3.14.7 and 3.12.10. Hosted APICM CI: Ubuntu and Windows,
+Python 3.10 and 3.14. Hosted governance CI: Ubuntu, Python 3.12.
 
 ## Summary
 
@@ -17,6 +18,9 @@ Environment: Windows; Python 3.14.7
 | APICM regression suite | 19 | 19 | 0 | 0 | `python -X utf8 -m unittest discover -s sdlc\tools -p test_apicm.py` |
 | Tracker regression suite | 192 | 192 | 0 | 0 | `python -X utf8 sdlc\tools\test_sdlc.py` |
 | Documentation regression suite | 20 | 20 | 0 | 0 | `python -X utf8 sdlc\tools\test_docs.py` |
+| Full local unittest discovery | 338 | 338 | 0 | 0 | `py -3.12 -m unittest discover -s sdlc\tools -v` |
+| Hosted APICM CI matrix | 4 jobs | 4 | 0 | 0 | [Run 50293927013](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013), commit `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d` |
+| Hosted SDLC governance CI | 1 workflow | 1 | 0 | 0 | [Run 50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011), commit `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d` |
 | Synthetic T2 disabled-path walkthrough | 1 | 1 | 0 | 0 | `sample create --dir <isolated-temp-path> --phase implement`; then sample `status`, `apicm status`, disabled `context`, and `validate` |
 | Traceability and tracker validation | 2 | 2 | 0 | 0 | `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`; `python sdlc/tools/sdlc.py validate` |
 
@@ -29,9 +33,14 @@ the 30% reduction target is **not met**. This is an estimate, not a measured mod
 - NFR-04's estimated median reduction target was not met. The value is negative because the
   APICM-side estimate includes both retrieved context and the implementation/test evidence
   needed to validate the retrieved records.
+- The initial governance run and its retry both failed validation because Git normalized the
+  RD-001 and RD-002 discussion snapshots differently across platforms. Byte-preserving
+  `.gitattributes` files were added for both snapshot directories; the follow-up governance run
+  passed. See [run 50285278730](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50285278730)
+  and the successful [run 50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011).
 - No test suites were skipped in this pilot. Framework regression suites, the T-209 T2
-  walkthrough, and hosted governance CI were not run as part of T-207; they are reported
-  separately below, not attributed to the pilot.
+  walkthrough, and hosted CI were not run as part of T-207; they are reported separately below,
+  not attributed to the pilot.
 
 ## Defects
 
@@ -46,7 +55,8 @@ the 30% reduction target is **not met**. This is an estimate, not a measured mod
 | 10-task owner-labeled retrieval pilot | REQ-071 | T-207 | Partial | 100% recall@10; zero critical misses. Task briefs are historical paraphrases from the same repository corpus and may bias recall upward. |
 | Conservative context-size comparison | REQ-071 (NFR-04) | T-207 | Not met | Median estimated reduction -47.5%; `ceil(UTF-8 bytes / 3)` is approximate and is not a model tokenizer. |
 | APICM record validation and FTS5 refresh | REQ-071 | T-207 | Passed | 20 accepted records validated and indexed. Records use `test-referenced`, not `verified`; the T-209 suites ran separately and do not establish owner validation of every record. |
-| APICM, tracker, and documentation regression suites | REQ-071 | T-209 | Passed locally | 19 APICM, 192 tracker, and 20 documentation tests passed. These results do not replace hosted governance or Windows/Linux CI. |
+| APICM, tracker, and documentation regression suites | REQ-071 | T-209 | Passed locally | 19 APICM, 192 tracker, 20 documentation, and 338 full-discovery tests passed locally. |
+| Hosted APICM matrix and governance checks | REQ-071 | T-196, T-209 | Passed, observed | APICM matrix passed on Ubuntu/Windows with Python 3.10/3.14; governance passed on commit `4fc79f0`. Run links are listed above. Results were observed through GitHub check status; raw logs were not fetched. |
 | Synthetic implementation-phase fallback walkthrough | REQ-071 | T-209 | Partial | APICM was disabled in the sample; context retrieval refused with no cache write. G1–G3 were synthetic fixture decisions and G4 remained not requested. Sample validation also warned that product instructions were missing. |
 | Traceability and tracker validation | REQ-071 | T-209 | Passed with warnings | Traceability was regenerated; `validate` exited 0 with legacy D-001/D-002 baseline warnings. |
 
@@ -79,21 +89,20 @@ G1–G3 decisions were synthetic and that `.github/instructions/product.instruct
 missing. This walkthrough verifies the opt-out fallback path; it does not represent a full
 enabled-path demonstration or human gate approval.
 
-The generated [traceability report](../pm/traceability.md) maps REQ-071 to T-209 as in progress.
+The generated [traceability report](../pm/traceability.md) maps REQ-071 to T-209 for review.
 The [v1.16.0 deployment plan](../release/deployment-plan-1.16.0.md) now identifies BL-021 and
-marks the prior candidate commit/CI as stale. Fresh hosted governance CI on the reviewed commit
-and the T-196 Windows/Linux APICM CI evidence remain outstanding.
+marks the prior candidate commit/CI as stale. The hosted checks passed on the reviewed APICM PR
+commit `4fc79f0`; this is not a release candidate approval or G4 decision.
 
 ## Unverified requirements or tasks
 
 - NFR-04's 30% median token-reduction target remains unmet under this conservative estimate.
-- Hosted governance CI on the reviewed commit and T-196's hosted Windows/Linux APICM matrix remain
-  pending; T2 evidence is not complete.
-- Framework suites outside the APICM, tracker, and documentation suites were not run for T-209.
+- The pilot did not measure same-model token savings, production latency, or production performance.
+- The enabled-path walkthrough and human G4 approval are outside this T2 disabled-path evidence.
 
-## Exit criteria — not met
+## Exit criteria — T2 evidence complete; NFR-04 remains unmet
 
-The recall and critical-miss criteria are met, but the NFR-04 token-reduction target is not.
-The estimated comparison is not a model-token measurement. The T2 disabled-path walkthrough and
-local suites are recorded, but hosted governance CI and the Windows/Linux APICM matrix are
-outstanding. Do not report the NFR-04 target or full T2 exit criteria as passed.
+The T2 disabled-path walkthrough, local suites, hosted governance workflow, and hosted
+Windows/Linux APICM matrix passed or are recorded with their stated limits. The pilot's NFR-04
+token-reduction target remains unmet; do not claim verified token savings. This report does not
+constitute an enabled-path demonstration, G4 approval, or release approval.
