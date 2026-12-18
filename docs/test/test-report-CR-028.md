@@ -89,7 +89,7 @@ G1–G3 decisions were synthetic and that `.github/instructions/product.instruct
 missing. This walkthrough verifies the opt-out fallback path; it does not represent a full
 enabled-path demonstration or human gate approval.
 
-The generated [traceability report](../pm/traceability.md) maps REQ-071 to T-209 for review.
+The generated [traceability report](../pm/traceability.md) maps REQ-071 and T-209 as done.
 The [v1.16.0 deployment plan](../release/deployment-plan-1.16.0.md) now identifies BL-021 and
 marks the prior candidate commit/CI as stale. The hosted checks passed on the reviewed APICM PR
 commit `4fc79f0`; this is not a release candidate approval or G4 decision.

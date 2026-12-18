@@ -5309,7 +5309,7 @@
     "id": "T-196",
     "title": "Add Windows/Linux Python 3.10+ unittest CI matrix",
     "type": "chore",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-071"
     ],
@@ -5328,7 +5328,7 @@
     ],
     "notes": [],
     "created_at": "2026-12-17T16:57:38+00:00",
-    "updated_at": "2026-12-18T15:37:23+00:00",
+    "updated_at": "2026-12-18T15:58:13+00:00",
     "issue": 332,
     "documentation_outcome": {
       "reason": "CI-matrix-only task; no user-facing behavior or product documentation changed."
@@ -5761,7 +5761,7 @@
     "id": "T-209",
     "title": "Complete T2 walkthrough, traceability, validation, and readiness evidence",
     "type": "test",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-071"
     ],
@@ -5782,7 +5782,7 @@
     ],
     "notes": [],
     "created_at": "2026-12-17T16:57:43+00:00",
-    "updated_at": "2026-12-18T15:37:23+00:00",
+    "updated_at": "2026-12-18T15:58:13+00:00",
     "issue": 345,
     "documentation_outcome": {
       "paths": [
