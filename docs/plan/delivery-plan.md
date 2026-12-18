@@ -1530,6 +1530,14 @@ and is not authorization to implement it. A fresh G3 approval is required before
 REQ-071 is the single Must requirement for the 13 approved acceptance criteria. NFR-05 and NFR-06
 remain outside the approved scope.
 
+Code review found BUG-012 (T-210): revision-only evidence could be retrieved as current after a
+clean index rebuild. T-210 is linked to the existing REQ-071 FR-03/FR-07 and follows ADR-021's
+local revision and dirty-file evidence boundary; it does not change requirement wording or the
+approved design. G1 and G2 are proposed for reuse because their reviewed scope and risks are
+unchanged. G3 is affected because this adds a correctness task and milestone. Its estimate,
+capacity, and timing are uncommitted. A local fix candidate and regression test exist, but no
+commit or PR update will be made until fresh G3 approval.
+
 The approved design extends existing discovery, impact analysis, evidence handling, and shared
 workflows rather than creating a separate application. It stores accepted JSON knowledge records
 under `docs/product-knowledge/records/`, with a disposable per-worktree SQLite FTS5 index under
@@ -1548,8 +1556,8 @@ development deployment. The owner has reviewed the updated
 - Team and capacity: uncommitted; no staffing or parallel capacity is assumed.
 - Iteration length: one week. The six iterations below are provisional dependency-ordered
   timeboxes, not calendar commitments; confirm capacity before scheduling.
-- Provisional task estimates total 23.5 person-days. Estimates are not duration or staffing
-  commitments.
+- The approved CR-028 task estimates total 23.5 person-days. T-210 is not estimated; the
+  additional effort and schedule are uncommitted.
 - The default definition of done applies. APICM-specific completion also requires the 10-task
   pilot to meet median context-token reduction of at least 30%, mean recall@10 of at least 80%,
   and zero missing items labelled critical. Use the same model and comparable task inputs for
@@ -1564,6 +1572,7 @@ development deployment. The owner has reviewed the updated
 | M62 — Local indexing and context retrieval | T-200–T-203 | After M61; provisional iterations 3–4 | 7 days | FTS5 and deterministic fallback are explicit; per-worktree isolation, incremental invalidation, bounded ranked context, impact candidates, freshness checks, and owner-reviewed proposals have focused evidence. |
 | M63 — Impact, refresh, and workflow integration | T-204–T-206 | After retrieval and proposal foundations; provisional iteration 5 | 5 days | Shared workflow checkpoints use one opt-in interface, preserve existing behavior when disabled or insufficient, and pass security-boundary, incremental-refresh, clean-rebuild, and compatibility tests. |
 | M64 — Pilot, documentation, and readiness | T-207–T-209 | After M63; provisional iteration 6 | 4.5 days | The 10-task pilot reports comparable baseline/results and limitations; user, developer, operations, and release documentation is updated; T2 walkthrough and readiness evidence are reviewed. |
+| M65 — BUG-012 APICM evidence freshness correction | T-210 | After M64; timing uncommitted | Unestimated | Revision-only evidence is verified against the cited local Git blob; changed or unavailable evidence is not returned as current after a clean rebuild; focused regression and hosted checks are reviewed. |
 
 | Iteration | Dates | Tasks and provisional estimate |
 |---|---|---|
@@ -1573,6 +1582,7 @@ development deployment. The owner has reviewed the updated
 | 4 | Unscheduled; one week | T-201, T-203 (4 days) |
 | 5 | Unscheduled; one week | T-204, T-205, T-206 (5 days) |
 | 6 | Unscheduled; one week | T-207, T-208, T-209 (4.5 days) |
+| 7 | Unscheduled; duration uncommitted | T-210 (estimate uncommitted) |
 
 ### Task sequence and exit evidence
 
@@ -1594,11 +1604,16 @@ development deployment. The owner has reviewed the updated
 | T-207 — Evaluate the 10-task retrieval and token-reduction pilot | M64 | 2 days | T-201, T-204, T-205, T-206 | Record comparable baseline and APICM results for all 10 labelled tasks; report median token reduction, mean recall@10, critical misses, measurement method, and limitations without overstating estimates. |
 | T-208 — Update APICM user, developer, operations, and release documentation | M64 | 1.5 days | T-204 | Update the product user guide, developer guide, operations guide, and release documentation with opt-in behavior, data/cache boundaries, limitations, and supported workflows; record actual paths. |
 | T-209 — Complete T2 walkthrough, traceability, validation, and readiness evidence | M64 | 1 day | T-205, T-206, T-207, T-208 | Complete the synthetic T2 walkthrough without approving real gates; verify traceability, tracker validation, documented outcomes, and readiness evidence; keep G4 separate and human-approved. |
+| T-210 — Verify revision-only evidence against local Git on clean rebuilds | M65 | Uncommitted | T-200, T-203 | A matching cited Git blob remains retrievable on a clean index; changed, unresolved, or unavailable revision evidence is invalidated and not presented as current. A focused regression covers the clean-cache path. |
 
 The longest dependency chain is provisionally T-194 → T-195 → T-197 → T-198 → T-199 →
 T-200 → T-201 → T-204 → T-206 → T-207 → T-209 (16.5 estimated task-days). This is a
 dependency critical path, not a schedule forecast; resource limits and review availability may
 extend elapsed time.
+
+T-210 is a post-pilot correctness remediation and is not included in the original CR-028
+critical-path estimate. It must pass local and hosted verification before PR #346 is considered
+merge-ready.
 
 ### Definition of done
 
@@ -1613,6 +1628,8 @@ extend elapsed time.
 - Context is bounded and citation-backed; stale, unsupported, truncated, or insufficient results
   are explicit. Sensitive/excluded inputs do not leak into records, cache, proposals, logs, or
   responses; product commands and network access are not invoked by APICM.
+- Revision-only citations resolve against local Git evidence on a clean index; unavailable or
+  mismatched evidence cannot be presented as current. Test this on Windows and Linux.
 - The pilot reports measured token reduction and recall only when the method supports those
   claims, applies the approved thresholds and reports every critical miss.
 - The owner/delegate review path records acceptance or rejection without changing lifecycle
@@ -1627,6 +1644,7 @@ extend elapsed time.
 | R3 | Cache invalidation, FTS5 availability, or worktree isolation produces stale or platform-specific results. | Medium | High | Test FTS5 probe and fallback on Windows/Linux Python 3.10+; bind cache to revision, dirty files, policy, schema, and worktree; compare incremental results with clean rebuilds. |
 | R4 | Workflow integration changes legacy behavior or silently supplies empty/stale context. | Low | High | Keep opt-in disabled by default; make fallback explicit; regression-test disabled, unavailable, stale, and insufficient paths across all selected workflows. |
 | R5 | The pilot corpus or owner/SME time is unavailable, or retrieval misses the approved quality targets. | Medium | High | Confirm representative repository and 10 labelled tasks before pilot execution; use a comparable baseline; report misses and measurement limits honestly and do not claim unmeasured token savings. |
+| R6 | Revision-only evidence is stale or unavailable after a clean cache rebuild. | Medium | High | Verify the cited local Git blob against current evidence, fail closed when it cannot be resolved, and test changed-source clean rebuilds. |
 
 ### Dependencies, documentation outcomes, and verification status
 
@@ -1642,10 +1660,10 @@ extend elapsed time.
   the owner-confirmed synchronization, `python sdlc/tools/sdlc.py issues sync --dry-run` reported
   0 updates and 337 unchanged. The G1/G2 approval records and BL-021 remain authoritative; the
   APICM FRD and approved design artifacts are not edited by this plan.
-- Proposed implementation verification is not yet executed. Follow-up test commands and any
-  test-suite mapping will be finalized in the relevant implementation/test tasks; no APICM
-  behavior or pilot result is claimed as verified here.
+- T-210's focused regression, APICM suite, tracker suite, documentation suite, record validation,
+  and tracker validation have passed locally; hosted verification and owner acceptance remain
+  pending. The existing NFR-04 shortfall and T2 evidence limits remain unchanged.
 - After writing this section, generate `docs/pm/traceability.md` with the SDLC CLI and run
   `python sdlc/tools/sdlc.py validate`. Present both artifacts for owner review before requesting
-  a fresh G3. Include the owner-reviewed product instructions as G3 evidence. Do not start
-  implementation until the tracker records fresh G3 approval.
+  a fresh G3. Include the owner-reviewed product instructions as G3 evidence. T-210 work is
+  paused until the tracker records fresh G3 approval.

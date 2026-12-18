@@ -365,7 +365,8 @@ signals from bounded Python AST and dependency-manifest reads; it never executes
 or returns source values. After accepted records are indexed, `apicm context --task "..."` returns
 ranked record claims and evidence citations within an approximate context budget. Matching is
 local lexical search, not semantic retrieval. If the index is missing or has no current match,
-the command explicitly falls back to path-only references. Discovery skips
+the command explicitly falls back to path-only references. On rebuild, citations without a
+fingerprint must match their cited local Git content to be returned as current. Discovery skips
 `.git`, `.sdlc`, `.venv`, `__pycache__`, `node_modules`, sensitive-looking paths, and any paths
 explicitly excluded at opt-in. For example:
 

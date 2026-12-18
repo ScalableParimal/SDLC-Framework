@@ -476,7 +476,9 @@ dependency-manifest reads. It never outputs source values. It skips `.git`, `.sd
 first refreshes cited evidence and searches the accepted-record index when one exists. It returns
 ranked claims, provenance, freshness, match rationale, and source/test citations within the
 requested approximate budget. This is local lexical matching, not semantic retrieval; raw source
-excerpts are not returned. If there is no current record match or the index is unavailable, the
+excerpts are not returned. On rebuild, citations without a fingerprint are checked against the
+cited Git content available locally; mismatched or unavailable evidence is not returned as current.
+If there is no current record match or the index is unavailable, the
 command labels its path-only fallback and reports the limitation. `--budget` defaults to 2,000;
 the response identifies its deterministic UTF-8-size estimate, which is not an exact model
 tokenizer count, and reports any context omitted to fit the budget.

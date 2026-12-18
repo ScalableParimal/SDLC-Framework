@@ -411,5 +411,12 @@
     "due_date": null,
     "created_at": "2026-12-17T16:57:03+00:00",
     "issue": 329
+  },
+  {
+    "id": "M65",
+    "title": "BUG-012 APICM evidence freshness correction",
+    "due_date": null,
+    "created_at": "2026-12-18T16:49:54+00:00",
+    "issue": 347
   }
 ]

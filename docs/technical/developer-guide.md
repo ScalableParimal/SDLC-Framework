@@ -59,10 +59,15 @@ APICM is opt-in and local. `apicm.py` handles static discovery and accepted-reco
 `apicm_index.py` incrementally indexes accepted record text and metadata in an ignored
 `.sdlc/cache/apicm/` SQLite cache separated by worktree. It uses FTS5 when available and a
 deterministic standard-library fallback otherwise. Cited source contents are fingerprinted for
-staleness checks but are not stored in the index. Context retrieval refreshes citations before
-returning ranked claims and citations, applies a clearly labeled approximate UTF-8-size budget,
-and falls back to path-only matching with an explicit warning when current indexed context is
-unavailable. The impact operation seeds from a tracker task title, traverses current record
+staleness checks but are not stored in the index. SHA-256 citations are compared with the current
+file. Revision-only citations are verified against their local Git blob when a record is first
+indexed or changes; later file changes are checked against the cached evidence fingerprint.
+Index version 2 rebuilds older caches so revision-only citations are verified before reuse.
+Unavailable revisions or mismatched content invalidate the record. Text line endings are
+normalized for revision comparisons. Context retrieval refreshes citations before returning
+ranked claims and citations, applies a clearly labeled approximate UTF-8-size budget, and falls
+back to path-only matching with an explicit warning when current indexed context is unavailable.
+The impact operation seeds from a tracker task title, traverses current record
 relationships in both directions, and preserves declared edge direction in each cited path.
 Missing or non-current targets remain visible as unresolved edges; results are candidates only.
 Refresh proposals and review state stay in the ignored, worktree-scoped cache. Only the configured

@@ -442,6 +442,7 @@ NFR-04 remains unmet as recorded in the test report.
 | `sdlc/tools/test_docs.py` and manual content review | T-208 | Run the documentation consistency suite; inspect user, developer, operations, and candidate release documentation for opt-in behavior, local data/cache boundaries, limitations, and supported workflows. The suite is not a token-savings test. |
 | T2 synthetic disabled-path sample walkthrough | T-209 | Verify opt-in status and the context refusal/no-cache fallback in an implementation-phase sample; no real gate approval. Results and fixture warnings are in the test report. |
 | Hosted governance CI and Windows/Linux APICM matrix | T-196, T-209 | Passed on commit `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d`: [governance run 50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011) and [APICM matrix run 50293927013](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013). The first governance run exposed snapshot line-ending normalization; the follow-up commit corrected it and passed. |
+| Revision-only evidence clean-rebuild regression | T-210 | Verify cited local Git blob against current evidence and confirm changed evidence is invalidated after deleting the local index. |
 
 The pilot's source spans, fingerprints, task labels, rankings, and per-task estimates are recorded
 in [apicm-pilot-evidence.json](apicm-pilot-evidence.json). See

@@ -159,6 +159,12 @@ def validate_record(
                     errors.append(f"{label}.path cannot be resolved safely")
             if not isinstance(citation.get("evidence_type"), str) or citation.get("evidence_type") not in EVIDENCE_TYPES:
                 errors.append(f"{label}.evidence_type is unsupported")
+            fingerprint = citation.get("fingerprint")
+            if fingerprint is not None and (
+                not isinstance(fingerprint, str)
+                or not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", fingerprint)
+            ):
+                errors.append(f"{label}.fingerprint must be a SHA-256 fingerprint")
             if not any(
                 isinstance(citation.get(field), str) and citation[field].strip()
                 for field in ("revision", "fingerprint")

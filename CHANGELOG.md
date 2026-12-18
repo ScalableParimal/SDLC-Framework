@@ -14,6 +14,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Add an incremental, per-worktree SQLite index for accepted APICM records, with FTS5 and a
   deterministic standard-library fallback; cited source changes invalidate stale records
   without persisting source contents (CR-028, REQ-071).
+- Verify revision-only citations against local Git when rebuilding the APICM index; exclude
+  mismatched or unavailable evidence from current results (BUG-012, REQ-071).
 - Add ranked, citation-backed APICM context retrieval with an explicitly approximate bounded
   response and visible omissions; unavailable or unmatched indexes use a labeled path-only
   fallback (CR-028, REQ-071).

@@ -3,6 +3,7 @@
 import hashlib
 import datetime as dt
 import json
+import os
 import re
 import sqlite3
 import tempfile
@@ -10,8 +11,9 @@ from collections import deque
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import apicm
+from handover import HandoverError, git_read
 
-INDEX_VERSION = 1
+INDEX_VERSION = 2
 MAX_INDEXED_SOURCE_BYTES = 16 * 1024 * 1024
 MAX_IMPACT_CANDIDATES = 100
 MAX_UNRESOLVED_EDGES = 100
@@ -361,6 +363,12 @@ def _record_bytes(path: Path) -> bytes:
         raise ValueError(f"{path.name}: record could not be read.") from exc
 
 
+def _content_fingerprint(content: bytes) -> str:
+    if b"\0" not in content:
+        content = content.replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
 def _records_directory(repository: Path, records_dir: Path) -> Path:
     root = repository.resolve()
     normalized = records_dir.as_posix().replace("\\", "/")
@@ -430,7 +438,11 @@ def _load_records(
 
 
 def _evidence_snapshot(
-    repository: Path, record: dict, excluded_paths: list[str]
+    repository: Path,
+    record: dict,
+    excluded_paths: list[str],
+    *,
+    verify_revisions: bool = True,
 ) -> tuple[str, str | None]:
     root = repository.resolve()
     exclusions = apicm._configured_exclusions(excluded_paths)
@@ -441,6 +453,8 @@ def _evidence_snapshot(
         if reason:
             return "", f"evidence path is excluded ({reason}): {relative}"
         source = root / PurePosixPath(relative)
+        declared = citation.get("fingerprint", "")
+        current_content = bytearray() if verify_revisions and not declared else None
         try:
             if source.is_symlink():
                 return "", f"evidence path is a symlink: {relative}"
@@ -462,15 +476,45 @@ def _evidence_snapshot(
                     if total > MAX_INDEXED_SOURCE_BYTES:
                         return "", f"evidence file exceeds the fingerprint limit: {relative}"
                     digest.update(chunk)
+                    if current_content is not None:
+                        current_content.extend(chunk)
         except (OSError, RuntimeError):
             return "", f"evidence file cannot be fingerprinted safely: {relative}"
         fingerprint = digest.hexdigest()
-        declared = citation.get("fingerprint", "")
         match = re.fullmatch(r"sha256:([a-fA-F0-9]{64})", declared)
-        if declared.startswith("sha256:") and not match:
+        if declared and not match:
             return "", f"invalid SHA-256 citation fingerprint: {relative}"
         if match and match.group(1).casefold() != fingerprint:
             return "", f"citation fingerprint mismatch: {relative}"
+        if not match and verify_revisions:
+            revision = citation.get("revision", "")
+            if not isinstance(revision, str) or not revision.strip() or revision.startswith("-"):
+                return "", f"cited Git revision is invalid: {relative}"
+            try:
+                commit = git_read(
+                    root, "rev-parse", "--verify", f"{revision}^{{commit}}"
+                ).decode("ascii").strip()
+                if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", commit):
+                    return "", f"cited Git revision could not be resolved: {relative}"
+                prefix = os.fsdecode(
+                    git_read(root, "rev-parse", "--show-prefix").rstrip(b"\r\n")
+                ).replace("\\", "/").strip("/")
+                git_path = f"{prefix}/{relative}" if prefix else relative
+                blob_spec = f"{commit}:{git_path}"
+                blob_size = int(
+                    git_read(root, "cat-file", "-s", blob_spec).decode("ascii").strip()
+                )
+                if blob_size > MAX_INDEXED_SOURCE_BYTES:
+                    return "", f"cited Git evidence exceeds the fingerprint limit: {relative}"
+                committed_content = git_read(root, "cat-file", "blob", blob_spec)
+            except (HandoverError, UnicodeError, ValueError):
+                return "", f"cited Git revision or evidence blob cannot be verified locally: {relative}"
+            if current_content is None:
+                return "", f"current evidence could not be verified against Git: {relative}"
+            if _content_fingerprint(committed_content) != _content_fingerprint(
+                bytes(current_content)
+            ):
+                return "", f"current evidence differs from cited Git revision: {relative}"
         evidence_fingerprints.append((relative, fingerprint))
     serialized = json.dumps(evidence_fingerprints, ensure_ascii=True, separators=(",", ":"))
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest(), None
@@ -539,13 +583,13 @@ def refresh_index(
         connection.execute("BEGIN")
         if old_meta.get("root") and old_meta["root"] != str(root):
             raise ValueError("APICM index belongs to a different worktree.")
-        if old_meta.get("index_version") not in (None, str(INDEX_VERSION)):
+        row_count = connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
+        if old_meta.get("index_version") != str(INDEX_VERSION):
             connection.execute("DELETE FROM records")
             if use_fts5:
                 connection.execute("DELETE FROM records_fts")
             old_meta = {}
         old_mode = old_meta.get("search_mode")
-        row_count = connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
         mode_changed = old_mode != mode and (old_mode is not None or row_count > 0)
         if mode_changed and use_fts5:
             connection.execute("DELETE FROM records_fts")
@@ -572,13 +616,18 @@ def refresh_index(
             removed += 1
 
         for source_path, record, record_hash in loaded:
-            evidence_hash, invalid_reason = _evidence_snapshot(root, record, excluded_paths)
+            previous = existing.get(record["id"])
+            evidence_hash, invalid_reason = _evidence_snapshot(
+                root,
+                record,
+                excluded_paths,
+                verify_revisions=not previous or previous["record_hash"] != record_hash,
+            )
             if record["freshness"] != "current" and not invalid_reason:
                 invalid_reason = f"record freshness is {record['freshness']}"
             if record["id"] in missing_relationships:
                 targets = ", ".join(missing_relationships[record["id"]])
                 invalid_reason = f"relationship target(s) missing: {targets}"
-            previous = existing.get(record["id"])
             if (
                 previous
                 and previous["record_hash"] == record_hash
@@ -712,6 +761,8 @@ def search_index(repository: Path, query: str, limit: int = 20) -> dict:
     connection = sqlite3.connect(cache)
     try:
         meta = dict(connection.execute("SELECT key, value FROM meta"))
+        if meta.get("index_version") != str(INDEX_VERSION):
+            raise ValueError("APICM index version is outdated; run `apicm refresh` first.")
         mode = meta.get("search_mode")
         if meta.get("root") != str(root) or mode not in {"fts5", "standard-library"}:
             raise ValueError("APICM index identity is invalid; refresh the index before searching.")

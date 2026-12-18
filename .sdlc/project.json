@@ -61,20 +61,26 @@
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-028 APICM: 16 tasks across six provisional one-week iterations; 23.5 estimated person-days, with dates and capacity uncommitted.",
+      "summary": "Fresh G3 review for T-210 BUG-012 remediation: plan revision-only evidence verification against local Git, with no change to REQ-071 or G2 design. Review estimate/status, regression scope, local verification and pending hosted checks. The local fix candidate exists; further work is paused pending approval.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
-        ".github/instructions/product.instructions.md"
+        ".github/instructions/product.instructions.md",
+        "docs/test/bugs/BUG-012-apicm-revision-only-staleness.md",
+        "docs/test/test-plan.md",
+        "docs/review/code-review-2026-12-18.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "d015f4f7cdfb743f85dcdd7e7ac38fb88894dff6fa3d17b4b928a42d6329e88c",
-        "docs/pm/traceability.md": "f13e61f680b699fbfa7c4460c0424dc6d458b91b8a2f36d603f0d601ed9581c6",
-        ".github/instructions/product.instructions.md": "96b40779539b834868d6cf23008c0f770cc77140e750284ac31f1bd8b29abaa6"
+        "docs/plan/delivery-plan.md": "7cc1be2bf18ed00f4cd1843fcf34d792001639f8987a4cd40c0b1b0004401f96",
+        "docs/pm/traceability.md": "665a3cff4aa74defe6cbf285c8b72dff4246966aa9af37fe65641389a75d62f5",
+        ".github/instructions/product.instructions.md": "96b40779539b834868d6cf23008c0f770cc77140e750284ac31f1bd8b29abaa6",
+        "docs/test/bugs/BUG-012-apicm-revision-only-staleness.md": "c55886753bdf854cc03ab40e7b2c48721f66c28e8de50fd17dec4c98ab736798",
+        "docs/test/test-plan.md": "cc012f33f7f21b0b7d661e6ba5acbac58d389bbf2a056a34404f1a07024a7e5c",
+        "docs/review/code-review-2026-12-18.md": "73650b1544dc8a7625e7601bc8e678abea77f6eac74108a3042e32f5f9f0b99d"
       },
-      "requested_at": "2026-12-17T17:15:19+00:00",
+      "requested_at": "2026-12-18T16:52:31+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-18T03:31:47+00:00",
+      "decided_at": "2026-12-18T16:59:19+00:00",
       "note": ""
     },
     "G4": {

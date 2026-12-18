@@ -273,7 +273,7 @@ class ApicmRepositoryTest(TrackerCase):
                 "path": "src/orders.py",
                 "symbol": "create_order",
                 "line": 1,
-                "fingerprint": "sha256:fixture",
+                "fingerprint": "sha256:" + hashlib.sha256(source.read_bytes()).hexdigest(),
                 "evidence_type": "source",
             }],
             "review": {
@@ -304,6 +304,7 @@ class ApicmRepositoryTest(TrackerCase):
         invalid["verification_evidence"] = []
         invalid["evidence"] = [{
             "path": "../outside.py",
+            "fingerprint": "sha256:fixture",
             "evidence_type": "source",
         }]
         invalid["review"] = {**record["review"], "status": "proposed"}
@@ -311,6 +312,7 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertNotEqual(self.run_cli("apicm", "validate"), 0)
         self.assertIn("APICM record validation failed", self.err)
         self.assertIn("safe repository-relative path", self.err)
+        self.assertIn("fingerprint must be a SHA-256 fingerprint", self.err)
         self.assertIn("verified records require verification_evidence", self.err)
         self.assertIn("accepted review status", self.err)
         (self.root / "docs" / "product-knowledge" / "empty").mkdir()
@@ -327,7 +329,7 @@ class ApicmRepositoryTest(TrackerCase):
         record_path.write_text(json.dumps(record), encoding="utf-8")
 
         first = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
-        self.assertEqual(first["updated"], 1)
+        self.assertEqual(first["updated"], 1, first)
         self.assertIn(first["mode"], {"fts5", "standard-library"})
         cache = apicm_index.cache_path(self.root)
         self.assertIn(".sdlc/cache/apicm/", cache.as_posix())
@@ -369,6 +371,84 @@ class ApicmRepositoryTest(TrackerCase):
         )
         self.assertEqual(removed["removed"], 1)
         self.assertEqual(apicm_index.search_index(self.root, "updated order")["matches"], [])
+
+    def test_req_071_revision_only_evidence_is_not_current_after_clean_rebuild(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root, claim="Revision-only order behavior")
+        record["evidence"][0].pop("fingerprint")
+        subprocess.run(
+            ["git", "add", "--", "src/orders.py"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [
+                "git", "-c", "user.name=APICM Test", "-c",
+                "user.email=apicm-test@example.invalid", "commit", "-m", "source baseline",
+            ],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        record["evidence"][0]["revision"] = revision
+        (records_dir / "order.json").write_text(json.dumps(record), encoding="utf-8")
+        first = apicm_index.refresh_index(
+            self.root, Path("docs/product-knowledge/records")
+        )
+        self.assertEqual(first["updated"], 1, first)
+        matches = apicm_index.search_index(self.root, "revision-only order")["matches"]
+        self.assertEqual(matches[0]["record"]["id"], "PK-ORDER")
+
+        cache = apicm_index.cache_path(self.root)
+        connection = sqlite3.connect(cache)
+        try:
+            with connection:
+                connection.execute("DELETE FROM meta WHERE key = 'index_version'")
+        finally:
+            connection.close()
+        with mock.patch.object(
+            apicm_index, "git_read", side_effect=apicm_index.HandoverError("blob unavailable")
+        ):
+            upgraded = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(upgraded["invalidated"], 1)
+        self.assertEqual(apicm_index.search_index(self.root, "revision-only order")["matches"], [])
+
+        connection = sqlite3.connect(cache)
+        try:
+            with connection:
+                connection.execute("UPDATE meta SET value = '1' WHERE key = 'index_version'")
+        finally:
+            connection.close()
+        with self.assertRaisesRegex(ValueError, "index version is outdated"):
+            apicm_index.search_index(self.root, "revision-only order")
+        with mock.patch.object(
+            apicm_index, "git_read", side_effect=apicm_index.HandoverError("blob unavailable")
+        ):
+            upgraded = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(upgraded["invalidated"], 1)
+        self.assertIn("cannot be verified locally", upgraded["invalidations"][0]["reason"])
+        self.assertEqual(apicm_index.search_index(self.root, "revision-only order")["matches"], [])
+
+        source_file = self.root / "src" / "orders.py"
+        source_file.write_text("def create_order():\n    return 'changed'\n", encoding="utf-8")
+        cache.unlink()
+        rebuilt = apicm_index.refresh_index(
+            self.root, Path("docs/product-knowledge/records")
+        )
+
+        self.assertEqual(rebuilt["invalidated"], 1)
+        self.assertEqual(
+            apicm_index.search_index(self.root, "revision-only order")["matches"], []
+        )
 
     def test_req_071_fallback_index_is_deterministic_and_worktree_isolated(self):
         records_dir = self.root / "docs" / "product-knowledge" / "records"
