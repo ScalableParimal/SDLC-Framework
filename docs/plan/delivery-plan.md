@@ -1533,10 +1533,11 @@ remain outside the approved scope.
 Code review found BUG-012 (T-210): revision-only evidence could be retrieved as current after a
 clean index rebuild. T-210 is linked to the existing REQ-071 FR-03/FR-07 and follows ADR-021's
 local revision and dirty-file evidence boundary; it does not change requirement wording or the
-approved design. G1 and G2 are proposed for reuse because their reviewed scope and risks are
-unchanged. G3 is affected because this adds a correctness task and milestone. Its estimate,
-capacity, and timing are uncommitted. A local fix candidate and regression test exist, but no
-commit or PR update will be made until fresh G3 approval.
+approved design. G1 and G2 were reused because their reviewed scope and risks were unchanged.
+Fresh G3 approval was recorded on 2026-12-18 before T-210 implementation. T-210 is complete
+locally and on the tracker; commit `6f852eae848a5571fb7ff1577ac6c8f55ed66204` is on draft PR
+#346, with hosted APICM and governance checks passing. Its estimate, capacity, and timing remain
+uncommitted.
 
 The approved design extends existing discovery, impact analysis, evidence handling, and shared
 workflows rather than creating a separate application. It stores accepted JSON knowledge records
@@ -1661,9 +1662,9 @@ merge-ready.
   0 updates and 337 unchanged. The G1/G2 approval records and BL-021 remain authoritative; the
   APICM FRD and approved design artifacts are not edited by this plan.
 - T-210's focused regression, APICM suite, tracker suite, documentation suite, record validation,
-  and tracker validation have passed locally; hosted verification and owner acceptance remain
-  pending. The existing NFR-04 shortfall and T2 evidence limits remain unchanged.
-- After writing this section, generate `docs/pm/traceability.md` with the SDLC CLI and run
-  `python sdlc/tools/sdlc.py validate`. Present both artifacts for owner review before requesting
-  a fresh G3. Include the owner-reviewed product instructions as G3 evidence. T-210 work is
-  paused until the tracker records fresh G3 approval.
+  tracker validation, and hosted APICM/governance checks have passed. T2 walkthrough evidence and
+  its accepted-index limitation are recorded in the test report. The NFR-04 shortfall remains.
+- The traceability matrix was generated with the SDLC CLI and validated before the fresh G3
+  request; the human approved G3 on 2026-12-18. T-210 has since completed, and its follow-up
+  verification is recorded in the test report. Any further change to this plan or its risks must
+  be assessed through the existing change workflow rather than treated as covered by this approval.

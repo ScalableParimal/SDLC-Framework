@@ -1,8 +1,9 @@
-# Test report — APICM verification (CR-028; T-207, T-209)
+# Test report — APICM verification (CR-028; T-207, T-209, T-210)
 
-Date: 2026-12-18
+Date: 2026-12-19
 
-Commit/build: reviewed APICM PR revision `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d`
+Original pilot commit: `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d`
+Follow-up fix commit: `6f852eae848a5571fb7ff1577ac6c8f55ed66204`
 
 Environment: Local Windows; Python 3.14.7 and 3.12.10. Hosted APICM CI: Ubuntu and Windows,
 Python 3.10 and 3.14. Hosted governance CI: Ubuntu, Python 3.12.
@@ -23,6 +24,10 @@ Python 3.10 and 3.14. Hosted governance CI: Ubuntu, Python 3.12.
 | Hosted SDLC governance CI | 1 workflow | 1 | 0 | 0 | [Run 50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011), commit `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d` |
 | Synthetic T2 disabled-path walkthrough | 1 | 1 | 0 | 0 | `sample create --dir <isolated-temp-path> --phase implement`; then sample `status`, `apicm status`, disabled `context`, and `validate` |
 | Traceability and tracker validation | 2 | 2 | 0 | 0 | `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`; `python sdlc/tools/sdlc.py validate` |
+| T-210 APICM regression suite | 20 | 20 | 0 | 0 | `python -X utf8 -m unittest discover -s sdlc\tools -p test_apicm.py` |
+| T-210 tracker and documentation suites | 212 | 212 | 0 | 0 | `python -X utf8 sdlc\tools\test_sdlc.py` (192); `python -X utf8 sdlc\tools\test_docs.py` (20) |
+| T-210 hosted APICM matrix and governance | 5 jobs | 5 | 0 | 0 | [APICM run 50348786365](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50348786365) and [governance run 50348786343](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50348786343), commit `6f852ea` |
+| Synthetic T2 enabled-path follow-up | 1 | 1 | 0 | 0 | Disposable sample: owner-enabled APICM, static discovery, context path-only fallback, and `validate`; details below |
 
 APICM achieved mean recall@10 of 100% with zero misses for the critical T-098 labels. The
 conservative estimated median token reduction is **-47.5%** (an estimated 47.5% increase), so
@@ -80,16 +85,29 @@ token savings, latency reduction, or production performance.
 
 ## T2 walkthrough and readiness
 
-Created an isolated synthetic sample at implementation phase. Its status showed synthetic G1–G3
-fixture decisions, G4 not requested, and the next step as testing. APICM status was disabled;
-the context command refused retrieval with an explicit opt-in error, and no APICM cache was
-created. No real gate was approved; sample G1–G3 remained synthetic fixture decisions. Sample
-`validate` exited 0 while warning that the project and
+The original T-209 walkthrough created an isolated synthetic implementation-phase sample. APICM
+was disabled; context retrieval refused with an explicit opt-in error, and no APICM cache was
+created. No real gate was approved. Sample `validate` exited 0 while warning that its project and
 G1–G3 decisions were synthetic and that `.github/instructions/product.instructions.md` was
-missing. This walkthrough verifies the opt-out fallback path; it does not represent a full
-enabled-path demonstration or human gate approval.
+missing. This verifies the opt-out path only.
 
-The generated [traceability report](../pm/traceability.md) maps REQ-071 and T-209 as done.
+On 2026-12-19, a second disposable implementation-phase sample was created at
+`%TEMP%\sdlc-apicm-t2-20261219-0955`. The owner enabled APICM in that sample through the
+interactive `ENABLE APICM` confirmation. `apicm discover` returned four documentation/requirements
+paths in `static-local` mode, with no source values or technology signals. An enabled
+`apicm context` request returned `path-only-fallback`, listing three relevant paths and explicitly
+warning that the sample has no accepted-record index. It returned no accepted records and made no
+claim that the paths establish behavior. Sample `validate` exited 0 with expected warnings for
+synthetic G1–G3 fixture decisions and the missing sample product-instructions file. No real
+project configuration or lifecycle decision was changed.
+
+The enabled sample exercised owner opt-in, discovery, context fallback, and validation; it did
+not demonstrate retrieval from accepted knowledge records because the sample has none. The
+automated `test_req_071_budgeted_context_returns_ranked_record_citations` covers accepted-index
+retrieval, citations, budgeting, and stale-record fallback. The walkthrough does not itself
+validate the sample's underlying product behavior or substitute for human lifecycle approvals.
+
+The generated [traceability report](../pm/traceability.md) maps REQ-071, T-209, and T-210 as done.
 The [v1.16.0 deployment plan](../release/deployment-plan-1.16.0.md) now identifies BL-021 and
 marks the prior candidate commit/CI as stale. The hosted checks passed on the reviewed APICM PR
 commit `4fc79f0`; this is not a release candidate approval or G4 decision.
@@ -98,11 +116,14 @@ commit `4fc79f0`; this is not a release candidate approval or G4 decision.
 
 - NFR-04's 30% median token-reduction target remains unmet under this conservative estimate.
 - The pilot did not measure same-model token savings, production latency, or production performance.
-- The enabled-path walkthrough and human G4 approval are outside this T2 disabled-path evidence.
+- The sample walkthrough did not exercise accepted-index retrieval; that path is covered by the
+  focused automated test noted above.
+- The existing G4 record is not a new approval for the follow-up commit or a deployment approval.
 
-## Exit criteria — T2 evidence complete; NFR-04 remains unmet
+## Exit criteria — T2 walkthroughs recorded with limits; NFR-04 remains unmet
 
-The T2 disabled-path walkthrough, local suites, hosted governance workflow, and hosted
-Windows/Linux APICM matrix passed or are recorded with their stated limits. The pilot's NFR-04
-token-reduction target remains unmet; do not claim verified token savings. This report does not
-constitute an enabled-path demonstration, G4 approval, or release approval.
+The disabled and enabled-path sample walkthroughs, local suites, hosted governance workflow, and
+hosted Windows/Linux APICM matrix are recorded with their limits. The enabled sample followed
+the explicit no-accepted-index fallback; accepted-index behavior is covered by automated tests.
+The pilot's NFR-04 token-reduction target remains unmet; do not claim verified token savings.
+This report does not grant G4 approval, deployment approval, or release approval.

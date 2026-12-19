@@ -5778,11 +5778,12 @@
     "milestone": "M64",
     "estimate": "1d",
     "evidence": [
-      "REQ-071: full unittest discovery on Windows/Python 3.12.10 passed 338 tests; validate exited 0 with legacy D-001/D-002 warnings. Hosted governance run 50293927011 and APICM matrix run 50293927013 passed on commit 4fc79f068b5e4cbca7ce9c750a1df8f114f5215d; outcomes observed via GitHub checks, raw logs not fetched. Initial governance attempts exposed line-ending drift in RD-001/RD-002 snapshots; byte-preserving .gitattributes fixed it and the follow-up workflow passed."
+      "REQ-071: full unittest discovery on Windows/Python 3.12.10 passed 338 tests; validate exited 0 with legacy D-001/D-002 warnings. Hosted governance run 50293927011 and APICM matrix run 50293927013 passed on commit 4fc79f068b5e4cbca7ce9c750a1df8f114f5215d; outcomes observed via GitHub checks, raw logs not fetched. Initial governance attempts exposed line-ending drift in RD-001/RD-002 snapshots; byte-preserving .gitattributes fixed it and the follow-up workflow passed.",
+      "2026-12-19 enabled T2 sample walkthrough: created disposable implementation sample under %TEMP%; owner typed ENABLE APICM in that sample only. apicm status reported enabled; apicm discover returned 4 documentation/requirements paths in static-local mode with no source values; apicm context with the task-specific architecture/requirements brief and budget 1000 returned 3 path references in path-only-fallback mode with explicit no-accepted-index warnings; sample validate exited 0 with synthetic G1-G3 and missing product-instructions warnings. No real project config or gate changed. Accepted-index path separately verified by python -X utf8 -m unittest discover -s sdlc/tools -p test_apicm.py -k budgeted_context_returns_ranked_record_citations: 1 passed. PR head 6f852ea hosted APICM matrix 50348786365 and governance 50348786343 passed."
     ],
     "notes": [],
     "created_at": "2026-12-17T16:57:43+00:00",
-    "updated_at": "2026-12-18T15:58:13+00:00",
+    "updated_at": "2026-12-19T05:14:47+00:00",
     "issue": 345,
     "documentation_outcome": {
       "paths": [
