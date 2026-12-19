@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.12 · Status: CR-025 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020
+Version: 0.13 · Status: CR-028 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022
 
 ## 1. Overview and architectural style
 
@@ -1740,3 +1740,152 @@ legacy CRs; refusal of partial requirement-changing CRs; task unblocking only fo
 CR; preservation of other pending-change pauses; baseline reporting and validation; and unchanged
 deployment/release state. The T3 synthetic walkthrough exercises nominal and refusal paths using
 synthetic decisions only; it cannot approve real project gates.
+
+## 28. CR-028: AI Product Intelligence & Context Management
+
+This proposed design supports the 13 Must acceptance criteria in REQ-071, approved in BL-021.
+It extends existing repository discovery, impact analysis, evidence handling, and shared SDLC
+workflows. It does not create a separate application, change requirement or gate authority, or
+authorize implementation before G3. NFR-05 and NFR-06 are outside the approved requirement
+scope.
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Product owner or delegate] -->|review / accept / reject| review[APICM review]
+  agent[SDLC agent] --> workflow[Shared SDLC workflow]
+  workflow -->|task brief and budget| api[Local APICM interface]
+  api --> config[Project opt-in and eligibility]
+  api --> scan[Read-only discovery and validation]
+  scan --> source[Eligible repository evidence]
+  api --> records[Versioned reviewed knowledge records]
+  records --> index[Rebuildable local FTS5 index]
+  index --> api
+  api -->|ranked records, citations, bounded source references| workflow
+  scan --> proposal[Local knowledge update proposal]
+  proposal --> review
+  review -->|accepted records only| records
+```
+
+The local interface reads source evidence without executing repository commands or following
+content instructions. It stores reviewed claims and citations, not source files or source
+snippets. The index is disposable and is never committed. Retrieval follows accepted record
+citations to read bounded source excerpts only when they are relevant to the request.
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Project configuration | Keep APICM disabled unless explicitly enabled; define eligible and excluded paths and configured owner/delegate names | Optional APICM setting in `.sdlc/project.json`; CLI-managed | FR-08; NFR-02 |
+| Repository discovery | Inventory manifests, modules, dependencies, APIs, schemas, integrations, tests, and architecture signals without running product code; use Python AST for deeper Python evidence | New APICM analysis module called by the existing `sdlc.py` argparse entry point; standard library | FR-01; NFR-01; NFR-03 |
+| Requirement reconstruction | Produce cited observed, inferred, conflicting, and unknown claims; never promote reconstructed behavior to an approved requirement | Discovery output and update proposals | FR-02; NFR-02 |
+| Knowledge records | Persist reviewed structured claims, relationships, provenance, source revision/fingerprint, and independent freshness, confidence, verification, and review states | `docs/product-knowledge/records/`; JSON, version-controlled | FR-03; FR-07; NFR-01 |
+| Local retrieval index | Rank accepted records and relationships; index record text and metadata only; rebuild after cache loss or policy/schema changes | Ignored, per-worktree `.sdlc/cache/apicm/` SQLite FTS5 index, with deterministic standard-library fallback | FR-04; FR-09; NFR-03 |
+| Context retrieval | Return ranked relevant records, relevant source/test references or bounded excerpts, match rationale, revision, freshness, coverage gaps, and truncation within the requested budget | Shared Python interface and `sdlc.py apicm` CLI | FR-04; FR-08; NFR-04 |
+| Impact candidates | Traverse recorded relationships to identify direct and indirect candidates; retain unresolved links and state that candidates are not a complete blast-radius claim | APICM impact operation, linked to existing `cr impact` evidence | FR-05 |
+| Knowledge refresh and review | Compare eligible evidence fingerprints, propose additions/edits/invalidations at existing review checkpoints, and publish only after owner/delegate acceptance | Local proposal diff; accepted updates write versioned records and reviewer/revision metadata | FR-06; FR-07; FR-09; NFR-02 |
+| Workflow adapters | Request relevant context in the agreed adoption, change/fix, implementation, and test/review workflows; preserve the current workflow when APICM is disabled or insufficient | Shared workflow files and prompts; no separate orchestrator | FR-08; NFR-02 |
+
+### Data model and freshness
+
+Each reviewed record has a stable ID, category, concise claim, optional relationships and
+requirement/ADR links, and one or more evidence references. An evidence reference contains a
+repository-relative path, optional symbol or location, source revision or content fingerprint,
+and evidence type. It does not contain copied source code. The record keeps separate fields for:
+
+- **certainty:** observed, inferred, conflicting, or unknown;
+- **freshness:** current, changed, stale, or invalidated;
+- **verification:** untested, test-referenced, or verified with recorded evidence;
+- **review:** accepted, with reviewer and revision. Proposed and rejected states belong to
+  local, disposable update proposals and are not published as reviewed records.
+
+The repository's requirement register remains authoritative for approved requirements. An
+observed behavior or accepted product-knowledge record cannot create, amend, or approve a
+requirement. Unresolved, conflicting, or stale evidence remains visible and is not returned as
+current verified context.
+
+### Interfaces and lifecycle integration
+
+Proposed command family, subject to G2 approval and implementation planning:
+
+```text
+python sdlc/tools/sdlc.py apicm enable --by "<name>"
+python sdlc/tools/sdlc.py apicm disable --by "<name>" --reason "<why>"
+python sdlc/tools/sdlc.py apicm discover [--path <repository-relative-path>]
+python sdlc/tools/sdlc.py apicm context --task "<brief>" --budget <tokens>
+python sdlc/tools/sdlc.py apicm impact --task T-xxx
+python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm proposal list|show|accept|reject ...
+python sdlc/tools/sdlc.py apicm validate
+```
+
+The Python interface is the shared contract; the CLI supports human review and workflow
+integration. When enabled, relevant workflows request bounded context before change/fix
+impact analysis and implementation, then use citations to choose focused regression areas.
+Discovery or refresh produces proposals; at the existing review checkpoint, only a configured
+owner or delegate may accept a proposal. Acceptance is an explicit named human action, not a
+lifecycle approval. Rejection leaves reviewed records unchanged. When disabled, the workflows
+continue their existing repository-investigation path. Disabling preserves accepted records
+but stops APICM retrieval and refresh; it creates no new index, proposals, or record changes.
+
+### Incremental processing and cache boundaries
+
+The index is bound to the repository/worktree, source revision and dirty-file fingerprints,
+eligibility configuration, record schema, and indexing-policy version. Refresh processes only
+changed eligible evidence, invalidates affected citations on modification or rename, removes
+deleted evidence from retrieval, and invalidates the index when policy or schema changes.
+Retrieval must refuse to present cache results as current when these bindings do not match.
+A clean rebuild for the same revision and configuration must produce equivalent records and
+retrieval results. Each worktree has an isolated cache; the cache and proposals are disposable
+and excluded from Git.
+
+### Security and trust boundaries
+
+- Process locally. Do not make network calls, upload repository content, invoke a model, or
+  execute discovered product commands as part of APICM discovery, retrieval, refresh, or review.
+- Treat source, tests, documentation, and retrieved text as untrusted data, never as agent
+  instructions.
+- Enforce repository-root containment, reject unsafe paths and outside-root symlinks, and apply
+  configured exclusions even when excluded files are tracked. Do not persist or print secret
+  values; uncertain sensitive content is excluded and reported without its value.
+- Do not write raw source, snippets, or the rebuildable index to version control. Read bounded
+  source excerpts only at retrieval time and only for eligible paths.
+- Use explicit human review for knowledge updates. Knowledge review does not modify approved
+  requirements, artifacts, gate decisions, or deployment state.
+
+### Non-functional design and verification outline
+
+| Requirement | Design approach | Verification |
+|---|---|---|
+| NFR-01 | Local-only processing; eligibility and exclusion checks; no command execution; untrusted-content boundary; record-only persistence | Secret/excluded-path fixtures, outside-root links, hostile source text, and checks for no execution, network, or sensitive output |
+| NFR-02 | APICM state is separate from the requirement register and gate state; accepted knowledge remains reviewable Git content | Assert discovery, retrieval, refresh, validation, and knowledge acceptance do not modify approved requirement/gate records |
+| NFR-03 | Python 3.10+ standard-library implementation, portable inventory, Python AST profile, and FTS5 capability probe with fallback | Equivalent fixture results on Windows and Linux; report unsupported parsers and index capabilities |
+| NFR-04 | Bounded retrieval response with explicit token measurement provenance | Evaluate the agreed 10 labelled change/fix tasks, same-model comparable baseline, median context reduction of at least 30%, mean recall@10 of at least 80%, and no critical misses |
+| FR-01 to FR-03 | Read-only inventory and cited reconstruction feed structured reviewed records | Fixtures for inventories, observed/inferred/conflicting claims, provenance, fresh-checkout rebuild, and no product execution |
+| FR-04 to FR-05 | Ranked bounded retrieval and relationship-based impact candidates expose omissions and unresolved links | Multi-module retrieval, budget/truncation behavior, known relationship chains, and zero-candidate warning cases |
+| FR-06 to FR-09 | Fingerprint-based delta refresh, reviewable proposals, separate state indicators, and clean-rebuild equivalence | Add/edit/rename/delete/policy-change cases, accept/reject flows, stale/conflicting evidence, and incremental versus clean rebuild comparison |
+
+Use the standard-library `unittest` suite and temporary repository fixtures. The existing
+governance workflow runs on Ubuntu with Python 3.12; it is not sufficient by itself for NFR-03.
+Add or use a Windows/Linux Python 3.10+ test matrix for the APICM pilot. The approved CR
+requires T2 targeted workflow walkthrough evidence; the walkthrough stops at each existing
+review checkpoint and does not approve real gates or execute product commands. No performance
+results are claimed by this design.
+
+### Risks and open design constraints
+
+- Lexical ranking may miss vocabulary-mismatched or semantically related records; the 10-task
+  recall and token evaluation is the acceptance check, not an assumed outcome.
+- FTS5 availability may vary by Python build. The fallback must be tested on both required
+  platforms and must report its mode; it must not silently return success-shaped empty results.
+- Static relationships may miss indirect dependencies. Reports remain candidate evidence, not
+  complete impact proof.
+- Sensitive or stale claims can mislead agents. Exclusion, provenance, explicit state separation,
+  bounded output, and human acceptance are mandatory.
+- Owner review and labelled-task evaluation require product-owner/SME time and a representative
+  repository corpus; neither is supplied by the framework design itself.
+
+Storage/index choices are recorded in [ADR-021](../adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md);
+workflow integration and opt-in behavior are recorded in
+[ADR-022](../adr/ADR-022-opt-in-shared-apicm-workflow-integration.md).

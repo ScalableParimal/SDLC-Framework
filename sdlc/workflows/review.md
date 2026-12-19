@@ -16,6 +16,9 @@ the [review report](../templates/review-report.md). When UX is off, apply these 
 non-blocking UI review guidance, without asking for a UX gate decision.
 
 - Scope: the diff the user names, or `git diff` against the main branch.
+- Use the [shared APICM context procedure](apicm-context.md) for the changed behavior and
+  acceptance criteria. Confirm cited behavior against the diff and source; after code changes,
+  refresh and surface local proposals without accepting or rejecting them for the owner.
 - Check:
   - correctness against the acceptance criteria
   - security (input validation, authentication, secrets, injection, dependency CVEs)

@@ -1,7 +1,7 @@
 # Infrastructure and operations guide - Agentic SDLC Framework
 
-Release/revision: v1.15.0 | Document owner:
-[Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
+Release/revision: v1.16.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: CR-028 updates pending owner review
 
 > **Draft for owner review.** The framework is a repository toolkit, not a hosted service. Its
 > "infrastructure" is the GitHub repository, GitHub Actions, GitHub Releases, and the GitHub
@@ -44,6 +44,39 @@ infrastructure-as-code exists in this repository. This matches the approved depl
 - The governance workflow uses read-only `contents: read` permissions.
 - Branch protection and required reviews on `main` are recommended (README, *Limits of this
   version*). Current settings: [Input needed].
+
+### Optional product intelligence (APICM; unreleased)
+
+APICM is disabled by default and has no hosted service or external index. The product owner
+explicitly enables it for a repository; the configured owner or delegate reviews knowledge-update
+proposals. Use the local CLI:
+
+```powershell
+python sdlc/tools/sdlc.py apicm status
+python sdlc/tools/sdlc.py apicm enable --by "Owner name" --exclude docs/drafts
+python sdlc/tools/sdlc.py apicm discover
+python sdlc/tools/sdlc.py apicm validate
+python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm context --task "task-specific brief and acceptance criteria"
+python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm disable --by "Owner name" --reason "Reason"
+```
+
+Enabling and disabling require typed interactive confirmation. Discovery and retrieval are local;
+they do not execute product code or make network requests. Review the exclusion list before
+enabling and never put secrets or private source values in product-knowledge records. Accepted,
+versioned records under `docs/product-knowledge/records/` are the persistent source of knowledge.
+The ignored SQLite cache under `.sdlc/cache/apicm/` is isolated by worktree and rebuildable from
+accepted records; it stores record text and metadata, not cited source contents. FTS5 is used
+when available, with deterministic standard-library search as a fallback.
+
+After code changes at an APICM-enabled workflow checkpoint, refresh the index and inspect any
+proposals. A changed citation can make a record stale; stale records are excluded from retrieval
+until revised and accepted by the configured owner or delegate. Do not treat a path-only fallback,
+omitted context, or an empty impact seed as proof of no impact. Continue the normal investigation
+path when APICM is unavailable or insufficient. Context-size figures are approximate UTF-8
+estimates, not model-token measurements. No cache retention or backup schedule is configured
+**[Input needed]**.
 
 ## Deployment and rollback
 

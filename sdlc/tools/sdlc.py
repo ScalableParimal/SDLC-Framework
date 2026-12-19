@@ -12,6 +12,7 @@ import argparse
 import datetime as _dt
 import difflib
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -21,6 +22,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path, PureWindowsPath
+from types import ModuleType
 from urllib.parse import parse_qsl, urlsplit
 
 STATE_DIR = ".sdlc"
@@ -1443,6 +1445,233 @@ def cmd_docs_configure(args) -> int:
     s._save("project.json", s.project)
     s.log(f"docs-{args.action}", **state)
     print(f"Product documentation: {'enabled' if enabled else 'disabled'}")
+    return 0
+
+
+def cmd_apicm_configure(args) -> int:
+    s = open_store(args)
+    apicm, _ = _load_apicm_modules()
+    try:
+        settings = apicm.configuration(s.project)
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    if args.action != "status":
+        enabled = args.action == "enable"
+        by = args.by.strip()
+        if not by:
+            raise SdlcError("Provide the human decision maker's name with --by.")
+        if enabled == settings["enabled"]:
+            raise SdlcError(f"APICM is already {'enabled' if enabled else 'disabled'}.")
+        settings = {**settings, "enabled": enabled}
+        details = {}
+        if enabled:
+            delegates = [name.strip() for name in args.delegate]
+            if not all(delegates):
+                raise SdlcError("Provide a non-empty name for each --delegate.")
+            try:
+                excluded_paths = apicm._configured_exclusions(args.exclude)
+            except ValueError as exc:
+                raise SdlcError(str(exc)) from exc
+            settings.update(
+                owner=by,
+                delegates=list(dict.fromkeys(delegates)),
+                excluded_paths=list(excluded_paths),
+            )
+        else:
+            reason = args.reason.strip()
+            if not reason:
+                raise SdlcError("Provide a non-empty reason for disabling APICM with --reason.")
+            details["reason"] = reason
+        confirm_human("ENABLE APICM" if enabled else "DISABLE APICM")
+        s.project["apicm"] = settings
+        s._save("project.json", s.project)
+        s.log(f"apicm-{args.action}", by=by, **details)
+    print(f"APICM: {'enabled' if settings['enabled'] else 'disabled'}")
+    return 0
+
+
+def _load_apicm_modules() -> tuple[ModuleType, ModuleType]:
+    try:
+        apicm = importlib.import_module("apicm")
+        apicm_index = importlib.import_module("apicm_index")
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"apicm", "apicm_index"}:
+            raise
+        raise SdlcError(
+            "APICM support files are missing; update or reinstall the framework."
+        ) from exc
+    return apicm, apicm_index
+
+
+def _require_apicm_enabled(
+    s: Store,
+) -> tuple[dict, ModuleType, ModuleType]:
+    apicm, apicm_index = _load_apicm_modules()
+    try:
+        settings = apicm.configuration(s.project)
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    if not settings["enabled"]:
+        raise SdlcError("APICM is disabled. A product owner must enable it before discovery or context retrieval.")
+    return settings, apicm, apicm_index
+
+
+def cmd_apicm_discover(args) -> int:
+    s = open_store(args)
+    settings, apicm, _ = _require_apicm_enabled(s)
+    try:
+        relative_path = (
+            "." if args.path == "." else
+            validate_repo_relative_path(s.root, args.path, "APICM discovery path")
+        )
+        result = apicm.discover(s.root, relative_path, settings["excluded_paths"])
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_apicm_context(args) -> int:
+    s = open_store(args)
+    settings, apicm, apicm_index = _require_apicm_enabled(s)
+    budget = args.budget if args.budget is not None else apicm.DEFAULT_CONTEXT_BUDGET
+    try:
+        relative_path = (
+            "." if args.path == "." else
+            validate_repo_relative_path(s.root, args.path, "APICM discovery path")
+        )
+        apicm.validate_context_request(args.task, budget)
+        cache = apicm_index.cache_path(s.root)
+        fallback_warnings = []
+        if cache.is_file():
+            try:
+                result = apicm_index.retrieve_context(
+                    s.root,
+                    args.task,
+                    budget=budget,
+                    excluded_paths=settings["excluded_paths"],
+                )
+            except ValueError as exc:
+                fallback_warnings.append(
+                    f"Accepted-record retrieval is unavailable: {exc}"
+                )
+            else:
+                if result["records"] or result["omissions"]["records"]:
+                    print(json.dumps(result, indent=2))
+                    return 0
+                fallback_warnings.extend(result["warnings"])
+                fallback_warnings.append(
+                    "No current accepted record matched; returning path-only context."
+                )
+        else:
+            fallback_warnings.append(
+                "The accepted-record index is unavailable; run `apicm refresh` after "
+                "adding accepted records. Returning path-only context."
+            )
+        inventory = apicm.discover(s.root, relative_path, settings["excluded_paths"])
+        result = apicm.context_for_task(args.task, inventory, budget)
+        result["mode"] = "path-only-fallback"
+        result["warnings"] = list(dict.fromkeys(fallback_warnings + result["warnings"]))
+        if not result["references"]:
+            result["warnings"].append("No matching repository paths were found.")
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_apicm_validate(args) -> int:
+    s = open_store(args)
+    _, apicm, _ = _require_apicm_enabled(s)
+    try:
+        relative = validate_repo_relative_path(s.root, args.path, "APICM records path")
+        errors = apicm.validate_records(s.root, Path(relative))
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    if errors:
+        raise SdlcError("APICM record validation failed:\n- " + "\n- ".join(errors))
+    files = sorted(
+        path.name for path in (s.root / relative).iterdir()
+        if path.suffix.casefold() == ".json" and not path.is_symlink() and path.is_file()
+    )
+    print(json.dumps({"valid": True, "record_count": len(files), "files": files}, indent=2))
+    return 0
+
+
+def cmd_apicm_refresh(args) -> int:
+    s = open_store(args)
+    settings, _, apicm_index = _require_apicm_enabled(s)
+    try:
+        relative = validate_repo_relative_path(s.root, args.path, "APICM records path")
+        result = apicm_index.refresh_index(
+            s.root, Path(relative), settings["excluded_paths"],
+            force_fallback=args.force_fallback,
+            propose_invalidations=True,
+        )
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_apicm_impact(args) -> int:
+    s = open_store(args)
+    settings, _, apicm_index = _require_apicm_enabled(s)
+    task = s.find(s.tasks, args.task, "task")
+    try:
+        result = apicm_index.impact_candidates(
+            s.root, task["title"], settings["excluded_paths"]
+        )
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    result["task"] = {"id": task["id"], "title": task["title"]}
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_apicm_proposal(args) -> int:
+    s = open_store(args)
+    settings, _, apicm_index = _require_apicm_enabled(s)
+    try:
+        if args.action == "list":
+            result = apicm_index.list_proposals(s.root)
+        elif args.action == "show":
+            result = apicm_index.show_proposal(s.root, args.id)
+        else:
+            by = args.by.strip()
+            owner = settings.get("owner")
+            delegates = settings.get("delegates", [])
+            if (
+                not by
+                or not isinstance(owner, str)
+                or not owner.strip()
+                or not isinstance(delegates, list)
+                or any(not isinstance(name, str) or not name.strip() for name in delegates)
+                or by not in [owner, *delegates]
+            ):
+                raise SdlcError("APICM proposal review requires the configured owner or a delegate.")
+            proposal = apicm_index.show_proposal(s.root, args.id)
+            if proposal["status"] not in {"pending", "accepting"}:
+                raise ValueError(f"APICM proposal {args.id} is already {proposal['status']}.")
+            if args.action == "reject" and proposal["status"] != "pending":
+                raise ValueError("An APICM proposal acceptance already started and cannot be rejected.")
+            if (
+                proposal["status"] == "accepting"
+                and (proposal.get("review") or {}).get("reviewer") != by
+            ):
+                raise ValueError("Only the named reviewer can resume this APICM proposal acceptance.")
+            confirm_human(f"{args.action.upper()} APICM PROPOSAL {args.id}")
+            result = apicm_index.review_proposal(
+                s.root,
+                args.id,
+                args.action,
+                by,
+                settings,
+                note=getattr(args, "note", "") or "",
+            )
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(json.dumps(result, indent=2))
     return 0
 
 
@@ -8641,6 +8870,74 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", required=True)
     p.add_argument("--reason", required=True)
     p.set_defaults(func=cmd_docs_configure)
+
+    apicm_commands = sub.add_parser("apicm", help="Local product intelligence").add_subparsers(
+        dest="action", required=True
+    )
+    p = apicm_commands.add_parser("status", help="Show whether APICM is enabled")
+    p.set_defaults(func=cmd_apicm_configure)
+    p = apicm_commands.add_parser("discover", help="List local repository paths without reading file contents")
+    p.add_argument("--path", default=".", help="Repository-relative directory to inventory")
+    p.set_defaults(func=cmd_apicm_discover)
+    p = apicm_commands.add_parser("context", help="Retrieve bounded product context for a task brief")
+    p.add_argument(
+        "--task", required=True,
+        help="Task brief used for lexical record and path matching",
+    )
+    p.add_argument(
+        "--budget", type=int, default=None,
+        help="Approximate context-token budget (default: 2000)",
+    )
+    p.add_argument(
+        "--path", default=".",
+        help="Repository-relative directory for path-only fallback context",
+    )
+    p.set_defaults(func=cmd_apicm_context)
+    p = apicm_commands.add_parser("validate", help="Validate accepted knowledge records")
+    p.add_argument(
+        "--path", default="docs/product-knowledge/records",
+        help="Repository-relative directory containing accepted record JSON files",
+    )
+    p.set_defaults(func=cmd_apicm_validate)
+    p = apicm_commands.add_parser("refresh", help="Incrementally refresh the local APICM index")
+    p.add_argument(
+        "--path", default="docs/product-knowledge/records",
+        help="Repository-relative directory containing accepted record JSON files",
+    )
+    p.add_argument(
+        "--force-fallback", action="store_true",
+        help="Use deterministic standard-library search instead of FTS5",
+    )
+    p.set_defaults(func=cmd_apicm_refresh)
+    p = apicm_commands.add_parser(
+        "impact", help="Find relationship-linked impact candidates for a tracker task"
+    )
+    p.add_argument("--task", required=True, help="Tracker task ID, for example T-123")
+    p.set_defaults(func=cmd_apicm_impact)
+    proposal = apicm_commands.add_parser(
+        "proposal", help="Review local APICM knowledge-update proposals"
+    ).add_subparsers(dest="action", required=True)
+    p = proposal.add_parser("list", help="List local APICM proposals")
+    p.set_defaults(func=cmd_apicm_proposal)
+    p = proposal.add_parser("show", help="Show a local APICM proposal")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_apicm_proposal)
+    for action in ("accept", "reject"):
+        p = proposal.add_parser(action, help="Human only; interactive confirmation required")
+        p.add_argument("id")
+        p.add_argument("--by", required=True, help="Configured APICM owner or delegate")
+        if action == "reject":
+            p.add_argument("--note", required=True, help="Reason for rejecting the proposal")
+        p.set_defaults(func=cmd_apicm_proposal)
+    p = apicm_commands.add_parser("enable", help="Enable APICM (human only)")
+    p.add_argument("--by", required=True, help="Name of the product owner")
+    p.add_argument("--delegate", action="append", default=[], help="Name a knowledge-review delegate")
+    p.add_argument("--exclude", action="append", default=[], help="Exclude a repository-relative path")
+    p.set_defaults(func=cmd_apicm_configure)
+    p = apicm_commands.add_parser("disable", help="Disable APICM (human only)")
+    p.add_argument("--by", required=True)
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_apicm_configure)
 
     p = sub.add_parser("phase", help="Move to a lifecycle phase (gate-checked)")
     p.add_argument("phase", choices=PHASES)

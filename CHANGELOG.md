@@ -4,6 +4,30 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## 1.16.0 - Candidate (unreleased)
 
+- Add explicit per-repository APICM configuration, disabled by default, with interactive
+  enable and disable commands (CR-028, REQ-071).
+- Add opt-in local repository inventory with Python AST and dependency-manifest signals,
+  explicit exclusions, and task-term context references; repository code is never executed
+  (CR-028, REQ-071).
+- Define versioned APICM knowledge records with citations and review provenance, and validate
+  accepted records through the local CLI (CR-028, REQ-071).
+- Add an incremental, per-worktree SQLite index for accepted APICM records, with FTS5 and a
+  deterministic standard-library fallback; cited source changes invalidate stale records
+  without persisting source contents (CR-028, REQ-071).
+- Verify revision-only citations against local Git when rebuilding the APICM index; exclude
+  mismatched or unavailable evidence from current results (BUG-012, REQ-071).
+- Add ranked, citation-backed APICM context retrieval with an explicitly approximate bounded
+  response and visible omissions; unavailable or unmatched indexes use a labeled path-only
+  fallback (CR-028, REQ-071).
+- Add relationship-based APICM impact candidates for tracker tasks, including direct/indirect
+  paths, unresolved edges, and explicit warnings against treating candidates as a complete
+  blast-radius result (CR-028, REQ-071).
+- Propose local APICM knowledge updates when current evidence becomes invalid; require an
+  owner/delegate's typed confirmation to accept or reject, and keep stale records out of retrieval
+  until separately revised (CR-028, REQ-071).
+- Report the 10-task APICM pilot's conservative estimated median token reduction as -47.5%;
+  the NFR-04 30% target was not met, and the estimate is not a model-token measurement
+  (CR-028, REQ-071).
 - Let a named human classify an approved change as requirement-neutral and include it in a
   reviewed G1 baseline without inventing requirement revisions (CR-025, REQ-057, REQ-062).
 - Validate neutral classification evidence across CR state, audit history and G1 snapshots, and

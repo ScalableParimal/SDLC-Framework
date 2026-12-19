@@ -564,5 +564,27 @@
       "rationale": "Only corrects release/revision metadata in three guides; REQ-069 and REQ-070 wording, scope, priority, and acceptance behavior remain unchanged."
     },
     "baseline": "BL-020"
+  },
+  {
+    "id": "CR-028",
+    "title": "AI Product Intelligence & Context Management (APICM)",
+    "requester": "Parimal Shere",
+    "reason": "Establish persistent, evidence-backed product knowledge and task-specific context retrieval so SDLC agents can understand and maintain existing products without repeatedly analysing the full repository; support repository discovery, requirement reconstruction, impact analysis, validation, incremental indexing and knowledge synchronisation.",
+    "requirements": [
+      "REQ-071"
+    ],
+    "document": "docs/requirements/changes/CR-028.md",
+    "status": "baselined",
+    "created_at": "2026-12-17T15:23:16+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-17T15:27:03+00:00",
+    "priority": "high",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T15:36:15+00:00",
+    "note": "",
+    "document_hash": "2140aaa8b67077ea2cd5912183e18876f105fccff849d5a0b00acf6242e1468e",
+    "baseline": "BL-021"
   }
 ]

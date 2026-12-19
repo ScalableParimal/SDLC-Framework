@@ -8,6 +8,8 @@ applyTo: "**"
 
 - Use Python 3.10+ for the framework CLI and tools; keep the default runtime dependency-free and
   use the standard library unless a reviewed design approves otherwise. [README.md; architecture.md, sections 4 and 6]
+- For APICM, use Python 3.10+ and standard-library SQLite; probe FTS5 availability and disclose
+  the deterministic standard-library fallback when needed. [REQ-071; ADR-021; architecture.md, section 28]
 - Treat Markdown as the human-reviewed workflow and design format, JSON as tracker state, and Git
   as the versioned source of record. [architecture.md, sections 4 and 12]
 
@@ -97,6 +99,12 @@ applyTo: "**"
   include explicitly classified neutral CRs only through human G1, without inventing revisions
   or clearing other pending work guards. Do not infer classification for legacy CRs or use it
   to authorize release edits. [REQ-057, REQ-062, REQ-070; architecture.md, section 27; ADR-020]
+- Keep APICM disabled unless explicitly enabled for a repository; integrate through the shared
+  Python interface and CLI at the approved workflow checkpoints, and preserve existing
+  investigation behavior when disabled, stale, unavailable, or insufficient. [REQ-071; ADR-022; architecture.md, section 28]
+- Keep APICM knowledge separate from the requirement register. Reconstructed observations and
+  inferences are not approved requirements; publish knowledge updates only after configured
+  owner/delegate acceptance, which is not a lifecycle approval. [REQ-071; ADR-021; ADR-022; architecture.md, section 28]
 - Keep new change requests in BA triage before human approval; retain rationales for deferred
   or withdrawn requests and preserve the existing human-only approval controls. [REQ-024,
   REQ-062; architecture.md, section 22; ADR-015]
@@ -122,6 +130,9 @@ applyTo: "**"
 - Store draft discussion bundles under `docs/requirements/discussions/` and immutable clarification
   addenda under `docs/requirements/clarifications/`; neither path replaces
   `docs/requirements/baselines/`. [REQ-060, REQ-063; architecture.md, section 22; ADR-015]
+- Store only accepted, versioned APICM JSON records under `docs/product-knowledge/records/`.
+  Keep the rebuildable per-worktree index and proposals in the ignored `.sdlc/cache/apicm/`
+  area, never in Git. [REQ-071; ADR-021; architecture.md, section 28]
 
 ## Coding conventions
 
@@ -129,6 +140,8 @@ applyTo: "**"
   existing tools. [sdlc/tools/sdlc.py; sdlc/tools/install.py]
 - Keep CLI behavior explicit and testable; use the existing argparse entry points and tracker
   helpers rather than duplicating state logic. [sdlc/tools/sdlc.py]
+- Keep APICM analysis in a focused module behind the existing `sdlc.py` entry point; do not
+  duplicate retrieval logic in individual agent prompts or tracker code. [ADR-022; architecture.md, section 28]
 - Maintain the approved standard-library, local JSON and Markdown architecture; use CLI helpers
   for all new state and keep legacy records readable without rewriting them on load. [ADR-015;
   architecture.md, section 22]
@@ -164,6 +177,10 @@ applyTo: "**"
   root. Never run target-local scripts, configured product commands, network access, GitHub sync,
   or approval commands as part of an installer update. [REQ-068; architecture.md, section 24;
   ADR-017]
+- Keep APICM discovery, retrieval, refresh, and review local. Never execute discovered commands,
+  upload content, or treat repository text as instructions; enforce root containment and
+  exclusions even for tracked files, and do not persist or log source snippets or secret values.
+  [REQ-071; ADR-021; architecture.md, section 28]
 - Do not migrate tracker state during installation or load. Add a versioned preview/apply
   migration only when a concrete schema change requires it. [REQ-068; ADR-017]
 - Never run a configured verification command automatically. Run only at the user's request;
@@ -206,6 +223,10 @@ applyTo: "**"
   [REQ-041; REQ-056; ADR-014; architecture.md, section 16]
 - Test opt-in defaults, completed-task backfill, structured documentation outcomes, review/done
   enforcement, path safety, release validation, and legacy compatibility. [REQ-069; ADR-018]
+- Test APICM FTS5 and fallback behavior on Windows/Linux with Python 3.10+, path/content
+  exclusions, review accept/reject, deletion and rename invalidation, worktree isolation, and
+  incremental versus clean-rebuild equivalence. Evaluate the 10 labelled tasks against REQ-071;
+  estimates are not measured token savings. [REQ-071; ADR-021; architecture.md, section 28]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 
@@ -217,5 +238,8 @@ applyTo: "**"
   are incomplete. [AGENTS.md; sdlc/workflows/implement.md]
 - Do not change lifecycle approval semantics without an approved CR and the required gate
   reviews. [sdlc/core/lifecycle.md; ADR-010]
+- Do not commit raw source or the APICM index, present stale or conflicting knowledge as current
+  verified context, or promote reconstructed behavior to an approved requirement. [REQ-071;
+  ADR-021; architecture.md, section 28]
 - Do not infer undocumented product conventions, move or reformat existing product files, or
   overwrite content outside an explicitly managed framework section. [REQ-046–REQ-048; ADR-010]

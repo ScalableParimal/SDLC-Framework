@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "id": "PK-DEPLOYMENT-SUPERSESSION",
+  "category": "business-rule",
+  "claim": "Deployment supersession preserves the source approval and records a named human, reason, replacement, and audit event; superseded approvals are not actionable.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-070"
+  ],
+  "adr_ids": [
+    "ADR-019"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_070_supersede_preserves_request_approval_and_replacement",
+      "line": 4838,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_070_superseded_deployment_is_reported_but_not_actionable",
+      "line": 4864,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

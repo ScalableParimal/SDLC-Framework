@@ -425,3 +425,33 @@ Proposed Windows commands: `python -X utf8 sdlc\tools\test_sdlc.py`,
 High defects in scope, and hosted governance on the exact reviewed commit. Hosted results are
 pending until that commit is authorized for publication. See
 [test-report-CR-025.md](test-report-CR-025.md) for observed evidence and limits.
+
+## CR-028 APICM pilot verification (T2)
+
+[CR-028](../requirements/changes/CR-028.md) adds APICM and changes assistant-facing workflow
+guidance. The approved verification tier is T2. T-207 evaluates the 10-task retrieval and
+estimated token-reduction pilot; it does not complete the full T2 evidence. T-209's disabled-path
+walkthrough and hosted governance checks are complete; the hosted APICM matrix also passed.
+NFR-04 remains unmet as recorded in the test report.
+
+| Suite or case | Tasks | REQ-071 acceptance coverage |
+|---|---|---|
+| Accepted record validation and index refresh | T-207 | Validate the 20 owner-approved records and refresh the local FTS5 index. |
+| Owner-labeled top-10 retrieval pilot | T-207 | Measure recall@10 and critical misses against the approved labels for 10 historical tasks. |
+| Conservative context-size comparison | T-207 | Compare task-specific baseline bundles with APICM context plus verification evidence using the approved estimated-token method; report whether NFR-04's 30% target is met. |
+| `sdlc/tools/test_docs.py` and manual content review | T-208 | Run the documentation consistency suite; inspect user, developer, operations, and candidate release documentation for opt-in behavior, local data/cache boundaries, limitations, and supported workflows. The suite is not a token-savings test. |
+| T2 synthetic disabled-path sample walkthrough | T-209 | Verify opt-in status and the context refusal/no-cache fallback in an implementation-phase sample; no real gate approval. Results and fixture warnings are in the test report. |
+| T2 synthetic enabled-path sample walkthrough | T-209 | Enable APICM only in a disposable sample using typed owner confirmation; verify static discovery, explicit path-only fallback when no accepted records exist, and sample validation. Do not treat synthetic gate decisions or path candidates as human approvals or verified product behavior. |
+| Hosted governance CI and Windows/Linux APICM matrix | T-196, T-209 | Passed on commit `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d`: [governance run 50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011) and [APICM matrix run 50293927013](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013). The first governance run exposed snapshot line-ending normalization; the follow-up commit corrected it and passed. |
+| Revision-only evidence clean-rebuild regression | T-210 | Verify cited local Git blob against current evidence and confirm changed evidence is invalidated after deleting the local index. |
+
+The pilot's source spans, fingerprints, task labels, rankings, and per-task estimates are recorded
+in [apicm-pilot-evidence.json](apicm-pilot-evidence.json). See
+[test-report-CR-028.md](test-report-CR-028.md) for observed results and coverage limits. The
+current conservative estimate does not meet the NFR-04 target; do not treat the pilot as a
+verified token-savings pass.
+
+T-209's local evidence also includes `py -3.12 -m unittest discover -s sdlc\tools -v`
+(338 passed), tracker validation, regenerated traceability, and the isolated sample walkthrough
+described in the report. The hosted checks passed on the reviewed APICM PR commit; no G4 or
+release-readiness claim is made.

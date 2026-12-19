@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "id": "PK-VERIFICATION-COMMAND-CONSENT",
+  "category": "workflow",
+  "claim": "Configured verification commands are not run without interactive consent bound to the selected command fingerprint, and recorded evidence excludes raw command output.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-052"
+  ],
+  "adr_ids": [
+    "ADR-011"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_052_runner_requires_interactive_consent_and_records_only_safe_evidence",
+      "line": 4297,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

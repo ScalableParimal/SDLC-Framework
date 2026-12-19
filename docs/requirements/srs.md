@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.13 · Source: `requirements/security-testing.md`
+Version: 1.14 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -24,6 +24,7 @@ Version: 1.13 · Source: `requirements/security-testing.md`
 | 1.11 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-021 requirement REQ-068 for safe, reviewable upgrades in adopted product repositories. |
 | 1.12 | Submitted for G1 review | 2026-12-16 | Parimal Shere | Adds CR-023 requirement REQ-070 for explicitly superseding unused deployment approvals after a matching deployment succeeds. |
 | 1.13 | Submitted for G1 review | 2026-12-17 | Copilot | Adds owner-endorsed CR-025 acceptance criteria to REQ-057, REQ-062, and REQ-070 for requirement-neutral change requests. |
+| 1.14 | Draft for G1 submission | 2026-12-17 | Copilot | Proposes REQ-071 for APICM under approved CR-028; owner endorsed the requirement, and G1 approval is pending. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -44,7 +45,10 @@ implying that automated scans prove software is secure. For existing products, i
 proportionate change and defect workflows, incremental requirement baselines, and evidence from
 owner-authorized existing verification commands. Business analysts can also refine requirements
 through multiple discussion rounds, record stakeholder decisions, and manage post-baseline changes
-without losing the distinction between an approved baseline and proposed work.
+without losing the distinction between an approved baseline and proposed work. For existing
+products, the framework also proposes persistent, evidence-backed product knowledge and
+task-specific context retrieval to reduce repeated repository discovery while distinguishing
+observed behavior from approved requirements.
 
 ## 3. References
 
@@ -70,6 +74,8 @@ without losing the distinction between an approved baseline and proposed work.
 - [CR-019](changes/CR-019.md)
 - [CR-022](changes/CR-022.md)
 - [CR-023](changes/CR-023.md)
+- [CR-028](changes/CR-028.md)
+- [APICM Functional Requirements Document](apicm-frd.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -111,6 +117,12 @@ without losing the distinction between an approved baseline and proposed work.
 - Iterative business-analysis support: requirement maturity and deferral, linked questions and
   decisions, reviewable discussion rounds, requirement-owner endorsements, change triage,
   behavior-preserving clarification addenda, and business-readable baseline changes.
+- Proposed APICM support for evidence-linked repository discovery, reconstructed behavior,
+  structured product knowledge, task-specific context retrieval, impact candidates, incremental
+  refresh, and knowledge validation in existing SDLC workflows.
+- Proposed APICM support for evidence-linked repository discovery, reconstructed behavior,
+  structured product knowledge, task-specific context retrieval, impact candidates, incremental
+  refresh, and knowledge validation in existing SDLC workflows.
 
 ### Out of scope
 
@@ -267,6 +279,12 @@ without losing the distinction between an approved baseline and proposed work.
 |---|---|---|---|---|
 | REQ-070 | Explicitly supersede unused deployment approvals | must | `docs/requirements/changes/CR-023.md#REQ-070` | Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments.<br>Reviewing or baselining a requirement-neutral correction to published release notes leaves recorded deployment outcomes, approval eligibility, supersession links, tags, and assets unchanged. It neither edits the public release nor authorizes such an edit; applicable release and deployment approvals and separate owner authorization still apply. |
 
+### 6.15 AI Product Intelligence & Context Management
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-071 | Provide evidence-backed product intelligence and context management | must | `docs/requirements/changes/CR-028.md`; `docs/requirements/apicm-frd.md` | See FR-01–FR-09 and NFR-01–NFR-04 in the linked APICM FRD. These criteria cover portable repository discovery with deeper Python analysis; evidence-separated reconstruction of capabilities and business rules; versioned reviewed knowledge; budgeted task-specific retrieval; explicit impact candidates; owner-reviewed updates at the existing review checkpoint; freshness/conflict validation; shared workflow integration and fallback; incremental indexing; local-only processing and exclusions; unchanged human governance; portable model-independent operation; and pilot acceptance on 10 labelled tasks with at least 30% median token reduction, at least 80% recall@10, and no critical misses. NFR-05/06 are Should candidates outside this G1 baseline. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
@@ -278,6 +296,8 @@ clarifies REQ-055 under CR-016 and adds REQ-056 under CR-017, baselined in BL-01
 CR-021 adds REQ-068, baselined in BL-014, and CR-022 adds REQ-069, baselined in BL-015.
 CR-023 added REQ-070, which is baselined in BL-017. CR-025 revises REQ-057, REQ-062, and
 REQ-070 in this G1 submission; BL-017 remains the last approved baseline until human G1 approval.
+CR-028 adds proposed REQ-071 in this working SRS. The owner must endorse it and human G1 must
+approve the revised baseline; BL-020 remains the last approved baseline until then.
 
 ### Retired requirement
 
@@ -314,7 +334,9 @@ REQ-070 in this G1 submission; BL-017 remains the last approved baseline until h
 Security findings need stable identifiers, severity, available CWE/CVSS data, tool provenance,
 evidence references, remediation, disposition, exception owner, and exception expiry. Reports,
 SARIF, and SBOMs must not include raw secrets. Artifact retention and access controls are open
-questions.
+questions. Proposed APICM records are local-only and version reviewed claims and citations;
+raw source and rebuildable index data are not versioned as product knowledge. Retention and
+cache invalidation details remain for design review.
 
 ## 11. Assumptions and dependencies
 
