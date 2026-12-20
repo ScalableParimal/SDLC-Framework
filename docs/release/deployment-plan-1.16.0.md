@@ -3,7 +3,7 @@
 Status: Candidate plan; no deployment request or approval exists.
 Deployment ID: To be assigned by the tracker | Window: None required for a GitHub Release | Owner: Parimal Shere
 
-Requirements: REQ-057, REQ-062, REQ-070, REQ-071 | Intended baseline: BL-021; confirm the baseline
+Requirements: REQ-057, REQ-062, REQ-070 | Intended baseline: BL-018; confirm the baseline
 recorded by the deployment request before execution.
 
 ## Prerequisites
@@ -11,15 +11,7 @@ recorded by the deployment request before execution.
 - Fresh G4 approval for the v1.16.0 release candidate and a separate deployment approval are
   required. Existing G4 approval for CR-023 / BL-016 is not reused.
 - The candidate version, CHANGELOG, release notes, and `sdlc/VERSION` must identify v1.16.0.
-- The previously recorded candidate commit `958a2bbbf63a27324a7ee242b6fed56a454e6ba3` and
-  hosted governance run [50008428751](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50008428751)
-  predate CR-028 and BL-021; they do not verify this expanded candidate. A new reviewed commit
-  and hosted governance result are required for the release candidate. The draft CR-028 PR commit
-  `4fc79f068b5e4cbca7ce9c750a1df8f114f5215d` passed hosted governance run
-  [50293927011](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011) and
-  the T-196 Windows/Linux APICM matrix in
-  [run 50293927013](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013).
-  These results do not replace fresh CI on the exact final release candidate after G4 review.
+- Hosted governance must pass on the exact reviewed candidate commit.
 - The GitHub Issues/Project sync preview currently has outstanding changes. The owner previously
   declined live synchronization; record it as pending unless the owner later authorizes it.
   Outstanding sync alone does not block a deployment request.
@@ -35,10 +27,10 @@ recorded by the deployment request before execution.
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
 | 1 | Pending: complete release-readiness review and obtain fresh G4 approval. | The exact reviewed candidate and test report are approved. | Owner |
-| 2 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.16.0 --plan docs/release/deployment-plan-1.16.0.md`. | Tracker assigns a deployment ID and records the latest approved baseline; verify it is BL-021. | Operator |
+| 2 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.16.0 --plan docs/release/deployment-plan-1.16.0.md`. | Tracker assigns a deployment ID and records the latest approved baseline; verify it is BL-018. | Operator |
 | 3 | Pending: owner runs `python sdlc\tools\sdlc.py deploy approve D-<id> --by "<name>"`. | Human deployment approval is recorded. | Owner |
 | 4 | Pending: run `python sdlc\tools\sdlc.py deploy check D-<id>` and stop unless it exits 0. | The approved request is eligible for execution. | Operator |
-| 5 | Pending after fresh G4, deployment approval, and hosted CI: `git tag -a v1.16.0 -m "Release v1.16.0" <reviewed-commit>`; `git push origin v1.16.0`; then `gh release create v1.16.0 docs/release/release-notes-1.16.0.md --repo ScalableParimal/SDLC-Framework --title "v1.16.0" --draft --verify-tag`. | The annotated tag and draft target the exact approved, CI-verified commit; the draft body matches the approved candidate notes. | Operator |
+| 5 | Pending: `git tag -a v1.16.0 -m "Release v1.16.0" <approved-commit>`; `git push origin v1.16.0`; then `gh release create v1.16.0 docs/release/release-notes-1.16.0.md --repo ScalableParimal/SDLC-Framework --title "v1.16.0" --draft --verify-tag`. | The annotated tag and draft target the exact approved commit; the draft body matches the approved candidate notes. | Operator |
 | 6 | Publish only after separate, explicit owner authorization; verify with `gh release view v1.16.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body`. | The public release metadata and body match the approved candidate. | Owner / Operator |
 | 7 | Record the result with `python sdlc\tools\sdlc.py deploy record D-<id> --result succeeded --evidence "<release URL and verified checks>"`. | The tracker records the verified release outcome. | Operator |
 

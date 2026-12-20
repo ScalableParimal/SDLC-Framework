@@ -1,7 +1,7 @@
 # Developer guide - Agentic SDLC Framework
 
-Release/revision: v1.16.0 candidate (unreleased) | Document owner:
-[Input needed] | Review: CR-028 updates pending owner review
+Release/revision: v1.17.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: candidate pending fresh release review
 
 > **Draft for owner review.** Written for maintainers who change, test, or release the framework
 > itself. Its sources are the approved architecture, ADRs, the README, product instructions, and

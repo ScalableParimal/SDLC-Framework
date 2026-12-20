@@ -1,7 +1,7 @@
 # Infrastructure and operations guide - Agentic SDLC Framework
 
-Release/revision: v1.16.0 candidate (unreleased) | Document owner:
-[Input needed] | Review: CR-028 updates pending owner review
+Release/revision: v1.17.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: candidate pending fresh release review
 
 > **Draft for owner review.** The framework is a repository toolkit, not a hosted service. Its
 > "infrastructure" is the GitHub repository, GitHub Actions, GitHub Releases, and the GitHub

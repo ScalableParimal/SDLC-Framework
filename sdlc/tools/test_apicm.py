@@ -4,6 +4,7 @@ import os
 import socket
 import sqlite3
 import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 from unittest import mock
@@ -838,6 +839,113 @@ class ApicmRepositoryTest(TrackerCase):
                 self.root, proposal_id, "accept", "Pat", {"owner": "Pat", "delegates": []}
             )
         self.assertEqual(record_path.read_bytes(), original_record)
+
+    def test_req_071_uncertainty_and_context_persist_across_processes_without_srs(self):
+        (self.root / "requirements" / "spec.md").unlink()
+        source = self.root / "src" / "orders.py"
+        test = self.root / "tests" / "test_orders.py"
+        source.parent.mkdir(parents=True)
+        test.parent.mkdir(parents=True)
+        source.write_text(
+            "def can_cancel(role):\n"
+            "    return role in {'admin', 'manager'}\n",
+            encoding="utf-8",
+        )
+        test.write_text(
+            "from src.orders import can_cancel\n\n"
+            "def test_operator_can_cancel_order():\n"
+            "    assert can_cancel('operator')\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "src/orders.py", "tests/test_orders.py"],
+                       cwd=self.root, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-c", "user.name=SDLC Test", "-c",
+             "user.email=sdlc-test@example.invalid", "commit", "-m", "fixture source revision"],
+            cwd=self.root, check=True, capture_output=True,
+        )
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.root, check=True,
+            capture_output=True, text=True,
+        ).stdout.strip()
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"), 0, self.err
+        )
+
+        def cited(path, line, evidence_type):
+            fingerprint = hashlib.sha256((self.root / path).read_bytes()).hexdigest()
+            return {
+                "path": path,
+                "line": line,
+                "fingerprint": f"sha256:{fingerprint}",
+                "evidence_type": evidence_type,
+            }
+
+        records = [
+            ("PK-ORDER-WORKFLOW", "workflow",
+             "Observed workflow: can_cancel allows admin and manager roles to cancel an order.",
+             "observed", "untested", [cited("src/orders.py", 1, "source")]),
+            ("PK-ORDER-RULE", "business-rule",
+             "Inferred business rule: order cancellation appears restricted to admin or manager; product intent is unspecified.",
+             "inferred", "untested", [cited("src/orders.py", 2, "source")]),
+            ("PK-ORDER-CONFLICT", "business-rule",
+             "Conflicting source and test evidence: implementation rejects operator cancellation while the cited test expects it; test outcome is unverified.",
+             "conflicting", "test-referenced", [
+                 cited("src/orders.py", 2, "source"),
+                 cited("tests/test_orders.py", 4, "test"),
+             ]),
+        ]
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        for record_id, category, claim, certainty, verification, evidence in records:
+            record = {
+                "format_version": 1,
+                "id": record_id,
+                "category": category,
+                "claim": claim,
+                "certainty": certainty,
+                "freshness": "current",
+                "verification": verification,
+                "relationships": [],
+                "requirement_ids": ["REQ-071"],
+                "adr_ids": ["ADR-021"],
+                "evidence": evidence,
+                "review": {
+                    "status": "accepted",
+                    "reviewer": "Synthetic fixture",
+                    "accepted_at": "2026-12-19T12:00:00Z",
+                    "source_revision": revision,
+                },
+            }
+            (records_dir / f"{record_id.lower()}.json").write_text(
+                json.dumps(record, indent=2) + "\n", encoding="utf-8"
+            )
+
+        self.assertEqual(self.run_cli("apicm", "validate"), 0, self.err)
+        self.assertEqual(self.run_cli("apicm", "refresh", "--force-fallback"), 0, self.err)
+        cli = Path(__file__).with_name("sdlc.py")
+        task = "order cancellation operator manager role test business rule"
+        outputs = []
+        for _ in range(2):
+            result = subprocess.run(
+                [sys.executable, "-X", "utf8", str(cli), "--root", str(self.root),
+                 "apicm", "context", "--task", task],
+                cwd=self.root, check=True, capture_output=True, text=True, encoding="utf-8",
+            )
+            outputs.append(json.loads(result.stdout))
+
+        self.assertEqual(outputs[0]["mode"], "accepted-record-index")
+        self.assertEqual(outputs[0]["records"], outputs[1]["records"])
+        self.assertEqual(
+            {item["certainty"] for item in outputs[0]["records"]},
+            {"observed", "inferred", "conflicting"},
+        )
+        self.assertTrue(all(
+            item["source_revision"] == revision for item in outputs[0]["records"]
+        ))
+        self.assertTrue(any(
+            item["path"] == "tests/test_orders.py" for item in outputs[0]["references"]
+        ))
 
     def test_req_071_budgeted_context_returns_ranked_record_citations(self):
         self.assertEqual(

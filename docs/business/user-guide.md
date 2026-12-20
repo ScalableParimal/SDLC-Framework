@@ -1,7 +1,7 @@
 # User guide - Agentic SDLC Framework
 
-Release/revision: v1.16.0 candidate (unreleased) | Document owner:
-[Input needed] | Review: CR-028 updates pending owner review
+Release/revision: v1.17.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: candidate pending fresh release review
 
 > **Draft for owner review.** This guide was written from the README, lifecycle rules, workflows,
 > and CLI help in this repository. It does not confirm that every procedure works in your

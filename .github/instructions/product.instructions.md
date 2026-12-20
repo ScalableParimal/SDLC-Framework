@@ -225,8 +225,10 @@ applyTo: "**"
   enforcement, path safety, release validation, and legacy compatibility. [REQ-069; ADR-018]
 - Test APICM FTS5 and fallback behavior on Windows/Linux with Python 3.10+, path/content
   exclusions, review accept/reject, deletion and rename invalidation, worktree isolation, and
-  incremental versus clean-rebuild equivalence. Evaluate the 10 labelled tasks against REQ-071;
-  estimates are not measured token savings. [REQ-071; ADR-021; architecture.md, section 28]
+  incremental versus clean-rebuild equivalence. Keep NFR-04's 10-task benchmark as deferred
+  follow-up T-211, using its original thresholds only with an authorized local model/tokenizer
+  setup; do not claim initial-release token savings. Estimates are not measured token savings.
+  [REQ-071; ADR-021; architecture.md, section 28]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 

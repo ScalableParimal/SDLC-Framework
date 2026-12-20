@@ -111,6 +111,38 @@
       "responder": "Parimal Shere",
       "created_at": "2026-12-17T16:09:57+00:00",
       "answered_at": "2026-12-17T16:16:30+00:00"
+    },
+    {
+      "id": "Q-008",
+      "text": "Which future milestone or release and target date will complete deferred NFR-04 verification?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "CR-029 impact analysis",
+      "recommended_default": "Set the milestone and target date during post-G1 delivery planning.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Retain NFR-04 and its original thresholds in M66 and the FRD. M66 stays unscheduled and has no target release until a local model/tokenizer setup is authorized. Retire T-211 without verification and register a replacement linked to T-211 when follow-up planning begins.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-19T05:59:26+00:00",
+      "answered_at": "2026-12-19T09:41:17+00:00"
+    },
+    {
+      "id": "Q-009",
+      "text": "Which new release version will include APICM, given v1.16.0 is already published at a different baseline and commit?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "CR-029 impact analysis",
+      "recommended_default": "Select and document the next version after the revised release scope is approved; do not reuse v1.16.0.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Target v1.17.0 for initial APICM delivery under BL-022, subject to a fresh G4 and deployment approval. Do not reuse v1.16.0.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-19T05:59:26+00:00",
+      "answered_at": "2026-12-19T09:41:18+00:00"
     }
   ],
   "decisions": [

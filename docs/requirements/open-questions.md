@@ -60,3 +60,5 @@ requirement or G1 approval.
 | APICM/Q-005 | Mapping to approved CR scope | Use REQ-071 for the 13 Must criteria; keep NFR-05/06 as non-baseline candidates until a later approved CR. | Answered |
 | APICM/Q-006 | Requirement owner and endorsement | Parimal Shere owns and endorsed REQ-071 after reviewing the SRS and FRD; G1 approval remains separate. | Answered |
 | APICM/Q-007 | Pilot platform matrix | Windows and Linux, Python 3.10+ for the pilot verification matrix. | Answered |
+| CR-029/Q-008 | Follow-up milestone | Which future milestone or release and target date will complete deferred NFR-04 verification? | Answered by Parimal Shere on 2026-12-19: retain the benchmark in M66 with no date or release commitment until local tooling is authorized. Retire T-211 without verification and link a replacement to it when follow-up planning begins. |
+| CR-029/Q-009 | APICM release version | Which new release version will include APICM, given v1.16.0 is already published at a different baseline and commit? | Answered by Parimal Shere on 2026-12-19: target v1.17.0 under BL-022, subject to fresh G4 and deployment approval. Do not reuse v1.16.0. |

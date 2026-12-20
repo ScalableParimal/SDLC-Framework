@@ -5823,5 +5823,33 @@
       ]
     },
     "issue": 348
+  },
+  {
+    "id": "T-211",
+    "title": "Measure NFR-04 context tokens and retrieval quality on the fixed APICM pilot corpus",
+    "type": "test",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-028",
+      "CR-029"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-207",
+      "T-210"
+    ],
+    "milestone": "M66",
+    "estimate": "",
+    "evidence": [],
+    "notes": [
+      "2026-12-19T07:43:52+00:00 Deferred to follow-up by approved CR-029; do not run before a local model/tokenizer setup is authorized. No target release or date is committed.",
+      "2026-12-19T09:41:18+00:00 Owner disposition (CR-029/Q-008): retire this task without running the benchmark, not the NFR-04 follow-up. M66 and the FRD retain the original protocol and thresholds. Register a replacement linked to T-211 in M66 when an authorized local model/tokenizer setup is available. No token-savings claim."
+    ],
+    "created_at": "2026-12-19T05:35:09+00:00",
+    "updated_at": "2026-12-19T09:41:18+00:00",
+    "issue": 349
   }
 ]

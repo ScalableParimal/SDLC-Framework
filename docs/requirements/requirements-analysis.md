@@ -143,6 +143,18 @@ been recorded. Static matches are not a complete blast-radius claim, and the rep
 historical GitHub-release deployments for review. Existing source confirms reuse candidates in
 brownfield adoption and impact workflows.
 
+## CR-029 requirements delta
+
+The [approved CR-029](changes/CR-029.md) changes only the initial APICM release acceptance
+scope. The [working SRS](srs.md) and [FRD](apicm-frd.md) retain FR-01 through FR-09 and
+NFR-01 through NFR-03 as the 12 Must criteria for REQ-071. In particular, FR-04 still requires
+budgeted retrieval. NFR-04's full benchmark remains traceable to T-211 for later verification;
+it was not met by the pilot, and the initial release makes no token-savings claim.
+
+BL-021 retains the original criterion. The revised REQ-071 needs a new owner endorsement
+and G1 decision. Q-008 (follow-up milestone/date) and Q-009 (initial release version) remain
+open and do not change the requirements in this review.
+
 The discussion-round comparison `python sdlc/tools/sdlc.py req round diff RD-001 RD-002`
 shows REQ-071 owner endorsement and maturity changing to agreed, plus Q-007 answered. It also
 lists REQ-007 and REQ-027 as removed between snapshots; both were already marked removed before

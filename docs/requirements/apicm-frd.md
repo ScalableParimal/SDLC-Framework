@@ -6,14 +6,14 @@
 | 0.2 | Draft for stakeholder review | 2026-12-17 | Incorporated four stakeholder decisions on pilot scope, data handling, refresh, and evaluation. |
 | 0.3 | Draft for owner review | 2026-12-17 | Mapped the 13 Must criteria to REQ-071, recorded Parimal Shere as owner, and kept NFR-05/06 outside the G1 scope. |
 | 0.4 | Draft for G1 submission | 2026-12-17 | Recorded owner endorsement and the Windows/Linux, Python 3.10+ pilot matrix. |
+| 0.5 | Draft for owner review | 2026-12-19 | [CR-029](changes/CR-029.md): defer NFR-04 from initial release acceptance; retain its thresholds for follow-up. |
 
-This is a requirements review draft, not a design or implementation plan. For the scope
-authorized by CR-028, FR-01 through FR-09 and NFR-01 through NFR-04 are acceptance criteria
-under REQ-071; their labels are traceability keys, not separate tracker IDs. The owner selected
-REQ-071 as Must, assigned Parimal Shere, endorsed it, and agreed to its proposed maturity. G1
-approval remains pending. NFR-05 and NFR-06 are Should-level candidates outside this G1 scope
-and need a later approved CR if they are to become baseline requirements. The existing baseline
-remains authoritative.
+This is a requirements review draft, not a design or implementation plan. The revised initial
+release scope retains FR-01 through FR-09 and NFR-01 through NFR-03 under Must requirement
+REQ-071. FR/NFR labels are traceability keys, not separate tracker IDs. CR-029 defers NFR-04
+to follow-up verification (T-211) without a token-savings claim for the initial release.
+NFR-05 and NFR-06 remain Should-level candidates outside the scope. BL-021 remains
+authoritative until the revised requirements receive G1 approval.
 
 ## 1. Purpose, users, and scope
 
@@ -44,8 +44,8 @@ analysis promises, and autonomous execution of product commands.
 
 ## 3. Proposed functional requirements
 
-The owner selected the 13 Must criteria for REQ-071; NFR-05 and NFR-06 remain non-baseline
-Should candidates. Sources are the numbered scope items in the APICM request, as captured in
+The nine functional Must criteria for REQ-071 are unchanged. Sources are the
+numbered scope items in the APICM request, as captured in
 [CR-028](changes/CR-028.md).
 
 | Key | Priority / source | Requirement | Acceptance criterion and verification |
@@ -67,7 +67,7 @@ Should candidates. Sources are the numbered scope items in the APICM request, as
 | NFR-01 | Must | Keep processing local by default. Index only eligible repository content and prevent excluded data from entering the index, proposed records, logs, or returned context. Treat source and documentation as untrusted data. | **Test:** Fixtures include ignored and tracked secret-bearing files, an outside-root link, and embedded instructions. Excluded fixture values never appear in outputs or persisted data, no out-of-root source is read, and inputs cause no product execution, uploads, or approval changes. |
 | NFR-02 | Must | Preserve tracker authority and existing approval semantics. | **Test:** Discovery, retrieval, refresh, validation and knowledge review neither mutate approved artifacts nor grant approvals; a reconstructed requirement can enter the baseline only through the existing human-reviewed pathway. |
 | NFR-03 | Must | Be portable and model-independent; report optional dependency or parser coverage gaps. | **Demonstration:** The Windows and Linux pilot matrix on Python 3.10+ processes the same sample with equivalent evidence and stable IDs, with no external model or account needed for core retrieval. |
-| NFR-04 | Must | Bound context and measure usefulness against the existing workflow. | **Analysis:** Use a fixed corpus of 10 reviewer-labelled change/fix tasks, measuring context input and mean retrieval recall with the same model and comparable task inputs. Require median context tokens at least 30% below baseline, mean recall@10 at least 80%, and no missing items labelled critical anywhere in the corpus. If exact tokens are unavailable, label estimates and do not claim measured token savings. |
+| NFR-04 | Must for follow-up; deferred from initial release acceptance | Bound context and measure usefulness against the existing workflow. | **Analysis (T-211):** Use a fixed corpus of 10 reviewer-labelled change/fix tasks, measuring context input and mean retrieval recall with the same model and comparable task inputs. Require median context tokens at least 30% below baseline, mean recall@10 at least 80%, and no missing items labelled critical anywhere in the corpus. If exact tokens are unavailable, label estimates and do not claim measured token savings. |
 | NFR-05 | Should | Degrade safely after cache corruption, interruption, or a revision mismatch. | **Test:** Inject corruption and an interrupted refresh. Reviewed records remain intact, retrieval flags the failure rather than serving mismatched results as current, and a rebuild restores equivalent results. |
 | NFR-06 | Should | Quantify incremental maintenance cost and responsiveness on the agreed pilot repository and hardware. | **Analysis:** Proposed targets: median warm retrieval at most 2 seconds and median refresh for a 1% in-scope file delta at most 25% of a full rebuild. Compare five runs per scenario on the same machine and report setup, full indexing and refresh costs separately. |
 
@@ -113,7 +113,8 @@ FR-01 through FR-09 trace to the nine requested scope items. The non-functional 
 trace to the requested portability, version control, efficiency, and governance outcomes.
 See the [APICM questions](open-questions.md#apicm-cr-028-discussion) and their linked tracker
 records for the stakeholder answers incorporated in this draft. All seven requirements
-questions are answered. The 13 Must criteria map to the single
-approved tracker scope REQ-071. NFR-05/06 remain outside that scope. Owner endorsement of
-REQ-071 is recorded; review the working SRS before seeking human G1 approval. Architecture
+questions from CR-028 are answered. The revised REQ-071 has 12 initial-release Must criteria;
+budgeted retrieval remains required under FR-04. The NFR-04 follow-up milestone and initial
+release version are tracked in the [open questions](open-questions.md#apicm-cr-028-discussion).
+Review the working SRS and revised requirement before seeking human G1 approval. Architecture
 selection, delivery planning, and development are out of this review.

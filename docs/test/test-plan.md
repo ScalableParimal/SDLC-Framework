@@ -455,3 +455,28 @@ T-209's local evidence also includes `py -3.12 -m unittest discover -s sdlc\tool
 (338 passed), tracker validation, regenerated traceability, and the isolated sample walkthrough
 described in the report. The hosted checks passed on the reviewed APICM PR commit; no G4 or
 release-readiness claim is made.
+
+### NFR-04 follow-up measurement (M66, REQ-071)
+
+- Tracker milestone: M66, CR-029 deferred NFR-04 verification. No target date, effort, or
+  release version is committed; this follow-up is outside the initial APICM release criteria.
+  T-211 was retired without verification. Register a replacement linked to T-211 when the
+  owner authorizes the local setup and follow-up planning begins.
+- Keep the 10 task briefs, reviewer labels (including critical labels), and acceptance
+  thresholds fixed. Pin the evaluated repository revision, accepted-record corpus, model,
+  tokenizer, and run settings before scoring. Record any stale citations rather than
+  removing labels or excluding tasks.
+- For each task, compare the existing workflow without APICM to the APICM-assisted workflow.
+  Start each run with a fresh session and the same task input, tooling, and evidence standard.
+  Count all context actually supplied to the model under the same accounting rules, including
+  retrieval output, source and test reads, repeated context, and retries. Where APICM suggests
+  a narrower evidence set, verify that it supports the same conclusions; do not omit necessary
+  verification or pad the baseline.
+- Report per-task input-token totals and percentage reductions, the median reduction, mean
+  recall@10, and all critical misses. Exit criteria: at least 30% median reduction, at least
+  80% mean recall@10, and zero critical misses. Disclose incomplete runs and context counting
+  limitations; if exact counts are unavailable, identify the results as estimates and do not
+  claim measured savings.
+- Run only in an owner-authorized local setup. Do not upload repository content, add a runtime
+  dependency, or change production behavior or the approved requirement as part of this task.
+  Initial v1.17.0 readiness requires its own review against BL-022, without this benchmark.

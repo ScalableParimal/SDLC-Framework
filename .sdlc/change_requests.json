@@ -586,5 +586,27 @@
     "note": "",
     "document_hash": "2140aaa8b67077ea2cd5912183e18876f105fccff849d5a0b00acf6242e1468e",
     "baseline": "BL-021"
+  },
+  {
+    "id": "CR-029",
+    "title": "Defer NFR-04 token-reduction objective to a follow-up milestone",
+    "requester": "Parimal Shere",
+    "reason": "The owner requests that APICM be made available for product development before a same-model local measurement setup is available. Defer NFR-04 to a later milestone, retain the token-reduction objective for follow-up, and make no token-savings claim for the initial APICM release.",
+    "requirements": [
+      "REQ-071"
+    ],
+    "document": "docs/requirements/changes/CR-029.md",
+    "status": "baselined",
+    "created_at": "2026-12-19T05:55:27+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-19T06:01:45+00:00",
+    "priority": "High",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-19T06:02:34+00:00",
+    "note": "",
+    "document_hash": "ab58f803bbc3b32d7b408739fc6b5543a29b3e0cb1e07f471e5bd3013fe240b6",
+    "baseline": "BL-022"
   }
 ]

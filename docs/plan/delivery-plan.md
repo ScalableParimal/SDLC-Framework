@@ -1668,3 +1668,55 @@ merge-ready.
   request; the human approved G3 on 2026-12-18. T-210 has since completed, and its follow-up
   verification is recorded in the test report. Any further change to this plan or its risks must
   be assessed through the existing change workflow rather than treated as covered by this approval.
+
+## CR-029 G3 replan — NFR-04 deferral
+
+CR-029 is approved and REQ-071 was re-baselined in BL-022. G2 was re-reviewed and approved on
+2026-12-19 after the architecture marked NFR-04 as deferred. The earlier CR-028 G3 plan above
+remains historical; this addendum supersedes only its NFR-04 initial-release exit criterion.
+A fresh G3 approval is required before starting any remaining work under this revised plan.
+
+### Revised initial-release scope
+
+- The initial APICM release retains the 12 REQ-071 Must criteria in BL-022: FR-01 through
+  FR-09 and NFR-01 through NFR-03. No token-savings claim is permitted.
+- The full NFR-04 benchmark remains in the FRD with its original 30% median reduction,
+  80% recall@10, and zero-critical-miss thresholds. T-211 is deferred to M66; the earlier
+  byte-based estimate (-47.5%) does not meet the criterion and is not a measured result.
+- T-211 is not an initial-release exit criterion. It remains todo and depends on T-207/T-210
+  evidence plus an owner-authorized local model/tokenizer setup.
+- M66 has no committed date, effort estimate, or target release. Q-008 remains open for its
+  target schedule; Q-009 remains open for the APICM release version. Published v1.16.0 is not
+  reusable for this candidate.
+
+### Deferred follow-up milestone
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---|---|
+| M66 — CR-029 deferred NFR-04 verification | T-211 | Unscheduled; release version TBD | Unestimated | Run the fixed 10-task comparison with an authorized local model/tokenizer; report exact per-task context totals where possible, median reduction, mean recall@10, and critical misses against the retained NFR-04 thresholds. Estimates remain labeled and do not count as measured token savings. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-211 — Measure NFR-04 context tokens and retrieval quality on the fixed APICM pilot corpus | M66 | Unestimated | T-207, T-210 | Complete only when the local measurement setup is authorized and results, limitations, and threshold outcomes are recorded. Do not start before this G3 approval. |
+
+### G3 impact and verification
+
+- **G1:** affected and re-baselined as BL-022; the approved snapshot preserves the full CR-029 decision.
+- **G2:** affected and freshly approved after updating the architecture mapping; the local/opt-in design and data boundaries remain unchanged.
+- **G3:** affected by this addendum, T-211's M66 assignment, and the deferral of NFR-04 from initial release acceptance. This addendum is submitted for fresh human G3 review.
+- **G4 and deployment:** still require separate fresh human decisions. Resolve Q-009 and create a version-consistent release plan before G4; do not retarget the published v1.16.0 tag.
+- **Verification run for this plan update:** re-run traceability, tracker validation, documentation status/tests, and `git diff --check`; report the existing D-001/D-002 legacy warnings separately. No model benchmark or release command is authorized by this plan.
+
+### Post-G3 owner disposition (CR-029/Q-008 and Q-009)
+
+The 2026-12-19 G3 approval applies to the replan above. The owner subsequently selected
+v1.17.0 as the initial APICM release target under BL-022 and authorized retiring T-211
+without executing the benchmark. The global G4 precondition blocks on any open task, even
+in an unscheduled milestone. The tracker cancellation is administrative; NFR-04 remains
+deferred and unverified, not withdrawn or passed.
+
+M66 retains the scope, protocol, dependencies, and thresholds above. It remains unscheduled
+with no target release or estimate. Once local model/tokenizer tooling is authorized and
+follow-up planning begins, register a replacement in M66 linked to T-211, CR-029 and
+REQ-071. Initial acceptance still uses the 12 Must criteria in BL-022; do not claim token
+savings. The updated delivery plan and traceability require fresh G3 review before G4.

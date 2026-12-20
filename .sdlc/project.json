@@ -8,79 +8,69 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-028: baseline REQ-071 (1 Must; 13 acceptance criteria) for APICM",
+      "summary": "CR-029: defer the full NFR-04 benchmark from initial APICM release acceptance to T-211 follow-up; retain the twelve other REQ-071 Must criteria and make no token-savings claim",
       "artifacts": [
         "docs/requirements/srs.md",
         "docs/requirements/apicm-frd.md",
         "docs/requirements/requirements-analysis.md",
         "docs/requirements/open-questions.md",
-        "docs/business/proposal.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-028.md",
+        "docs/requirements/changes/CR-029.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "57e977b216aa3904edc4aecf8082c9ea62834fff01fc7935d7286182224616ad",
-        "docs/requirements/apicm-frd.md": "aa2237f2fdbd8e75281a5c2a513a7cc5d0310e86dbf84140a11c725c54cf1cf1",
-        "docs/requirements/requirements-analysis.md": "e308578f5996ded2761d95e79f6bcf12fe270275783bbf63a44795b00b875094",
-        "docs/requirements/open-questions.md": "80e9796a2837dbaa9bc07f21b84a8dfbf9dd82d3320d2158dd5dfa6aaf7f05c5",
-        "docs/business/proposal.md": "6f968ae44717767e776159943bf717002406d5f547d991e7f77b0754af5c98a9",
-        ".sdlc/requirements.json": "bef8e59970bbcf5598ddd3156492b4e7a7e18b05faa9a2fb03807c62a0392f1a",
-        "docs/requirements/changes/CR-028.md": "2140aaa8b67077ea2cd5912183e18876f105fccff849d5a0b00acf6242e1468e",
-        ".sdlc/requirement_discussions.json": "e45c19f9aba13f948af2b2fa962214a5cef1fff3c626f5b76afe6edd71625f53",
-        ".sdlc/change_requests.json": "d91b8d7e478d1939aef325a74162d888baf85ef29667f42be54ffddde7c98414"
+        "docs/requirements/srs.md": "c17d507a59c1599ba9ee4af4e7434336f7d9b89bc837bbb8f5edd68834b7549e",
+        "docs/requirements/apicm-frd.md": "3108f52198905b788d07142dd14e91bfb4ba7f78f9be96d074b3d4432b8dbb66",
+        "docs/requirements/requirements-analysis.md": "c71106e7e950fc904421a1815d5e90cebee66f096b9af68c2f07f38627d4cfc8",
+        "docs/requirements/open-questions.md": "21fac5763d32ca9ebe88deb327011e8906b552a3f4b9d00001ce20076c07aa2f",
+        ".sdlc/requirements.json": "f42fc5fb6af3c89e569505c33ae4a6be6862b2727dc8caf892bc18aaaca6af5e",
+        "docs/requirements/changes/CR-029.md": "ab58f803bbc3b32d7b408739fc6b5543a29b3e0cb1e07f471e5bd3013fe240b6",
+        ".sdlc/requirement_discussions.json": "18edacbfc6865ba2d162a1981042845acf3077e4f9c416633d8cc626d837e7bd",
+        ".sdlc/change_requests.json": "64f4d9c2968b15d398b8ec71cb79b148133edcee430ed60c4672fbfc338a5954"
       },
-      "requested_at": "2026-12-17T16:27:54+00:00",
+      "requested_at": "2026-12-19T06:07:02+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T16:29:18+00:00",
+      "decided_at": "2026-12-19T06:07:33+00:00",
       "note": "",
-      "baseline": "BL-021",
-      "manifest_sha256": "d60f13dd5ecea32a367bce75b356c8a5083c8d1d13494760f843fdf7b3691d62",
+      "baseline": "BL-022",
+      "manifest_sha256": "c6c200ca89b66ee26c8e3db15ac549874c0eb9b9b93eac5a6c5402039dd94b32",
       "baselined_changes": [
-        "CR-028"
+        "CR-029"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-028 APICM: versioned knowledge, local retrieval, and opt-in workflow integration",
+      "summary": "CR-029 updates the APICM architecture mapping to defer the full NFR-04 benchmark from initial release acceptance, retain it for T-211 follow-up, and make no token-savings claim.",
       "artifacts": [
         "docs/design/architecture.md",
         "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md",
         "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "f8237ec8aeaa6a21f772d1c52e87e50b8c20aa38c3936de00390e265274cd9e2",
+        "docs/design/architecture.md": "4e994a496c30d324f28432511b677129d51936f5ed1a1e2e052f4997a37dfecd",
         "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "7df4f475852f44a460e53ddc19947a6fd2e29297ba24e48d5b8c51b08ae037c4",
         "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md": "8e339d95e2f56c21c119ff99f8503d9478307867f76fe251e59d7e163d26a0b6"
       },
-      "requested_at": "2026-12-17T16:47:39+00:00",
+      "requested_at": "2026-12-19T06:33:17+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-17T16:49:16+00:00",
+      "decided_at": "2026-12-19T06:40:55+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "Fresh G3 review for T-210 BUG-012 remediation: plan revision-only evidence verification against local Git, with no change to REQ-071 or G2 design. Review estimate/status, regression scope, local verification and pending hosted checks. The local fix candidate exists; further work is paused pending approval.",
+      "summary": "CR-029 owner disposition: v1.17.0 target; T-211 retired unverified; NFR-04 preserved for M66 follow-up",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md",
-        ".github/instructions/product.instructions.md",
-        "docs/test/bugs/BUG-012-apicm-revision-only-staleness.md",
-        "docs/test/test-plan.md",
-        "docs/review/code-review-2026-12-18.md"
+        "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "7cc1be2bf18ed00f4cd1843fcf34d792001639f8987a4cd40c0b1b0004401f96",
-        "docs/pm/traceability.md": "665a3cff4aa74defe6cbf285c8b72dff4246966aa9af37fe65641389a75d62f5",
-        ".github/instructions/product.instructions.md": "96b40779539b834868d6cf23008c0f770cc77140e750284ac31f1bd8b29abaa6",
-        "docs/test/bugs/BUG-012-apicm-revision-only-staleness.md": "c55886753bdf854cc03ab40e7b2c48721f66c28e8de50fd17dec4c98ab736798",
-        "docs/test/test-plan.md": "cc012f33f7f21b0b7d661e6ba5acbac58d389bbf2a056a34404f1a07024a7e5c",
-        "docs/review/code-review-2026-12-18.md": "73650b1544dc8a7625e7601bc8e678abea77f6eac74108a3042e32f5f9f0b99d"
+        "docs/plan/delivery-plan.md": "d768f9853e05a552af53b5133f960d7365563a711feb9128ef17612e183a8390",
+        "docs/pm/traceability.md": "fa748461ee24840244f0214ba6c197d041bcf50849d87bad127079a48ac0a726"
       },
-      "requested_at": "2026-12-18T16:52:31+00:00",
+      "requested_at": "2026-12-19T14:47:21+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-18T16:59:19+00:00",
+      "decided_at": "2026-12-19T14:48:21+00:00",
       "note": ""
     },
     "G4": {
