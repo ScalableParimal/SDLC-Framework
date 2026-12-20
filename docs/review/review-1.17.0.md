@@ -13,7 +13,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 
 | Severity | Finding | Before G4 |
 |---|---|---|
-| Medium | FR-02/FR-08 evidence remains synthetic: the source/test contradiction was executed and reproduced, and two separate CLI processes retrieved the same accepted records, but fixture opt-in was mocked and no owner-accepted product knowledge or actual agent-session reuse was demonstrated. | Treat the synthetic results as capability evidence only. Obtain product-scoped evidence or have the owner review the remaining risk before any fresh G4 request. |
+| Medium | Self-hosted APICM on the owner-enabled framework repo returned identical accepted-record context in two sequential CLI processes, but one simultaneous process fell back to path-only results with `database is locked`. Refresh also invalidated one citation and generated a local proposal; actual agent-session reuse is not demonstrated. | Review the concurrency degradation and stale-record proposal; do not treat CLI process reuse as actual agent-session evidence. Resolve or explicitly assess these risks before a fresh G4 request. |
 | Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. Draft PR #351 now proposes integrating that base into `release/R1.0-candidate`; GitHub compare shows 32 commits ahead, 0 behind, and 147 changed files. Its subjects span safe upgrades, documentation lifecycle, deployment supersession, requirement-neutral CR handling, and v1.13.0-v1.16.0 release evidence. | This is a multi-change integration stack, not an isolated CR-023 patch. PR #351 governance passed, but the stack remains unmerged; complete human review and decide merge before integrating #346. |
 
 ## Release checklist
@@ -39,7 +39,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 
 The approved NFR-04 deferral resolves the historical scope blocker without implying the
 benchmark passed. Release artifacts now separate v1.17.0 from the published v1.16.0 record.
-Local and hosted checks pass on `a266daa`; the synthetic acceptance limits and prerequisite
-base-branch integration through draft PR #351 remain unresolved. Do not request G4 or deploy on
-the basis of this assessment. The
+Local and hosted checks pass on `a266daa`; the concurrent-index reliability issue, review proposal,
+actual agent-session evidence, and prerequisite base-branch integration through draft PR #351
+remain unresolved. Do not request G4 or deploy on the basis of this assessment. The
 [historical v1.16.0 APICM assessment](review-1.16.0-apicm-followup.md) remains unchanged.

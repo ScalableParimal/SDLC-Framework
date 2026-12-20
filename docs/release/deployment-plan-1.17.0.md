@@ -11,9 +11,10 @@ deployment request before execution.
 - Fresh G4 approval for this exact v1.17.0 candidate and a separate deployment approval.
 - Candidate metadata, CHANGELOG, release notes, guides, and `sdlc/VERSION` identify v1.17.0.
 - The synthetic FR-02/FR-08 contradiction is now reproduced in an isolated test, but product
-  intent, owner-accepted product knowledge, and actual agent-session reuse remain unverified.
-  Obtain product-scoped evidence or owner review before requesting G4. NFR-04 remains deferred
-  under CR-029; no token-savings claim.
+  intent and actual agent-session reuse remain unverified. Self-hosted sequential retrieval from
+  owner-accepted records succeeded, but a simultaneous request fell back after a SQLite lock
+  warning, and one stale-citation proposal awaits review. Assess these findings before requesting
+  G4. NFR-04 remains deferred under CR-029; no token-savings claim.
 - Hosted governance and the Windows/Linux APICM matrix passed on PR #346 head `a266daa`.
   Re-run and confirm checks on the exact reviewed candidate before G4.
 - PR #346 currently targets `cr-023-deployment-supersession`, as selected by the owner.
@@ -32,7 +33,7 @@ deployment request before execution.
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Obtain product-scoped FR-02/FR-08 evidence or owner review of the remaining synthetic-evidence risk; complete human review and decide whether to merge draft PR #351; prepare the exact candidate and run hosted checks. | Evidence and integration decisions are recorded; hosted checks match the candidate SHA. | Team / Owner |
+| 1 | Review the stale-citation proposal and concurrent SQLite-lock fallback; assess remaining agent-session evidence; complete human review and decide whether to merge draft PR #351; prepare the exact candidate and run hosted checks. | Evidence and integration decisions are recorded; hosted checks match the candidate SHA. | Team / Owner |
 | 2 | Pending: complete release-readiness review and obtain fresh G4 approval. | The exact reviewed candidate and current test report are approved. | Owner |
 | 3 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.17.0 --plan docs/release/deployment-plan-1.17.0.md`. | Tracker assigns a deployment ID and records BL-022. | Operator |
 | 4 | Pending: owner runs `python sdlc\tools\sdlc.py deploy approve D-<id> --by "<name>"`. | Human deployment approval is recorded. | Owner |
