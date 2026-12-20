@@ -2,9 +2,8 @@
 
 Date: 2026-12-19 | Baseline: BL-022 | Requirement: REQ-071
 
-Local: Windows, Python 3.12, working tree based on `524b0ed` with uncommitted CR-029
-and release-review evidence. Hosted observations are for the older draft PR #346 head
-`524b0ed`, not a final v1.17.0 commit.
+Local: Windows, Python 3.12. Hosted verification was observed on PR #346 head
+`de8dcbc`, which includes the v1.17.0 candidate artifacts in this report.
 
 ## Summary
 
@@ -14,7 +13,7 @@ and release-review evidence. Hosted observations are for the older draft PR #346
 | APICM regression suite after the added acceptance regression | 21 passed | `python -X utf8 -m unittest discover -s sdlc\tools -p test_apicm.py` |
 | Tracker and documentation status | Validation exit 0; two legacy baseline-link warnings (D-001/D-002); documentation enabled, no missing outcomes | `python -X utf8 sdlc/tools/sdlc.py validate`; `python -X utf8 sdlc/tools/sdlc.py docs status` |
 | Approved acceptance delta | NFR-04 is the only removed REQ-071 acceptance criterion; the other 12 are unchanged | `python -X utf8 sdlc/tools/sdlc.py baseline diff BL-021 BL-022` |
-| Hosted status, previous PR head | Five passing checks observed: four Windows/Linux APICM jobs (Python 3.10/3.14) and one governance job | `gh pr checks 346 --repo ScalableParimal/SDLC-Framework` |
+| Hosted status on `de8dcbc` | Five checks passed: four Windows/Linux APICM jobs (Python 3.10/3.14) and one governance job | [APICM run 50644438320](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438320); [governance run 50644438324](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438324) |
 | Isolated FR-02/FR-08 sample | Three synthetic accepted records validated and retrieved in two separate CLI processes at the same source revision | Temporary no-SRS sample; no product-project source changed |
 
 ## REQ-071 acceptance coverage
@@ -43,12 +42,12 @@ and release-review evidence. Hosted observations are for the older draft PR #346
   records the unmet byte-based estimate; it is not measured token savings.
 - The temporary conflict fixture's contradictory test was deliberately not executed. No
   rollout or deployment tests were performed.
-- Hosted checks on the final candidate remain outstanding; existing checks are on an older PR
-  head.
+- The hosted checks recorded above apply to `de8dcbc`; any later candidate commit requires
+  verification of its own PR checks before G4.
 
 ## Exit criteria - not met
 
 Local regression passes and a synthetic context-persistence demonstration is recorded. The
 FR-02 example is a manual AI-authored fixture, not owner-approved product knowledge; actual
-agent-session reuse is not demonstrated, and the exact v1.17.0 candidate has not received
-hosted checks.
+agent-session reuse is not demonstrated. Hosted checks passed on `de8dcbc`; verify the final
+candidate head after any subsequent changes.

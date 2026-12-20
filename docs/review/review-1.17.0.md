@@ -13,7 +13,6 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 
 | Severity | Finding | Before G4 |
 |---|---|---|
-| High | Hosted checks cover `524b0ed`, not the local BL-022 updates or a final release commit. | Obtain hosted governance and matrix checks on the exact reviewed v1.17.0 candidate. |
 | Medium | FR-02/FR-08 have synthetic evidence only: the assistant classified a source/test fixture and two separate CLI processes retrieved the same accepted records, but the contradictory test was not run and fixture opt-in was mocked. | Keep behavior and conflict status explicitly unverified; review the process-level persistence evidence and any remaining risk before G4. |
 | Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. No separate PR for that base branch was found; GitHub compare shows it 32 commits ahead of the default `release/R1.0-candidate` branch. | Confirm integration of the prerequisite branch before merging. |
 
@@ -31,14 +30,15 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
   now identify v1.17.0 as unreleased.
 - [x] The isolated sample confirms source/test claim classification and process-level context
   persistence; limitations are recorded in the test report.
-- [ ] All retained criteria verified; current candidate hosted checks and documentation ready.
+- [x] Hosted APICM matrix and governance checks passed on PR head `de8dcbc`: [APICM run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438320), [governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438324).
+- [ ] All retained criteria fully verified and the prerequisite base branch integrated.
 - [ ] Fresh G4 and separate deployment approval. The currently recorded G4 is unrelated.
 
 ## Recommendation: No-go
 
 The approved NFR-04 deferral resolves the historical scope blocker without implying the
 benchmark passed. Release artifacts now separate v1.17.0 from the published v1.16.0 record.
-Local tests pass, but CI has not verified these uncommitted candidate changes and the selected
-base branch has no separate PR identified. Do not request G4 or deploy on the basis of this
+Local and hosted checks pass on `de8dcbc`; the synthetic acceptance limits and prerequisite
+base-branch integration remain unresolved. Do not request G4 or deploy on the basis of this
 assessment. The
 [historical v1.16.0 APICM assessment](review-1.16.0-apicm-followup.md) remains unchanged.
