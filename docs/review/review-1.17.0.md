@@ -1,20 +1,20 @@
-# Release-readiness review - APICM v1.17.0 (2026-12-19)
+# Release-readiness review - APICM v1.17.0 (2026-12-20)
 
-Scope: initial APICM release against BL-022 (CR-028 and CR-029), draft PR #346 plus local
+Scope: initial APICM release against BL-022 (CR-028 and CR-029), draft PR #346 and candidate
 changes not yet in a release commit. Reviewer: AI (recommendation for human review).
 
 ## Verification tier evidence
 
 | CR | Tier | Rationale | Evidence reviewed | Owner risk acceptance |
 |---|---|---|---|---|
-| CR-028, CR-029 | T2 | Shared assistant workflow changes and revised acceptance/claims | [Current test report](../test/test-report-1.17.0.md), isolated no-SRS APICM sample, prior T2 walkthroughs, approved BL-022 and revised G2/G3, hosted check status for the older PR head | None recorded; CR-029 is a scope change, not a verification waiver. |
+| CR-028, CR-029 | T2 | Shared assistant workflow changes and revised acceptance/claims | [Current test report](../test/test-report-1.17.0.md), isolated no-SRS APICM sample, prior T2 walkthroughs, approved BL-022 and revised G2/G3, hosted checks on PR head `a266daa` | None recorded; CR-029 is a scope change, not a verification waiver. |
 
 ## Findings
 
 | Severity | Finding | Before G4 |
 |---|---|---|
-| Medium | FR-02/FR-08 have synthetic evidence only: the assistant classified a source/test fixture and two separate CLI processes retrieved the same accepted records, but the contradictory test was not run and fixture opt-in was mocked. | Keep behavior and conflict status explicitly unverified; review the process-level persistence evidence and any remaining risk before G4. |
-| Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. No separate PR for that base branch was found; GitHub compare shows it 32 commits ahead of the default `release/R1.0-candidate` branch. | Confirm integration of the prerequisite branch before merging. |
+| Medium | FR-02/FR-08 evidence remains synthetic: the source/test contradiction was executed and reproduced, and two separate CLI processes retrieved the same accepted records, but fixture opt-in was mocked and no owner-accepted product knowledge or actual agent-session reuse was demonstrated. | Treat the synthetic results as capability evidence only. Obtain product-scoped evidence or have the owner review the remaining risk before any fresh G4 request. |
+| Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. No separate PR for that base branch exists; GitHub compare currently shows it 32 commits ahead and 0 behind `release/R1.0-candidate`. Its commit subjects span safe upgrades, documentation lifecycle, deployment supersession, requirement-neutral CR handling, and v1.13.0-v1.16.0 release evidence. | This is a multi-change integration stack, not an isolated CR-023 patch. The owner must decide the integration route before merging; no base-branch PR or merge was created. |
 
 ## Release checklist
 
@@ -30,7 +30,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
   now identify v1.17.0 as unreleased.
 - [x] The isolated sample confirms source/test claim classification and process-level context
   persistence; limitations are recorded in the test report.
-- [x] Hosted APICM matrix and governance checks passed on PR head `de8dcbc`: [APICM run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438320), [governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50644438324).
+- [x] Hosted APICM matrix and governance checks passed on PR head `a266daa`: [APICM run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958277), [governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958179).
 - [ ] All retained criteria fully verified and the prerequisite base branch integrated.
 - [ ] Fresh G4 and separate deployment approval. The currently recorded G4 is unrelated.
 
@@ -38,7 +38,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 
 The approved NFR-04 deferral resolves the historical scope blocker without implying the
 benchmark passed. Release artifacts now separate v1.17.0 from the published v1.16.0 record.
-Local and hosted checks pass on `de8dcbc`; the synthetic acceptance limits and prerequisite
+Local and hosted checks pass on `a266daa`; the synthetic acceptance limits and prerequisite
 base-branch integration remain unresolved. Do not request G4 or deploy on the basis of this
 assessment. The
 [historical v1.16.0 APICM assessment](review-1.16.0-apicm-followup.md) remains unchanged.
