@@ -17,9 +17,10 @@ deployment request before execution.
 - Hosted governance and the Windows/Linux APICM matrix passed on PR #346 head `a266daa`.
   Re-run and confirm checks on the exact reviewed candidate before G4.
 - PR #346 currently targets `cr-023-deployment-supersession`, as selected by the owner.
-  No separate pull request for that base branch exists. GitHub compare reports it 32 commits
-  ahead and 0 behind `release/R1.0-candidate`; the owner must decide the prerequisite
-  integration route before merge. No base-branch PR or merge has been created.
+  Draft PR #351 now proposes integrating that base into `release/R1.0-candidate`. GitHub
+  compare reports 32 commits ahead, 0 behind, and 147 changed files; its governance check passed.
+  The stack is broad and remains unmerged. Complete human review before deciding whether to merge
+  it; only the draft PR was authorized.
 - The GitHub Project synchronization is current as of 2026-12-19; run a fresh dry-run before
   any release gate or deployment request and obtain confirmation before applying changes.
 - Verify `gh` authentication and repository permissions at execution time. Do not copy
@@ -31,7 +32,7 @@ deployment request before execution.
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Obtain product-scoped FR-02/FR-08 evidence or owner review of the remaining synthetic-evidence risk; confirm the prerequisite base integration route; prepare the exact candidate and run hosted checks. | Evidence and integration decisions are recorded; hosted checks match the candidate SHA. | Team / Owner |
+| 1 | Obtain product-scoped FR-02/FR-08 evidence or owner review of the remaining synthetic-evidence risk; complete human review and decide whether to merge draft PR #351; prepare the exact candidate and run hosted checks. | Evidence and integration decisions are recorded; hosted checks match the candidate SHA. | Team / Owner |
 | 2 | Pending: complete release-readiness review and obtain fresh G4 approval. | The exact reviewed candidate and current test report are approved. | Owner |
 | 3 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.17.0 --plan docs/release/deployment-plan-1.17.0.md`. | Tracker assigns a deployment ID and records BL-022. | Operator |
 | 4 | Pending: owner runs `python sdlc\tools\sdlc.py deploy approve D-<id> --by "<name>"`. | Human deployment approval is recorded. | Owner |

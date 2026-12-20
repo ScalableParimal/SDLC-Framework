@@ -14,7 +14,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 | Severity | Finding | Before G4 |
 |---|---|---|
 | Medium | FR-02/FR-08 evidence remains synthetic: the source/test contradiction was executed and reproduced, and two separate CLI processes retrieved the same accepted records, but fixture opt-in was mocked and no owner-accepted product knowledge or actual agent-session reuse was demonstrated. | Treat the synthetic results as capability evidence only. Obtain product-scoped evidence or have the owner review the remaining risk before any fresh G4 request. |
-| Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. No separate PR for that base branch exists; GitHub compare currently shows it 32 commits ahead and 0 behind `release/R1.0-candidate`. Its commit subjects span safe upgrades, documentation lifecycle, deployment supersession, requirement-neutral CR handling, and v1.13.0-v1.16.0 release evidence. | This is a multi-change integration stack, not an isolated CR-023 patch. The owner must decide the integration route before merging; no base-branch PR or merge was created. |
+| Medium | Draft PR #346 targets `cr-023-deployment-supersession` as selected by the owner. Draft PR #351 now proposes integrating that base into `release/R1.0-candidate`; GitHub compare shows 32 commits ahead, 0 behind, and 147 changed files. Its subjects span safe upgrades, documentation lifecycle, deployment supersession, requirement-neutral CR handling, and v1.13.0-v1.16.0 release evidence. | This is a multi-change integration stack, not an isolated CR-023 patch. PR #351 governance passed, but the stack remains unmerged; complete human review and decide merge before integrating #346. |
 
 ## Release checklist
 
@@ -31,6 +31,7 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 - [x] The isolated sample confirms source/test claim classification and process-level context
   persistence; limitations are recorded in the test report.
 - [x] Hosted APICM matrix and governance checks passed on PR head `a266daa`: [APICM run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958277), [governance run](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958179).
+- [x] Draft prerequisite PR #351 is open from `cr-023-deployment-supersession` to `release/R1.0-candidate`; its governance check passed. The 32-commit stack has not been merged.
 - [ ] All retained criteria fully verified and the prerequisite base branch integrated.
 - [ ] Fresh G4 and separate deployment approval. The currently recorded G4 is unrelated.
 
@@ -39,6 +40,6 @@ changes not yet in a release commit. Reviewer: AI (recommendation for human revi
 The approved NFR-04 deferral resolves the historical scope blocker without implying the
 benchmark passed. Release artifacts now separate v1.17.0 from the published v1.16.0 record.
 Local and hosted checks pass on `a266daa`; the synthetic acceptance limits and prerequisite
-base-branch integration remain unresolved. Do not request G4 or deploy on the basis of this
-assessment. The
+base-branch integration through draft PR #351 remain unresolved. Do not request G4 or deploy on
+the basis of this assessment. The
 [historical v1.16.0 APICM assessment](review-1.16.0-apicm-followup.md) remains unchanged.
