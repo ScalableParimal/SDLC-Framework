@@ -7,6 +7,7 @@ import os
 import re
 import sqlite3
 import tempfile
+import time
 from collections import deque
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -872,8 +873,25 @@ def retrieve_context(
     records_dir: Path = Path("docs/product-knowledge/records"),
 ) -> dict:
     apicm.validate_context_request(task, budget)
-    refresh = refresh_index(repository, records_dir, excluded_paths)
-    search = search_index(repository, task)
+    for attempt in range(2):
+        try:
+            refresh = refresh_index(repository, records_dir, excluded_paths)
+            search = search_index(repository, task)
+            break
+        except ValueError as exc:
+            cause = exc.__cause__
+            if attempt or not isinstance(cause, sqlite3.OperationalError):
+                raise
+            # Python 3.10 does not expose SQLite error codes on exceptions.
+            code = getattr(cause, "sqlite_errorcode", None)
+            locked = (
+                str(cause) == "database is locked"
+                if code is None
+                else code & 0xFF in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+            )
+            if not locked:
+                raise
+            time.sleep(0.1)
     candidates = []
     for match in search["matches"]:
         record = match["record"]

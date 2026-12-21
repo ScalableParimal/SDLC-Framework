@@ -5851,5 +5851,42 @@
     "created_at": "2026-12-19T05:35:09+00:00",
     "updated_at": "2026-12-19T09:41:18+00:00",
     "issue": 349
+  },
+  {
+    "id": "T-212",
+    "title": "BUG-013 APICM concurrent context lock fallback",
+    "type": "bug",
+    "status": "review",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-029"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M67",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21 Windows/Python 3.14.7: python -m unittest discover -s sdlc/tools -> 341 passed (includes transient recovery, persistent fallback, and no retry on unrelated SQLite errors); 10 concurrent apicm context pairs returned matching nonempty accepted records and citations (BUG-013 report gives invocation); git diff --check passed; sdlc validate passed with legacy D-001/D-002 warnings. Hosted OS/Python matrix pending."
+    ],
+    "notes": [
+      "2026-12-20T18:08:26+00:00 Waiting for human G2 approval, then the required G3 plan update and approval; implementation remains blocked.",
+      "2026-12-21T05:00:06+00:00 Assigned to M67 for fresh G3 planning review; remains blocked pending approval.",
+      "2026-12-21T05:16:14+00:00 G3 approved; starting BUG-013 implementation."
+    ],
+    "created_at": "2026-12-20T17:43:06+00:00",
+    "updated_at": "2026-12-21T05:23:49+00:00",
+    "issue": 352,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/test/bugs/BUG-013-apicm-concurrent-context-lock-fallback.md",
+        "docs/plan/delivery-plan.md",
+        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md"
+      ]
+    }
   }
 ]

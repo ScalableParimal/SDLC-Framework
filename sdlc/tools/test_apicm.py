@@ -947,6 +947,37 @@ class ApicmRepositoryTest(TrackerCase):
             item["path"] == "tests/test_orders.py" for item in outputs[0]["references"]
         ))
 
+    def test_req_071_context_retries_transient_database_lock(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"), 0, self.err
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root, claim="Order cancellation workflow")
+        (records_dir / "order.json").write_text(json.dumps(record), encoding="utf-8")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        task = "order cancellation workflow"
+        lock = "database is locked"
+        for failures, expected_mode, attempts in (
+            ([lock], "accepted-record-index", 2),
+            ([lock, lock], "path-only-fallback", 2),
+            (["disk I/O error"], "path-only-fallback", 1),
+        ):
+            with self.subTest(failures=failures), mock.patch.object(
+                apicm_index,
+                "_create_schema",
+                wraps=apicm_index._create_schema,
+                side_effect=[*(sqlite3.OperationalError(error) for error in failures), mock.DEFAULT],
+            ) as create_schema:
+                self.assertEqual(self.run_cli("apicm", "context", "--task", task), 0, self.err)
+                context = json.loads(self.out)
+                self.assertEqual(context["mode"], expected_mode)
+                self.assertEqual(create_schema.call_count, attempts)
+                if expected_mode == "accepted-record-index":
+                    self.assertEqual(context["records"][0]["id"], "PK-ORDER")
+                else:
+                    self.assertTrue(any(failures[-1] in warning for warning in context["warnings"]))
+
     def test_req_071_budgeted_context_returns_ranked_record_citations(self):
         self.assertEqual(
             self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"), 0, self.err

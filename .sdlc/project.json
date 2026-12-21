@@ -41,36 +41,34 @@
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-029 updates the APICM architecture mapping to defer the full NFR-04 benchmark from initial release acceptance, retain it for T-211 follow-up, and make no token-savings claim.",
+      "summary": "Review BUG-013 concurrent SQLite lock risk and proposed bounded retry before existing explicit fallback",
       "artifacts": [
-        "docs/design/architecture.md",
         "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md",
-        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md"
+        "docs/test/bugs/BUG-013-apicm-concurrent-context-lock-fallback.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "4e994a496c30d324f28432511b677129d51936f5ed1a1e2e052f4997a37dfecd",
-        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "7df4f475852f44a460e53ddc19947a6fd2e29297ba24e48d5b8c51b08ae037c4",
-        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md": "8e339d95e2f56c21c119ff99f8503d9478307867f76fe251e59d7e163d26a0b6"
+        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "313954fabbc5cc473f2b2b385727a023efacfc6ad04de00fe4a264282cca009b",
+        "docs/test/bugs/BUG-013-apicm-concurrent-context-lock-fallback.md": "c3021548d5901cf14528caab8c213c75b34180456d77c0298429e9d63cee8502"
       },
-      "requested_at": "2026-12-19T06:33:17+00:00",
+      "requested_at": "2026-12-20T18:08:00+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-19T06:40:55+00:00",
+      "decided_at": "2026-12-21T04:57:28+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-029 owner disposition: v1.17.0 target; T-211 retired unverified; NFR-04 preserved for M66 follow-up",
+      "summary": "One unestimated BUG-013 task in M67; G1 unchanged, G2 approved; bounded transient SQLite-lock retry with explicit persistent-failure fallback",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "d768f9853e05a552af53b5133f960d7365563a711feb9128ef17612e183a8390",
-        "docs/pm/traceability.md": "fa748461ee24840244f0214ba6c197d041bcf50849d87bad127079a48ac0a726"
+        "docs/plan/delivery-plan.md": "3a2270a7dc0ac806971e55a08b18a160bf86569400ad569cb3da9d13a8e7dbe5",
+        "docs/pm/traceability.md": "f6d417cd3cf26f59d2cc90a74f2e143eb0fdf72b8dc17cc75be3482ecc2aa085"
       },
-      "requested_at": "2026-12-19T14:47:21+00:00",
+      "requested_at": "2026-12-21T05:04:38+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-19T14:48:21+00:00",
+      "decided_at": "2026-12-21T05:12:26+00:00",
       "note": ""
     },
     "G4": {

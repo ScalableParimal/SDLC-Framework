@@ -398,6 +398,8 @@ SQLite FTS5 is used when available, with deterministic standard-library search a
 Use `--force-fallback` with `apicm refresh` to select the fallback explicitly. The context budget
 uses a deterministic UTF-8-size estimate, not a model tokenizer; the response labels this estimate
 and reports omitted context and stale-evidence warnings.
+`apicm context` retries a transient SQLite lock once before reporting an explicit path-only
+fallback if the index remains unavailable.
 `apicm impact --task T-123` refreshes evidence, finds current records matching the tracker task
 title, and follows recorded relationships in either direction to show direct and indirect
 candidates with cited paths. It reports unresolved edges and explicitly warns that candidates

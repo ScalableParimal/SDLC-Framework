@@ -478,8 +478,9 @@ ranked claims, provenance, freshness, match rationale, and source/test citations
 requested approximate budget. This is local lexical matching, not semantic retrieval; raw source
 excerpts are not returned. On rebuild, citations without a fingerprint are checked against the
 cited Git content available locally; mismatched or unavailable evidence is not returned as current.
-If there is no current record match or the index is unavailable, the
-command labels its path-only fallback and reports the limitation. `--budget` defaults to 2,000;
+The command retries a transient SQLite lock once. If there is no current record match or the
+index remains unavailable, it labels its path-only fallback and reports the limitation.
+`--budget` defaults to 2,000;
 the response identifies its deterministic UTF-8-size estimate, which is not an exact model
 tokenizer count, and reports any context omitted to fit the budget.
 At linked workflow checkpoints, the assistant uses retrieved claims as candidates, checks cited

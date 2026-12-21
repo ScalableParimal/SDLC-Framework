@@ -49,3 +49,12 @@ append-only audit log; no product knowledge index was identified.
   are required implementation and test concerns.
 - Hosted semantic search is not part of this design. Any later proposal requires measured
   evidence of a retrieval gap and separate review of privacy, cost, and operational impact.
+
+## BUG-013 proposed amendment (pending G2 review)
+
+A concurrent retrieval probe observed a transient SQLite `database is locked` error during
+index refresh. The proposed mitigation is one bounded retry for that transient lock before using
+the existing explicit path-only fallback. If retrieval remains unavailable, the result must
+remain labelled as degraded and must not be presented as accepted-record context. This changes
+the assessed concurrency risk, not the local-index architecture or requirement wording; no
+implementation is authorized until the affected G2 and G3 reviews are approved.

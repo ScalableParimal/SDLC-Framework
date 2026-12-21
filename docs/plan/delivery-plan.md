@@ -1720,3 +1720,28 @@ with no target release or estimate. Once local model/tokenizer tooling is author
 follow-up planning begins, register a replacement in M66 linked to T-211, CR-029 and
 REQ-071. Initial acceptance still uses the 12 Must criteria in BL-022; do not claim token
 savings. The updated delivery plan and traceability require fresh G3 review before G4.
+
+### BUG-013 G3 amendment — concurrent APICM context retrieval
+
+The owner approved G2 on 2026-12-21 after review of the proposed mitigation and concurrency risk
+in [ADR-021](../adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md). G3 is affected:
+T-212 was not included in the currently approved delivery plan. This amendment adds T-212 to a
+separate unscheduled milestone and is submitted for fresh human G3 review. The previous G3
+approval remains historical and does not authorize implementation of T-212.
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---|---|
+| M67 — BUG-013 concurrent APICM index retrieval | T-212 | Unscheduled; target release TBD | Unestimated | A single transient SQLite lock is retried once and accepted-record retrieval succeeds; persistent lock/contention remains an explicit path-only fallback. The focused regression, APICM test suite, documentation tests, tracker validation and hosted checks are reviewed. Verify supported behavior on Windows/Linux and Python 3.10+ through available CI. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-212 — BUG-013 APICM concurrent context lock fallback | M67 | Unestimated | None | Regression proves one transient lock recovers accepted-record context, while persistent failure remains visibly degraded; run focused and related tests, documentation tests, validation and supported platform checks. Record actual results before review/closure. |
+
+#### Impact and verification
+
+- **G1:** unchanged. T-212 does not revise REQ-071 wording, scope, priority, or acceptance criteria.
+- **G2:** affected and approved by the owner on 2026-12-21. ADR-021 records the observed lock risk and bounded-retry proposal; ADR-022 and the shared workflow contract remain unchanged.
+- **G3:** affected by this task and M67 assignment; this amendment requests fresh human G3 review. T-212 remains blocked until approval.
+- **G4/release:** unchanged and still No-go; this task alone does not clear other release findings or authorize merge, release, or deployment.
+- **Risk:** one retry may not resolve sustained contention. Preserve the explicit degraded fallback and warning; do not present path-only results as accepted-record context. Effort, capacity, schedule, and target release remain uncommitted.
+- **Verification scope:** focused transient-lock and persistent-failure cases, the APICM suite, documentation tests, `sdlc validate`, and Windows/Linux Python 3.10+ CI evidence. The current local reproduction is evidence of the defect, not passing fix evidence.
