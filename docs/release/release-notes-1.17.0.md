@@ -1,9 +1,6 @@
-# Release notes - v1.17.0 (candidate, unreleased)
+# Release notes - v1.17.0
 
 Requirement baseline: BL-022.
-
-> **Candidate notes; not a published release.** G4 and deployment approval are pending.
-> Publication requires separate explicit owner authorization.
 
 ## Highlights
 
@@ -26,13 +23,17 @@ source/test verification, or human decisions.
 NFR-04 is deferred from initial-release acceptance under CR-029. Its original 10-task benchmark
 and thresholds remain in M66 for follow-up. No token-savings claim is made for this release.
 
-## Fixes (BUG-012)
+## Fixes (BUG-012, BUG-013)
 
 - Invalidate revision-only APICM evidence when a clean index rebuild cannot verify it against
   the current local Git revision.
+- Retry context retrieval once after a transient SQLite lock, then fall back to path-only
+  results if the lock persists.
 
 ## Known issues
 
+- Context retrieval was tested across CLI processes. Reuse across real Copilot agent sessions
+  remains unverified and is planned for the first product-repository pilot.
 - NFR-04 has not been measured with a model tokenizer. The historical byte-based estimate did
   not meet its target and is not evidence of token savings.
 - Validation reports legacy baseline-link warnings for D-001 and D-002.
