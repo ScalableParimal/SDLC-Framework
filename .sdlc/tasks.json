@@ -6176,7 +6176,7 @@
     "id": "T-220",
     "title": "Run CR-030 synthetic intake-to-release T3 walkthrough and assemble readiness evidence",
     "type": "test",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-017",
       "REQ-018",
@@ -6202,13 +6202,16 @@
       "python sdlc\\tools\\test_sdlc.py: 222 passed; focused T3 walkthrough: 1 passed; targeted isolation regressions: 3 passed; python sdlc\\tools\\test_docs.py: 21 passed; py_compile passed; validate: exit 0 with D-001/D-002 legacy warnings; docs status: no missing outcomes; git diff --check: clean; WindowsSandbox.exe absent on host; no repository workspace settings file; hosted governance CI remains unrun on a reviewed commit; readiness recommendation remains No-go.",
       "GitHub Actions run 50806223191 @ 7f8a740f51b803e679d4ddcc254d2f79c779d2a7: Tracker self-test failed on Ubuntu/Python 3.12, exact test unknown from annotations; raw logs not fetched. Local unittest discovery: 372 passed on Windows Python 3.12 and 3.14.7; validate exits 0 locally. See EV-011 and CR-030 reports.",
       "Hosted GitHub Actions run 50806223191 @ 7f8a740f51b803e679d4ddcc254d2f79c779d2a7: Tracker self-test failed on Ubuntu/Python 3.12; exact test unknown from annotations; raw logs not fetched (EV-012). Local unittest discovery: 372 passed on Windows Python 3.12 and 3.14.7; local validate exits 0. No WSL, Docker, or act available for Linux reproduction.",
-      "Owner supplied the two failed REQ-052 assertions from GitHub Actions run 50806223191. Corrected the Windows platform and host-native path test fixtures only. py -3.12 -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_052: 13 passed on Windows. Hosted Ubuntu rerun pending; no raw logs fetched."
+      "Owner supplied the two failed REQ-052 assertions from GitHub Actions run 50806223191. Corrected the Windows platform and host-native path test fixtures only. py -3.12 -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_052: 13 passed on Windows. Hosted Ubuntu rerun pending; no raw logs fetched.",
+      "T3 walkthrough: python sdlc\\tools\\test_sdlc.py AutonomyT3WalkthroughTest (1 passed); docs: python sdlc\\tools\\test_docs.py (21 passed); validate: python sdlc\\tools\\sdlc.py validate (exit 0; legacy D-001/D-002 warnings); hosted SDLC governance run 50825101518 passed all steps on 8d7dd759484eab235e6465c9c3efc739dad37afc.",
+      "T3 walkthrough: python sdlc\\tools\\test_sdlc.py AutonomyT3WalkthroughTest (1 passed); docs: python sdlc\\tools\\test_docs.py (21 passed); validate: python sdlc\\tools\\sdlc.py validate (exit 0; legacy D-001/D-002 warnings); hosted SDLC governance run 50825101518 passed all steps on 8d7dd759484eab235e6465c9c3efc739dad37afc."
     ],
     "notes": [
-      "2026-12-21T12:40:34+00:00 Reopened by owner to continue local verification of outstanding T3 evidence; hosted governance CI remains pending a reviewed commit."
+      "2026-12-21T12:40:34+00:00 Reopened by owner to continue local verification of outstanding T3 evidence; hosted governance CI remains pending a reviewed commit.",
+      "2026-12-21T14:26:36+00:00 Applying byte-preserving Git attributes to RD-003 through RD-005 snapshot files; preserve content and manifests, verify clean-checkout validation."
     ],
     "created_at": "2026-12-21T08:43:35+00:00",
-    "updated_at": "2026-12-21T13:42:32+00:00",
+    "updated_at": "2026-12-21T14:50:42+00:00",
     "ui": false,
     "issue": 368,
     "documentation_outcome": {

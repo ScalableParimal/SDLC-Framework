@@ -1,7 +1,7 @@
 # Test report — CR-030 scoped autonomy
 
 Date: 2026-12-21
-Commit/build: `7f8a740`; hosted governance CI failed
+Commit/build: `7f8a740` (original run), `e8c3bc9` (fixture corrections)
 Environment: Windows Python 3.14.7 and 3.12; GitHub sync simulated with an in-memory fake
 
 ## Summary
@@ -69,7 +69,31 @@ directory; they are not real approvals and cannot satisfy gates in another proje
 - Local framework-wide discovery passed on Windows with Python 3.14.7 and Python 3.12 (372
   tests each) before the fixture corrections. After the corrections,
   `py -3.12 -m unittest discover -s sdlc\tools -p test_sdlc.py -k req_052` passed all 13
-  selected tests on Windows. The corrected revision still needs hosted Ubuntu verification.
+  selected tests on Windows.
+- **Hosted rerun:** [GitHub Actions run 50814247595](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50814247595)
+  on `e8c3bc9441003af231182b58449921af69230594` reported `Tracker self-test` successful and
+  `Validate SDLC state` failed. This step result is source-reported; raw logs were not fetched.
+- A disposable clean checkout of `e8c3bc9` with LF checkout settings reproduced validation
+  exit 1 for RD-003, RD-004 and RD-005. For all nine snapshot artifacts, the working-tree
+  bytes match their manifest SHA-256 values, while the committed blobs differ only in line
+  endings. In the disposable checkout, copying the original bytes and using the existing
+  snapshot `.gitattributes` pattern preserved all nine hashes in the Git index.
+  `py -3.12 sdlc\tools\sdlc.py validate` then exited 0 with the existing D-001/D-002 warnings.
+- The repair was published in commit `8d7dd759484eab235e6465c9c3efc739dad37afc`. Per-round
+  `.gitattributes` files protect the RD-003, RD-004 and RD-005 snapshots, and all nine artifact
+  blob hashes match their existing manifest SHA-256 values. Before commit,
+  `git diff --cached --ignore-space-at-eol --stat` showed only the three attributes files,
+  confirming the snapshot diffs were line-ending-only.
+- `python sdlc\tools\sdlc.py validate` exited 0 in the working tree with the existing D-001
+  and D-002 warnings. An archive of the exact staged index also validated with exit 0 and
+  the same warnings.
+- Follow-up checks after the repair: `python sdlc\tools\test_sdlc.py AutonomyT3WalkthroughTest`
+  passed (1 test), `python sdlc\tools\test_docs.py` passed (21 tests), and
+  `python sdlc\tools\sdlc.py validate` exited 0 with the existing D-001/D-002 warnings.
+- **Hosted verification:** [GitHub Actions run 50825101518](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50825101518),
+  dispatched for `8d7dd759484eab235e6465c9c3efc739dad37afc`, completed successfully.
+  `Tracker self-test`, `Validate SDLC state` and `Traceability summary` all succeeded. Raw
+  job logs were not fetched. GitHub reported a non-blocking Node.js 20 deprecation annotation.
 
 ## Defects
 
@@ -96,6 +120,7 @@ verifies a successful isolated run.
 
 ## Exit criteria
 
-**Not met for release readiness.** Local checks pass, but hosted governance CI failed on the
-previous revision and has not run on the fixture corrections. Do not treat this report as G4
-approval or as authorization to deploy.
+The T3 walkthrough and hosted tracker/state verification evidence are complete for T-220.
+Windows Sandbox runtime isolation and active VS Code settings remain unverified and disabled
+under the owner-approved restricted pilot. This report is not G4 approval or deployment
+authorization; those decisions remain human-only.
