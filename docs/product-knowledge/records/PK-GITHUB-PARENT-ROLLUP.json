@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "id": "PK-GITHUB-PARENT-ROLLUP",
+  "category": "integration",
+  "claim": "GitHub parent delivery status is derived from tracker task assignments and all linked requirements, including secondary links, and is reflected consistently in issue bodies, Project Status, and parent state.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-017"
+  ],
+  "adr_ids": [
+    "ADR-004"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links",
+      "line": 6846,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

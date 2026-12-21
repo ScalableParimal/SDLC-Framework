@@ -2,6 +2,18 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.17.0 - Candidate (unreleased)
+
+- Add APICM as an opt-in, local product-intelligence capability for existing SDLC workflows
+  (CR-028, CR-029, REQ-071).
+- Add repository inventory, versioned evidence-cited knowledge, incremental worktree-scoped
+  indexing, ranked task context, impact candidates, and owner-reviewed update proposals.
+- Defer NFR-04 from initial-release acceptance under CR-029; preserve its original thresholds
+  for M66 follow-up and make no initial-release token-savings claim.
+- Fix stale revision-only APICM evidence after clean index rebuilds (BUG-012, REQ-071).
+- Retry a transient SQLite lock once during APICM context retrieval before falling back to
+  explicitly labelled path-only results (BUG-013, REQ-071).
+
 ## 1.16.0 - Candidate (unreleased)
 
 - Let a named human classify an approved change as requirement-neutral and include it in a

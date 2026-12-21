@@ -17,6 +17,8 @@ principles as guidance for UI work, not as a start gate.
 
 1. Pick the task. Use the one the user names, or else the first `todo` task whose dependencies
    are done (`task list`). State which task you picked, its requirement IDs, and its acceptance criteria.
+   Before editing, use the [shared APICM context procedure](apicm-context.md) with that task's
+   brief and acceptance criteria.
 2. Mark it started with `python sdlc/tools/sdlc.py task update T-00x --status in-progress`.
    If sync is configured or tracker issue mappings exist, run the required sync checkpoint after
    this status change: preview with `issues sync --dry-run`, show the result, and write only

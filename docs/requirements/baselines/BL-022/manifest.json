@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "BL-022",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-19T06:07:33+00:00",
+  "change_requests": [
+    {
+      "id": "CR-029",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-19T06:02:34+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "c17d507a59c1599ba9ee4af4e7434336f7d9b89bc837bbb8f5edd68834b7549e",
+      "bytes_sha256": "ade0b8e49205fc1506cbf06f160b6b427f44a13c7e9ac04ab4e40fd85334dacd"
+    },
+    "docs/requirements/apicm-frd.md": {
+      "sha256": "3108f52198905b788d07142dd14e91bfb4ba7f78f9be96d074b3d4432b8dbb66",
+      "bytes_sha256": "220dc0a4d6425837eb1a26a320bd170f55fb43a9c858224760dd956322a91af9"
+    },
+    "docs/requirements/requirements-analysis.md": {
+      "sha256": "c71106e7e950fc904421a1815d5e90cebee66f096b9af68c2f07f38627d4cfc8",
+      "bytes_sha256": "ee4c7a19fb22e183adc67896f2b884492b4b70079e6fdfbd5d04f937b9c41765"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "21fac5763d32ca9ebe88deb327011e8906b552a3f4b9d00001ce20076c07aa2f",
+      "bytes_sha256": "54372bc6fd02aa44f7d9f9ae017951250101dbd17a06e9fd0da6d0f6739acc9c"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "f42fc5fb6af3c89e569505c33ae4a6be6862b2727dc8caf892bc18aaaca6af5e",
+      "bytes_sha256": "2f24028342c684b090bc37d6af0d84e8ee2831a20017507bd4a49fb0357e12de"
+    },
+    "docs/requirements/changes/CR-029.md": {
+      "sha256": "ab58f803bbc3b32d7b408739fc6b5543a29b3e0cb1e07f471e5bd3013fe240b6",
+      "bytes_sha256": "0a3cf9a6c433c9c08188b32bd7d41d437838a73727958a25843adadf8934c4a4"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "18edacbfc6865ba2d162a1981042845acf3077e4f9c416633d8cc626d837e7bd",
+      "bytes_sha256": "59750c773cb3e6f236e8eb582c3bf95701ce0de384a0cf3824aa506b1dbe0fe6"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "64f4d9c2968b15d398b8ec71cb79b148133edcee430ed60c4672fbfc338a5954",
+      "bytes_sha256": "a363de81f76100e6dc975e83292cda1e39f6485b1e34d4eed07f6b3747bb6ab9"
+    }
+  }
+}

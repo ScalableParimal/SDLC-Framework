@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .sdlc/*.tmp
+.sdlc/cache/apicm/
 security-output/
 .env
 .env.*

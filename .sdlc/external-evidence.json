@@ -133,6 +133,64 @@
         "T-173"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-008",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50285278730",
+      "source_revision": "6fceded4cc4044b3e74c692904b219e3b7b79515",
+      "run_id": "50285278730",
+      "source_reported_result": "Initial governance run and retry failed validation on RD-001/RD-002 snapshot hashes due to line-ending normalization; corrected in 4fc79f0 and follow-up passed.",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-18T15:36:56+00:00",
+      "crs": [
+        "CR-028"
+      ],
+      "tasks": [
+        "T-209"
+      ],
+      "deployments": []
+    },
+    {
+      "id": "EV-009",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927013",
+      "source_revision": "4fc79f068b5e4cbca7ce9c750a1df8f114f5215d",
+      "run_id": "50293927013",
+      "source_reported_result": "Passed: Ubuntu and Windows matrix, Python 3.10 and 3.14; all four jobs succeeded.",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-18T15:36:57+00:00",
+      "crs": [
+        "CR-028"
+      ],
+      "tasks": [
+        "T-196",
+        "T-209"
+      ],
+      "deployments": []
+    },
+    {
+      "id": "EV-010",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50293927011",
+      "source_revision": "4fc79f068b5e4cbca7ce9c750a1df8f114f5215d",
+      "run_id": "50293927011",
+      "source_reported_result": "Passed: tracker self-test, SDLC state validation, and traceability summary.",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-18T15:36:57+00:00",
+      "crs": [
+        "CR-028"
+      ],
+      "tasks": [
+        "T-209"
+      ],
+      "deployments": []
     }
   ]
 }

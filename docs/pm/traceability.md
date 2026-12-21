@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-17T12:01:16+00:00 by `sdlc trace`.
+Generated 2026-12-21T05:42:35+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -72,6 +72,7 @@ Generated 2026-12-17T12:01:16+00:00 by `sdlc trace`.
 | REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
 | REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (done), T-193 (done) | T-178 (done), T-180 (done) | yes |
 | REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (done) | T-183 (done), T-185 (done) | yes |
+| REQ-071 Provide evidence-backed product intelligence and context management | must | baselined | T-194 (done), T-196 (done), T-197 (done), T-198 (done), T-199 (done), T-200 (done), T-201 (done), T-202 (done), T-203 (done), T-204 (done), T-208 (done), T-210 (done), T-212 (done) | T-195 (done), T-205 (done), T-206 (done), T-207 (done), T-209 (done), T-211 (cancelled) | yes |
 
 ## Deployment baseline traceability
 
@@ -95,3 +96,4 @@ Generated 2026-12-17T12:01:16+00:00 by `sdlc trace`.
 | D-016 | succeeded | github-release | 1.14.0 | BL-015 |
 | D-017 | succeeded | github-release | 1.15.0 | BL-016 |
 | D-018 | succeeded | github-release | 1.16.0 | BL-018 |
+| D-019 | succeeded | github-release | 1.15.0 | BL-020 |

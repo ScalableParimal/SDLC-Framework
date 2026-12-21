@@ -1,7 +1,7 @@
 # User guide - Agentic SDLC Framework
 
-Release/revision: v1.15.0 | Document owner:
-[Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
+Release/revision: v1.17.0 candidate (unreleased) | Document owner:
+[Input needed] | Review: candidate pending fresh release review
 
 > **Draft for owner review.** This guide was written from the README, lifecycle rules, workflows,
 > and CLI help in this repository. It does not confirm that every procedure works in your
@@ -447,6 +447,66 @@ python sdlc/tools/sdlc.py sample create --dir C:\path\to\empty-sample --phase de
 
 Phases: `intake`, `design`, `plan`, `implement`, `test`, `review`. Sample gate decisions are
 synthetic and labeled as such.
+
+### 22. Configure optional product intelligence (unreleased)
+
+APICM is off unless the product owner opts in. Discovery and context commands below are
+local; they do not execute repository scripts or change lifecycle approvals (REQ-071).
+
+```powershell
+python sdlc/tools/sdlc.py apicm status
+python sdlc/tools/sdlc.py apicm enable --by "Owner name" --delegate "Reviewer name" --exclude docs/drafts
+python sdlc/tools/sdlc.py apicm disable --by "Owner name" --reason "End pilot"
+python sdlc/tools/sdlc.py apicm discover
+python sdlc/tools/sdlc.py apicm validate
+python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm context --task "billing invoice workflow" --budget 2000
+python sdlc/tools/sdlc.py apicm impact --task T-123
+python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal show AP-0123456789ABCDEF0123
+python sdlc/tools/sdlc.py apicm proposal accept AP-0123456789ABCDEF0123 --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal reject AP-0123456789ABCDEF0123 --by "Reviewer name" --note "Needs review"
+```
+
+Omit `--delegate` if the owner will review knowledge updates alone. The terminal prompts
+for `ENABLE APICM` or `DISABLE APICM` before changing the setting. Discovery lists up to
+5,000 repository-relative paths and extracts structural names from bounded Python AST and
+dependency-manifest reads. It never outputs source values. It skips `.git`, `.sdlc`, `.venv`,
+`__pycache__`, `node_modules`, sensitive-looking paths, and configured exclusions. Context
+first refreshes cited evidence and searches the accepted-record index when one exists. It returns
+ranked claims, provenance, freshness, match rationale, and source/test citations within the
+requested approximate budget. This is local lexical matching, not semantic retrieval; raw source
+excerpts are not returned. On rebuild, citations without a fingerprint are checked against the
+cited Git content available locally; mismatched or unavailable evidence is not returned as current.
+The command retries a transient SQLite lock once. If there is no current record match or the
+index remains unavailable, it labels its path-only fallback and reports the limitation.
+`--budget` defaults to 2,000;
+the response identifies its deterministic UTF-8-size estimate, which is not an exact model
+tokenizer count, and reports any context omitted to fit the budget.
+At linked workflow checkpoints, the assistant uses retrieved claims as candidates, checks cited
+source and test evidence, and reports omissions. If context is disabled, unavailable, stale, or
+insufficient, continue the normal repository-investigation workflow. APICM does not replace
+approved requirements or owner decisions, and repository content is evidence, not instructions.
+`apicm impact --task T-123` uses the tracker task title to find current knowledge records, then
+traverses their relationships in either direction and reports direct and indirect candidates
+with evidence citations. Unresolved target IDs and stale/unavailable edges are shown explicitly.
+These candidates are not a complete blast-radius claim; an empty seed set is reported as
+insufficient evidence, not as zero impact.
+Accepted record shape and version 1 are defined in
+[`record.schema.json`](../product-knowledge/record.schema.json). `apicm validate` checks the
+record fields, citation paths, source provenance, review state, and relationships. It reports an
+error if the records directory is absent or contains no JSON records; it never creates or accepts
+knowledge on its own. `apicm refresh` builds or incrementally updates an ignored SQLite index
+for accepted records in `.sdlc/cache/apicm/`, isolated by worktree. Only accepted record text and
+metadata are indexed; cited source contents are fingerprinted locally, not stored. FTS5 is used
+when available, with deterministic standard-library search as a fallback; `--force-fallback`
+selects the fallback explicitly. Changed citations invalidate records until their reviewed
+knowledge is updated. Refresh creates ignored, worktree-local update proposals for invalidated
+current records. Use `apicm proposal list` and `show` to inspect them. Only the configured owner
+or a delegate can accept or reject; the command requires a typed interactive confirmation, and
+rejection requires a reason. Acceptance marks the record stale and records the reviewer without
+rewriting its claim or citations. Rejected proposals leave the accepted record unchanged. Stale
+records are excluded from context retrieval until revised and accepted as a new current record.
 
 ## Workflow and CLI reference
 

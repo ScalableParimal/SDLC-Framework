@@ -15,6 +15,9 @@
    - for changes and fixes, applicable existing suites, their repository paths, proposed
      commands, and the exact requirement and tracker task IDs each suite can verify
 
+   Use the [shared APICM context procedure](apicm-context.md) to find relevant behavior and
+   existing test references. Verify each candidate in repository evidence; do not treat missing
+   APICM matches as proof that no regression tests are needed.
    Use repository evidence and `cr impact` candidate tests where applicable. Confirm
    coverage from test cases, not file-name or reference matches alone. Leave product test
    files in place and record unmapped requirements or tasks as gaps.

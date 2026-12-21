@@ -271,6 +271,42 @@ class VerificationTierGuidanceTests(unittest.TestCase):
                     self.assertIn(phrase, workflow)
 
 
+class ApicmWorkflowIntegrationTests(unittest.TestCase):
+    WORKFLOWS = (
+        "adopt.md",
+        "change.md",
+        "fix.md",
+        "implement.md",
+        "test.md",
+        "review.md",
+    )
+
+    def test_req_071_workflows_share_opt_in_context_and_fallback_guidance(self):
+        for workflow_name in self.WORKFLOWS:
+            with self.subTest(workflow=workflow_name):
+                workflow = (ROOT / "sdlc" / "workflows" / workflow_name).read_text(
+                       encoding="utf-8"
+                )
+                self.assertIn("[shared APICM context procedure](apicm-context.md)", workflow)
+
+        procedure = (ROOT / "sdlc" / "workflows" / "apicm-context.md").read_text(
+            encoding="utf-8"
+        )
+        procedure = " ".join(procedure.split())
+        for phrase in (
+            "apicm status",
+            "apicm context --task",
+            "apicm impact --task T-123",
+            "apicm refresh",
+            "proposal list",
+            "If APICM is disabled",
+            "empty result is never proof of zero impact",
+            "Do not accept or reject proposals for the owner",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, procedure)
+
+
 class RequiredProjectSyncGuidanceTests(unittest.TestCase):
     WORKFLOWS = (
         "plan.md",

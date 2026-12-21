@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "id": "PK-MILESTONE-TASK-STATUS",
+  "category": "workflow",
+  "claim": "Milestone listing reflects explicit task assignments and current task statuses, and reports counts for the configured task statuses.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-014"
+  ],
+  "adr_ids": [
+    "ADR-004"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "symbol": "test_req_014_milestones_track_task_assignments_and_status_counts",
+      "line": 1990,
+      "evidence_type": "test",
+      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

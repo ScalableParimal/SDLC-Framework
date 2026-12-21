@@ -1,0 +1,27 @@
+# Adapted from sdlc/templates/ci/python.yml for the dependency-free APICM suite.
+name: APICM CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apicm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run APICM tests
+        run: python -m unittest discover -s sdlc/tools -p test_apicm.py -v

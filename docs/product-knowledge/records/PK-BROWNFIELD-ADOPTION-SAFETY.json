@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "id": "PK-BROWNFIELD-ADOPTION-SAFETY",
+  "category": "workflow",
+  "claim": "Brownfield adoption preserves existing product files, merges framework instructions only inside marked regions, and is idempotent on a repeated run.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-046",
+    "REQ-048"
+  ],
+  "adr_ids": [
+    "ADR-010"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_install.py",
+      "symbol": "test_req_046_adopt_preserves_existing_product_files",
+      "line": 553,
+      "evidence_type": "test",
+      "fingerprint": "sha256:9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "symbol": "test_req_048_adopt_merges_instruction_markers_and_is_idempotent",
+      "line": 426,
+      "evidence_type": "test",
+      "fingerprint": "sha256:9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-18T09:19:23.907703Z",
+    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+  }
+}

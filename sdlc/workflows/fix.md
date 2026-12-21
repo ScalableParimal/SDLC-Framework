@@ -19,7 +19,9 @@
    `issues sync` only after explicit user confirmation. If declined, record the sync as pending.
 2. **Reproduce.** Write a failing automated test that reproduces the bug. Run it, and quote the
    failure as evidence. If it cannot be reproduced, say so and ask for more information. Do not guess-fix.
-3. **Root cause.** Explain the cause and where it lives. Propose the fix and its blast radius.
+3. **Root cause.** Use the [shared APICM context procedure](apicm-context.md) with the reported
+    symptoms and, after task creation, the bug task ID. Explain the cause and where it lives.
+    Propose the fix and its blast radius.
    Wait for an OK if the fix spans more than one component, or for any critical or high bug in production.
    For a brownfield fix, record affected requirements, design/ADRs, plan/tasks, existing
    tests, environments, effort and risks. If approved artifacts or risks change or their

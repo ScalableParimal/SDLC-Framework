@@ -351,6 +351,65 @@ python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror
 python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
 
+### Optional product intelligence (unreleased)
+
+APICM is disabled by default. Run `python sdlc/tools/sdlc.py apicm status` to check
+the current repository. The product owner can enable it in an interactive terminal:
+
+```bash
+python sdlc/tools/sdlc.py apicm enable --by "Owner name"
+```
+
+When enabled, `apicm discover` inventories repository-relative paths and extracts structural
+signals from bounded Python AST and dependency-manifest reads; it never executes repository code
+or returns source values. After accepted records are indexed, `apicm context --task "..."` returns
+ranked record claims and evidence citations within an approximate context budget. Matching is
+local lexical search, not semantic retrieval. If the index is missing or has no current match,
+the command explicitly falls back to path-only references. On rebuild, citations without a
+fingerprint must match their cited local Git content to be returned as current. Discovery skips
+`.git`, `.sdlc`, `.venv`, `__pycache__`, `node_modules`, sensitive-looking paths, and any paths
+explicitly excluded at opt-in. For example:
+
+```bash
+python sdlc/tools/sdlc.py apicm discover
+python sdlc/tools/sdlc.py apicm enable --by "Owner name" --exclude private --exclude docs/drafts
+python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm context --task "billing invoice workflow" --budget 2000
+python sdlc/tools/sdlc.py apicm impact --task T-123
+python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal show AP-0123456789ABCDEF0123
+python sdlc/tools/sdlc.py apicm proposal accept AP-0123456789ABCDEF0123 --by "Owner name"
+```
+
+Accepted product knowledge uses format version 1 as defined in
+[`record.schema.json`](docs/product-knowledge/record.schema.json). Records require evidence
+citations and independent certainty, freshness, verification, and accepted-review metadata.
+Validate existing records locally with:
+
+```bash
+python sdlc/tools/sdlc.py apicm validate
+```
+
+Validation checks record structure, citation paths, provenance, and relationship targets. It
+does not create or accept records. `apicm refresh` incrementally indexes accepted records in an
+ignored, per-worktree SQLite cache under `.sdlc/cache/apicm/`; it indexes record text and metadata,
+not source contents. Cited source files are fingerprinted locally to invalidate stale records.
+SQLite FTS5 is used when available, with deterministic standard-library search as a fallback.
+Use `--force-fallback` with `apicm refresh` to select the fallback explicitly. The context budget
+uses a deterministic UTF-8-size estimate, not a model tokenizer; the response labels this estimate
+and reports omitted context and stale-evidence warnings.
+`apicm context` retries a transient SQLite lock once before reporting an explicit path-only
+fallback if the index remains unavailable.
+`apicm impact --task T-123` refreshes evidence, finds current records matching the tracker task
+title, and follows recorded relationships in either direction to show direct and indirect
+candidates with cited paths. It reports unresolved edges and explicitly warns that candidates
+are not a complete blast-radius analysis; no matching seed is an insufficient result, not a
+zero-impact conclusion. Refresh also creates ignored, worktree-local proposals when evidence for a
+current record becomes invalid. Only the configured owner or a delegate can accept or reject a
+proposal, with a typed interactive confirmation; rejection requires a reason. Accepting marks the
+record stale and records who reviewed it, but does not rewrite its claim or citations. Stale records
+are excluded from context retrieval until separately revised and accepted.
+
 ### Maintain product documentation
 
 Use `/sdlc-docs` to draft the deliverables the owner selects. Start the user guide when user

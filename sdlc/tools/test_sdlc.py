@@ -375,6 +375,40 @@ class HandoverWalkthroughTest(TrackerCase):
 
 
 class SdlcCliTest(TrackerCase):
+    def test_req_071_apicm_legacy_default_is_read_only(self):
+        state = self.root / ".sdlc"
+        before = {path.name: path.read_bytes() for path in state.iterdir() if path.is_file()}
+        self.assertEqual(self.run_cli("apicm", "status"), 0, self.err)
+        self.assertIn("APICM: disabled", self.out)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in state.iterdir()})
+        self.assertFalse((state / "cache").exists())
+
+    def test_req_071_apicm_configuration_preserves_lifecycle_state(self):
+        state = self.root / ".sdlc"
+        project_file = state / "project.json"
+        original = json.loads(project_file.read_text(encoding="utf-8"))
+        requirements = (state / "requirements.json").read_bytes()
+        enable = ("apicm", "enable", "--by", "Pat", "--delegate", "Morgan")
+        self.assertNotEqual(self.human(*enable, typed="NO"), 0)
+        self.assertEqual(original, json.loads(project_file.read_text(encoding="utf-8")))
+        self.assertEqual(self.human(*enable, typed="ENABLE APICM"), 0, self.err)
+        self.assertEqual(self.run_cli("apicm", "status"), 0, self.err)
+        self.assertIn("APICM: enabled", self.out)
+        self.assertNotEqual(
+            self.human("apicm", "disable", "--by", "Pat", "--reason", " ", typed="DISABLE APICM"), 0
+        )
+        self.assertEqual(
+            self.human("apicm", "disable", "--by", "Pat", "--reason", "End pilot",
+                       typed="DISABLE APICM"), 0, self.err
+        )
+        project = json.loads(project_file.read_text(encoding="utf-8"))
+        self.assertEqual(project.pop("apicm"), {
+            "enabled": False, "owner": "Pat", "delegates": ["Morgan"], "excluded_paths": [],
+        })
+        self.assertEqual(project, original)
+        self.assertEqual((state / "requirements.json").read_bytes(), requirements)
+        self.assertFalse((state / "cache").exists())
+
     def test_req_040_legacy_project_is_not_migrated_by_status_or_validate(self):
         project = self.root / ".sdlc" / "project.json"
         original = project.read_bytes()

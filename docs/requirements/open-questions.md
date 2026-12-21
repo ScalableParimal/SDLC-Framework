@@ -41,3 +41,24 @@
 | A-005 | Outputs include SARIF, Markdown, and CycloneDX SBOM where inventory is available | User decision in intake | Some projects may need additional report formats |
 | A-006 | Proposal cost and effort figures are rough estimates supplied or confirmed by humans; missing values are marked `[Input needed]` | CR-005 decision | Stakeholders could read AI estimates as commitments |
 | A-007 | Artifact hashes use line-ending-normalised text so Windows and Linux checkouts match | CR-005 impact analysis | Spurious "artifact changed" refusals across platforms |
+
+## APICM (CR-028) discussion
+
+Parimal Shere answered tracker questions Q-001 through Q-007 on 2026-12-17. See discussion
+snapshots [RD-001](discussions/RD-001/manifest.json) and
+[RD-002](discussions/RD-002/manifest.json).
+These APICM questions are linked to REQ-071 and are distinct from the legacy questions above.
+The answers inform the [APICM FRD](apicm-frd.md); they are not endorsement of the full
+requirement or G1 approval.
+
+| Question | Decision topic | Recorded answer | Status |
+|---|---|---|---|
+| APICM/Q-001 | Initial stacks and workflow coverage | Portable inventory, deeper Python support, and brownfield adoption/change-fix/implementation/test-review pilot. | Answered |
+| APICM/Q-002 | Persistence and data boundary | Local-only; version reviewed records and citations, not raw source or the rebuildable index; exclude sensitive paths/content even if tracked. | Answered |
+| APICM/Q-003 | Refresh and update acceptance | Detect approved-change evidence at the existing review checkpoint; product owner or delegate accepts proposed updates. | Answered |
+| APICM/Q-004 | Pilot success measures | Ten labelled change/fix tasks, at least 30% median token reduction, at least 80% recall@10, and no critical misses; latency targets provisional. | Answered |
+| APICM/Q-005 | Mapping to approved CR scope | Use REQ-071 for the 13 Must criteria; keep NFR-05/06 as non-baseline candidates until a later approved CR. | Answered |
+| APICM/Q-006 | Requirement owner and endorsement | Parimal Shere owns and endorsed REQ-071 after reviewing the SRS and FRD; G1 approval remains separate. | Answered |
+| APICM/Q-007 | Pilot platform matrix | Windows and Linux, Python 3.10+ for the pilot verification matrix. | Answered |
+| CR-029/Q-008 | Follow-up milestone | Which future milestone or release and target date will complete deferred NFR-04 verification? | Answered by Parimal Shere on 2026-12-19: retain the benchmark in M66 with no date or release commitment until local tooling is authorized. Retire T-211 without verification and link a replacement to it when follow-up planning begins. |
+| CR-029/Q-009 | APICM release version | Which new release version will include APICM, given v1.16.0 is already published at a different baseline and commit? | Answered by Parimal Shere on 2026-12-19: target v1.17.0 under BL-022, subject to fresh G4 and deployment approval. Do not reuse v1.16.0. |

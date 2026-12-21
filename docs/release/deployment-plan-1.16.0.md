@@ -11,9 +11,7 @@ recorded by the deployment request before execution.
 - Fresh G4 approval for the v1.16.0 release candidate and a separate deployment approval are
   required. Existing G4 approval for CR-023 / BL-016 is not reused.
 - The candidate version, CHANGELOG, release notes, and `sdlc/VERSION` must identify v1.16.0.
-- Candidate commit `958a2bbbf63a27324a7ee242b6fed56a454e6ba3` passed hosted governance run
-  [50008428751](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50008428751).
-  The tag must target this reviewed commit.
+- Hosted governance must pass on the exact reviewed candidate commit.
 - The GitHub Issues/Project sync preview currently has outstanding changes. The owner previously
   declined live synchronization; record it as pending unless the owner later authorizes it.
   Outstanding sync alone does not block a deployment request.
@@ -32,7 +30,7 @@ recorded by the deployment request before execution.
 | 2 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.16.0 --plan docs/release/deployment-plan-1.16.0.md`. | Tracker assigns a deployment ID and records the latest approved baseline; verify it is BL-018. | Operator |
 | 3 | Pending: owner runs `python sdlc\tools\sdlc.py deploy approve D-<id> --by "<name>"`. | Human deployment approval is recorded. | Owner |
 | 4 | Pending: run `python sdlc\tools\sdlc.py deploy check D-<id>` and stop unless it exits 0. | The approved request is eligible for execution. | Operator |
-| 5 | Pending: `git tag -a v1.16.0 -m "Release v1.16.0" 958a2bbbf63a27324a7ee242b6fed56a454e6ba3`; `git push origin v1.16.0`; then `gh release create v1.16.0 docs/release/release-notes-1.16.0.md --repo ScalableParimal/SDLC-Framework --title "v1.16.0" --draft --verify-tag`. | The annotated tag and draft target the exact approved commit; the draft body matches the approved candidate notes. | Operator |
+| 5 | Pending: `git tag -a v1.16.0 -m "Release v1.16.0" <approved-commit>`; `git push origin v1.16.0`; then `gh release create v1.16.0 docs/release/release-notes-1.16.0.md --repo ScalableParimal/SDLC-Framework --title "v1.16.0" --draft --verify-tag`. | The annotated tag and draft target the exact approved commit; the draft body matches the approved candidate notes. | Operator |
 | 6 | Publish only after separate, explicit owner authorization; verify with `gh release view v1.16.0 --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body`. | The public release metadata and body match the approved candidate. | Owner / Operator |
 | 7 | Record the result with `python sdlc\tools\sdlc.py deploy record D-<id> --result succeeded --evidence "<release URL and verified checks>"`. | The tracker records the verified release outcome. | Operator |
 
