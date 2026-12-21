@@ -1,8 +1,8 @@
 # Test report — CR-030 scoped autonomy
 
 Date: 2026-12-21
-Commit/build: CR-030 source revision; hosted governance CI result pending
-Environment: Windows; standard-library framework tests; GitHub sync simulated with an in-memory fake
+Commit/build: `7f8a740`; hosted governance CI failed
+Environment: Windows Python 3.14.7 and 3.12; GitHub sync simulated with an in-memory fake
 
 ## Summary
 
@@ -12,11 +12,14 @@ Environment: Windows; standard-library framework tests; GitHub sync simulated wi
 | Documentation consistency suite | 21 | 21 | 0 | 0 | `python sdlc\tools\test_docs.py` |
 | Focused T3 walkthrough (included in tracker suite) | 1 | 1 | 0 | 0 | `python sdlc\tools\test_sdlc.py AutonomyT3WalkthroughTest` |
 | Focused isolation regressions | 3 | 3 | 0 | 0 | `python sdlc\tools\test_sdlc.py SdlcCliTest.test_req_052_windows_sandbox_disables_network_and_mounts_repository_read_only SdlcCliTest.test_req_052_unavailable_isolation_falls_back_to_per_run_consent SdlcCliTest.test_req_052_fingerprint_command_reports_both_scopes_and_fails_closed` |
+| Framework-wide discovery (Windows, Python 3.14.7) | 372 | 372 | 0 | 0 | `python -m unittest discover -s sdlc\tools -v` |
+| Framework-wide discovery (Windows, Python 3.12) | 372 | 372 | 0 | 0 | `py -3.12 -m unittest discover -s sdlc\tools -v` |
 
 Additional checks:
 
 - `python -m py_compile sdlc\tools\sdlc.py sdlc\tools\test_sdlc.py`: passed.
 - `python sdlc\tools\sdlc.py validate`: exit 0; existing warnings remain for legacy deployments D-001 and D-002, which have no linked approved requirement baseline.
+- `py -3.12 sdlc\tools\sdlc.py validate`: exit 0; same existing warnings.
 - `git diff --check`: clean.
 
 ## Synthetic T3 walkthrough
@@ -51,16 +54,29 @@ directory; they are not real approvals and cannot satisfy gates in another proje
 
 ## Failures and skips
 
-None in the final runs.
+- **Hosted failure:** [GitHub Actions run 50806223191](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50806223191),
+  source revision `7f8a740f51b803e679d4ddcc254d2f79c779d2a7`, failed in `Tracker self-test`
+  on Ubuntu/Python 3.12. The `Validate SDLC state` step was skipped; `Traceability summary`
+  succeeded. The owner supplied two failing test names and their assertion summaries:
+  - `test_req_052_effectful_command_cannot_receive_reusable_grant`: the fixture simulated an
+    available Sandbox executable but not the Windows platform, so the platform check returned
+    before the effect check. The fixture now simulates Windows for both fingerprint selection
+    and grant issuance.
+  - `test_req_052_sandbox_rejects_python_runtime_outside_protected_directories`: the fixture used
+    Windows path strings with the host's `pathlib.Path`. On Linux they did not form a parent/child
+    path pair. The fixture now uses host-native paths under a temporary simulated Windows tree.
+  Raw job logs were not fetched. The hosted failures are source-reported, not a local reproduction.
+- Local framework-wide discovery passed on Windows with Python 3.14.7 and Python 3.12 (372
+  tests each) before the fixture corrections. After the corrections,
+  `py -3.12 -m unittest discover -s sdlc\tools -p test_sdlc.py -k req_052` passed all 13
+  selected tests on Windows. The corrected revision still needs hosted Ubuntu verification.
 
 ## Defects
 
-None identified by these runs.
+Two cross-platform test fixture issues, described above. No production behavior was changed.
 
 ## Unrun or unsupported evidence
 
-- Hosted governance CI is **not run** for the CR-030 source revision. Tracker issue
-  synchronization does not publish code or start CI.
 - Windows Sandbox is unavailable on this host: `Test-Path "$env:windir\System32\WindowsSandbox.exe"`
   returned false, and `Get-Command WindowsSandbox.exe` found no executable. The live Sandbox
   boundary remains unverified.
@@ -80,6 +96,6 @@ verifies a successful isolated run.
 
 ## Exit criteria
 
-**Not met for release readiness.** The local automated and synthetic walkthrough evidence passes,
-but hosted governance CI on a reviewed commit remains outstanding. Do not treat this report as G4
+**Not met for release readiness.** Local checks pass, but hosted governance CI failed on the
+previous revision and has not run on the fixture corrections. Do not treat this report as G4
 approval or as authorization to deploy.

@@ -13,7 +13,7 @@ Reviewer: AI (proposed); owner review pending
 
 | # | Severity | Location | Finding | Suggested fix | Status |
 |---|---|---|---|---|---|
-| 1 | High | Hosted governance CI | No hosted governance result is recorded for the CR-030 source revision. | Run the governance workflow on the published source revision and record its revision and result. | Open |
+| 1 | High | Hosted governance CI | Run [50806223191](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50806223191) failed at `Tracker self-test` on Ubuntu/Python 3.12. Owner-supplied assertion summaries identify two host-dependent REQ-052 fixtures. Both fixtures are corrected; all 13 targeted tests pass locally on Windows/Python 3.12. | Rerun governance CI on the commit containing the fixture corrections. | Open pending hosted rerun |
 | 2 | Medium | Windows Sandbox verification | The real CLI refused reusable verification preflight when Windows Sandbox was unavailable. The consent regression passed with a simulated backend failure; no successful isolated run was verified. | Keep per-run verification consent wherever Sandbox is unavailable or unverified. Verify the backend before enabling isolated grant reuse. | Deferred for restricted pilot; do not issue grants |
 | 3 | Medium | VS Code auto-approval | The exact command list is checked in documentation tests. Current [VS Code approval guidance](https://code.visualstudio.com/docs/agents/run/approvals#_configure-terminal-approval-rules) says local Copilot terminal rules belong in User settings, not Workspace settings; that does not meet the approved repository-only scope. | Keep custom auto-approval disabled for the pilot. Reconcile the approved scope with the active VS Code harness before enabling any rule. | Deferred for restricted pilot; no custom rule enabled |
 
@@ -30,9 +30,10 @@ Reviewer: AI (proposed); owner review pending
 ## Recommendation: No-go for CR-030 G4
 
 The owner-approved restricted pilot can proceed without Sandbox grant reuse or custom VS Code
-auto-approval; those paths remain disabled and unverified. The required hosted governance result
-is still unavailable until a reviewed commit exists. This report is not a gate approval; do not
-request G4 or claim CR-030 release readiness until the open evidence is reviewed.
+auto-approval; those paths remain disabled. The two reported tracker self-test failures have
+test-only corrections, but hosted governance has not run on the corrected revision. This report
+is not a gate approval; do not request G4 or claim CR-030 release readiness until the hosted
+workflow passes.
 
 ## Owner decision: restricted pilot without a Sandbox test machine
 

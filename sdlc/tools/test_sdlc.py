@@ -4968,17 +4968,17 @@ class SdlcCliTest(TrackerCase):
         self.assertNotEqual(sdlc.verification_tree_fingerprint(self.root, repository=True), baseline)
 
     def test_req_052_effectful_command_cannot_receive_reusable_grant(self):
-        platform = "windows" if sys.platform == "win32" else sys.platform
         self.assertEqual(self.human(
             "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
         ), 0, self.err)
         self.assertEqual(self.run_cli(
-            "verify", "add", "network-tests", "--kind", "test", "--argv", platform,
+            "verify", "add", "network-tests", "--kind", "test", "--argv", "windows",
             json.dumps([sys.executable, "-c", "pass"]), "--effect", "network",
         ), 0, self.err)
-        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "network-tests")
-        with mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
+        with mock.patch.object(sdlc.sys, "platform", "win32"), \
+                mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
                 mock.patch.object(sdlc, "confirm_human") as consent:
+            command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "network-tests")
             self.assertNotEqual(self.run_cli(
                 "autonomy", "grant-verify", "--by", "Pat",
                 "--command-fingerprint", command["fingerprint"],
@@ -4991,20 +4991,25 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(state["grants"], [])
 
     def test_req_052_sandbox_rejects_python_runtime_outside_protected_directories(self):
-        executable = Path(r"C:\Program Files\Python\python.exe")
-        runtime = Path(r"C:\Users\Owner\AppData\Local\Python")
         command = {"effects": [], "environment": []}
-        with mock.patch.object(sdlc.sys, "platform", "win32"), \
-                mock.patch.object(sdlc.sys, "executable", str(executable)), \
-                mock.patch.object(sdlc.sys, "base_prefix", str(runtime)), \
-                mock.patch.dict(os.environ, {
-                    "ProgramFiles": r"C:\Program Files",
-                    "USERPROFILE": r"C:\Users\Owner",
-                    "APPDATA": r"C:\Users\Owner\AppData\Roaming",
-                }), \
-                mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
-                mock.patch.object(sdlc, "verification_executable", return_value=executable):
-            reason = sdlc.windows_sandbox_reason(sdlc.Store(self.root), command)
+        with tempfile.TemporaryDirectory() as host_root:
+            host = Path(host_root).resolve()
+            program_files = host / "Program Files"
+            profile = host / "Users" / "Owner"
+            executable = program_files / "Python" / "python.exe"
+            runtime = profile / "AppData" / "Local" / "Python"
+            windows = host / "Windows"
+            with mock.patch.object(sdlc.sys, "platform", "win32"), \
+                    mock.patch.object(sdlc.sys, "executable", str(executable)), \
+                    mock.patch.object(sdlc.sys, "base_prefix", str(runtime)), \
+                    mock.patch.dict(os.environ, {
+                        "WINDIR": str(windows),
+                        "ProgramFiles": str(program_files),
+                        "USERPROFILE": str(profile),
+                    }, clear=True), \
+                    mock.patch.object(sdlc.shutil, "which", return_value=str(windows / "WindowsSandbox.exe")), \
+                    mock.patch.object(sdlc, "verification_executable", return_value=executable):
+                reason = sdlc.windows_sandbox_reason(sdlc.Store(self.root), command)
         self.assertIn("Python runtime", reason)
 
     def test_req_052_windows_sandbox_disables_network_and_mounts_repository_read_only(self):

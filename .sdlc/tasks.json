@@ -6199,13 +6199,16 @@
     "estimate": "2d",
     "evidence": [
       "python sdlc\\tools\\test_sdlc.py: 222 passed; python sdlc\\tools\\test_docs.py: 21 passed; focused T3 walkthrough: 1 passed; py_compile passed; validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; readiness report: No-go; hosted governance CI on reviewed commit not run; Windows Sandbox and live VS Code settings not exercised.",
-      "python sdlc\\tools\\test_sdlc.py: 222 passed; focused T3 walkthrough: 1 passed; targeted isolation regressions: 3 passed; python sdlc\\tools\\test_docs.py: 21 passed; py_compile passed; validate: exit 0 with D-001/D-002 legacy warnings; docs status: no missing outcomes; git diff --check: clean; WindowsSandbox.exe absent on host; no repository workspace settings file; hosted governance CI remains unrun on a reviewed commit; readiness recommendation remains No-go."
+      "python sdlc\\tools\\test_sdlc.py: 222 passed; focused T3 walkthrough: 1 passed; targeted isolation regressions: 3 passed; python sdlc\\tools\\test_docs.py: 21 passed; py_compile passed; validate: exit 0 with D-001/D-002 legacy warnings; docs status: no missing outcomes; git diff --check: clean; WindowsSandbox.exe absent on host; no repository workspace settings file; hosted governance CI remains unrun on a reviewed commit; readiness recommendation remains No-go.",
+      "GitHub Actions run 50806223191 @ 7f8a740f51b803e679d4ddcc254d2f79c779d2a7: Tracker self-test failed on Ubuntu/Python 3.12, exact test unknown from annotations; raw logs not fetched. Local unittest discovery: 372 passed on Windows Python 3.12 and 3.14.7; validate exits 0 locally. See EV-011 and CR-030 reports.",
+      "Hosted GitHub Actions run 50806223191 @ 7f8a740f51b803e679d4ddcc254d2f79c779d2a7: Tracker self-test failed on Ubuntu/Python 3.12; exact test unknown from annotations; raw logs not fetched (EV-012). Local unittest discovery: 372 passed on Windows Python 3.12 and 3.14.7; local validate exits 0. No WSL, Docker, or act available for Linux reproduction.",
+      "Owner supplied the two failed REQ-052 assertions from GitHub Actions run 50806223191. Corrected the Windows platform and host-native path test fixtures only. py -3.12 -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_052: 13 passed on Windows. Hosted Ubuntu rerun pending; no raw logs fetched."
     ],
     "notes": [
       "2026-12-21T12:40:34+00:00 Reopened by owner to continue local verification of outstanding T3 evidence; hosted governance CI remains pending a reviewed commit."
     ],
     "created_at": "2026-12-21T08:43:35+00:00",
-    "updated_at": "2026-12-21T12:42:42+00:00",
+    "updated_at": "2026-12-21T13:42:32+00:00",
     "ui": false,
     "issue": 368,
     "documentation_outcome": {

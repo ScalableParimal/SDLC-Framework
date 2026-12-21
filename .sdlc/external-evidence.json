@@ -191,6 +191,44 @@
         "T-209"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-011",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50806223191",
+      "source_revision": "7f8a740f51b803e679d4ddcc254d2f79c779d2a7",
+      "run_id": "50806223191",
+      "source_reported_result": "Tracker self-test failed; validation skipped; exact failing test unavailable from annotations; raw logs not fetched",
+      "provenance_status": "unverified",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-21T13:36:33+00:00",
+      "crs": [
+        "CR-030"
+      ],
+      "tasks": [
+        "T-220"
+      ],
+      "deployments": []
+    },
+    {
+      "id": "EV-012",
+      "kind": "test",
+      "source": "GitHub Actions",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50806223191",
+      "source_revision": "7f8a740f51b803e679d4ddcc254d2f79c779d2a7",
+      "run_id": "50806223191",
+      "source_reported_result": "Tracker self-test failed; validation skipped; exact failing test unavailable from annotations; raw logs not fetched",
+      "provenance_status": "unverified",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-21T13:37:12+00:00",
+      "crs": [
+        "CR-030"
+      ],
+      "tasks": [
+        "T-220"
+      ],
+      "deployments": []
     }
   ]
 }
