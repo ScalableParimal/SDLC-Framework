@@ -10,20 +10,18 @@ deployment request before execution.
 
 - Fresh G4 approval for this exact v1.17.0 candidate and a separate deployment approval.
 - Candidate metadata, CHANGELOG, release notes, guides, and `sdlc/VERSION` identify v1.17.0.
-- The synthetic FR-02/FR-08 contradiction is now reproduced in an isolated test, but product
-  intent and actual agent-session reuse remain unverified. BUG-013's transient SQLite-lock
-  fallback was fixed and verified; six stale-evidence proposals remain pending owner/delegate
-  review. Assess these findings before requesting G4. NFR-04 remains deferred under CR-029; no
-  token-savings claim.
-- Hosted governance and the Windows/Linux APICM matrix passed on PR #346 commit `360b69d`.
-  Re-run and confirm checks on the exact reviewed candidate before G4.
-- PR #346 currently targets `cr-023-deployment-supersession`, as selected by the owner.
-  Draft PR #351 now proposes integrating that base into `release/R1.0-candidate`. GitHub
-  compare reports 32 commits ahead, 0 behind, and 147 changed files; its governance check passed.
-  The stack is broad and remains unmerged. Complete human review before deciding whether to merge
-  it; only the draft PR was authorized.
-- The GitHub Project synchronization is current as of 2026-12-21; run a fresh dry-run before
-  any release gate or deployment request and obtain confirmation before applying changes.
+- Candidate `69b124e8a047ee2b44847ab4bd2bec531aad4d0d` is the merged `release/R1.0-candidate`
+  commit containing PRs #351 and #346. Full local suite and all five hosted checks pass on this
+  candidate; see the current test report.
+- The owner accepted all six stale-evidence proposals. Actual Copilot-agent session reuse remains
+  unverified and is a disclosed v1.17.0 limitation to be assessed during the first
+  product-repository pilot. No agent-session reuse or token-savings claim is made. NFR-04 remains
+  deferred under CR-029.
+- The synthetic FR-02/FR-08 contradiction is isolated test evidence, not a resolution of product
+  intent. BUG-013's transient SQLite-lock fallback was fixed and verified.
+- The 2026-12-21 pre-G4 `issues sync --dry-run` on this candidate reported 343 unchanged and
+  zero pending changes; no live sync was run. Repeat the dry-run before a deployment request if
+  tracker state changes, and obtain confirmation before applying any changes.
 - Verify `gh` authentication and repository permissions at execution time. Do not copy
   credentials into this plan or chat.
 - No runtime service, database migration, feature flag, endpoint, or maintenance window is
@@ -33,8 +31,8 @@ deployment request before execution.
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Review the six stale-evidence proposals; assess remaining agent-session evidence; complete human review and decide whether to integrate draft PR #351; prepare the exact candidate and run hosted checks. BUG-013 is resolved on the current head. | Evidence and integration decisions are recorded; hosted checks match the candidate SHA. | Team / Owner |
-| 2 | Pending: complete release-readiness review and obtain fresh G4 approval. | The exact reviewed candidate and current test report are approved. | Owner |
+| 1 | Complete release-readiness review for merged candidate `69b124e8a047ee2b44847ab4bd2bec531aad4d0d`. | Review and test reports identify the exact candidate; verification and accepted limitation are recorded. | Prepared; owner review pending |
+| 2 | Pending owner agreement with the Go recommendation; then request fresh G4 for the exact review and test report. | Human G4 approval is recorded against these reviewed artifacts. | Owner / Operator |
 | 3 | Pending: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.17.0 --plan docs/release/deployment-plan-1.17.0.md`. | Tracker assigns a deployment ID and records BL-022. | Operator |
 | 4 | Pending: owner runs `python sdlc\tools\sdlc.py deploy approve D-<id> --by "<name>"`. | Human deployment approval is recorded. | Owner |
 | 5 | Pending: run `python sdlc\tools\sdlc.py deploy check D-<id>` and stop unless it exits 0. | The deployment is eligible for execution. | Operator |
