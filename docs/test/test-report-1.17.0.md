@@ -1,10 +1,10 @@
 # Test report - APICM v1.17.0 candidate
 
-Date: 2026-12-20 | Baseline: BL-022 | Requirement: REQ-071
+Date: 2026-12-21 | Baseline: BL-022 | Requirement: REQ-071
 
-Local: Windows, Python 3.12. Hosted verification passed on PR #346 head `a266daa`.
-The code-bearing candidate is unchanged; this report update adds self-hosted APICM evidence
-from the owner-enabled framework repository.
+Initial candidate evidence below was collected on Windows/Python 3.12 and PR head `a266daa`.
+The 2026-12-21 BUG-013 follow-up was run locally on Windows/Python 3.14.7 and hosted on commit
+`360b69d`.
 
 ## Summary
 
@@ -15,8 +15,10 @@ from the owner-enabled framework repository.
 | Tracker and documentation status | Validation exit 0; two legacy baseline-link warnings (D-001/D-002); documentation enabled, no missing outcomes | `python -X utf8 sdlc/tools/sdlc.py validate`; `python -X utf8 sdlc/tools/sdlc.py docs status` |
 | Approved acceptance delta | NFR-04 is the only removed REQ-071 acceptance criterion; the other 12 are unchanged | `python -X utf8 sdlc/tools/sdlc.py baseline diff BL-021 BL-022` |
 | Hosted status on `a266daa` | Five checks passed: four Windows/Linux APICM jobs (Python 3.10/3.14) and one governance job | [APICM run 50645958277](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958277); [governance run 50645958179](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50645958179) |
+| BUG-013 local follow-up | Full framework suite: 341 passed; ten simultaneous CLI pairs returned matching nonempty accepted records and citations | Windows/Python 3.14.7; `python -m unittest discover -s sdlc/tools`; bounded concurrency probe recorded in BUG-013 |
+| Hosted status on `360b69d` | Five checks passed: APICM on Ubuntu and Windows (Python 3.10/3.14), plus governance | [APICM run 50736611462](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50736611462); [governance run 50736611459](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50736611459) |
 | Isolated FR-02/FR-08 sample | Three synthetic accepted records validated and retrieved in two separate CLI processes; the contradictory fixture test was separately executed and failed as expected | Temporary no-SRS sample; no product-project source changed |
-| Self-hosted FR-02/FR-08 check | On the owner-enabled framework repository, two sequential context processes returned identical accepted-record results (6 records, 7 citations); one record citation was invalidated on refresh and a local proposal created | One simultaneous context process fell back to path-only results with `database is locked`; no actual Copilot-agent sessions were exercised |
+| Self-hosted FR-02/FR-08 check | On the owner-enabled framework repository, two sequential context processes returned identical accepted-record results (6 records, 7 citations); one record citation was invalidated on refresh and local proposals were created | BUG-013 now retries one transient SQLite lock and preserves explicit fallback after persistent contention. Actual Copilot-agent sessions were not exercised. |
 
 ## REQ-071 acceptance coverage
 
@@ -28,12 +30,12 @@ from the owner-enabled framework repository.
 | FR-04 | Budgeted ranked context, citations, and stale-record fallback tests | Budget accounting is estimated. |
 | FR-05 | Relationship traversal and unresolved edge test | Candidates do not establish complete impact. |
 | FR-06 | Proposal acceptance/rejection tests and shared review-checkpoint instructions | Owner/delegate decisions in fixtures are not product approvals. |
-| FR-07 | Record validation, staleness, stale-result exclusion, and explicit source/test conflict classification; self-hosted refresh invalidated one record after a citation fingerprint mismatch and created a review proposal | The proposal is local and unreviewed; one concurrent context invocation degraded to path-only fallback after a SQLite lock warning. |
-| FR-08 | Two sequential `sdlc.py apicm context` processes on the owner-enabled framework repository retrieved identical accepted-record context and citations | Sequential process persistence is verified; simultaneous requests can hit a database lock, and actual Copilot-agent session reuse remains unverified. |
+| FR-07 | Record validation, staleness, stale-result exclusion, and explicit source/test conflict classification; self-hosted refresh invalidated evidence and created local proposals | Six stale-evidence proposals remain pending owner/delegate review; no proposal was accepted or rejected by the assistant. |
+| FR-08 | Sequential retrieval and ten simultaneous CLI pairs returned matching accepted-record context and citations; BUG-013 retries one transient lock, with a regression for persistent-lock fallback | CLI-process persistence is verified; actual Copilot-agent session reuse remains unverified. |
 | FR-09 | Incremental versus clean rebuild, worktree isolation, and revision-only freshness regressions (T-210) | Verification includes a deterministic fallback. |
 | NFR-01 | Tests for excluded evidence and no command/network execution from untrusted repository content | Local synthetic fixtures. |
 | NFR-02 | Opt-in isolation and legacy no-write tests; this repository's owner opt-in and accepted records validate through the actual CLI | Fixture decisions remain synthetic; the self-hosted evidence applies only to this repository. |
-| NFR-03 | Inventory/parser fixtures, deterministic fallback, and hosted Windows/Linux matrix on `a266daa` | Hosted checks must be repeated on the exact release candidate. |
+| NFR-03 | Inventory/parser fixtures, deterministic fallback, and hosted Windows/Linux Python 3.10/3.14 matrix on `360b69d` | The candidate remains unmerged; checks must match the eventual release candidate. |
 
 ## Failures, skips, and unrun checks
 
@@ -41,20 +43,21 @@ from the owner-enabled framework repository.
   regression is covered; see the [T-210 review](../review/code-review-2026-12-18-t-210-followup.md).
 - The separate synthetic contradictory test exited 1 with the expected `AssertionError`; this is
   observed conflict evidence, not a framework suite failure or resolution of product intent.
-- A simultaneous two-process context probe produced one `path-only-fallback` result with an
-  explicit `database is locked` warning. Sequential context retrieval immediately afterward
-  succeeded with identical accepted-record results. This is a reliability limitation requiring
-  review; no code change or proposal acceptance was performed.
+- The original simultaneous two-process probe produced one `path-only-fallback` result with an
+  explicit `database is locked` warning. BUG-013 now addresses this with a bounded retry and
+  explicit persistent-failure fallback. Its focused regression and hosted matrix pass.
+- Six stale-evidence proposals remain local and pending owner/delegate review. The assistant did
+  not accept or reject them.
 - NFR-04 is deferred under CR-029. The benchmark was not run for this review, T-211 was
   retired unverified, and M66 retains the follow-up. The [historical report](test-report-CR-028.md)
   records the unmet byte-based estimate; it is not measured token savings.
-- The hosted checks recorded above apply to `a266daa`; confirm checks on the exact candidate
-  head before G4. No rollout or deployment tests were performed.
+- Hosted checks pass on `360b69d`, but the prerequisite base branch remains unmerged and the
+  candidate has not completed human integration review. No rollout or deployment tests were
+  performed.
 
 ## Exit criteria - not met
 
-Local regression passes; the synthetic source/test contradiction is reproduced; and sequential
-context reuse is demonstrated against owner-accepted records in the framework repository. The
-simultaneous SQLite-lock fallback, unreviewed stale-record proposal, lack of actual agent-session
-evidence, and unintegrated prerequisite base remain open. Hosted checks passed on `a266daa`;
-verify the exact candidate head after subsequent changes.
+The BUG-013 regression, full local suite, concurrent CLI probe, and hosted matrix pass. The six
+stale-evidence proposals still need owner/delegate review, actual agent-session reuse remains
+unverified, and the prerequisite base integration remains unmerged. Therefore release exit
+criteria remain unmet.
