@@ -9,19 +9,24 @@ audit history under `.sdlc/`. Standard library only.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as _dt
 import difflib
 import hashlib
 import importlib
+import io
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import time
-from pathlib import Path, PureWindowsPath
+import uuid
+import xml.etree.ElementTree as ET
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import ModuleType
 from urllib.parse import parse_qsl, urlsplit
 
@@ -41,6 +46,19 @@ CLARIFICATION_FILENAME = "clarifications.json"
 CLARIFICATION_ARTIFACT = f"{STATE_DIR}/{CLARIFICATION_FILENAME}"
 CR_DOCS_DIR = "docs/requirements/changes"
 VERIFICATION_FILENAME = "verification-commands.json"
+AUTONOMY_FILENAME = "autonomy.json"
+AUTONOMY_ELIGIBILITY_FILENAME = "autonomy-eligibility.json"
+AUTONOMY_ELIGIBILITY_POLICY_VERSION = 1
+AUTONOMY_PROFILES = ("assisted", "balanced", "autonomous")
+AUTONOMY_POLICY_VERSION = 1
+VERIFICATION_GRANT_POLICY_VERSION = 2
+AUTONOMY_ELIGIBLE_TASK_TYPES = {"doc", "test", "chore"}
+AUTONOMY_PROHIBITED_PATH_PARTS = (
+    "security", "auth", "authentication", "dependency", "dependencies", "schema", "schemas",
+    "interface", "interfaces", "api", "apis", "ui", "frontend", "infra", "infrastructure",
+    "network", "credential", "credentials", "secret", "secrets", "production", "prod",
+    "deploy", "deployment", "deployments",
+)
 EXTERNAL_EVIDENCE_FILENAME = "external-evidence.json"
 RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/project.json": "project",
@@ -57,6 +75,8 @@ RECONCILE_STATE_FILES = {
 RECONCILE_HISTORY_PATH = f"{STATE_DIR}/history.jsonl"
 VERIFICATION_PLATFORMS = ("windows", "linux", "darwin")
 VERIFICATION_EFFECTS = ("repository-write", "external-write", "network", "credentials", "unknown")
+VERIFICATION_INPUT_MAX_FILES = 100_000
+VERIFICATION_INPUT_MAX_BYTES = 2 * 1024 * 1024 * 1024
 IMPACT_SOURCE_SUFFIXES = frozenset((".py", ".js", ".ts", ".cs", ".java"))
 IMPACT_IGNORED_DIRS = frozenset((
     ".git", ".hg", ".svn", ".venv", "venv", "node_modules", "vendor", "dist", "build",
@@ -411,6 +431,38 @@ def require_github_project_scope(target: str) -> None:
             f"GitHub Project {target} requires the 'project' authorization scope. "
             "Run: gh auth refresh -s project"
         )
+
+
+def github_authorization_fingerprint() -> str:
+    output = run_gh([
+        "auth", "status", "--json", "hosts", "--no-refresh", "--jq",
+        '[.hosts[][] | select(.active and .host == "github.com") | {login, scopes}]',
+    ])
+    try:
+        accounts = json.loads(output)
+    except json.JSONDecodeError as exc:
+        raise SdlcError("GitHub CLI returned invalid authorization context data.") from exc
+    if (
+        not isinstance(accounts, list)
+        or len(accounts) != 1
+        or not isinstance(accounts[0], dict)
+        or not isinstance(accounts[0].get("login"), str)
+        or not accounts[0]["login"].strip()
+        or not isinstance(accounts[0].get("scopes"), list)
+        or any(not isinstance(scope, str) for scope in accounts[0]["scopes"])
+    ):
+        raise SdlcError("GitHub CLI must have exactly one active github.com account.")
+    scopes = sorted(set(accounts[0]["scopes"]))
+    if "project" not in scopes:
+        raise SdlcError("GitHub Project sync requires the 'project' authorization scope.")
+    context = {
+        "host": "github.com",
+        "login": accounts[0]["login"].casefold(),
+        "scopes": scopes,
+    }
+    return hashlib.sha256(
+        json.dumps(context, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
 
 def github_graphql(query: str, variables: dict) -> dict:
@@ -772,6 +824,7 @@ def sync_github_project(
                     raise SdlcError(
                         f"Cannot add {record['id']} to GitHub Project: its issue ID is unavailable."
                     )
+                act(f"add {issue_ref} to GitHub Project {target}")
                 add_query = """
                 mutation($projectId: ID!, $contentId: ID!) {
                   addProjectV2ItemById(input: {
@@ -792,7 +845,6 @@ def sync_github_project(
                     raise SdlcError(
                         f"GitHub did not return a Project item ID for {record['id']}."
                     )
-                act(f"add {issue_ref} to GitHub Project {target}")
                 counts["project_items_added"] += 1
                 project_item = {"id": project_item_id, "fieldValues": {"nodes": []}}
 
@@ -1779,6 +1831,218 @@ def verify_gate_artifacts(s: Store, gate_id: str, gate: dict) -> dict[str, bytes
     return contents
 
 
+def autonomy_eligibility_path(s: Store) -> str:
+    return s.docs_relative("plan", AUTONOMY_ELIGIBILITY_FILENAME)
+
+
+def validate_autonomy_eligibility(
+    s: Store, content: bytes, require_planned: bool = True
+) -> dict:
+    try:
+        policy = json.loads(content.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise SdlcError("Autonomy eligibility artifact must be valid UTF-8 JSON.") from exc
+    if (
+        not isinstance(policy, dict)
+        or set(policy) != {"version", "tasks"}
+        or type(policy["version"]) is not int
+        or policy["version"] != AUTONOMY_ELIGIBILITY_POLICY_VERSION
+        or not isinstance(policy["tasks"], list)
+    ):
+        raise SdlcError(
+            "Autonomy eligibility artifact must contain only version: 1 and a tasks array."
+        )
+
+    commands = {entry["name"]: entry for entry in load_verification_commands(s)}
+    requirements = {item["id"]: item for item in s.requirements}
+    tasks = {item["id"]: item for item in s.tasks}
+    seen_task_ids = set()
+    for entry in policy["tasks"]:
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {"id", "type", "requirements", "allowed_paths", "required_checks"}
+            or not isinstance(entry.get("id"), str)
+            or not isinstance(entry.get("type"), str)
+        ):
+            raise SdlcError("Each autonomy eligibility task must have the exact version 1 fields.")
+        task_id = entry["id"]
+        if task_id in seen_task_ids:
+            raise SdlcError(f"Autonomy eligibility lists {task_id} more than once.")
+        seen_task_ids.add(task_id)
+        task = tasks.get(task_id)
+        if task is None:
+            raise SdlcError(f"Autonomy eligibility references unknown task {task_id}.")
+        if (
+            entry["type"] not in AUTONOMY_ELIGIBLE_TASK_TYPES
+            or task["type"] != entry["type"]
+            or (require_planned and task.get("status") not in ("todo", "blocked"))
+            or task.get("change_requests")
+            or task.get("ui") is True
+        ):
+            raise SdlcError(
+                f"{task_id} is not an eligible low-risk task type or has disallowed scope."
+            )
+        task_requirements = task.get("requirements", [])
+        linked_requirements = entry["requirements"]
+        if (
+            not isinstance(task_requirements, list)
+            or any(not isinstance(req_id, str) for req_id in task_requirements)
+            or len(task_requirements) != len(set(task_requirements))
+            or not isinstance(linked_requirements, list)
+            or not linked_requirements
+            or any(not isinstance(req_id, str) for req_id in linked_requirements)
+            or len(linked_requirements) != len(set(linked_requirements))
+            or set(linked_requirements) != set(task_requirements)
+        ):
+            raise SdlcError(f"{task_id} eligibility must match all of its requirement links.")
+        for req_id in linked_requirements:
+            requirement = requirements.get(req_id)
+            if (
+                requirement is None
+                or requirement.get("status") != "baselined"
+                or effective_requirement_maturity(requirement) != "agreed"
+            ):
+                raise SdlcError(
+                    f"{task_id} eligibility requires every linked requirement to be agreed and baselined."
+                )
+
+        paths = entry["allowed_paths"]
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or any(not isinstance(path, str) for path in paths)
+            or len(paths) != len(set(paths))
+        ):
+            raise SdlcError(f"{task_id} eligibility needs unique repository-relative allowed paths.")
+        components = set()
+        for path in paths:
+            pure_path = PurePosixPath(path)
+            parts = path.split("/")
+            lowered_parts = [part.casefold() for part in parts]
+            path_tokens = {
+                token for part in lowered_parts for token in re.split(r"[-_.]+", part)
+            }
+            if (
+                not path
+                or "\0" in path
+                or "\\" in path
+                or ":" in path
+                or pure_path.is_absolute()
+                or pure_path.as_posix() != path
+                or any(part in ("", ".", "..") for part in parts)
+                or any(char in path for char in "*?[]")
+                or parts[0].casefold() in (".sdlc", ".git", ".github")
+                or parts[-1].casefold() in {
+                    "package.json", "package-lock.json", "npm-shrinkwrap.json",
+                    "pnpm-lock.yaml", "yarn.lock", "requirements.txt", "pyproject.toml",
+                    "poetry.lock", "pipfile", "pipfile.lock", "cargo.toml", "cargo.lock",
+                    "go.mod", "go.sum", "gemfile", "gemfile.lock", "composer.json",
+                    "composer.lock", "pom.xml", "build.gradle", "build.gradle.kts",
+                    "gradle.lockfile",
+                }
+                or path_tokens.intersection(AUTONOMY_PROHIBITED_PATH_PARTS)
+            ):
+                raise SdlcError(f"{task_id} has a prohibited or invalid allowed path: {path!r}.")
+            if len(parts) > 1:
+                components.add("/".join(parts[:-1]).casefold())
+        if len(components) > 1:
+            raise SdlcError(f"{task_id} spans multiple path components.")
+
+        checks = entry["required_checks"]
+        if (
+            not isinstance(checks, list)
+            or not checks
+            or any(not isinstance(name, str) for name in checks)
+            or len(checks) != len(set(checks))
+        ):
+            raise SdlcError(f"{task_id} eligibility needs unique required verification checks.")
+        for name in checks:
+            command = commands.get(name)
+            if command is None:
+                raise SdlcError(f"{task_id} requires unknown verification command {name!r}.")
+            if command.get("effects"):
+                raise SdlcError(
+                    f"{task_id} required check {name!r} has effects and cannot qualify for autonomous completion."
+                )
+    return policy
+
+
+def autonomy_g3_binding(
+    s: Store, artifact_hashes: dict[str, str], policy: dict
+) -> dict:
+    task_fields = ("id", "title", "type", "requirements", "change_requests", "depends_on", "milestone", "ui")
+    task_scope = [
+        {key: task.get(key) for key in task_fields}
+        for task in sorted(s.tasks, key=lambda item: item["id"])
+    ]
+    snapshot = {
+        "version": AUTONOMY_ELIGIBILITY_POLICY_VERSION,
+        "artifact_hashes": dict(sorted(artifact_hashes.items())),
+        "task_scope": task_scope,
+        "requirements": sorted(s.requirements, key=lambda item: item["id"]),
+        "verification_commands": load_verification_commands(s),
+        "eligibility": policy,
+    }
+    digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode("utf-8")).hexdigest()
+    return {"version": AUTONOMY_ELIGIBILITY_POLICY_VERSION, "sha256": digest}
+
+
+def assert_autonomy_g3_binding(
+    s: Store, gate: dict, contents: dict[str, bytes] | None = None
+) -> dict | None:
+    path = autonomy_eligibility_path(s)
+    artifacts = gate.get("artifacts", [])
+    hashes = gate.get("artifact_hashes", {})
+    included = path in artifacts
+    if (s.root / path).exists() and not included:
+        raise SdlcError(
+            f"G3 does not bind {path}; request G3 again before using Autonomous completion."
+        )
+    binding = gate.get("autonomy_binding")
+    if not included:
+        if binding is not None:
+            raise SdlcError("G3 has an autonomy binding without its eligibility artifact.")
+        return None
+    if (
+        not isinstance(binding, dict)
+        or set(binding) != {"version", "sha256"}
+        or type(binding.get("version")) is not int
+        or binding["version"] != AUTONOMY_ELIGIBILITY_POLICY_VERSION
+        or not isinstance(binding.get("sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", binding["sha256"])
+    ):
+        raise SdlcError("G3 has no valid autonomy binding; request G3 again.")
+    if contents is None:
+        contents = verify_gate_artifacts(s, "G3", gate)
+    raw_policy = contents.get(path)
+    if raw_policy is None:
+        raise SdlcError(f"G3 eligibility artifact is missing from its verified content: {path}.")
+    policy = validate_autonomy_eligibility(s, raw_policy, require_planned=False)
+    current = autonomy_g3_binding(s, hashes, policy)
+    if current != binding:
+        raise SdlcError(
+            "G3 autonomy criteria, task scope, requirements, or verification configuration changed; "
+            "request owner reapproval."
+        )
+    return policy
+
+
+def approved_autonomy_policy(s: Store) -> dict | None:
+    gate = s.gate("G3")
+    if gate.get("status") != "approved":
+        raise SdlcError("A current human-approved G3 plan is required for autonomous completion.")
+    reuse_gate_evidence(s, "G3", s.history())
+    return assert_autonomy_g3_binding(s, gate)
+
+
+def validate_autonomy_g3_audit(
+    gate: dict, request: dict, decision: dict
+) -> None:
+    binding = gate.get("autonomy_binding")
+    if request.get("autonomy_binding") != binding or decision.get("autonomy_binding") != binding:
+        raise SdlcError("G3 autonomy binding does not match the request and approval history.")
+
+
 def neutral_classification(cr: dict, events: list[dict]) -> dict | None:
     cr_id = cr["id"]
     decisions = [
@@ -2124,6 +2388,16 @@ def cmd_gate_request(args) -> int:
         contents[CR_ARTIFACT] = artifact_bytes(s, CR_ARTIFACT)
         artifacts.append(CR_ARTIFACT)
     hashes = {artifact: artifact_digest(data, artifact) for artifact, data in contents.items()}
+    if gate_id == "G3":
+        eligibility_path = autonomy_eligibility_path(s)
+        if (s.root / eligibility_path).exists() and eligibility_path not in contents:
+            raise SdlcError(
+                f"Include {eligibility_path} with --artifact when requesting G3; "
+                "an unreviewed eligibility file cannot authorize autonomous completion."
+            )
+        if eligibility_path in contents:
+            eligibility = validate_autonomy_eligibility(s, contents[eligibility_path])
+            request_details["autonomy_binding"] = autonomy_g3_binding(s, hashes, eligibility)
     gate.clear()
     gate.update(
         status="pending", summary=args.summary, artifacts=artifacts, artifact_hashes=hashes,
@@ -2170,6 +2444,8 @@ def _decide(args, decision: str) -> int:
         ):
             raise SdlcError("UX must be requested again after G1 and G2 are approved for the current baseline.")
         contents = verify_gate_artifacts(s, gate_id, gate)
+        if gate_id == "G3":
+            assert_autonomy_g3_binding(s, gate, contents)
         if gate_id == "G1":
             require_g1_scope_controls(s)
             if s.project.get("mode") == "brownfield" and not re.fullmatch(
@@ -2214,7 +2490,8 @@ def _decide(args, decision: str) -> int:
         gate.pop("effective_baseline", None)
     s._save("project.json", s.project)
     s.log(f"gate-{decision}", gate=gate_id, by=by, note=args.note or "", at=decided_at,
-          artifact_hashes=gate.get("artifact_hashes"), **baseline)
+          artifact_hashes=gate.get("artifact_hashes"),
+          autonomy_binding=gate.get("autonomy_binding"), **baseline)
     print(f"{gate_id} {gate['status']} by {by}.")
     return 0
 
@@ -2233,6 +2510,15 @@ def cmd_gate_check(args) -> int:
     status = s.gate(gate_id)["status"]
     if gate_id == "UX" and status == "approved" and not s.approved("UX"):
         status = "stale"
+    if gate_id == "G3" and status == "approved":
+        gate = s.gate(gate_id)
+        path = autonomy_eligibility_path(s)
+        if (s.root / path).exists() or gate.get("autonomy_binding") is not None:
+            try:
+                reuse_gate_evidence(s, "G3", s.history())
+            except SdlcError as exc:
+                status = "stale"
+                print(f"G3 autonomy eligibility: {exc}")
     print(f"{gate_id}: {status}")
     return 0 if status == "approved" else 1
 
@@ -3378,10 +3664,16 @@ def reuse_gate_evidence(s: Store, gate_id: str, events: list[dict]) -> None:
         or gate_events[-1]["event"] != "gate-approve" or gate_events[-1].get("synthetic")
         or not gate.get("decided_by") or gate_events[-1].get("by") != gate["decided_by"]
         or gate_events[-1]["at"] != gate.get("decided_at") or gate_events[-1].get("artifact_hashes") != hashes
+        or gate_events[-2].get("autonomy_binding") != gate.get("autonomy_binding")
+        or gate_events[-1].get("autonomy_binding") != gate.get("autonomy_binding")
     ):
         raise SdlcError(f"{gate_id} approval does not match its request and human decision history.")
+    if gate_id == "G3":
+        validate_autonomy_g3_audit(gate, gate_events[-2], gate_events[-1])
     if gate_id != "G1":
-        verify_gate_artifacts(s, gate_id, gate)
+        contents = verify_gate_artifacts(s, gate_id, gate)
+        if gate_id == "G3":
+            assert_autonomy_g3_binding(s, gate, contents)
         return
     baseline = gate.get("baseline")
     event = gate_events[-1]
@@ -5043,6 +5335,8 @@ def cmd_task_add(args) -> int:
 
 def cmd_task_update(args) -> int:
     s = open_store(args)
+    if args.autonomous and args.status != "done":
+        raise SdlcError("--autonomous can be used only with --status done.")
     if args.milestone or args.cr or args.status in ("in-progress", "review", "done"):
         require_requirements_approval(
             s, "update task planning or work status",
@@ -5051,6 +5345,8 @@ def cmd_task_update(args) -> int:
             ),
         )
     task = s.find(s.tasks, args.id, "task")
+    autonomy_start = None
+    autonomy_completion = None
     docs_details = {}
     if args.docs_updated:
         paths = list(dict.fromkeys(documentation_update_path(s, path) for path in args.docs_updated))
@@ -5125,6 +5421,17 @@ def cmd_task_update(args) -> int:
             ]
             if blocked_by:
                 raise SdlcError(f"{task['id']} depends on unfinished task(s): {', '.join(blocked_by)}")
+            if task["status"] != "in-progress":
+                task.pop("autonomy_start", None)
+                try:
+                    autonomy_start = autonomy_task_start_snapshot(s, task)
+                except SdlcError as exc:
+                    print(
+                        f"Autonomous completion is not armed for {task['id']}; "
+                        f"the human-review path remains required: {exc}"
+                    )
+                if autonomy_start is not None:
+                    task["autonomy_start"] = autonomy_start
         if (
             args.status in ("review", "done") and task["type"] in CODE_TASK_TYPES
             and documentation_enabled(s) and not has_documentation_outcome(task)
@@ -5132,6 +5439,16 @@ def cmd_task_update(args) -> int:
             raise SdlcError(documentation_outcome_message([task["id"]]))
         if args.status == "done" and not task["evidence"]:
             raise SdlcError("A task can only be done with verification evidence (--evidence).")
+        if args.status == "done":
+            autonomy = load_autonomy(s)
+            if args.autonomous:
+                autonomy_completion = autonomy_task_completion(s, task, autonomy)
+                task["autonomy_completion"] = autonomy_completion
+            elif autonomy["profile"] == "autonomous" and task["status"] != "review":
+                raise SdlcError(
+                    "In Autonomous, non-bypassed tasks must reach review before completion. "
+                    "Use --autonomous only when the approved G3 eligibility checks pass."
+                )
         task["status"] = args.status
     task["updated_at"] = now()
     s.save_all()
@@ -5139,9 +5456,180 @@ def cmd_task_update(args) -> int:
         "task-update", id=task["id"], status=task["status"],
         milestone=task.get("milestone"), evidence=args.evidence or [],
         change_requests=added_change_requests, **ui_details, **docs_details,
+        **({"autonomy_start": autonomy_start} if autonomy_start is not None else {}),
+        **({"autonomy_completion": autonomy_completion} if autonomy_completion is not None else {}),
     )
+    if autonomy_completion is not None:
+        s.log("autonomous-task-completion", id=task["id"], **autonomy_completion)
     print(f"{task['id']} -> {task['status']}")
     return 0
+
+
+def autonomy_task_start_snapshot(s: Store, task: dict) -> dict | None:
+    state = load_autonomy(s)
+    if state["profile"] != "autonomous":
+        return None
+    eligibility_path = autonomy_eligibility_path(s)
+    gate = s.gate("G3")
+    if not (s.root / eligibility_path).exists() and eligibility_path not in gate.get("artifacts", []):
+        return None
+    policy = approved_autonomy_policy(s)
+    if policy is None:
+        return None
+    entry = next((item for item in policy["tasks"] if item["id"] == task["id"]), None)
+    if entry is None:
+        return None
+    if task["type"] != entry["type"] or set(task.get("requirements", [])) != set(entry["requirements"]):
+        raise SdlcError(f"{task['id']} no longer matches its G3-approved eligibility classification.")
+    status = subprocess.run(
+        ["git", "-C", str(s.root), "status", "--porcelain=v1", "--untracked-files=all", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if status.returncode != 0:
+        raise SdlcError("Cannot verify a clean Git worktree before starting an autonomous-eligible task.")
+    ignored = {
+        ".sdlc/tasks.json",
+        ".sdlc/history.jsonl",
+        ".sdlc/autonomy.json",
+    }
+    dirty_paths = []
+    for record in status.stdout.decode("utf-8", errors="surrogateescape").split("\0"):
+        if not record:
+            continue
+        path = record[3:].replace("\\", "/").casefold()
+        if path not in ignored:
+            dirty_paths.append(path)
+    if dirty_paths:
+        raise SdlcError(
+            "The worktree has pre-existing product changes; commit or review them before "
+            "starting autonomous-eligible work."
+        )
+    revision = subprocess.run(
+        ["git", "-C", str(s.root), "rev-parse", "--verify", "HEAD"],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    commit = revision.stdout.strip().lower()
+    if revision.returncode != 0 or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit):
+        raise SdlcError("Cannot capture a valid Git revision for autonomous scope verification.")
+    return {"commit": commit, "history_length": len(s.history())}
+
+
+def autonomy_changed_paths(s: Store, start_commit: str) -> list[str]:
+    diff = subprocess.run(
+        ["git", "-C", str(s.root), "diff", "--name-only", "--no-renames", "-z", start_commit, "--"],
+        capture_output=True,
+        check=False,
+    )
+    untracked = subprocess.run(
+        ["git", "-C", str(s.root), "ls-files", "--others", "--exclude-standard", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if diff.returncode != 0 or untracked.returncode != 0:
+        raise SdlcError("Cannot verify changed repository paths for autonomous completion.")
+    ignored = {
+        ".sdlc/tasks.json",
+        ".sdlc/history.jsonl",
+        ".sdlc/autonomy.json",
+    }
+    paths = {
+        path.decode("utf-8", errors="surrogateescape").replace("\\", "/")
+        for output in (diff.stdout, untracked.stdout)
+        for path in output.split(b"\0")
+        if path
+    }
+    return sorted(
+        path for path in paths
+        if path.casefold() not in ignored
+    )
+
+
+def autonomy_task_completion(s: Store, task: dict, state: dict) -> dict:
+    if state["profile"] != "autonomous":
+        raise SdlcError("--autonomous completion requires the owner-selected Autonomous profile.")
+    if task["status"] != "in-progress":
+        raise SdlcError("Autonomous completion can bypass review only from in-progress status.")
+    start = task.get("autonomy_start")
+    if (
+        not isinstance(start, dict)
+        or set(start) != {"commit", "history_length"}
+        or not isinstance(start.get("commit"), str)
+        or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", start["commit"])
+        or type(start.get("history_length")) is not int
+        or start["history_length"] < 0
+    ):
+        raise SdlcError("No verified task-start Git snapshot exists; route this task to human review.")
+    gate = s.gate("G3")
+    policy = approved_autonomy_policy(s)
+    if policy is None:
+        raise SdlcError("The approved G3 plan has no autonomy eligibility artifact.")
+    entry = next((item for item in policy["tasks"] if item["id"] == task["id"]), None)
+    if entry is None:
+        raise SdlcError(f"{task['id']} is not explicitly allowlisted by the approved G3 plan.")
+    if (
+        task["type"] != entry["type"]
+        or set(task.get("requirements", [])) != set(entry["requirements"])
+        or task.get("change_requests")
+        or task.get("ui") is True
+    ):
+        raise SdlcError(f"{task['id']} no longer matches its G3-approved eligibility classification.")
+    if not task.get("requirements"):
+        raise SdlcError(f"{task['id']} has no complete requirement links.")
+    current_requirement_ids = {requirement["id"] for requirement in s.requirements}
+    if any(req_id not in current_requirement_ids for req_id in task["requirements"]):
+        raise SdlcError(f"{task['id']} has an unresolved requirement link.")
+    changed_paths = autonomy_changed_paths(s, start["commit"])
+    allowed_paths = set(entry["allowed_paths"])
+    out_of_scope = sorted(set(changed_paths) - allowed_paths)
+    if out_of_scope:
+        raise SdlcError(
+            f"{task['id']} changed paths outside its G3 allowlist: {', '.join(out_of_scope)}."
+        )
+    if not changed_paths:
+        raise SdlcError(f"{task['id']} has no repository changes to verify.")
+    if not has_documentation_outcome(task):
+        raise SdlcError(documentation_outcome_message([task["id"]]))
+    if not task.get("evidence"):
+        raise SdlcError(f"{task['id']} has no task verification evidence.")
+
+    commands = {command["name"]: command for command in load_verification_commands(s)}
+    events = s.history()
+    start_index = start["history_length"] + 1
+    if start_index > len(events):
+        raise SdlcError(f"{task['id']} has an invalid verification history boundary.")
+    verified_checks = {}
+    for name in entry["required_checks"]:
+        command = commands.get(name)
+        if command is None or command.get("effects"):
+            raise SdlcError(f"Required check {name!r} is missing, changed, or has effects.")
+        fingerprint = select_verification_command(s, name)["fingerprint"]
+        runs = [event for event in events[start_index:]
+                if event.get("event") == "verification-run" and event.get("name") == name]
+        if not runs:
+            raise SdlcError(f"Required check {name!r} has not run since {task['id']} started.")
+        latest = runs[-1]
+        if (
+            latest.get("result") != "passed"
+            or type(latest.get("exit_code")) is not int
+            or latest.get("exit_code") != 0
+            or latest.get("fingerprint") != fingerprint
+        ):
+            raise SdlcError(
+                f"Required check {name!r} is not passing with the current configuration; "
+                "failures, skips, and unsupported results require human review."
+            )
+        verified_checks[name] = latest["fingerprint"]
+    binding = gate["autonomy_binding"]
+    return {
+        "policy_sha256": binding["sha256"],
+        "start_commit": start["commit"],
+        "changed_paths": changed_paths,
+        "checks": verified_checks,
+        "completed_at": now(),
+    }
 
 
 def latest_task_impact(task: dict, cr_id: str) -> dict | None:
@@ -5561,7 +6049,307 @@ def _norm(text: str) -> str:
     return (text or "").replace("\r\n", "\n").strip()
 
 
+def resolve_sync_repository(args) -> str:
+    if args.repo:
+        repository = args.repo
+    else:
+        try:
+            repository = json.loads(run_gh(["repo", "view", "--json", "nameWithOwner"])).get("nameWithOwner")
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise SdlcError("Cannot determine the current GitHub repository for sync authorization.") from exc
+    if not isinstance(repository, str) or not re.fullmatch(
+        r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repository
+    ):
+        raise SdlcError("GitHub repository must use OWNER/REPO format.")
+    return repository
+
+
+def validate_github_sync_grant(
+    s: Store, grant_id: str, repository: str, project: str, authorization: str
+) -> tuple[dict, dict]:
+    state = load_autonomy(s)
+    if state["profile"] == "assisted":
+        raise SdlcError("GitHub sync grants require the Balanced or Autonomous profile.")
+    grant = next(
+        (item for item in state["grants"] if item["id"] == grant_id and item["kind"] == "github-sync"),
+        None,
+    )
+    if grant is None:
+        raise SdlcError(f"No GitHub sync grant {grant_id!r} exists.")
+    disposition = autonomy_grant_status(grant, autonomy_utc(now()))
+    if disposition != "recorded":
+        raise SdlcError(f"GitHub sync grant {grant_id} is {disposition}; per-run review is required.")
+    scope = grant["scope"]
+    if scope["repository"].casefold() != repository.casefold():
+        raise SdlcError("GitHub sync grant repository does not match the requested target.")
+    if scope["project"].casefold() != project.casefold():
+        raise SdlcError("GitHub sync grant Project does not match the requested target.")
+    if scope["authorization"] != authorization:
+        raise SdlcError("GitHub identity or authorization scopes changed; the sync grant is stale.")
+    return state, grant
+
+
+def evaluate_github_sync_grant(actions: list[str], grant: dict, project: str) -> list[str]:
+    scope = grant["scope"]
+    allowed_fields = set(scope["fields"])
+    created_issues = set()
+    denials = []
+    for action in actions:
+        match = re.match(r"^create issue for ([A-Za-z0-9][A-Za-z0-9-]*):", action)
+        if match:
+            issue_id = match.group(1)
+            if not scope["create_issues"]:
+                denials.append(f"issue creation for {issue_id} is not granted")
+            else:
+                created_issues.add(issue_id)
+            continue
+
+        match = re.fullmatch(
+            r"add planned issue ([A-Za-z0-9][A-Za-z0-9-]*) to GitHub Project ([A-Za-z0-9-]+/[1-9]\d*)",
+            action,
+        )
+        if match:
+            issue_id, target = match.groups()
+            if issue_id not in created_issues or target.casefold() != project.casefold():
+                denials.append(f"Project membership change for {issue_id} is outside managed issue creation")
+            continue
+
+        match = re.fullmatch(
+            r"set planned issue ([A-Za-z0-9][A-Za-z0-9-]*) Project field "
+            r"([A-Za-z0-9][A-Za-z0-9 _.-]*)=.*",
+            action,
+        )
+        if match:
+            issue_id, field = match.groups()
+            if issue_id not in created_issues or f"project:{field}" not in allowed_fields:
+                denials.append(f"Project field {field!r} for {issue_id} is not granted")
+            continue
+
+        match = re.fullmatch(
+            r"update #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\): (issue:title|issue:body)(?:, (issue:title|issue:body))*",
+            action,
+        )
+        if match:
+            issue_id = match.group(1)
+            fields = set(re.findall(r"issue:(?:title|body)", action.split("): ", 1)[1]))
+            denied_fields = sorted(field for field in fields if field not in allowed_fields)
+            if denied_fields:
+                denials.append(f"Issue fields for {issue_id} are not granted: {', '.join(denied_fields)}")
+            continue
+
+        match = re.fullmatch(
+            r"(?:set #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\)|"
+            r"clear #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\)) Project field "
+            r"([A-Za-z0-9][A-Za-z0-9 _.-]*)(?:=.*)?",
+            action,
+        )
+        if match:
+            issue_id = match.group(1) or match.group(2)
+            field = match.group(3)
+            if f"project:{field}" not in allowed_fields:
+                denials.append(f"Project field {field!r} for {issue_id} is not granted")
+            continue
+
+        if action.startswith("remove parent from "):
+            denials.append(f"unlink requires per-run review: {action}")
+        elif action.startswith(("link ", "move ")):
+            denials.append(f"parent-link change requires per-run review: {action}")
+        else:
+            denials.append(f"operation requires per-run review: {action}")
+    return list(dict.fromkeys(denials))
+
+
+def normalize_sync_action(action: str) -> str:
+    patterns = (
+        (r"^create issue for ([A-Za-z0-9][A-Za-z0-9-]*):", r"create-issue:\1"),
+        (
+            r"^add planned issue ([A-Za-z0-9][A-Za-z0-9-]*) to GitHub Project (.+)$",
+            r"project-item-add:\1:\2",
+        ),
+        (
+            r"^add #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\) to GitHub Project (.+)$",
+            r"project-item-add:\1:\2",
+        ),
+        (
+            r"^set planned issue ([A-Za-z0-9][A-Za-z0-9-]*) Project field "
+            r"([A-Za-z0-9][A-Za-z0-9 _.-]*)=(.*)$",
+            r"project-field-set:\1:\2=\3",
+        ),
+        (
+            r"^set #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\) Project field "
+            r"([A-Za-z0-9][A-Za-z0-9 _.-]*)=(.*)$",
+            r"project-field-set:\1:\2=\3",
+        ),
+        (
+            r"^clear #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\) Project field "
+            r"([A-Za-z0-9][A-Za-z0-9 _.-]*)$",
+            r"project-field-clear:\1:\2",
+        ),
+    )
+    for pattern, replacement in patterns:
+        normalized, count = re.subn(pattern, replacement, action)
+        if count:
+            return normalized
+    update = re.fullmatch(
+        r"update #\d+ \(([A-Za-z0-9][A-Za-z0-9-]*)\): (issue:title|issue:body)(?:, (issue:title|issue:body))*",
+        action,
+    )
+    if update:
+        fields = ",".join(sorted(set(re.findall(r"issue:(?:title|body)", action))))
+        return f"issue-update:{update.group(1)}:{fields}"
+    return action
+
+
+def capture_github_sync_plan(args, repository: str, project: str, state: dict, grant: dict) -> dict:
+    global run_gh
+    plan_args = argparse.Namespace(**vars(args))
+    plan_args.repo = repository
+    plan_args.project = project
+    plan_args.dry_run = True
+    plan_args.grant_id = None
+    output = io.StringIO()
+    read_fingerprints = []
+    original_run_gh = run_gh
+
+    def fingerprinted_run_gh(command: list[str], stdin: str | None = None) -> str:
+        result = original_run_gh(command, stdin)
+        input_record = {
+            "command": command,
+            "stdin_sha256": hashlib.sha256((stdin or "").encode("utf-8")).hexdigest(),
+            "result_sha256": hashlib.sha256(result.encode("utf-8")).hexdigest(),
+        }
+        read_fingerprints.append(autonomy_digest(input_record))
+        return result
+
+    run_gh = fingerprinted_run_gh
+    try:
+        with contextlib.redirect_stdout(output):
+            result = cmd_issues_sync(plan_args)
+    finally:
+        run_gh = original_run_gh
+    if result != 0 or not hasattr(plan_args, "_sync_plan"):
+        raise SdlcError("Could not produce a complete read-only GitHub sync plan.")
+
+    store = open_store(plan_args)
+    tracker_fingerprint = autonomy_digest({
+        "project": store.project,
+        "requirements": store.requirements,
+        "tasks": store.tasks,
+        "milestones": store.milestones,
+    })
+    plan = {
+        "repository": repository,
+        "project": project,
+        "authorization": grant["scope"]["authorization"],
+        "policy_version": grant["policy_version"],
+        "grant": grant["id"],
+        "state_sha256": autonomy_digest(state),
+        "tracker_sha256": tracker_fingerprint,
+        "github_reads": read_fingerprints,
+        **plan_args._sync_plan,
+    }
+    return {
+        "sha256": autonomy_digest(plan),
+        "actions": plan_args._sync_plan["actions"],
+        "output": output.getvalue(),
+        "counts": plan_args._sync_plan["counts"],
+    }
+
+
+def cmd_issues_sync_with_grant(args) -> int:
+    store = open_store(args)
+    target_value = args.project if args.project is not None else store.project.get("github_project")
+    if target_value is None:
+        raise SdlcError("A GitHub Project target is required for a standing sync grant.")
+    project = parse_github_project_ref(target_value)
+    repository = resolve_sync_repository(args)
+    authorization = github_authorization_fingerprint()
+    state, grant = validate_github_sync_grant(
+        store, args.grant_id, repository, project, authorization
+    )
+    state_sha256 = autonomy_digest(state)
+    grant_sha256 = autonomy_digest(grant)
+    first_plan = capture_github_sync_plan(args, repository, project, state, grant)
+    print(first_plan["output"], end="")
+    denials = evaluate_github_sync_grant(first_plan["actions"], grant, project)
+    if denials:
+        if not args.dry_run:
+            store.log(
+                "autonomy-grant-use", grant_id=grant["id"], outcome="review-required",
+                plan_sha256=first_plan["sha256"], operation_count=len(first_plan["actions"]),
+            )
+        raise SdlcError(
+            f"GitHub sync grant {grant['id']} cannot apply this plan; per-run review is required: "
+            + "; ".join(denials)
+        )
+    if args.dry_run:
+        print(f"Grant {grant['id']} is in scope; dry-run only, no writes applied.")
+        return 0
+
+    fresh_repository = resolve_sync_repository(args)
+    fresh_target = args.project if args.project is not None else open_store(args).project.get("github_project")
+    if fresh_repository != repository or fresh_target is None or parse_github_project_ref(fresh_target) != project:
+        raise SdlcError("GitHub sync target changed after preview; no grant-based writes were applied.")
+    fresh_authorization = github_authorization_fingerprint()
+    fresh_state, fresh_grant = validate_github_sync_grant(
+        open_store(args), args.grant_id, fresh_repository, project, fresh_authorization
+    )
+    if autonomy_digest(fresh_state) != state_sha256 or autonomy_digest(fresh_grant) != grant_sha256:
+        raise SdlcError("GitHub sync grant changed after preview; no grant-based writes were applied.")
+    second_plan = capture_github_sync_plan(args, repository, project, fresh_state, fresh_grant)
+    if second_plan["sha256"] != first_plan["sha256"]:
+        open_store(args).log(
+            "autonomy-grant-use", grant_id=grant["id"], outcome="review-required",
+            plan_sha256=first_plan["sha256"], operation_count=len(first_plan["actions"]),
+        )
+        raise SdlcError("GitHub sync plan changed after preview; per-run review is required.")
+
+    def recheck_grant() -> None:
+        current_repository = resolve_sync_repository(args)
+        current_store = open_store(args)
+        current_target = args.project if args.project is not None else current_store.project.get("github_project")
+        if (
+            current_repository != repository
+            or current_target is None
+            or parse_github_project_ref(current_target) != project
+        ):
+            raise SdlcError("GitHub sync target changed during application; stop and review the plan.")
+        current_authorization = github_authorization_fingerprint()
+        current_state, current_grant = validate_github_sync_grant(
+            current_store, args.grant_id, repository, project, current_authorization
+        )
+        if autonomy_digest(current_state) != state_sha256 or autonomy_digest(current_grant) != grant_sha256:
+            raise SdlcError("GitHub sync grant changed during application; stop and review the plan.")
+
+    apply_args = argparse.Namespace(**vars(args))
+    apply_args.repo = repository
+    apply_args.project = project
+    apply_args.dry_run = False
+    apply_args.grant_id = None
+    apply_args._expected_sync_actions = first_plan["actions"]
+    apply_args._sync_action_index = 0
+    apply_args._grant_recheck = recheck_grant
+    try:
+        result = cmd_issues_sync(apply_args)
+        if apply_args._sync_action_index != len(first_plan["actions"]):
+            raise SdlcError("GitHub sync plan changed during application; stop and review the result.")
+    except SdlcError:
+        open_store(args).log(
+            "autonomy-grant-use", grant_id=grant["id"], outcome="failed",
+            plan_sha256=first_plan["sha256"], operation_count=apply_args._sync_action_index,
+        )
+        raise
+    open_store(args).log(
+        "autonomy-grant-use", grant_id=grant["id"], outcome="applied",
+        plan_sha256=first_plan["sha256"], operation_count=len(first_plan["actions"]),
+        counts=apply_args._sync_plan["counts"],
+    )
+    return result
+
+
 def cmd_issues_sync(args) -> int:
+    if args.grant_id:
+        return cmd_issues_sync_with_grant(args)
     s = open_store(args)
     project_ref = (
         args.project if args.project is not None else s.project.get("github_project")
@@ -5642,8 +6430,22 @@ def cmd_issues_sync(args) -> int:
         "project_options_added": 0, "project_items_added": 0,
         "project_fields_set": 0, "project_fields_cleared": 0,
     }
+    actions = []
 
     def act(message: str) -> None:
+        actions.append(message)
+        expected = getattr(args, "_expected_sync_actions", None)
+        if expected is not None:
+            index = args._sync_action_index
+            if (
+                index >= len(expected)
+                or normalize_sync_action(message) != normalize_sync_action(expected[index])
+            ):
+                raise SdlcError(
+                    "GitHub sync plan changed during application; stop and review before continuing."
+                )
+            args._grant_recheck()
+            args._sync_action_index = index + 1
         print(("[dry-run] " if dry else "") + message)
 
     parents = issue_parent_map(s)
@@ -5881,9 +6683,14 @@ def cmd_issues_sync(args) -> int:
             record["issue"] = issue
 
         number = str(issue["number"])
-        content_changed = issue["title"] != title or _norm(issue.get("body")) != _norm(body)
+        changed_fields = []
+        if issue["title"] != title:
+            changed_fields.append("issue:title")
+        if _norm(issue.get("body")) != _norm(body):
+            changed_fields.append("issue:body")
+        content_changed = bool(changed_fields)
         if content_changed:
-            act(f"update #{number} ({record['id']})")
+            act(f"update #{number} ({record['id']}): {', '.join(changed_fields)}")
             counts["updated"] += 1
 
         current_labels = _label_names(issue)
@@ -6031,6 +6838,34 @@ def cmd_issues_sync(args) -> int:
 
     if project_ref is not None:
         sync_github_project(project_ref, records, dry, counts, act)
+
+    record_snapshot = []
+    for record in records:
+        issue = record.get("issue")
+        record_snapshot.append({
+            "id": record["id"],
+            "title": record["title"],
+            "body_sha256": hashlib.sha256(record["body"].encode("utf-8")).hexdigest(),
+            "labels": record["labels"],
+            "milestone": record["milestone"],
+            "closed": record["closed"],
+            "project_values": record["project_values"],
+            "issue": None if issue is None else {
+                "id": issue.get("id"),
+                "number": issue.get("number"),
+                "state": issue.get("state"),
+                "title": issue.get("title"),
+                "body_sha256": hashlib.sha256((issue.get("body") or "").encode("utf-8")).hexdigest(),
+                "labels": sorted(_label_names(issue)),
+                "milestone": (issue.get("milestone") or {}).get("title"),
+                "parent_id": (issue.get("parent") or {}).get("id"),
+            },
+        })
+    args._sync_plan = {
+        "actions": actions,
+        "records_sha256": autonomy_digest({"records": record_snapshot}),
+        "counts": dict(counts),
+    }
 
     if not dry:
         s.save_all()
@@ -6647,6 +7482,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     p = s.project
+    events = s.history()
     if documentation_enabled(s) and (missing := missing_documentation_outcomes(s)):
         errors.append(documentation_outcome_message(missing))
     if p.get("synthetic_fixture") is True:
@@ -6782,6 +7618,58 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             errors.append(f"{t['id']} references unknown milestone {milestone_id}")
         if t["status"] == "done" and not t["evidence"]:
             errors.append(f"{t['id']} is done without evidence")
+        autonomy_start = t.get("autonomy_start")
+        if autonomy_start is not None:
+            start_events = [
+                event for event in events
+                if event.get("event") == "task-update"
+                and event.get("id") == t["id"]
+                and event.get("status") == "in-progress"
+            ]
+            if (
+                not isinstance(autonomy_start, dict)
+                or set(autonomy_start) != {"commit", "history_length"}
+                or not isinstance(autonomy_start.get("commit"), str)
+                or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", autonomy_start["commit"])
+                or type(autonomy_start.get("history_length")) is not int
+                or autonomy_start["history_length"] < 0
+                or not start_events
+                or start_events[-1].get("autonomy_start") != autonomy_start
+            ):
+                errors.append(f"{t['id']} autonomous task-start snapshot does not match history.")
+        autonomy_completion = t.get("autonomy_completion")
+        if autonomy_completion is not None:
+            matching_completion = any(
+                event.get("event") == "autonomous-task-completion"
+                and event.get("id") == t["id"]
+                and all(event.get(key) == value for key, value in autonomy_completion.items())
+                for event in events
+            ) if isinstance(autonomy_completion, dict) else False
+            if (
+                not isinstance(autonomy_completion, dict)
+                or set(autonomy_completion) != {
+                    "policy_sha256", "start_commit", "changed_paths", "checks", "completed_at"
+                }
+                or not isinstance(autonomy_completion.get("policy_sha256"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", autonomy_completion["policy_sha256"])
+                or not isinstance(autonomy_completion.get("start_commit"), str)
+                or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", autonomy_completion["start_commit"])
+                or not isinstance(autonomy_completion.get("changed_paths"), list)
+                or not autonomy_completion["changed_paths"]
+                or any(not isinstance(path, str) or not path for path in autonomy_completion["changed_paths"])
+                or len(autonomy_completion["changed_paths"]) != len(set(autonomy_completion["changed_paths"]))
+                or not isinstance(autonomy_completion.get("checks"), dict)
+                or not autonomy_completion["checks"]
+                or any(
+                    not isinstance(name, str) or not isinstance(digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    for name, digest in autonomy_completion["checks"].items()
+                )
+                or not isinstance(autonomy_completion.get("completed_at"), str)
+                or t["status"] != "done"
+                or not matching_completion
+            ):
+                errors.append(f"{t['id']} autonomous completion does not match a valid audit record.")
     for r in s.requirements:
         if r["status"] == "removed":
             continue
@@ -7346,7 +8234,7 @@ def audit_issues(s: Store) -> list[str]:
             e.get("synthetic") is not True and
             all(e.get(key) == gate.get(key) for key in
                 ("artifact_hashes", "baseline", "manifest_sha256", "baselined_changes",
-                 "requirements_baseline"))
+                 "requirements_baseline", "autonomy_binding"))
             for e in events[last_request + 1:]
         ):
             errors.append(f"{gid} is {status} but history.jsonl has no matching human decision (state edited by hand?).")
@@ -7357,6 +8245,15 @@ def audit_issues(s: Store) -> list[str]:
             or any(e["event"] == "ux-enable" for e in events[last_request + 1:])
         ):
             errors.append("UX decision does not match the request for the current configuration in history.jsonl.")
+    g3 = s.project["gates"]["G3"]
+    eligibility_path = autonomy_eligibility_path(s)
+    if g3.get("status") == "approved" and (
+        (s.root / eligibility_path).exists() or g3.get("autonomy_binding") is not None
+    ):
+        try:
+            reuse_gate_evidence(s, "G3", events)
+        except SdlcError as exc:
+            errors.append(str(exc))
     requested_deploys = {e.get("id"): e for e in events if e["event"] == "deploy-request"}
     approved_deploys = {e.get("id"): e for e in events if e["event"] == "deploy-approve"}
     for d in s.project["deployments"]:
@@ -7492,6 +8389,548 @@ def select_verification_command(s: Store, name: str) -> dict:
     return {**config, "fingerprint": fingerprint}
 
 
+class VerificationIsolationUnavailable(Exception):
+    pass
+
+
+def _verification_history_snapshot(path: Path) -> bytes:
+    retained = []
+    ignored_events = {"autonomy-owner-decision", "autonomy-grant-use", "verification-run"}
+    try:
+        with path.open(encoding="utf-8") as source:
+            for line in source:
+                event = json.loads(line)
+                if not isinstance(event, dict):
+                    raise ValueError("history entry is not an object")
+                if event.get("event") not in ignored_events:
+                    retained.append(json.dumps(event, sort_keys=True, separators=(",", ":")))
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot fingerprint verification inputs: invalid tracker history ({exc}).") from exc
+    return ("\n".join(retained) + ("\n" if retained else "")).encode("utf-8")
+
+
+def verification_tree_fingerprint(root: Path, repository: bool = False) -> str:
+    root = root.resolve(strict=True)
+    if not root.is_dir():
+        raise SdlcError("Verification input root is not a directory.")
+    digest = hashlib.sha256()
+    digest.update(os.path.normcase(str(root)).encode("utf-8"))
+    input_count = 0
+    total_bytes = 0
+    for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
+        current_path = Path(current)
+        relative_directory = current_path.relative_to(root)
+        retained_directories = []
+        for name in sorted(directories):
+            candidate = current_path / name
+            if name == ".git" or (repository and relative_directory == Path(".sdlc") and name == "cache"):
+                continue
+            metadata = candidate.lstat()
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or getattr(metadata, "st_file_attributes", 0) & 0x400
+            ):
+                raise SdlcError("Verification inputs contain a link or reparse point.")
+            if not stat.S_ISDIR(metadata.st_mode):
+                raise SdlcError("Verification inputs contain a non-directory path component.")
+            input_count += 1
+            if input_count > VERIFICATION_INPUT_MAX_FILES:
+                raise SdlcError("Verification input inventory exceeds the entry-count limit.")
+            retained_directories.append(name)
+            digest.update(b"D\0")
+            digest.update(candidate.relative_to(root).as_posix().encode("utf-8"))
+            digest.update(b"\0")
+        directories[:] = retained_directories
+
+        for name in sorted(filenames):
+            path = current_path / name
+            relative_path = path.relative_to(root)
+            if repository and relative_path == Path(".sdlc") / AUTONOMY_FILENAME:
+                continue
+            metadata = path.lstat()
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or getattr(metadata, "st_file_attributes", 0) & 0x400
+                or not stat.S_ISREG(metadata.st_mode)
+            ):
+                raise SdlcError("Verification inputs contain a link, reparse point or special file.")
+            input_count += 1
+            if input_count > VERIFICATION_INPUT_MAX_FILES:
+                raise SdlcError("Verification input inventory exceeds the entry-count limit.")
+            relative_text = relative_path.as_posix()
+            if repository and relative_path == Path(".sdlc") / "history.jsonl":
+                content = _verification_history_snapshot(path)
+                total_bytes += len(content)
+                if total_bytes > VERIFICATION_INPUT_MAX_BYTES:
+                    raise SdlcError("Verification input inventory exceeds the size limit.")
+                content_hash = hashlib.sha256(content).digest()
+                content_size = len(content)
+            else:
+                content_digest = hashlib.sha256()
+                content_size = 0
+                with path.open("rb") as source:
+                    while True:
+                        chunk = source.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        content_size += len(chunk)
+                        total_bytes += len(chunk)
+                        if total_bytes > VERIFICATION_INPUT_MAX_BYTES:
+                            raise SdlcError("Verification input inventory exceeds the size limit.")
+                        content_digest.update(chunk)
+                content_hash = content_digest.digest()
+            digest.update(b"F\0")
+            digest.update(relative_text.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(str(content_size).encode("ascii"))
+            digest.update(b"\0")
+            digest.update(content_hash)
+    return digest.hexdigest()
+
+
+def verification_executable(command: dict) -> Path:
+    argv = command["argv"]
+    executable = argv[0]
+    path = Path(executable)
+    cwd = Path(command["resolved_cwd"])
+    if path.drive or path.parent != Path(".") or executable.startswith((".", "\\")):
+        if not path.is_absolute():
+            path = cwd / path
+        resolved = path.resolve()
+    else:
+        found = shutil.which(executable, path=os.environ.get("PATH", os.defpath))
+        if not found:
+            raise SdlcError("Verification executable is not available on the current PATH.")
+        resolved = Path(found).resolve()
+    if resolved.suffix.lower() not in (".exe", ".com") or not resolved.is_file():
+        raise SdlcError("Reusable Windows verification requires an existing native .exe or .com executable.")
+    return resolved
+
+
+def verification_input_fingerprint(s: Store, command: dict) -> str:
+    if sys.platform != "win32" or command["platform"] != "windows":
+        raise SdlcError("Reusable verification fingerprints require the Windows Sandbox backend.")
+    sandbox_executable = shutil.which("WindowsSandbox.exe")
+    if not sandbox_executable:
+        raise SdlcError("Windows Sandbox is unavailable; configured commands require per-run consent.")
+    executable = verification_executable(command)
+    repository_fingerprint = verification_tree_fingerprint(s.root, repository=True)
+    root = s.root.resolve(strict=True)
+    windows_root = Path(os.environ.get("WINDIR", r"C:\Windows")).resolve()
+    runtime_roots = []
+    if not executable.is_relative_to(root) and not executable.is_relative_to(windows_root):
+        runtime_roots.append(executable.parent)
+    if executable == Path(sys.executable).resolve():
+        base_prefix = Path(sys.base_prefix).resolve()
+        if base_prefix != executable.parent and executable.parent.is_relative_to(base_prefix):
+            runtime_roots = [base_prefix] if runtime_roots else []
+        elif base_prefix != executable.parent and runtime_roots:
+            runtime_roots.append(base_prefix)
+    runtime_fingerprints = [
+        {
+            "root": os.path.normcase(str(root.resolve(strict=True))),
+            "fingerprint": verification_tree_fingerprint(root),
+        }
+        for root in sorted(set(runtime_roots), key=lambda item: os.path.normcase(str(item)))
+    ]
+    try:
+        windows_version = tuple(sys.getwindowsversion()) if sys.platform == "win32" else ()
+    except AttributeError:
+        windows_version = ()
+    payload = {
+        "command": command["fingerprint"],
+        "repository": repository_fingerprint,
+        "executable": os.path.normcase(str(executable)),
+        "sandbox": _verification_file_fingerprint(Path(sandbox_executable)),
+        "runtime": runtime_fingerprints,
+        "windows_version": windows_version,
+        "sandbox_policy": 1,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _verification_file_fingerprint(path: Path) -> str:
+    metadata = path.lstat()
+    if (
+        stat.S_ISLNK(metadata.st_mode)
+        or getattr(metadata, "st_file_attributes", 0) & 0x400
+        or not stat.S_ISREG(metadata.st_mode)
+    ):
+        raise SdlcError("Verification executable or sandbox is not a regular file.")
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as source:
+        while True:
+            chunk = source.read(1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > VERIFICATION_INPUT_MAX_BYTES:
+                raise SdlcError("Verification executable exceeds the fingerprint size limit.")
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verification_command_for_fingerprint(s: Store, fingerprint: str) -> dict:
+    for entry in load_verification_commands(s):
+        try:
+            command = select_verification_command(s, entry["name"])
+        except SdlcError:
+            continue
+        if command["fingerprint"] == fingerprint:
+            return command
+    raise SdlcError(
+        "Command fingerprint does not match a configured command on this platform; "
+        "run `verify fingerprint <name>` and review the result."
+    )
+
+
+def _verification_copy_ignore(directory: str, names: list[str]) -> list[str]:
+    path = Path(directory)
+    ignored = {name for name in names if name == ".git"}
+    if path.name == ".sdlc":
+        ignored.update(name for name in names if name in {"cache", AUTONOMY_FILENAME})
+    return sorted(ignored)
+
+
+def _verification_history_for_sandbox(path: Path) -> None:
+    path.write_bytes(_verification_history_snapshot(path))
+
+
+def windows_sandbox_reason(s: Store, command: dict) -> str | None:
+    if sys.platform != "win32":
+        return "Windows Sandbox is only supported on Windows."
+    if not shutil.which("WindowsSandbox.exe"):
+        return "Windows Sandbox is not installed or is not available on PATH."
+    if command["effects"]:
+        return "Commands with declared or unknown effects still require per-run authorization."
+    if command["environment"]:
+        return "Commands that depend on host environment variables cannot reuse a verification grant."
+    try:
+        executable = verification_executable(command)
+        root = s.root.resolve(strict=True)
+        if executable.is_relative_to(root):
+            return None
+        windows_root = Path(os.environ.get("WINDIR", r"C:\Windows")).resolve()
+        if executable.is_relative_to(windows_root):
+            return None
+        program_roots = [
+            Path(value).resolve()
+            for key in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432")
+            if (value := os.environ.get(key))
+        ]
+        if not any(executable.is_relative_to(program_root) for program_root in program_roots):
+            return "The executable is outside the repository and protected Windows program directories."
+        profile_roots = [
+            Path(value).resolve()
+            for key in ("USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP")
+            if (value := os.environ.get(key))
+        ]
+        if any(executable.is_relative_to(profile_root) for profile_root in profile_roots):
+            return "The executable is within a user or temporary directory."
+        if executable == Path(sys.executable).resolve():
+            base_prefix = Path(sys.base_prefix).resolve()
+            if base_prefix != executable.parent:
+                if not executable.parent.is_relative_to(base_prefix):
+                    return "The Python runtime is split across directories that cannot be safely mapped."
+                if (
+                    not any(base_prefix.is_relative_to(program_root) for program_root in program_roots)
+                    or any(base_prefix.is_relative_to(profile_root) for profile_root in profile_roots)
+                ):
+                    return "The Python runtime dependencies are outside protected Windows program directories."
+    except (OSError, SdlcError, ValueError):
+        return "The executable or repository path cannot be safely resolved."
+    return None
+
+
+def verification_grant_reason(
+    s: Store, grant_id: str, session_id: str, command: dict, input_fingerprint: str
+) -> str | None:
+    state = load_autonomy(s)
+    if state["profile"] == "assisted":
+        return "The current autonomy profile does not permit verification grant use."
+    grant = next((item for item in state["grants"] if item["id"] == grant_id), None)
+    if grant is None or grant["kind"] != "verification":
+        return "No active verification grant matches the selected ID."
+    status = autonomy_grant_status(grant, autonomy_utc(now()))
+    if status != "recorded":
+        return f"The verification grant is {status}."
+    scope = grant["scope"]
+    worktree = hashlib.sha256(os.path.normcase(str(s.root)).encode("utf-8")).hexdigest()
+    if scope["session"] != session_id:
+        return "The verification grant belongs to a different work session."
+    if scope["worktree"] != worktree:
+        return "The verification grant belongs to a different repository worktree."
+    if scope["command"] != command["fingerprint"]:
+        return "The configured verification command changed after the grant was issued."
+    if scope["inputs"] != input_fingerprint:
+        return "Trusted verification inputs changed after the grant was issued."
+    if command["effects"]:
+        return "Commands with declared or unknown effects require per-run authorization."
+    return None
+
+
+def _windows_sandbox_executable_mapping(s: Store, command: dict) -> tuple[str, str | None]:
+    executable = verification_executable(command)
+    root = s.root.resolve(strict=True)
+    if executable.is_relative_to(root):
+        guest_root = PureWindowsPath(r"C:\SdlcWork\repo")
+        guest_path = guest_root.joinpath(*executable.relative_to(root).parts)
+        return str(guest_path), None
+    windows_root = Path(os.environ.get("WINDIR", r"C:\Windows")).resolve()
+    if executable.is_relative_to(windows_root):
+        return str(executable), None
+    program_roots = [
+        Path(value).resolve()
+        for key in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432")
+        if (value := os.environ.get(key))
+    ]
+    if not any(executable.is_relative_to(program_root) for program_root in program_roots):
+        raise VerificationIsolationUnavailable(
+            "The executable runtime cannot be mapped without exposing a user directory."
+        )
+    runtime_root = executable.parent
+    if executable == Path(sys.executable).resolve():
+        base_prefix = Path(sys.base_prefix).resolve()
+        if base_prefix != executable.parent:
+            if not executable.parent.is_relative_to(base_prefix):
+                raise VerificationIsolationUnavailable(
+                    "The Python runtime is split across directories that cannot be safely mapped."
+                )
+            program_roots = [
+                Path(value).resolve()
+                for key in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432")
+                if (value := os.environ.get(key))
+            ]
+            profile_roots = [
+                Path(value).resolve()
+                for key in ("USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP")
+                if (value := os.environ.get(key))
+            ]
+            if (
+                not any(base_prefix.is_relative_to(program_root) for program_root in program_roots)
+                or any(base_prefix.is_relative_to(profile_root) for profile_root in profile_roots)
+            ):
+                raise VerificationIsolationUnavailable(
+                    "The Python runtime dependencies cannot be mapped without exposing a user directory."
+                )
+            runtime_root = base_prefix
+    return str(executable), str(runtime_root)
+
+
+def run_windows_sandbox(
+    s: Store, command: dict, grant_id: str, session_id: str, input_fingerprint: str
+) -> tuple[str, int | None, int]:
+    reason = windows_sandbox_reason(s, command)
+    if reason:
+        raise VerificationIsolationUnavailable(reason)
+    sandbox_executable = shutil.which("WindowsSandbox.exe")
+    if not sandbox_executable:
+        raise VerificationIsolationUnavailable("Windows Sandbox executable was not found.")
+    try:
+        current_fingerprint = verification_input_fingerprint(s, command)
+    except (OSError, SdlcError) as exc:
+        raise VerificationIsolationUnavailable(
+            f"Trusted verification inputs cannot be fingerprinted: {exc}"
+        ) from exc
+    if current_fingerprint != input_fingerprint:
+        raise VerificationIsolationUnavailable("Trusted verification inputs changed before staging.")
+    guest_executable, runtime_folder = _windows_sandbox_executable_mapping(s, command)
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="sdlc-verify-") as temporary:
+        temporary_root = Path(temporary)
+        control = temporary_root / "control"
+        repo_copy = temporary_root / "repository"
+        scratch = temporary_root / "scratch"
+        control.mkdir()
+        scratch.mkdir()
+        try:
+            shutil.copytree(s.root, repo_copy, ignore=_verification_copy_ignore)
+            history_copy = repo_copy / STATE_DIR / "history.jsonl"
+            if history_copy.is_file():
+                _verification_history_for_sandbox(history_copy)
+        except (OSError, SdlcError) as exc:
+            raise VerificationIsolationUnavailable(
+                f"Could not stage a safe verification workspace: {exc}"
+            ) from exc
+        try:
+            staged_fingerprint = verification_input_fingerprint(s, command)
+        except (OSError, SdlcError) as exc:
+            raise VerificationIsolationUnavailable(
+                f"Trusted verification inputs changed or became unavailable while staging: {exc}"
+            ) from exc
+        if staged_fingerprint != input_fingerprint:
+            raise VerificationIsolationUnavailable("Trusted verification inputs changed while staging.")
+        if select_verification_command(s, command["name"]) != command:
+            raise VerificationIsolationUnavailable("Verification configuration changed while staging.")
+        grant_reason = verification_grant_reason(
+            s, grant_id, session_id, command, input_fingerprint
+        )
+        if grant_reason:
+            raise VerificationIsolationUnavailable(grant_reason)
+
+        guest_root = PureWindowsPath(r"C:\SdlcWork\repo")
+        guest_cwd = guest_root.joinpath(*Path(command["cwd"]).parts)
+        rewritten_arguments = []
+        host_root = str(s.root.resolve())
+        for argument in command["argv"][1:]:
+            rewritten_arguments.append(
+                re.sub(
+                    re.escape(host_root), lambda _match: str(guest_root),
+                    argument, flags=re.IGNORECASE,
+                )
+            )
+        argument_line = subprocess.list2cmdline(rewritten_arguments)
+        nonce = uuid.uuid4().hex
+        specification = {
+            "executable": guest_executable,
+            "arguments": argument_line,
+            "cwd": str(guest_cwd),
+            "timeout_ms": command["timeout_seconds"] * 1000,
+            "nonce": nonce,
+        }
+        (control / "spec.json").write_text(
+            json.dumps(specification, separators=(",", ":")), encoding="utf-8"
+        )
+        runner_script = r"""
+$ErrorActionPreference = 'Stop'
+$spec = Get-Content -LiteralPath 'C:\SdlcControl\spec.json' -Raw | ConvertFrom-Json
+$process = $null
+$exitCode = 125
+$timedOut = $false
+try {
+    Set-Location -LiteralPath $spec.cwd
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = [string]$spec.executable
+    $startInfo.Arguments = [string]$spec.arguments
+    $startInfo.WorkingDirectory = [string]$spec.cwd
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.EnvironmentVariables['TEMP'] = 'C:\SdlcScratch'
+    $startInfo.EnvironmentVariables['TMP'] = 'C:\SdlcScratch'
+    $startInfo.EnvironmentVariables['USERPROFILE'] = 'C:\SdlcScratch'
+    $startInfo.EnvironmentVariables['HOME'] = 'C:\SdlcScratch'
+    $startInfo.EnvironmentVariables['PYTHONDONTWRITEBYTECODE'] = '1'
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    if (-not $process.Start()) { throw 'Could not start configured verification.' }
+    $stdoutDrain = $process.StandardOutput.BaseStream.CopyToAsync([System.IO.Stream]::Null)
+    $stderrDrain = $process.StandardError.BaseStream.CopyToAsync([System.IO.Stream]::Null)
+    if (-not $process.WaitForExit([int]$spec.timeout_ms)) {
+        $timedOut = $true
+        $process.Kill()
+        $process.WaitForExit()
+        $exitCode = 124
+    } else {
+        $process.WaitForExit()
+        $stdoutDrain.Wait()
+        $stderrDrain.Wait()
+        $exitCode = $process.ExitCode
+    }
+} catch {
+    $exitCode = 125
+}
+$record = @{ nonce = [string]$spec.nonce; exit_code = [int]$exitCode; timed_out = [bool]$timedOut }
+$json = ConvertTo-Json -InputObject $record -Compress
+[System.IO.File]::WriteAllText('C:\SdlcControl\result.json', $json, [System.Text.Encoding]::UTF8)
+Start-Process -FilePath "$env:WINDIR\System32\shutdown.exe" -ArgumentList @('/s', '/t', '0') -WindowStyle Hidden
+"""
+        (control / "runner.ps1").write_text(runner_script.strip() + "\n", encoding="utf-8")
+
+        configuration = ET.Element("Configuration")
+        ET.SubElement(configuration, "Networking").text = "Disable"
+        ET.SubElement(configuration, "ClipboardRedirection").text = "Disable"
+        ET.SubElement(configuration, "PrinterRedirection").text = "Disable"
+        mapped_folders = ET.SubElement(configuration, "MappedFolders")
+        control_mapping = ET.SubElement(mapped_folders, "MappedFolder")
+        ET.SubElement(control_mapping, "HostFolder").text = str(control)
+        ET.SubElement(control_mapping, "SandboxFolder").text = r"C:\SdlcControl"
+        ET.SubElement(control_mapping, "ReadOnly").text = "false"
+        repository_mapping = ET.SubElement(mapped_folders, "MappedFolder")
+        ET.SubElement(repository_mapping, "HostFolder").text = str(repo_copy)
+        ET.SubElement(repository_mapping, "SandboxFolder").text = r"C:\SdlcWork\repo"
+        ET.SubElement(repository_mapping, "ReadOnly").text = "true"
+        scratch_mapping = ET.SubElement(mapped_folders, "MappedFolder")
+        ET.SubElement(scratch_mapping, "HostFolder").text = str(scratch)
+        ET.SubElement(scratch_mapping, "SandboxFolder").text = r"C:\SdlcScratch"
+        ET.SubElement(scratch_mapping, "ReadOnly").text = "false"
+        if runtime_folder:
+            runtime_mapping = ET.SubElement(mapped_folders, "MappedFolder")
+            ET.SubElement(runtime_mapping, "HostFolder").text = runtime_folder
+            ET.SubElement(runtime_mapping, "SandboxFolder").text = runtime_folder
+            ET.SubElement(runtime_mapping, "ReadOnly").text = "true"
+        logon = ET.SubElement(configuration, "LogonCommand")
+        ET.SubElement(logon, "Command").text = (
+            r"powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass "
+            r"-File C:\SdlcControl\runner.ps1"
+        )
+        config_path = temporary_root / "verification.wsb"
+        ET.ElementTree(configuration).write(config_path, encoding="utf-8", xml_declaration=True)
+
+        try:
+            process = subprocess.Popen(
+                [sandbox_executable, str(config_path)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                shell=False,
+            )
+        except OSError as exc:
+            raise VerificationIsolationUnavailable(
+                f"Windows Sandbox could not be started (OS error {exc.errno})."
+            ) from exc
+
+        result_path = control / "result.json"
+        deadline = time.monotonic() + command["timeout_seconds"] + 90
+        while time.monotonic() < deadline and not result_path.is_file():
+            if process.poll() is not None:
+                break
+            time.sleep(0.1)
+        if not result_path.is_file():
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+            if time.monotonic() >= deadline:
+                return "timed-out", None, round((time.monotonic() - started) * 1000)
+            raise VerificationIsolationUnavailable("Windows Sandbox exited without a verification result.")
+        try:
+            result = json.loads(result_path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            raise VerificationIsolationUnavailable("Windows Sandbox returned an invalid result.") from exc
+        if (
+            not isinstance(result, dict)
+            or result.get("nonce") != nonce
+            or type(result.get("exit_code")) is not int
+            or type(result.get("timed_out")) is not bool
+        ):
+            raise VerificationIsolationUnavailable("Windows Sandbox returned an unverified result.")
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        try:
+            current_fingerprint = verification_input_fingerprint(s, command)
+        except (OSError, SdlcError):
+            return "stale-input", None, round((time.monotonic() - started) * 1000)
+        if current_fingerprint != input_fingerprint:
+            return "stale-input", None, round((time.monotonic() - started) * 1000)
+        if result["timed_out"]:
+            return "timed-out", None, round((time.monotonic() - started) * 1000)
+        status = "passed" if result["exit_code"] == 0 else "failed"
+        return status, result["exit_code"], round((time.monotonic() - started) * 1000)
+
+
 def authorize_verification_command(s: Store, name: str, authorized: set[str]) -> dict:
     command = select_verification_command(s, name)
     fingerprint = command["fingerprint"]
@@ -7506,9 +8945,82 @@ def authorize_verification_command(s: Store, name: str, authorized: set[str]) ->
     return command
 
 
+def record_verification_result(
+    s: Store, command: dict, result: str, exit_code: int | None, duration_ms: int,
+    grant: dict | None = None, input_fingerprint: str | None = None,
+) -> int:
+    evidence = {
+        key: command[key] for key in ("name", "fingerprint", "cwd", "platform")
+    }
+    evidence.update(result=result, exit_code=exit_code, duration_ms=duration_ms)
+    if grant is not None:
+        evidence.update(
+            grant_id=grant["id"], input_fingerprint=input_fingerprint,
+            isolation="windows-sandbox",
+        )
+    s.log("verification-run", **evidence)
+    if grant is not None:
+        s.log(
+            "autonomy-grant-use", grant_id=grant["id"],
+            outcome="applied" if result == "passed" else "failed",
+            command_sha256=command["fingerprint"], input_sha256=input_fingerprint,
+            runner="windows-sandbox", result=result, exit_code=exit_code,
+        )
+    print(json.dumps(evidence, indent=2))
+    if result == "stale-input":
+        print(
+            "Trusted inputs changed during isolated execution; this result is not verified. "
+            "Rerun without --grant for per-run authorization."
+        )
+    return 0 if result == "passed" else 1
+
+
 def cmd_verification_run(args) -> int:
     s = open_store(args)
-    command = authorize_verification_command(s, args.name, set())
+    if args.session and not args.grant_id:
+        raise SdlcError("A work-session ID may be supplied only with --grant.")
+    if args.grant_id and not args.session:
+        raise SdlcError("--session is required when using a verification grant.")
+    command = select_verification_command(s, args.name)
+    if args.grant_id:
+        isolation_reason = windows_sandbox_reason(s, command)
+        input_fingerprint = None
+        grant = None
+        reason = isolation_reason
+        if reason is None:
+            try:
+                input_fingerprint = verification_input_fingerprint(s, command)
+            except (OSError, SdlcError) as exc:
+                reason = f"Trusted input verification is unavailable: {exc}"
+        if reason is None:
+            reason = verification_grant_reason(
+                s, args.grant_id, args.session, command, input_fingerprint
+            )
+        if reason is None:
+            state = load_autonomy(s)
+            grant = next(item for item in state["grants"] if item["id"] == args.grant_id)
+            try:
+                result, exit_code, duration_ms = run_windows_sandbox(
+                    s, command, args.grant_id, args.session, input_fingerprint
+                )
+            except VerificationIsolationUnavailable as exc:
+                reason = str(exc)
+            else:
+                return record_verification_result(
+                    s, command, result, exit_code, duration_ms, grant, input_fingerprint
+                )
+        if re.fullmatch(r"AG-\d{3}", args.grant_id):
+            s.log(
+                "autonomy-grant-use", grant_id=args.grant_id, outcome="review-required",
+                command_sha256=command["fingerprint"],
+                input_sha256=input_fingerprint if input_fingerprint else None,
+                reason_code="verification-grant-not-applicable",
+            )
+        print(f"Verification grant not applied: {reason} Per-run authorization is required.")
+        command = authorize_verification_command(s, args.name, set())
+    else:
+        command = authorize_verification_command(s, args.name, set())
+
     cwd = Path(command["resolved_cwd"])
     if cwd != cwd.resolve() or not cwd.is_relative_to(s.root):
         raise SdlcError("Verification working directory changed after authorization.")
@@ -7543,18 +9055,28 @@ def cmd_verification_run(args) -> int:
         result = "launch-failed"
         print(f"Cannot start verification command (OS error {exc.errno}). Check the executable and cwd.",
               file=sys.stderr)
-    evidence = {
-        key: command[key] for key in ("name", "fingerprint", "cwd", "platform")
-    }
-    evidence.update(result=result, exit_code=exit_code, duration_ms=round((time.monotonic() - started) * 1000))
-    s.log("verification-run", **evidence)
-    print(json.dumps(evidence, indent=2))
-    return 0 if result == "passed" else 1
+    return record_verification_result(
+        s, command, result, exit_code, round((time.monotonic() - started) * 1000)
+    )
 
 
 def cmd_verification_registry(args) -> int:
     s = open_store(args)
     entries = load_verification_commands(s)
+    if args.action == "fingerprint":
+        command = select_verification_command(s, args.name)
+        reason = windows_sandbox_reason(s, command)
+        if reason:
+            raise SdlcError(
+                f"Reusable verification is unavailable: {reason} Continue with per-run consent."
+            )
+        print(json.dumps({
+            "name": command["name"],
+            "command_fingerprint": command["fingerprint"],
+            "input_fingerprint": verification_input_fingerprint(s, command),
+            "runner": "windows-sandbox",
+        }, indent=2))
+        return 0
     if args.action == "list":
         print(json.dumps({"version": 1, "commands": entries}, indent=2))
         return 0
@@ -8580,6 +10102,338 @@ def cmd_state_reconcile(args) -> int:
     return 0
 
 
+def autonomy_digest(state: dict) -> str:
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def autonomy_event_digest(event: dict) -> str:
+    return autonomy_digest({key: value for key, value in event.items() if key != "event_sha256"})
+
+
+def autonomy_utc(value: object) -> _dt.datetime:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|\+00:00)", value):
+        raise SdlcError("Autonomy timestamps must use UTC, e.g. 2026-12-21T18:00:00Z.")
+    try:
+        return _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise SdlcError("Invalid autonomy UTC timestamp.") from exc
+
+
+def autonomy_scope(kind: str, scope: object) -> None:
+    def matches(key: str, pattern: str) -> bool:
+        value = scope.get(key)
+        return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+    digest = r"[0-9a-f]{64}"
+    if isinstance(scope, dict) and kind == "github-sync":
+        fields = scope.get("fields")
+        if (
+            set(scope) == {"repository", "project", "create_issues", "fields", "authorization"}
+            and matches("repository", r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+")
+            and matches("project", r"[A-Za-z0-9-]+/[1-9][0-9]*")
+            and matches("authorization", digest)
+            and type(scope["create_issues"]) is bool
+            and isinstance(fields, list)
+            and all(isinstance(field, str) and re.fullmatch(r"issue:(title|body)|project:[A-Za-z0-9][A-Za-z0-9 _.-]*", field)
+                    for field in fields)
+            and len(fields) == len(set(fields))
+            and (scope["create_issues"] or fields)
+        ):
+            return
+    elif isinstance(scope, dict) and kind == "verification":
+        if (
+            set(scope) == {"command", "inputs", "session", "worktree"}
+            and matches("command", digest)
+            and matches("inputs", digest)
+            and matches("worktree", digest)
+            and matches("session", r"[A-Za-z0-9_-]{1,128}")
+        ):
+            return
+    raise SdlcError("Invalid autonomy grant scope. Use exact targets/fields and SHA-256 fingerprints, not credentials.")
+
+
+def validate_autonomy_state(state: object) -> None:
+    if (
+        not isinstance(state, dict)
+        or state.keys() != {"version", "revision", "owner", "profile", "grants"}
+        or type(state["version"]) is not int or state["version"] != 1
+        or type(state["revision"]) is not int or state["revision"] < 0
+        or (state["revision"] == 0 and state["owner"] is not None)
+        or (state["revision"] > 0 and (not isinstance(state["owner"], str) or not state["owner"].strip()))
+        or state["profile"] not in AUTONOMY_PROFILES
+        or not isinstance(state["grants"], list)
+    ):
+        raise SdlcError("Invalid or unsupported autonomy state.")
+    for i, grant in enumerate(state["grants"], 1):
+        if (
+            not isinstance(grant, dict)
+            or grant.keys() != {"id", "kind", "scope", "issued_at", "expires_at", "revoked", "policy_version"}
+            or grant["id"] != f"AG-{i:03d}"
+            or type(grant["revoked"]) is not bool
+            or type(grant["policy_version"]) is not int or grant["policy_version"] < 1
+        ):
+            raise SdlcError("Invalid autonomy grant record.")
+        autonomy_scope(grant["kind"], grant["scope"])
+        issued = autonomy_utc(grant["issued_at"])
+        expires = autonomy_utc(grant["expires_at"])
+        if issued >= expires or (grant["kind"] == "github-sync" and expires - issued > _dt.timedelta(days=30)):
+            raise SdlcError("Invalid autonomy grant lifetime.")
+
+
+def replay_autonomy_decisions(events: list[dict]) -> dict:
+    state = {"version": 1, "revision": 0, "owner": None, "profile": "assisted", "grants": []}
+    previous_event_sha256 = "0" * 64
+    legacy_fields = {
+        "at", "event", "action", "subject", "by", "human_confirmed", "revision",
+        "state_sha256", "grant", "reason",
+    }
+    chained_fields = {
+        "at", "event", "action", "subject", "by", "human_confirmed", "revision",
+        "previous_event_sha256", "previous_state_sha256", "state_sha256", "grant", "reason",
+        "event_sha256",
+    }
+    for revision, event in enumerate(events, 1):
+        legacy = isinstance(event, dict) and event.keys() == legacy_fields
+        if (
+            not isinstance(event, dict)
+            or (not legacy and event.keys() != chained_fields)
+            or event.get("event") != "autonomy-owner-decision"
+            or event.get("revision") != revision
+            or event.get("human_confirmed") is not True
+            or not isinstance(event.get("by"), str)
+            or not event["by"].strip()
+            or (
+                not legacy and (
+                    event.get("previous_event_sha256") != previous_event_sha256
+                    or event.get("previous_state_sha256") != autonomy_digest(state)
+                    or event.get("event_sha256") != autonomy_event_digest(event)
+                )
+            )
+        ):
+            raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+        autonomy_utc(event["at"])
+        if state["owner"] is not None and event["by"] != state["owner"]:
+            raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+
+        action = event["action"]
+        subject = event["subject"]
+        grant = event["grant"]
+        reason = event["reason"]
+        if action == "set-profile":
+            if subject not in AUTONOMY_PROFILES or grant is not None or reason is not None:
+                raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+            state["owner"] = event["by"]
+            state["profile"] = subject
+        elif action in {"grant-sync", "grant-verify"}:
+            expected_kind = "github-sync" if action == "grant-sync" else "verification"
+            if (
+                state["owner"] is None or state["profile"] == "assisted"
+                or not isinstance(grant, dict) or grant.get("id") != f"AG-{len(state['grants']) + 1:03d}"
+                or grant.get("kind") != expected_kind or subject != grant.get("id") or reason is not None
+            ):
+                raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+            state["grants"].append(grant)
+        elif action == "revoke":
+            existing = next((item for item in state["grants"] if item["id"] == subject), None)
+            if (
+                existing is None or existing["revoked"] or not isinstance(grant, dict)
+                or not isinstance(reason, str) or not reason.strip() or not reason.isprintable()
+            ):
+                raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+            revoked = dict(existing)
+            revoked["revoked"] = True
+            if revoked != grant:
+                raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+            state["grants"][state["grants"].index(existing)] = revoked
+        else:
+            raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+
+        state["revision"] = revision
+        validate_autonomy_state(state)
+        if event.get("state_sha256") != autonomy_digest(state):
+            raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+        previous_event_sha256 = autonomy_event_digest(event)
+    return state
+
+
+def load_autonomy(s: Store) -> dict:
+    path = s.dir / AUTONOMY_FILENAME
+    try:
+        decision_paths = (path, path.with_suffix(".json.tmp"), s.dir / "history.jsonl")
+        if s.dir.resolve() != s.dir or any(p.is_symlink() for p in decision_paths):
+            raise SdlcError("Autonomy state must not be loaded through a symlink.")
+        history = s.history()
+        if any(not isinstance(event, dict) for event in history):
+            raise SdlcError("Cannot verify autonomy state: invalid tracker history.")
+        events = [event for event in history if event.get("event") == "autonomy-owner-decision"]
+        try:
+            state = s._load(AUTONOMY_FILENAME)
+        except FileNotFoundError:
+            if events:
+                raise SdlcError("Autonomy state is missing but owner decisions exist in tracker history.")
+            return {"version": 1, "revision": 0, "owner": None, "profile": "assisted", "grants": []}
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read autonomy state or tracker history: {exc}") from exc
+    validate_autonomy_state(state)
+    if not events or len(events) != state["revision"] or replay_autonomy_decisions(events) != state:
+        raise SdlcError("Autonomy state does not match the recorded owner decisions.")
+    return state
+
+
+def log_autonomy_decision(s: Store, **details) -> None:
+    events = [event for event in s.history() if event.get("event") == "autonomy-owner-decision"]
+    details.update({
+        "at": now(),
+        "event": "autonomy-owner-decision",
+        "previous_event_sha256": autonomy_event_digest(events[-1]) if events else "0" * 64,
+    })
+    details["event_sha256"] = autonomy_event_digest(details)
+    with (s.dir / "history.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(details) + "\n")
+
+
+def autonomy_grant_status(grant: dict, at: _dt.datetime) -> str:
+    if grant["revoked"]:
+        return "revoked"
+    policy_version = (
+        VERIFICATION_GRANT_POLICY_VERSION
+        if grant["kind"] == "verification"
+        else AUTONOMY_POLICY_VERSION
+    )
+    if grant["policy_version"] != policy_version:
+        return "stale-policy"
+    if at < autonomy_utc(grant["issued_at"]):
+        return "not-yet-valid"
+    if at >= autonomy_utc(grant["expires_at"]):
+        return "expired"
+    return "recorded"
+
+
+def cmd_autonomy(args) -> int:
+    s = open_store(args)
+    state = load_autonomy(s)
+    at = autonomy_utc(now())
+    if args.action == "status":
+        print(
+            f"Autonomy: {state['profile'].capitalize()} "
+            "(sync grants require --grant; verification reuse requires a matching --grant and Windows Sandbox)"
+        )
+        if state["owner"] is not None:
+            print(f"Recorded owner: {json.dumps(state['owner'])}")
+        for grant in state["grants"]:
+            disposition = autonomy_grant_status(grant, at)
+            print(f"{grant['id']} {grant['kind']}: {disposition}, expires {grant['expires_at']}; "
+                  f"{json.dumps(grant['scope'], sort_keys=True)}")
+        return 0
+
+    before = autonomy_digest(state)
+    owner = args.by.strip()
+    if not owner or not owner.isprintable():
+        raise SdlcError("A printable, non-blank owner name is required.")
+    if state["owner"] is not None and owner != state["owner"]:
+        raise SdlcError("Only the recorded owner can change autonomy decisions.")
+    reason = None
+    grant = None
+    verification_binding = None
+    if args.action == "set-profile":
+        subject = args.profile
+        state["profile"] = subject
+    elif args.action == "revoke":
+        subject = args.grant_id
+        grant = next((item for item in state["grants"] if item["id"] == subject), None)
+        if not grant or grant["revoked"]:
+            raise SdlcError("Select an existing, unrevoked autonomy grant.")
+        reason = args.reason.strip()
+        if not reason or not reason.isprintable():
+            raise SdlcError("A printable, non-blank revocation reason is required.")
+        grant["revoked"] = True
+    else:
+        if state["profile"] == "assisted":
+            raise SdlcError("Select Balanced or Autonomous before recording an autonomy grant.")
+        kind = "github-sync" if args.action == "grant-sync" else "verification"
+        if kind == "github-sync":
+            scope = {
+                "repository": args.repository, "project": args.project,
+                "create_issues": args.create_issues, "fields": args.field,
+                "authorization": args.authorization_fingerprint or "0" * 64,
+            }
+            expires = at + _dt.timedelta(days=30)
+        else:
+            scope = {"command": args.command_fingerprint, "inputs": args.input_fingerprint,
+                     "session": args.session,
+                     "worktree": hashlib.sha256(os.path.normcase(str(s.root)).encode("utf-8")).hexdigest()}
+            expires = autonomy_utc(args.expires_at)
+            if expires <= at:
+                raise SdlcError("The verification grant expiry must be in the future.")
+            command = verification_command_for_fingerprint(s, args.command_fingerprint)
+            isolation_reason = windows_sandbox_reason(s, command)
+            if isolation_reason:
+                raise SdlcError(
+                    f"Cannot issue a reusable verification grant: {isolation_reason} "
+                    "Continue with per-run consent."
+                )
+            current_inputs = verification_input_fingerprint(s, command)
+            if args.input_fingerprint != current_inputs:
+                raise SdlcError(
+                    "The supplied trusted-input fingerprint does not match the current repository "
+                    "and execution inputs. Run `verify fingerprint <name>` again."
+                )
+            verification_binding = (command["name"], command["fingerprint"], current_inputs)
+        autonomy_scope(kind, scope)
+        if kind == "github-sync":
+            current_fingerprint = github_authorization_fingerprint()
+            if args.authorization_fingerprint and args.authorization_fingerprint != current_fingerprint:
+                raise SdlcError(
+                    "The supplied authorization fingerprint does not match the active GitHub identity and scopes."
+                )
+            scope["authorization"] = current_fingerprint
+        subject = f"AG-{len(state['grants']) + 1:03d}"
+        policy_version = (
+            VERIFICATION_GRANT_POLICY_VERSION
+            if kind == "verification"
+            else AUTONOMY_POLICY_VERSION
+        )
+        grant = {"id": subject, "kind": kind, "scope": scope, "issued_at": at.isoformat(),
+                 "expires_at": expires.isoformat(), "revoked": False,
+                 "policy_version": policy_version}
+        print("Proposed grant: " + json.dumps(grant, sort_keys=True))
+        state["grants"].append(grant)
+        if verification_binding is not None:
+            print("Verification command bound to this grant:")
+            print(json.dumps(command, indent=2))
+            print(f"Trusted-input fingerprint: {verification_binding[2]}")
+
+    print(f"Autonomy decision: {args.action} {subject} for {json.dumps(owner)} in {json.dumps(str(s.root))}.")
+    confirm_human(f"AUTONOMY {args.action.upper()} {subject}")
+    if autonomy_digest(load_autonomy(s)) != before:
+        raise SdlcError("Autonomy decisions changed during confirmation; review and retry.")
+    if verification_binding is not None:
+        command_name, command_fingerprint, input_fingerprint = verification_binding
+        current_command = select_verification_command(s, command_name)
+        isolation_reason = windows_sandbox_reason(s, current_command)
+        if (
+            isolation_reason
+            or current_command["fingerprint"] != command_fingerprint
+            or verification_input_fingerprint(s, current_command) != input_fingerprint
+        ):
+            raise SdlcError(
+                "Verification command, isolation or trusted inputs changed during confirmation; "
+                "review and retry."
+            )
+    if args.action.startswith("grant-") and autonomy_utc(now()) >= expires:
+        raise SdlcError("The grant expired during confirmation; nothing was changed.")
+    state["owner"] = owner
+    state["revision"] += 1
+    s._save(AUTONOMY_FILENAME, state)
+    log_autonomy_decision(
+        s, action=args.action, subject=subject, by=owner, human_confirmed=True,
+        revision=state["revision"], previous_state_sha256=before,
+        state_sha256=autonomy_digest(state), grant=grant, reason=reason,
+    )
+    print(f"Recorded {args.action} {subject}.")
+    return 0
+
+
 def cmd_validate(args) -> int:
     s = open_store(args)
     errors, warnings = find_issues(s)
@@ -8589,6 +10443,15 @@ def cmd_validate(args) -> int:
         errors.append(str(exc))
     try:
         load_external_evidence(s)
+    except SdlcError as exc:
+        errors.append(str(exc))
+    try:
+        autonomy = load_autonomy(s)
+        at = autonomy_utc(now())
+        for grant in autonomy["grants"]:
+            disposition = autonomy_grant_status(grant, at)
+            if disposition in {"expired", "not-yet-valid", "stale-policy"}:
+                errors.append(f"Autonomy grant {grant['id']} is {disposition}; retire it with `autonomy revoke`.")
     except SdlcError as exc:
         errors.append(str(exc))
     for e in errors:
@@ -9189,6 +11052,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cr", action="append", help="Add a related change request ID (repeatable)")
     p.add_argument("--milestone", help="Assign the task to a delivery milestone")
     p.add_argument("--evidence", action="append", help="Verification evidence, e.g. test command + result")
+    p.add_argument(
+        "--autonomous", action="store_true",
+        help="Complete without review only when the current G3 eligibility checks pass",
+    )
     p.add_argument("--note")
     docs_outcome = p.add_mutually_exclusive_group()
     docs_outcome.add_argument("--docs-updated", action="append", metavar="PATH",
@@ -9268,6 +11135,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--project", help="GitHub Project OWNER/NUMBER (overrides the saved project target)"
     )
     p.add_argument("--dry-run", action="store_true", help="Show what would change without touching GitHub")
+    p.add_argument("--grant", dest="grant_id", metavar="AG-ID", help="Apply a fresh in-scope plan under this GitHub sync grant")
     p.set_defaults(func=cmd_issues_sync)
 
     state = sub.add_parser("state", help="Manage local tracker state").add_subparsers(
@@ -9320,12 +11188,47 @@ def build_parser() -> argparse.ArgumentParser:
     effects.add_argument("--no-effects", action="store_true", help="Declare no known side effects")
     p.set_defaults(func=cmd_verification_registry)
     verify.add_parser("list").set_defaults(func=cmd_verification_registry)
+    p = verify.add_parser(
+        "fingerprint", help="Fingerprint a configured command and its trusted inputs for isolated reuse"
+    )
+    p.add_argument("name")
+    p.set_defaults(func=cmd_verification_registry)
     p = verify.add_parser("remove")
     p.add_argument("name")
     p.set_defaults(func=cmd_verification_registry)
-    p = verify.add_parser("run", help="Review, authorize, and run a configured command interactively")
+    p = verify.add_parser("run", help="Run a configured command with per-run authorization or a valid isolated grant")
     p.add_argument("name")
+    p.add_argument("--grant", dest="grant_id", metavar="AG-ID")
+    p.add_argument("--session", help="Work-session ID bound to the verification grant")
     p.set_defaults(func=cmd_verification_run)
+
+    autonomy = sub.add_parser("autonomy", help="Manage owner-controlled profiles and scoped grants")
+    autonomy_sub = autonomy.add_subparsers(dest="action", required=True)
+    autonomy_sub.add_parser("status", help="Show the profile and recorded grants").set_defaults(func=cmd_autonomy)
+    p = autonomy_sub.add_parser("set-profile")
+    p.add_argument("profile", choices=AUTONOMY_PROFILES)
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_autonomy)
+    p = autonomy_sub.add_parser("grant-sync")
+    p.add_argument("--repository", required=True, metavar="OWNER/REPO")
+    p.add_argument("--project", required=True, metavar="OWNER/NUMBER")
+    p.add_argument("--authorization-fingerprint", help="Must match the active GitHub identity and scopes; omit to capture them")
+    p.add_argument("--create-issues", action="store_true")
+    p.add_argument("--field", action="append", default=[], metavar="ISSUE_OR_PROJECT:FIELD")
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_autonomy)
+    p = autonomy_sub.add_parser("grant-verify")
+    p.add_argument("--command-fingerprint", required=True)
+    p.add_argument("--input-fingerprint", required=True)
+    p.add_argument("--session", required=True, help="Non-secret work-session identifier")
+    p.add_argument("--expires-at", required=True, help="UTC cutoff; does not extend the work session")
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_autonomy)
+    p = autonomy_sub.add_parser("revoke")
+    p.add_argument("grant_id")
+    p.add_argument("--reason", required=True)
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_autonomy)
 
     evidence = sub.add_parser("evidence", help="Manage external CI/CD evidence references").add_subparsers(
         dest="action", required=True

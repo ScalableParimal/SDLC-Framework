@@ -188,6 +188,15 @@ python sdlc/tools/sdlc.py ux set-level --level lite --by "Owner Name"
 and tasks (`task add`) linked to requirement IDs, with estimates and risks. Review the plan and run
 `gate approve G3 --by "Your Name"`.
 
+For optional Autonomous task review bypass, create `docs/plan/autonomy-eligibility.json` from the
+[safe empty template](../../sdlc/templates/autonomy-eligibility.json) and include it as a G3
+artifact. List only specific `doc`, `test`, or `chore` tasks, their exact requirement links, exact
+repository-relative paths (no wildcards), and named required checks configured with no declared
+effects. The [README example](../../README.md#autonomous-task-completion) shows the JSON fields.
+Keep the list empty to keep all tasks on the human-review path. Legacy G3 approvals do not enable
+bypass. The tracker rejects dependency manifests, protected path areas, and paths spanning
+multiple parent directories.
+
 **Expected result:** code tasks can start. No production code is written before G3.
 
 ### 5. Implement tasks
@@ -197,11 +206,20 @@ and tasks (`task add`) linked to requirement IDs, with estimates and risks. Revi
 1. Moves it to `in-progress` (refused before G3 or while its dependencies are open).
 2. Writes code and tests that reference the requirement IDs.
 3. Records the documentation outcome, if documentation tracking is enabled (task 14).
-4. Moves it to `review`, then `done` with evidence:
+4. For ordinary work, moves it to `review`; after owner acceptance, moves it to `done` with evidence:
 
    ```powershell
    python sdlc/tools/sdlc.py task update T-001 --status done --evidence "unittest: 12 passed"
    ```
+
+For an explicitly listed low-risk task in Autonomous, use
+`task update T-001 --status done --autonomous` instead. The task must have started from a clean
+product worktree, stay within its exact G3 path allowlist, and have a complete documentation
+outcome, requirement links, task evidence, and passing post-start records for every required named
+check. The command checks recorded results; it does not execute verification commands. Stale G3
+scope, missing/unrun/skipped/unsupported/failed checks, or any uncertainty requires human review.
+CR-linked tasks and changes to security, authentication, dependencies, schemas, interfaces/APIs,
+UI, infrastructure, network, credentials, production, or multiple components are excluded.
 
 **Recovery:** `done` is refused without `--evidence`. Work linked to a pending requirement
 change stays paused until G1 re-baselines it.
@@ -397,11 +415,68 @@ Run DAST only against an explicitly authorized non-production target. See
 ```powershell
 python sdlc/tools/sdlc.py verify add --help
 python sdlc/tools/sdlc.py verify list
-python sdlc/tools/sdlc.py verify run unit-tests      # interactive confirmation each time
+python sdlc/tools/sdlc.py verify run unit-tests      # interactive confirmation unless a valid grant applies
 ```
 
 Configuring a command doesn't run it. The runner uses no shell (on Windows choose an `.exe` or
 `.com`), discards output, and records only a fingerprint, platform, directory, duration, and exit code.
+Normally each invocation needs interactive authorization. Reuse is optional and available only
+when Windows Sandbox is installed and the command has no declared/unknown effects or configured
+host environment variables:
+
+```powershell
+python sdlc/tools/sdlc.py verify fingerprint unit-tests
+python sdlc/tools/sdlc.py autonomy grant-verify --command-fingerprint "COMMAND_FINGERPRINT" --input-fingerprint "INPUT_FINGERPRINT" --session "work-session-1" --expires-at "FUTURE_UTC_TIMESTAMP" --by "Name"
+python sdlc/tools/sdlc.py verify run unit-tests --grant AG-001 --session "work-session-1"
+```
+
+Replace the uppercase placeholders with the two values from `verify fingerprint` and a future
+UTC timestamp such as `2030-01-01T18:00:00Z`.
+
+Set Balanced or Autonomous first. A named owner must review and confirm the grant; it is bound
+to the command and trusted-input fingerprints, repository worktree, one work-session ID, and
+UTC expiry. The isolated run disables networking, clipboard and printer redirection, keeps the
+staged repository read-only, and limits host-visible writes to temporary folders. Missing
+isolation, changed inputs, a stale grant, or any mismatch falls back to the normal per-run
+authorization; side effects still need fresh scope authorization. If Windows Sandbox is
+unavailable, use `verify run` without a grant. Do not edit autonomy or tracker state files by hand.
+The staged copy omits `.git`, `.sdlc/cache`, autonomy state, and volatile verification history;
+commands that rely on them should use per-run authorization instead.
+
+#### Record an autonomy profile
+
+```powershell
+python sdlc/tools/sdlc.py autonomy status
+python sdlc/tools/sdlc.py autonomy set-profile balanced --by "Name"
+```
+
+Assisted is the default. The named owner sets a profile in an interactive terminal and types
+the requested confirmation. The first profile decision records the owner name; later decisions must
+match it. This CLI records decisions but does not authenticate the person's identity.
+
+`autonomy grant-sync --help` captures the active GitHub identity and authorization scopes when
+you create a grant; it never stores credentials. A GitHub grant expires after 30 days. To apply
+one, run `issues sync --grant AG-001`. The command checks the exact repository and Project,
+revalidates identity, scopes and policy, and compares two fresh read-only plans before writing.
+Only granted issue creation and approved issue/Project fields are eligible. Close/reopen,
+link/unlink, label or milestone changes, Project schema changes, stale plans and other
+out-of-scope operations stop without GitHub writes and require per-run review. Use
+`issues sync --dry-run --grant AG-001` to check eligibility only.
+
+Verification grants can reuse only eligible commands through the isolated flow above. Their UTC
+cutoff does not extend the work session; the same session ID must be supplied for each run.
+Inspect status and retire grants with `autonomy revoke <id> --reason "<reason>" --by "Name"`.
+Do not edit the registry or history by hand. Autonomous task-review bypass is available only for
+explicitly G3-allowlisted low-risk `doc`, `test`, or `chore` tasks that satisfy the documented
+scope, evidence, documentation-outcome and passing-check requirements. The tracker checks recorded
+results but never runs verification commands; unclassified or uncertain work remains in ordinary
+review.
+
+For VS Code auto-approval, use only the exact workspace-scoped local read-only commands listed in
+the [README](../../README.md#autonomous-task-completion): `python sdlc/tools/sdlc.py status`,
+`python sdlc/tools/sdlc.py task list`, `python sdlc/tools/sdlc.py trace`,
+`python sdlc/tools/sdlc.py validate`, and `git status`. Configure them only in workspace settings;
+do not approve broad shell patterns, command chains, product commands or networked GitHub previews.
 
 ### 18. Record external CI/CD evidence
 
@@ -556,7 +631,7 @@ Run `python sdlc/tools/sdlc.py <group> --help` for full options.
 | `state` | `reconcile` | Merge tracker state |
 | `handover` | `plan`, `export`, `verify` | Client handover export |
 | `trace` | – | Requirement → task → test matrix |
-| `verify` | `add`, `list`, `remove`, `run` | Named verification commands |
+| `verify` | `add`, `list`, `fingerprint`, `remove`, `run` | Named verification commands and reusable-run fingerprints |
 | `evidence` | `add`, `list` | External CI/CD evidence |
 | `validate` | – | Check state consistency (exit 1 on errors) |
 | `security` | `decision`, `policy` | Security policy and risk decisions |

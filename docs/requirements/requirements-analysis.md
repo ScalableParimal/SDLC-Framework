@@ -175,3 +175,119 @@ assistant-facing workflows or prompts; verify the affected workflow set during d
 All APICM discussion questions are answered and REQ-071 is agreed and owner-endorsed. G1 has not
 been requested or approved. Confirm the working SRS and FRD with the owner before requesting the
 human G1 decision. G2 technology choices and delivery planning remain out of scope here.
+
+## CR-030 requirements analysis
+
+Date: 2026-12-21
+
+### Sources and scope
+
+- [Approved CR-030](changes/CR-030.md), approved by Parimal Shere and recorded in the tracker.
+- [Working SRS](srs.md), revision 1.16; BL-022 remains the last approved baseline.
+- [Open questions and decisions](open-questions.md): Q-010–Q-013 and D-003–D-006 record the
+  owner's policy choices; Q-014–Q-017 remain non-blocking G2 design questions.
+- Discussion snapshots [RD-003](discussions/RD-003/manifest.json) and
+  [RD-004](discussions/RD-004/manifest.json).
+- Current design constraints in ADR-004 (one-way GitHub projection and preview-first writes),
+  ADR-007 (T3 for approval-semantic changes), and ADR-011 (session-bound command authorization).
+
+This re-baselines REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051 and REQ-052, and adds
+REQ-072. Parimal Shere endorsed all eight requirements; REQ-072 is Should. These are requirements
+decisions, not G1 approval or authority to change runtime behavior. Preserve human-only lifecycle
+gates, G4, deployment approval, CR decisions, requirement amendments, and fresh authorization
+for out-of-scope or effectful actions.
+
+### Completeness review
+
+| Topic | Source / evidence | Result | Questions |
+|---|---|---|---|
+| Purpose | CR-030; reduce repeated routine confirmations while preserving safety, quality and owner control | Covered | None blocking |
+| Scope | CR-030 recommendations 1–6; revised requirements listed above | Covered | Q-014–Q-017 are non-blocking implementation details |
+| Stakeholders | Repository owner selects profiles and grants; assigned requirement owner endorses; human retains formal gates | Covered | Formal G1 approval remains pending |
+| Functions | Assisted default, opt-in Balanced/Autonomous profiles, scoped sync grants, isolated verification grants, risk-routed task review, reusable exit criteria, narrow editor allowlist | Covered | Exact state model and CLI/editor integration are for G2 |
+| Quality attributes | Human gates preserved; scoped, revocable and auditable grants; fail-closed on changed inputs, unknown effects or out-of-scope plans; evidence remains honest | Covered | Expiry and isolation details are for Q-014 |
+| Interfaces | Tracker CLI, GitHub sync preview, configured verification commands, workflow guidance and VS Code settings | Partial | Exact settings scope and allowlist are for Q-016 |
+| Data | Owner/profile/grant decisions and verification evidence stay auditable; no credentials or sensitive payloads are retained | Partial | Grant persistence, expiry and trusted-input fingerprints are for Q-014 |
+| Constraints | Existing approvals remain human-only; no blanket shell approvals, automatic product-command discovery, network/credential access in unattended verification, or writes beyond an isolated scratch area | Covered | Isolation capability must be demonstrated at G2/T3 |
+| Assumptions and dependencies | Existing tracker, approval audit, preview-first sync, and REQ-051/052 verification setup are reused | Partial | Low-risk objective criteria and approved-criteria invalidation are Q-015 and Q-017 |
+| Verification | Each changed/new requirement has acceptance criteria and test verification; candidate suites are identified | Covered | Tests and full T3 walkthrough are planned after G1/G2 |
+
+### Requirement quality review
+
+| Requirement | Quality review |
+|---|---|
+| REQ-017 / REQ-038 | Keep existing sync and issue/project behavior. The grant is limited to managed creation and updates to owner-approved fields; closure, reopening, unlinking and schema changes remain per-run decisions. |
+| REQ-018 | Adds exact-scope and stale-preview fail-closed behavior while retaining one-way tracker authority and existing dry-run protections. |
+| REQ-024 | Explicitly prevents autonomy grants from being treated as CR, requirement, gate or deployment approvals. |
+| REQ-036 | T3 is required because the proposal changes approval semantics. No lower-tier exception is proposed. |
+| REQ-051 / REQ-052 | Keep test results truthful and only reuse criteria while scope is unchanged. The isolated-runner boundary is normative; its implementation and input fingerprint need G2 design. |
+| REQ-072 | Broad umbrella requirement, but its five independently verifiable criteria separate profiles, sync, verification, task review and editor guidance. Preserve these criterion boundaries in test IDs and traceability. “Low risk,” grant expiry and exact allowlist remain defined by linked G2 questions, not assumed by this baseline. |
+
+Review of the set found no conflict with the current human-only gate or deployment rules.
+The eventual solution must not use a command-line fingerprint alone as proof that executable
+code is safe: the approved grant requires enforced isolation and trusted-input checks.
+
+### Requirement agreement and scope readiness
+
+| REQ ID | Scope | Maturity | Owner(s) | Endorsements | Linked Q/D IDs | Rationale or target release |
+|---|---|---|---|---|---|---|
+| REQ-017 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | — | Sync field and issue behavior stays under existing requirements. |
+| REQ-018 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | — | Adds scoped fail-closed grant handling. |
+| REQ-024 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | — | Autonomy cannot make formal approval decisions. |
+| REQ-036 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | — | Approval-semantics changes retain T3. |
+| REQ-038 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | Q-011 / D-004 | Standing sync grant boundaries were selected by the owner. |
+| REQ-051 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | Q-013, Q-017 / D-006 | Test evidence stays scoped to approved criteria and verified mappings. |
+| REQ-052 | In scope | Agreed | Parimal Shere | Endorsed by Parimal Shere | Q-012, Q-014 / D-005 | Reusable verification authorization requires isolation and trusted-input checks. |
+| REQ-072 | In scope | Agreed; Should | Parimal Shere | Endorsed by Parimal Shere | Q-010–Q-017 / D-003–D-006 | Primary owner-controlled autonomy capability; existing Assisted behavior remains the default. |
+
+The blocking policy questions Q-010–Q-013 were answered and captured in RD-003. The owner
+endorsed all eight requirement texts and selected Should for REQ-072; the endorsement and
+agreement state are captured in RD-004. Q-014–Q-017 remain open and non-blocking for G1; their
+answers are required before the corresponding G2 implementation decisions. No unanswered
+blocking question remains for this requirements baseline.
+
+### Discussion rounds
+
+| Round ID | Label | Date | REQ IDs reviewed | Linked Q/D IDs | Summary / next step |
+|---|---|---|---|---|---|
+| RD-003 | CR-030 draft autonomy requirements after owner discussion | 2026-12-21 | REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | Q-010–Q-013 / D-003–D-006 | Captured four owner policy decisions before endorsement. |
+| RD-004 | CR-030 owner-endorsed requirements after G1 review | 2026-12-21 | REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | Q-010–Q-017 / D-003–D-006 | Owner endorsed all eight; REQ-072 is Should. Q-014–Q-017 remain non-blocking for G2 design. |
+
+### Impact confirmation and verification evidence
+
+The approved-CR impact assessment was recorded with the following command and result: gate
+impacts G1, G2 and G3 were recorded as affected:
+
+```powershell
+python sdlc/tools/sdlc.py cr impact CR-030 --rationale "CR-030 changes normative acceptance behavior for REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051 and REQ-052, and adds owner-endorsed REQ-072. G1 is affected by the changed/new requirements and revised SRS. G2 is affected by standing sync grants, isolated verification authorization, risk classification, editor guidance, auditability and the changed approval semantics; revise ADR-004, ADR-007 and ADR-011 as applicable. G3 is affected because the approved delivery plan must add requirement-linked implementation, test, docs and T3 walkthrough tasks after G1/G2. Preserve human-only lifecycle gates, G4 and deployment approval. No implementation is authorized until G1, G2 and G3 are re-approved in order." --gate-impact G1 affected --gate-impact G2 affected --gate-impact G3 affected
+```
+
+G1 is affected by the new/revised acceptance criteria and SRS. G2 is affected by scoped standing
+authorization, verification isolation, risk classification, editor guidance and auditability.
+G3 is affected because the delivery plan must add requirement-linked implementation, test,
+documentation and T3 walkthrough tasks after G1/G2. Re-request G1, G2 and G3 in that order.
+The existing G4 and deployment approvals remain separate human decisions.
+
+The impact report identified `sdlc/tools/sdlc.py` as candidate code;
+`sdlc/tools/test_sdlc.py` and `sdlc/tools/test_docs.py` as candidate suites; and ADR-004,
+ADR-007 and ADR-011 as candidate design records. It listed candidate historical tasks only in
+`done` status and no todo, in-progress, review or blocked tasks. It also listed proposal,
+architecture, test-plan, workflow and guide references. These are evidence-linked candidates,
+not a complete impact claim; check indirect effects during G2 design. No deployed runtime
+environment changes are proposed.
+
+The task-specific APICM context used path-only fallback: no accepted knowledge records were
+available and additional references were omitted. It did not establish zero impact.
+
+`$env:PYTHONIOENCODING='utf-8'; python sdlc/tools/sdlc.py validate` exited 0 after owner
+endorsement and the REQ-072 priority change. It reported pending G1 warnings for the eight
+changed requirements, a missing GitHub issue mapping for REQ-072, and the existing D-001/D-002
+legacy baseline warnings. `python sdlc/tools/test_docs.py` passed (20 tests). The final
+`python sdlc/tools/sdlc.py issues sync --dry-run` proposed one issue creation, 41 issue updates,
+and four Project field assignments; no closures or reopenings were proposed. The owner requested
+that live sync remain pending. `python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md`
+regenerated the traceability matrix. No product verification commands or implementation tests
+were run during this requirements-only step.
+
+The owner must review the G1 package and explicitly request G1. G2 design and G3 planning remain
+out of scope until the updated G1 baseline is approved.

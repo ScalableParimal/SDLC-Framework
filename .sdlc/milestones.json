@@ -432,5 +432,26 @@
     "due_date": null,
     "created_at": "2026-12-21T05:00:05+00:00",
     "issue": 353
+  },
+  {
+    "id": "M68",
+    "title": "CR-030 autonomy profile and grant foundation",
+    "due_date": null,
+    "created_at": "2026-12-21T08:43:32+00:00",
+    "issue": 357
+  },
+  {
+    "id": "M69",
+    "title": "CR-030 scoped sync, verification and task execution",
+    "due_date": null,
+    "created_at": "2026-12-21T08:43:32+00:00",
+    "issue": 358
+  },
+  {
+    "id": "M70",
+    "title": "CR-030 documentation, integration tests and T3 readiness",
+    "due_date": null,
+    "created_at": "2026-12-21T08:43:32+00:00",
+    "issue": 359
   }
 ]

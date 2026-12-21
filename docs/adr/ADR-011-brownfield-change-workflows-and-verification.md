@@ -56,3 +56,19 @@ deployment decisions, and prevent configured commands from executing without own
   fresh scope authorization, and command output is not retained by default.
 - The design does not add Phase 3 code-impact automation, CI/backlog integrations, or
   multi-developer tracker state.
+
+## CR-030 accepted G2 decision addendum (2026-12-21)
+
+A configured verification command may run without fresh per-run confirmation only when an
+owner grant is active for the current work session and both the exact command/configuration and
+trusted-input fingerprints match. Reuse is limited to an isolated runner that denies network
+and credential access and confines writes to a scratch area. If isolation or trusted-input
+verification is unavailable, require explicit consent for that run; retain existing fresh-scope
+authorization for side effects and unknown effects. A changed input, command, scope or policy
+invalidates reuse. The agent may not discover or substitute a command.
+
+Approved test exit criteria may be reused only while the approved G3 scope, requirement set,
+test mapping and command configuration remain unchanged. Any change requires owner reapproval.
+Failures, skips, unsupported or unrun tests, and coverage gaps remain explicit and cannot be
+treated as passed. These additions modify authorization semantics under CR-030 and were
+accepted at G2 on 2026-12-21; implementation still requires fresh G3 approval.

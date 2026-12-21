@@ -1745,3 +1745,109 @@ approval remains historical and does not authorize implementation of T-212.
 - **G4/release:** unchanged and still No-go; this task alone does not clear other release findings or authorize merge, release, or deployment.
 - **Risk:** one retry may not resolve sustained contention. Preserve the explicit degraded fallback and warning; do not present path-only results as accepted-record context. Effort, capacity, schedule, and target release remain uncommitted.
 - **Verification scope:** focused transient-lock and persistent-failure cases, the APICM suite, documentation tests, `sdlc validate`, and Windows/Linux Python 3.10+ CI evidence. The current local reproduction is evidence of the defect, not passing fix evidence.
+
+## CR-030 G3 replan — risk-based SDLC autonomy
+
+CR-030 is baselined in [BL-023](../requirements/baselines/BL-023/manifest.json), and its
+architecture was re-reviewed at G2 on 2026-12-21. The existing G3 approval predates CR-030 and
+does not authorize implementation. This section and its linked task records are a proposed
+replacement G3 plan; implementation remains blocked until a fresh human G3 approval.
+
+The delivery scope covers REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052 and
+REQ-072. Implement CLI-managed autonomy profiles and scoped grants, guarded GitHub sync and
+verification reuse, plan-bound task eligibility and test exit criteria, exact workspace-scoped
+VS Code command guidance, and the required tests and documentation. No runtime service,
+dependency, product scaffold, new CI pipeline, external deployment or general-purpose product
+command execution is included. Extend the existing Python test harness and governance CI.
+
+### Delivery assumptions and estimate
+
+- **Schedule:** no committed target date. Three sequential milestones use three unscheduled
+  one-week iterations; iteration dates remain unset.
+- **Team:** one implementation stream. Parimal Shere is owner/reviewer; framework maintenance
+  and AI-assisted implementation/testing support are assumed. No parallel staffing is assumed.
+- **Effort:** provisional 11.5 person-days, excluding owner review, gate decisions and CI wait
+  time. This is an estimate, not a calendar or release commitment.
+- **Definition of done:** the existing project definition applies, plus focused regression tests,
+  tracker validation, hosted governance CI, task-level documentation outcomes, complete evidence,
+  and a full synthetic intake-to-release T3 walkthrough. Synthetic decisions never satisfy real
+  gates. G4 and deployment approvals remain human-only.
+- All CR-030 implementation tasks are explicitly ineligible for Autonomous review bypass because
+  they change approval semantics and require T3. The eligibility tests use separate synthetic
+  low-risk and excluded-task fixtures; the approved G3 plan for this CR contains no task marked
+  eligible for unattended completion.
+- Dates, effort and capacity remain provisional. No configured/product verification command is
+  authorized by this plan; command execution follows the applicable owner authorization policy.
+
+### Milestones and iterations
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M68 — CR-030 autonomy profile and grant foundation | T-213–T-214; REQ-024, REQ-072 | After fresh G3; unscheduled iteration 1 | 2.5 days | CLI-managed profiles/grants, expiry/revocation and audit integrity are implemented with compatible state handling and focused tests. |
+| M69 — CR-030 scoped sync, verification and task execution | T-215–T-217; REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | After M68; unscheduled iteration 2 | 4.5 days | Sync grants fail closed on stale/out-of-scope plans; one-session verification reuse is fingerprint-bound and isolated; task eligibility and exit criteria are plan-bound. |
+| M70 — CR-030 documentation, integration tests and T3 readiness | T-218–T-220; all CR-030 requirements | After M69; unscheduled iteration 3 | 4.5 days | Workflows and guides match behavior; regression tests pass; the T3 synthetic walkthrough and complete G3/G4 readiness evidence are reviewed. |
+
+| Iteration | Dates | Milestone | Tasks | Estimate |
+|---|---|---|---|---:|
+| 1 | Unscheduled; one week | M68 | T-213, T-214 | 2.5 days |
+| 2 | Unscheduled; one week | M69 | T-215–T-217 | 4.5 days |
+| 3 | Unscheduled; one week | M70 | T-218–T-220 | 4.5 days |
+
+### Task sequence and acceptance evidence
+
+| Task | Type | REQ links | Estimate | Dependencies | Milestone | Exit evidence |
+|---|---|---|---:|---|---|---|
+| T-213 — Add CLI-managed autonomy profiles, grants, expiry, revocation and audit | feature | REQ-024, REQ-072 | 1.5d | — | M68 | Assisted remains the default; only owner actions change profile/grant state; grant metadata is CLI-managed, audited, credential-free and fail-closed when malformed, expired or stale. |
+| T-214 — Test autonomy profile/grant lifecycle, audit integrity and legacy-state compatibility | test | REQ-024, REQ-072 | 1d | T-213 | M68 | Focused tests cover default/profile changes, grant scope, expiry/revocation, missing or altered audit evidence, and legacy projects without autonomy state. |
+| T-215 — Apply only fresh, in-scope GitHub sync operations under active grants | feature | REQ-017, REQ-018, REQ-038, REQ-072 | 1.5d | T-213, T-214 | M69 | A fresh dry-run is bound to the exact repo/Project and allowed create/update set; stale scope, identity/policy changes, close/reopen, unlink or schema changes perform no grant-based writes and require review. |
+| T-216 — Add one-session isolated verification grants with command/input fingerprints | feature | REQ-051, REQ-052, REQ-072 | 1.5d | T-213, T-214 | M69 | Reuse requires matching command and trusted-input fingerprints in a runner denying network/credentials and confining writes; missing isolation/input verification requires per-run consent. |
+| T-217 — Gate Autonomous task completion on G3 allowlists, complete evidence and unchanged criteria | feature | REQ-024, REQ-036, REQ-051, REQ-072 | 1.5d | T-215, T-216 | M69 | Only explicitly classified task/type/path scopes qualify; prohibited classes and scope drift fail closed; criteria changes require owner reapproval; failures, skips, unsupported/unrun checks and gaps remain visible. |
+| T-218 — Update workflows and user/developer guidance for scoped autonomy and the exact command allowlist | doc | REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | 1d | T-217 | M70 | README, CHANGELOG, workflows, product instructions and user/developer guides state the default profile, grant scopes/expiry/revocation, fallbacks, owner-only decisions, exact workspace-local read-only commands and documentation outcomes. |
+| T-219 — Add CR-030 regression coverage for grants, invalidation, review routing and preserved gates | test | REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | 1.5d | T-215–T-217 | M70 | Focused tests cover allowed and denied sync plans, fingerprint/isolation failure, synthetic low-risk eligibility and ineligible task paths, criteria invalidation, and unchanged human gate/deployment controls. |
+| T-220 — Run CR-030 synthetic intake-to-release T3 walkthrough and assemble readiness evidence | test | REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052, REQ-072 | 2d | T-218, T-219 | M70 | Full synthetic walkthrough covers Assisted/Balanced/Autonomous boundaries, success and fail-closed paths, evidence gaps and sync preview; it makes no real approval or GitHub write. Record T3 results and readiness evidence separately. |
+
+The critical path is T-213 → T-214 → T-215/T-216 → T-217 → T-218/T-219 → T-220. With one
+implementation stream, the estimated total is 11.5 person-days. This dependency estimate is
+not a committed schedule; owner reviews and hosted CI can extend elapsed time.
+
+### Definition of done and risk register
+
+- Human decisions remain separate: no profile or grant approves a CR, requirement change, G1–G4,
+  risk acceptance, release review or deployment.
+- GitHub sync remains one-way and preview-first. The valid-grant path must refuse unexpected
+  operations without partially applying the plan. Real writes require the separately authorized
+  sync workflow.
+- Verification reuse requires an actual isolation boundary and verified trusted inputs; a
+  configuration declaration alone is insufficient. No secret values or raw command output are
+  retained.
+- Autonomous completion requires plan-bound eligibility, unchanged criteria, complete
+  requirement links, documentation outcome, passing required checks and task evidence.
+- The test report distinguishes passed, failed, skipped, unsupported, unrun and incomplete
+  evidence. The T3 walkthrough is synthetic and cannot satisfy real approval records.
+- `trace` must cover every active Must requirement, including each changed Must REQ in CR-030.
+  Run tracker validation and hosted governance CI; report pre-existing warnings separately.
+- No G4 request, merge, release or deployment is authorized by this G3 plan.
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A stale or broad grant authorizes an unintended external write | Medium | High | Bind grant and preview to exact target, owner, policy and permitted operations; fail closed and prohibit partial application. |
+| Runner cannot enforce isolation or verify trusted inputs on a platform | Medium | High | Disable grant reuse and require per-run consent; never treat declared effects as proof of isolation. |
+| Task is incorrectly classified as low risk | Medium | High | Use owner-reviewed G3 task/type/path allowlists; exclude the approved high-risk categories and route unknown scope to review. |
+| Reused test criteria no longer cover the changed scope | Medium | High | Fingerprint scope, REQ set, test mapping and command configuration; require owner reapproval on any change and preserve gap reporting. |
+| Single-stream capacity or T3 evidence extends the schedule | Medium | Medium | Keep dates unset, plan sequential one-week iterations, and report actual effort and evidence rather than promising a release date. |
+
+### Dependencies, traceability and synchronization
+
+- G1 BL-023 and the CR-030 G2 architecture are approved. This plan and traceability require
+  fresh G3 review; the earlier G3 approval is not reused. Implementation remains blocked until
+  the owner approves the new G3 request.
+- The owner selected three one-week iterations with no committed dates, one implementation
+  stream, Parimal Shere as owner/reviewer, and the existing definition of done plus T3 evidence.
+- The autonomy task allowlist is scoped to the approved plan. No CR-030 task itself qualifies for
+  Autonomous review bypass; synthetic fixtures verify eligible and excluded cases.
+- After registering M68–M70 and T-213–T-220, `issues sync --dry-run` reported 12 creates,
+  41 updates, 7 reopens, 9 links, and 69 Project-field assignments. The reopens include the
+  seven requirements changed by CR-030. Live sync remains pending at the owner's prior request;
+  no GitHub write was made. Reopens and other out-of-grant operations require per-run review.
+- The traceability matrix, validation result, focused tests and this plan must be reviewed before
+  requesting G3. No implementation or test execution for CR-030 is claimed by this plan.

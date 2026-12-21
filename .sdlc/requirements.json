@@ -216,12 +216,13 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
       "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
       "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
       "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
-      "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo."
+      "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo.",
+      "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run."
     ],
     "created_at": "2026-12-04T06:04:42+00:00",
     "issue": 20,
@@ -230,10 +231,10 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-14T15:06:08+00:00"
+        "at": "2026-12-21T08:16:52+00:00"
       }
     ],
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 2,
@@ -309,6 +310,78 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:31+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+              "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+              "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+              "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo."
+            ],
+            "new": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+              "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+              "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+              "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo.",
+              "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-14T15:06:08+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md",
+            "new": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-020.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:52+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:52+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:52+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "owners": [
@@ -321,12 +394,100 @@
     "type": "non-functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+    "source": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
-      "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
+      "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view.",
+      "Before applying a standing sync grant, check the current preview against the exact repository, Project, permitted operations and approved fields. If the target, plan or grant is stale, ambiguous or out of scope, perform no writes under that grant and report why. Record the outcome without retaining credentials or sensitive payloads."
     ],
     "created_at": "2026-12-04T06:04:42+00:00",
-    "issue": 21
+    "issue": 21,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:52+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:32+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view."
+            ],
+            "new": [
+              "Given an existing repo with task-only issues from R1.0 sync, when the upgraded sync runs, then it re-labels and links existing issues without creating duplicates, '--dry-run' lists every planned issue, label, milestone, sub-issue and project write without writing, the tracker stays the source of truth (GitHub edits are overwritten and reported), automated tests cover this with a simulated gh, and the README, status and plan workflows explain the project manager view.",
+              "Before applying a standing sync grant, check the current preview against the exact repository, Project, permitted operations and approved fields. If the target, plan or grant is stale, ambiguous or out of scope, perform no writes under that grant and report why. Record the outcome without retaining credentials or sensitive payloads."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-004-github-project-management-sync.md",
+            "new": "docs/requirements/changes/CR-004-github-project-management-sync.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:36+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:52+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:52+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:53+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-019",
@@ -399,12 +560,100 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+    "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
-      "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest."
+      "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest.",
+      "An autonomy profile or standing grant cannot authorize a CR decision, a lifecycle gate, a deployment approval or a requirement amendment without an approved CR."
     ],
     "created_at": "2026-12-04T12:19:50+00:00",
-    "issue": 77
+    "issue": 77,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:53+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:32+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest."
+            ],
+            "new": [
+              "Given an approved baseline, when req add/update runs without --cr naming an approved CR, then it is refused; cr add registers requester, reason and REQ IDs; cr impact lists affected requirements, tasks, tests, ADRs, documents and deployments; cr approve/reject are human-only and audited by validate; on G1 re-approval approved CRs become baselined and appear in the manifest.",
+              "An autonomy profile or standing grant cannot authorize a CR decision, a lifecycle gate, a deployment approval or a requirement amendment without an approved CR."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
+            "new": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:36+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:53+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:53+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:53+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-025",
@@ -880,14 +1129,15 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-008.md",
+    "source": "docs/requirements/changes/CR-008.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
-      "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs."
+      "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs.",
+      "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception."
     ],
     "created_at": "2026-12-07T08:10:23+00:00",
     "rationale": "Verification effort should match change risk; a blanket full product walkthrough delays low-risk framework changes.",
     "verification": "inspection",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -929,9 +1179,93 @@
             "new": "inspection"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:32+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs."
+            ],
+            "new": [
+              "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs.",
+              "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-008.md",
+            "new": "docs/requirements/changes/CR-008.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:36+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:53+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:53+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:54+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 118
+    "issue": 118,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:53+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-037",
@@ -998,15 +1332,15 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-009.md",
+    "source": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
-      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
     ],
     "created_at": "2026-12-07T10:56:26+00:00",
     "rationale": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items.",
     "verification": "test",
     "area": "Project management",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -1052,9 +1386,92 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit user confirmation; if the user declines, the workflow records sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+            ],
+            "new": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-009.md",
+            "new": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:36+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:54+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:54+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:54+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 127
+    "issue": 127,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:54+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-039",
@@ -1910,18 +2327,19 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-014.md",
+    "source": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
       "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
       "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
       "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
-      "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly."
+      "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+      "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Allow adopted products to reuse their existing verification suites while preserving requirement traceability and honest evidence.",
     "verification": "test",
     "area": "Brownfield lifecycle",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -1970,9 +2388,99 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly."
+            ],
+            "new": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+              "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-014.md",
+            "new": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:37+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:55+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:55+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:55+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 179
+    "issue": 179,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:55+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-052",
@@ -1980,10 +2488,10 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-014.md",
+    "source": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
       "Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.",
-      "Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command.",
+      "Do not execute discovered product commands automatically. A configured command may run without fresh confirmation only under an active owner grant meeting REQ-072; otherwise require explicit authorization before running it.",
       "Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.",
       "Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent."
     ],
@@ -1991,7 +2499,7 @@
     "rationale": "Let project owners define applicable verification commands for adopted products and use them consistently in plans and evidence reports.",
     "verification": "test",
     "area": "Brownfield lifecycle",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -2040,9 +2548,98 @@
             "new": "test"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.",
+              "Do not execute configured commands automatically; require owner authorization before the assistant's first execution of each discovered or configured product command.",
+              "Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.",
+              "Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent."
+            ],
+            "new": [
+              "Allow owners to define named, structured entries for applicable build, test, and lint commands; validate configuration and report invalid entries explicitly rather than silently ignoring them.",
+              "Do not execute discovered product commands automatically. A configured command may run without fresh confirmation only under an active owner grant meeting REQ-072; otherwise require explicit authorization before running it.",
+              "Record the selected command, execution context, and result, and distinguish configured or proposed commands from commands successfully run in the current session.",
+              "Support platform-specific command variants and bounded timeouts according to the approved design; do not invent commands or execution policy when configuration is absent."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-014.md",
+            "new": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:37+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:55+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:55+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:56+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 180
+    "issue": 180,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:55+00:00"
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-053",
@@ -4137,5 +4734,149 @@
       }
     ],
     "issue": 325
+  },
+  {
+    "id": "REQ-072",
+    "title": "Reduce routine SDLC confirmations through owner-controlled autonomy",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T08:16:56+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-030.md",
+    "acceptance": [
+      "Without a configured profile, Assisted preserves current confirmations. A named owner can explicitly enable Balanced for separately granted actions or Autonomous to additionally complete eligible low-risk tasks; log profile and grant decisions, and do not let an agent increase its authority.",
+      "A standing GitHub grant is revocable and bound to the exact repository and Project. Apply only a fresh preview consisting of managed issue creates and updates to owner-approved existing fields; any other operation, scope mismatch, stale plan, revoked or invalid grant requires per-run review before writes.",
+      "Reusable verification grants are revocable and expire. Recheck exact command configuration and trusted execution inputs. Use only a runner that enforces no network, no credential access and no writes outside an isolated scratch area. If isolation is unavailable, inputs change, or effects are unknown or outside scope, require fresh explicit authorization rather than falling back to unattended execution.",
+      "In Autonomous, only tasks preclassified as low risk under approved criteria and with complete passing verification, documentation outcome and requirement links can finish without individual review. Unknown risk, scope drift or missing evidence requires review; retain human release review and all lifecycle gates.",
+      "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval."
+    ],
+    "created_at": "2026-12-21T08:00:34+00:00",
+    "verification": "test",
+    "area": "Lifecycle governance",
+    "revision": 5,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:00:34+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Without a configured profile, Assisted preserves current confirmations. A named owner can explicitly enable Balanced for separately granted actions or Autonomous to additionally complete eligible low-risk tasks; log profile and grant decisions, and do not let an agent increase its authority.",
+              "A standing GitHub grant is revocable and bound to the exact repository and Project. Apply only a fresh preview consisting of managed issue creates and updates to owner-approved existing fields; any other operation, scope mismatch, stale plan, revoked or invalid grant requires per-run review before writes.",
+              "Reusable verification grants are revocable and expire. Recheck exact command configuration and trusted execution inputs. Use only a runner that enforces no network, no credential access and no writes outside an isolated scratch area. If isolation is unavailable, inputs change, or effects are unknown or outside scope, require fresh explicit authorization rather than falling back to unattended execution.",
+              "In Autonomous, only tasks preclassified as low risk under approved criteria and with complete passing verification, documentation outcome and requirement links can finish without individual review. Unknown risk, scope drift or missing evidence requires review; retain human release review and all lifecycle gates.",
+              "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Lifecycle governance"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-030.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Reduce routine SDLC confirmations through owner-controlled autonomy"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:01:37+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:51+00:00",
+        "changes": {
+          "priority": {
+            "old": "must",
+            "new": "should"
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:56+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:56+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-030",
+        "at": "2026-12-21T08:16:56+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 360
   }
 ]

@@ -195,6 +195,577 @@ class TrackerCase(unittest.TestCase):
         ), 0, self.err)
 
 
+class AutonomyEligibilityTest(TrackerCase):
+    def prepare_eligible_task(self, task_type="doc"):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", task_type, "--title", "Update the user guide", "--req", "REQ-001"
+        ), 0, self.err)
+        task_id = "T-001"
+        self.assertEqual(self.run_cli("verify", "add", "unit-tests", "--kind", "test",
+                                      "--argv", "windows" if sys.platform == "win32" else sys.platform,
+                                      json.dumps([sys.executable, "-c", "pass"]), "--no-effects"), 0, self.err)
+        self.approve("G2")
+        plan = self.root / "docs" / "plan"
+        plan.mkdir(parents=True, exist_ok=True)
+        (plan / "delivery-plan.md").write_text("Reviewed delivery plan\n", encoding="utf-8")
+        eligibility = plan / sdlc.AUTONOMY_ELIGIBILITY_FILENAME
+        eligibility.write_text(json.dumps({
+            "version": 1,
+            "tasks": [{
+                "id": task_id,
+                "type": task_type,
+                "requirements": ["REQ-001"],
+                "allowed_paths": ["docs/guide.md"],
+                "required_checks": ["unit-tests"],
+            }],
+        }, indent=2) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Reviewed task eligibility and checks",
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "gate", "approve", "G3", "--by", "Pat", typed="APPROVE G3"
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE autonomous",
+        ), 0, self.err)
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True, text=True)
+        self.git_commit_all(self.root)
+        return task_id, sdlc.select_verification_command(
+            sdlc.Store(self.root).load_all(), "unit-tests"
+        )["fingerprint"]
+
+    def start_eligible_task(self, task_id="T-001"):
+        self.assertEqual(self.run_cli("task", "update", task_id, "--status", "in-progress"), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        task = store.find(store.tasks, task_id, "task")
+        self.assertIn("autonomy_start", task)
+
+    def record_check(self, fingerprint, result="passed", exit_code=0):
+        store = sdlc.Store(self.root).load_all()
+        store.log(
+            "verification-run", name="unit-tests", fingerprint=fingerprint,
+            result=result, exit_code=exit_code,
+        )
+
+    def test_req_072_approved_g3_scope_and_passing_evidence_allow_completion(self):
+        task_id, fingerprint = self.prepare_eligible_task()
+        self.start_eligible_task(task_id)
+        guide = self.root / "docs" / "guide.md"
+        guide.parent.mkdir(parents=True, exist_ok=True)
+        guide.write_text("# Guide\n", encoding="utf-8")
+        self.record_check(fingerprint)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_id, "--status", "done", "--autonomous",
+            "--evidence", "unit-tests: 1 passed", "--docs-updated", "docs/guide.md",
+        ), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        task = store.find(store.tasks, task_id, "task")
+        self.assertEqual(task["status"], "done")
+        self.assertEqual(task["autonomy_completion"]["checks"], {"unit-tests": fingerprint})
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_072_scope_drift_and_nonpassing_checks_fail_closed(self):
+        task_id, fingerprint = self.prepare_eligible_task()
+        self.start_eligible_task(task_id)
+        outside = self.root / "docs" / "other.md"
+        outside.write_text("out of scope\n", encoding="utf-8")
+        self.record_check(fingerprint)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_id, "--status", "done", "--autonomous",
+            "--evidence", "unit-tests: 1 passed", "--docs-not-needed", "Fixture",
+        ), 2)
+        self.assertIn("outside its G3 allowlist", self.err)
+
+    def test_req_072_skipped_and_failed_required_checks_do_not_complete(self):
+        task_id, fingerprint = self.prepare_eligible_task()
+        self.start_eligible_task(task_id)
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Guide\n", encoding="utf-8")
+        for result, exit_code, expected in (
+            (None, None, "has not run"),
+            ("skipped", 0, "not passing"),
+            ("failed", 1, "not passing"),
+        ):
+            with self.subTest(result=result):
+                if result is not None:
+                    self.record_check(fingerprint, result, exit_code)
+                self.assertEqual(self.run_cli(
+                    "task", "update", task_id, "--status", "done", "--autonomous",
+                    "--evidence", "unit-tests: result recorded", "--docs-updated", "docs/guide.md",
+                ), 2)
+                self.assertIn(expected, self.err)
+                state = sdlc.Store(self.root).load_all()
+                self.assertEqual(state.tasks[0]["status"], "in-progress")
+
+    def test_req_072_changed_g3_artifact_invalidates_autonomous_completion(self):
+        task_id, fingerprint = self.prepare_eligible_task()
+        self.start_eligible_task(task_id)
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Guide\n", encoding="utf-8")
+        self.record_check(fingerprint)
+        artifact = self.root / "docs" / "plan" / sdlc.AUTONOMY_ELIGIBILITY_FILENAME
+        artifact.write_text(artifact.read_text(encoding="utf-8").replace(
+            "docs/guide.md", "docs/other.md"
+        ), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", task_id, "--status", "done", "--autonomous",
+            "--evidence", "unit-tests: 1 passed", "--docs-updated", "docs/guide.md",
+        ), 2)
+        self.assertIn("G3 artifact changed", self.err)
+
+    def test_req_072_changed_verification_configuration_invalidates_g3_binding(self):
+        task_id, _ = self.prepare_eligible_task()
+        self.start_eligible_task(task_id)
+        registry = self.root / ".sdlc" / "verification-commands.json"
+        data = json.loads(registry.read_text(encoding="utf-8"))
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        data["commands"][0]["platforms"][platform]["argv"] = [sys.executable, "-c", "print('changed')"]
+        registry.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", task_id, "--status", "done", "--autonomous",
+            "--evidence", "unit-tests: 1 passed", "--docs-not-needed", "Fixture",
+        ), 2)
+        self.assertIn("verification configuration changed", self.err)
+
+    def test_req_072_legacy_g3_approval_cannot_use_autonomous_completion(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "doc", "--title", "Update the user guide", "--req", "REQ-001"
+        ), 0, self.err)
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE autonomous",
+        ), 0, self.err)
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True, text=True)
+        self.git_commit_all(self.root)
+        self.assertEqual(self.run_cli("task", "update", "T-001", "--status", "in-progress"), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-001", "--status", "done", "--autonomous",
+            "--evidence", "Task evidence",
+        ), 2)
+        self.assertIn("No verified task-start Git snapshot", self.err)
+
+    def test_req_072_preexisting_product_changes_keep_task_on_review_path(self):
+        task_id, _ = self.prepare_eligible_task()
+        (self.root / "docs" / "preexisting.md").write_text("already changed\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("task", "update", task_id, "--status", "in-progress"), 0, self.err)
+        self.assertIn("human-review path remains required", self.out)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_id, "--status", "done", "--autonomous",
+            "--evidence", "Task evidence", "--docs-not-needed", "Fixture",
+        ), 2)
+        self.assertIn("No verified task-start Git snapshot", self.err)
+
+    def test_req_072_prohibited_types_and_paths_cannot_enter_g3_allowlist(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "doc", "--title", "Update the user guide", "--req", "REQ-001"
+        ), 0, self.err)
+        self.approve("G2")
+        plan = self.root / "docs" / "plan"
+        plan.mkdir(parents=True, exist_ok=True)
+        (plan / "delivery-plan.md").write_text("Plan\n", encoding="utf-8")
+        policy = plan / sdlc.AUTONOMY_ELIGIBILITY_FILENAME
+        document = {
+            "version": 1,
+            "tasks": [{
+                "id": "T-001",
+                "type": "feature",
+                "requirements": ["REQ-001"],
+                "allowed_paths": ["docs/authentication.md"],
+                "required_checks": ["unit-tests"],
+            }],
+        }
+        policy.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--summary", "Eligibility artifact omitted",
+        ), 2)
+        self.assertIn("Include docs/plan/autonomy-eligibility.json", self.err)
+        request = (
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Invalid low-risk task classification",
+        )
+        self.assertEqual(self.run_cli(*request), 2)
+        self.assertIn("not an eligible low-risk task type", self.err)
+        document["tasks"][0]["type"] = "doc"
+        policy.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test",
+            "--argv", "windows" if sys.platform == "win32" else sys.platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Invalid low-risk task classification",
+        ), 2)
+        self.assertIn("prohibited or invalid allowed path", self.err)
+        document["tasks"][0]["allowed_paths"] = [
+            "docs/business/guide.md", "docs/design/guide.md",
+        ]
+        policy.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Cross-component task classification",
+        ), 2)
+        self.assertIn("spans multiple path components", self.err)
+        document["tasks"][0]["allowed_paths"] = ["package.json"]
+        policy.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Dependency manifest task classification",
+        ), 2)
+        self.assertIn("prohibited or invalid allowed path", self.err)
+
+
+class AutonomyFoundationTest(TrackerCase):
+    def test_req_072_legacy_assisted_and_interactive_owner_only(self):
+        state = self.root / ".sdlc" / "autonomy.json"
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertIn("Assisted", self.out)
+        self.assertFalse(state.exists())
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertNotEqual(self.run_cli("autonomy", "set-profile", "balanced", "--by", "Pat"), 0)
+        self.assertFalse(state.exists())
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        self.assertNotEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Other",
+            typed="AUTONOMY SET-PROFILE autonomous"
+        ), 0)
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertIn("Balanced", self.out)
+        self.assertNotEqual(self.run_cli("gate", "check", "G3"), 0)
+
+    def test_req_072_sync_scope_expiry_and_revocation(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        grant_args = (
+            "autonomy", "grant-sync", "--repository", "owner/repo", "--project", "owner/1",
+            "--authorization-fingerprint", "a" * 64, "--by", "Pat",
+        )
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc, "github_authorization_fingerprint", return_value="a" * 64):
+            self.assertNotEqual(self.human(*grant_args, "--field", "issue:state",
+                                          typed="AUTONOMY GRANT-SYNC AG-001"), 0)
+            self.assertEqual(self.human(*grant_args, "--field", "project:Status",
+                                       typed="AUTONOMY GRANT-SYNC AG-001"), 0, self.err)
+        with mock.patch.object(sdlc, "now", return_value="2030-01-31T00:00:00+00:00"):
+            self.assertEqual(self.run_cli("validate"), 1)
+            self.assertIn("AG-001 is expired", self.out)
+            self.assertEqual(self.human("autonomy", "revoke", "AG-001", "--reason", "Expired",
+                                       "--by", "Pat", typed="AUTONOMY REVOKE AG-001"), 0, self.err)
+            self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_072_sync_grant_captures_active_authorization_fingerprint(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        gh = FakeGh()
+        grant_args = (
+            "autonomy", "grant-sync", "--repository", "octocat/sample", "--project", "octocat/42",
+            "--create-issues", "--field", "project:Status", "--by", "Pat",
+        )
+        with mock.patch.object(sdlc, "run_gh", gh):
+            expected_fingerprint = sdlc.github_authorization_fingerprint()
+            self.assertEqual(self.human(
+                *grant_args, typed="AUTONOMY GRANT-SYNC AG-001"
+            ), 0, self.err)
+        state = json.loads((self.root / ".sdlc" / "autonomy.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["grants"][0]["scope"]["authorization"], expected_fingerprint)
+
+    def test_req_072_changed_or_missing_state_refuses_record_use(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        path = self.root / ".sdlc" / "autonomy.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["profile"] = "autonomous"
+        path.write_text(json.dumps(state), encoding="utf-8")
+        self.assertNotEqual(self.run_cli("autonomy", "status"), 0)
+        self.assertIn("does not match", self.err)
+        path.unlink()
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("Autonomy state is missing", self.out)
+
+    def test_req_072_tampered_owner_decision_is_detected(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        decision = next(event for event in events if event.get("event") == "autonomy-owner-decision")
+        decision["action"] = "grant-sync"
+        history.write_text("\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
+        self.assertNotEqual(self.run_cli("autonomy", "status"), 0)
+        self.assertIn("does not match", self.err)
+
+    def test_req_072_legacy_owner_decisions_remain_usable(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        history = self.root / ".sdlc" / "history.jsonl"
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        decision = next(event for event in events if event.get("event") == "autonomy-owner-decision")
+        legacy_fields = {
+            "at", "event", "action", "subject", "by", "human_confirmed", "revision",
+            "state_sha256", "grant", "reason",
+        }
+        events[events.index(decision)] = {key: value for key, value in decision.items() if key in legacy_fields}
+        history.write_text("\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE autonomous"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertIn("Autonomous", self.out)
+
+    def test_req_072_verification_grant_is_bound_to_command_and_trusted_inputs(self):
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
+        grant_args = (
+            "autonomy", "grant-verify", "--by", "Pat",
+            "--command-fingerprint", command["fingerprint"], "--input-fingerprint", "c" * 64,
+            "--session", "work-1", "--expires-at", "2030-01-01T02:00:00Z",
+        )
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value="c" * 64) as fingerprint:
+            with mock.patch.object(sdlc, "confirm_human") as consent:
+                self.assertNotEqual(self.run_cli(
+                    *grant_args[:6], "--input-fingerprint", "d" * 64, *grant_args[8:]
+                ), 0)
+                self.assertIn("does not match the current repository", self.err)
+                consent.assert_not_called()
+            self.assertEqual(self.human(
+                *grant_args, typed="AUTONOMY GRANT-VERIFY AG-001"
+            ), 0, self.err)
+            self.assertEqual(fingerprint.call_count, 3)
+            self.assertIn("Verification command bound to this grant", self.out)
+            self.assertIn('"name": "unit-tests"', self.out)
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertIn('"session": "work-1"', self.out)
+        self.assertIn("Windows Sandbox", self.out)
+        grant = json.loads((self.root / ".sdlc" / "autonomy.json").read_text(encoding="utf-8"))["grants"][0]
+        self.assertEqual(grant["policy_version"], sdlc.VERIFICATION_GRANT_POLICY_VERSION)
+        legacy_grant = dict(grant, policy_version=sdlc.AUTONOMY_POLICY_VERSION)
+        self.assertEqual(
+            sdlc.autonomy_grant_status(legacy_grant, sdlc.autonomy_utc("2030-01-01T00:30:00Z")),
+            "stale-policy",
+        )
+
+    def test_req_072_autonomous_profile_does_not_bypass_gate_or_deployment_approval(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"
+        ), 0, self.err)
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-001", "--status", "in-progress"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-001", "--status", "done", "--evidence", "Documentation verified"
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE autonomous",
+        ), 0, self.err)
+
+        gate_artifact = self.root / "docs" / "G4.md"
+        gate_artifact.write_text("release evidence\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G4", "--artifact", str(gate_artifact), "--summary", "Release review"
+        ), 0, self.err)
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli("gate", "approve", "G4", "--by", "Pat"), 2)
+        self.assertIn("human", self.err.casefold())
+        self.assertEqual(sdlc.Store(self.root).load_all().gate("G4")["status"], "pending")
+        self.assertEqual(self.human(
+            "gate", "approve", "G4", "--by", "Pat", typed="APPROVE G4"
+        ), 0, self.err)
+
+        deploy_plan = self.root / "docs" / "release" / "deploy.md"
+        deploy_plan.parent.mkdir(parents=True, exist_ok=True)
+        deploy_plan.write_text("deployment plan\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(deploy_plan)
+        ), 0, self.err)
+        with mock.patch.object(sys.stdin, "isatty", return_value=False):
+            self.assertEqual(self.run_cli("deploy", "approve", "D-001", "--by", "Pat"), 2)
+        self.assertIn("human", self.err.casefold())
+        self.assertEqual(sdlc.Store(self.root).load_all().project["deployments"][0]["status"], "requested")
+        self.assertEqual(self.human(
+            "deploy", "approve", "D-001", "--by", "Pat", typed="DEPLOY D-001 TO test"
+        ), 0, self.err)
+
+
+class AutonomyT3WalkthroughTest(TrackerCase):
+    def test_req_072_t3_synthetic_intake_to_release_is_isolated_and_fail_closed(self):
+        self.assertEqual(self.run_cli("autonomy", "status"), 0, self.err)
+        self.assertIn("Assisted", self.out)
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"
+        ), 0, self.err)
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        self.approve("G2")
+
+        plan = self.root / "docs" / "plan"
+        plan.mkdir(parents=True, exist_ok=True)
+        (plan / "delivery-plan.md").write_text("Synthetic delivery plan\n", encoding="utf-8")
+        eligibility = {
+            "version": 1,
+            "tasks": [{
+                "id": "T-001",
+                "type": "doc",
+                "requirements": ["REQ-001"],
+                "allowed_paths": ["docs/guide.md"],
+                "required_checks": ["unit-tests"],
+            }],
+        }
+        (plan / sdlc.AUTONOMY_ELIGIBILITY_FILENAME).write_text(
+            json.dumps(eligibility), encoding="utf-8"
+        )
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G3",
+            "--artifact", "docs/plan/delivery-plan.md",
+            "--artifact", "docs/plan/" + sdlc.AUTONOMY_ELIGIBILITY_FILENAME,
+            "--summary", "Synthetic CR-030 plan",
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "gate", "approve", "G3", "--by", "Pat", typed="APPROVE G3"
+        ), 0, self.err)
+
+        self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
+        gh = FakeGh()
+        gh.labels.update({sdlc.ISSUE_LABEL, "type:doc", "type:feature", "priority:should"})
+        for index, (name, kind) in enumerate(sdlc.PROJECT_FIELDS.items(), 1):
+            field_name = "Tracker Type" if name == "Type" else name
+            field = {
+                "id": f"FIELD_{index}",
+                "name": field_name,
+                "__typename": (
+                    "ProjectV2SingleSelectField" if kind == "SINGLE_SELECT" else "ProjectV2Field"
+                ),
+                "dataType": kind,
+            }
+            if kind == "SINGLE_SELECT":
+                field["options"] = [
+                    {"id": f"{name}_{option}", "name": option}
+                    for option in sdlc.PROJECT_FIELD_OPTIONS[name]
+                ]
+            gh.project["fields"].append(field)
+
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE balanced",
+        ), 0, self.err)
+        grant_args = [
+            "autonomy", "grant-sync", "--repository", "octocat/sample",
+            "--project", "octocat/42", "--create-issues", "--by", "Pat",
+        ]
+        for field in (
+            "issue:body", "project:Status", "project:Tracker Type", "project:Priority",
+            "project:Milestone", "project:Estimate", "project:Requirement",
+        ):
+            grant_args.extend(("--field", field))
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.human(
+                *grant_args, typed="AUTONOMY GRANT-SYNC AG-001"
+            ), 0, self.err)
+            self.assertEqual(self.run_cli(
+                "issues", "sync", "--dry-run", "--grant", "AG-001"
+            ), 2)
+            self.assertIn("per-run review is required", self.err)
+            self.assertEqual(self.run_cli("issues", "sync", "--dry-run"), 0, self.out + self.err)
+        self.assertEqual(gh.mutations(), [])
+        self.assertIn("Dry run:", self.out)
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "autonomous", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE autonomous",
+        ), 0, self.err)
+
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True, text=True)
+        self.git_commit_all(self.root)
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-001", "--status", "in-progress"
+        ), 0, self.err)
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Synthetic guide\n", encoding="utf-8")
+        command = sdlc.select_verification_command(
+            sdlc.Store(self.root).load_all(), "unit-tests"
+        )
+        completion = (
+            "task", "update", "T-001", "--status", "done", "--autonomous",
+            "--evidence", "synthetic unit test result", "--docs-updated", "docs/guide.md",
+        )
+        self.assertEqual(self.run_cli(*completion), 2)
+        self.assertIn("has not run", self.err)
+        self.assertEqual(sdlc.Store(self.root).load_all().tasks[0]["status"], "in-progress")
+        sdlc.Store(self.root).load_all().log(
+            "verification-run", name="unit-tests", fingerprint=command["fingerprint"],
+            result="passed", exit_code=0,
+        )
+        self.assertEqual(self.run_cli(*completion), 0, self.err)
+
+        gate_artifact = self.root / "docs" / "G4.md"
+        gate_artifact.write_text("Synthetic release evidence\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "gate", "request", "G4", "--artifact", str(gate_artifact),
+            "--summary", "Synthetic T3 release review",
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "gate", "approve", "G4", "--by", "Pat", typed="APPROVE G4"
+        ), 0, self.err)
+        deploy_plan = self.root / "docs" / "release" / "deploy.md"
+        deploy_plan.parent.mkdir(parents=True, exist_ok=True)
+        deploy_plan.write_text("Synthetic deployment plan\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(deploy_plan)
+        ), 0, self.err)
+        self.assertEqual(self.human(
+            "deploy", "approve", "D-001", "--by", "Pat", typed="DEPLOY D-001 TO test"
+        ), 0, self.err)
+
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.run_cli("issues", "sync", "--dry-run"), 0, self.out + self.err)
+        self.assertIn("Dry run:", self.out)
+        self.assertEqual(gh.mutations(), [])
+        self.assertEqual(self.run_cli("validate"), 0, self.out + self.err)
+        self.assertNotIn("ERROR", self.out)
+
+
 class HandoverPlanTest(TrackerCase):
     def setUp(self):
         super().setUp()
@@ -4312,6 +4883,273 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(evidence["fingerprint"], fingerprint)
         self.assertNotIn(marker, json.dumps(evidence))
 
+    def test_req_052_verification_grant_runs_only_through_isolated_backend(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
+        input_fingerprint = "c" * 64
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+            self.assertEqual(self.human(
+                "autonomy", "grant-verify", "--by", "Pat",
+                "--command-fingerprint", command["fingerprint"],
+                "--input-fingerprint", input_fingerprint, "--session", "work-1",
+                "--expires-at", "2030-01-01T02:00:00Z",
+                typed="AUTONOMY GRANT-VERIFY AG-001",
+            ), 0, self.err)
+
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
+                mock.patch.object(
+                    sdlc, "run_windows_sandbox", return_value=("passed", 0, 17)
+                ) as sandbox, mock.patch.object(sdlc, "confirm_human") as consent:
+            self.assertEqual(self.run_cli(
+                "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1"
+            ), 0, self.err)
+            consent.assert_not_called()
+            sandbox.assert_called_once()
+            self.assertEqual(
+                sandbox.call_args.args[1:],
+                (command, "AG-001", "work-1", input_fingerprint),
+            )
+        events = sdlc.Store(self.root).load_all().history()
+        result = next(event for event in reversed(events) if event["event"] == "verification-run")
+        use = next(event for event in reversed(events) if event["event"] == "autonomy-grant-use")
+        self.assertEqual((result["result"], result["isolation"]), ("passed", "windows-sandbox"))
+        self.assertEqual((use["outcome"], use["runner"]), ("applied", "windows-sandbox"))
+
+    def test_req_052_fingerprint_command_reports_both_scopes_and_fails_closed(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
+        input_fingerprint = "c" * 64
+        with mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+            self.assertEqual(self.run_cli("verify", "fingerprint", "unit-tests"), 0, self.err)
+            self.assertEqual(json.loads(self.out), {
+                "name": "unit-tests",
+                "command_fingerprint": command["fingerprint"],
+                "input_fingerprint": input_fingerprint,
+                "runner": "windows-sandbox",
+            })
+        with mock.patch.object(
+            sdlc, "windows_sandbox_reason", return_value="Windows Sandbox is unavailable."
+        ):
+            self.assertEqual(self.run_cli("verify", "fingerprint", "unit-tests"), 2)
+            self.assertIn("Continue with per-run consent", self.err)
+
+    def test_req_052_trusted_input_fingerprint_tracks_product_files_not_volatile_state(self):
+        baseline = sdlc.verification_tree_fingerprint(self.root, repository=True)
+        store = sdlc.Store(self.root).load_all()
+        store.log("verification-run", name="fixture", result="passed")
+        store.log("autonomy-grant-use", grant_id="AG-001", outcome="applied")
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "config").write_text("git metadata\n", encoding="utf-8")
+        cache = self.root / ".sdlc" / "cache" / "apicm"
+        cache.mkdir(parents=True)
+        (cache / "index.sqlite").write_bytes(b"cache")
+        (self.root / ".sdlc" / "autonomy.json").write_text("volatile grant state\n", encoding="utf-8")
+        self.assertEqual(sdlc.verification_tree_fingerprint(self.root, repository=True), baseline)
+
+        (self.root / "empty-input").mkdir()
+        self.assertNotEqual(sdlc.verification_tree_fingerprint(self.root, repository=True), baseline)
+        (self.root / "requirements" / "spec.md").write_text("# Changed inputs\n", encoding="utf-8")
+        self.assertNotEqual(sdlc.verification_tree_fingerprint(self.root, repository=True), baseline)
+
+    def test_req_052_effectful_command_cannot_receive_reusable_grant(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "verify", "add", "network-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--effect", "network",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "network-tests")
+        with mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
+                mock.patch.object(sdlc, "confirm_human") as consent:
+            self.assertNotEqual(self.run_cli(
+                "autonomy", "grant-verify", "--by", "Pat",
+                "--command-fingerprint", command["fingerprint"],
+                "--input-fingerprint", "c" * 64, "--session", "work-1",
+                "--expires-at", "2030-01-01T02:00:00Z",
+            ), 0)
+            self.assertIn("Commands with declared or unknown effects", self.err)
+            consent.assert_not_called()
+        state = json.loads((self.root / ".sdlc" / "autonomy.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["grants"], [])
+
+    def test_req_052_sandbox_rejects_python_runtime_outside_protected_directories(self):
+        executable = Path(r"C:\Program Files\Python\python.exe")
+        runtime = Path(r"C:\Users\Owner\AppData\Local\Python")
+        command = {"effects": [], "environment": []}
+        with mock.patch.object(sdlc.sys, "platform", "win32"), \
+                mock.patch.object(sdlc.sys, "executable", str(executable)), \
+                mock.patch.object(sdlc.sys, "base_prefix", str(runtime)), \
+                mock.patch.dict(os.environ, {
+                    "ProgramFiles": r"C:\Program Files",
+                    "USERPROFILE": r"C:\Users\Owner",
+                    "APPDATA": r"C:\Users\Owner\AppData\Roaming",
+                }), \
+                mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
+                mock.patch.object(sdlc, "verification_executable", return_value=executable):
+            reason = sdlc.windows_sandbox_reason(sdlc.Store(self.root), command)
+        self.assertIn("Python runtime", reason)
+
+    def test_req_052_windows_sandbox_disables_network_and_mounts_repository_read_only(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        command = sdlc.select_verification_command(store, "unit-tests")
+        input_fingerprint = "c" * 64
+
+        class FakeProcess:
+            def __init__(self):
+                self.ended = False
+
+            def poll(self):
+                return 0 if self.ended else None
+
+            def terminate(self):
+                self.ended = True
+
+            def wait(self, timeout=None):
+                self.ended = True
+                return 0
+
+            def kill(self):
+                self.ended = True
+
+        def start_sandbox(argv, **kwargs):
+            configuration = sdlc.ET.parse(argv[1]).getroot()
+            self.assertEqual(configuration.findtext("Networking"), "Disable")
+            self.assertEqual(configuration.findtext("ClipboardRedirection"), "Disable")
+            self.assertEqual(configuration.findtext("PrinterRedirection"), "Disable")
+            mappings = {}
+            for item in configuration.findall("./MappedFolders/MappedFolder"):
+                mappings[item.findtext("SandboxFolder")] = (
+                    Path(item.findtext("HostFolder")),
+                    item.findtext("ReadOnly"),
+                )
+            repo_host, repo_readonly = mappings[r"C:\SdlcWork\repo"]
+            scratch_host, scratch_readonly = mappings[r"C:\SdlcScratch"]
+            control_host, control_readonly = mappings[r"C:\SdlcControl"]
+            self.assertTrue(repo_host.is_dir())
+            self.assertEqual(repo_readonly, "true")
+            self.assertTrue(scratch_host.is_dir())
+            self.assertEqual(scratch_readonly, "false")
+            self.assertEqual(control_readonly, "false")
+            specification = json.loads((control_host / "spec.json").read_text(encoding="utf-8"))
+            (control_host / "result.json").write_text(json.dumps({
+                "nonce": specification["nonce"], "exit_code": 0, "timed_out": False,
+            }), encoding="utf-8")
+            return FakeProcess()
+
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
+                mock.patch.object(sdlc, "_windows_sandbox_executable_mapping", return_value=(r"C:\Python\python.exe", None)), \
+                mock.patch.object(sdlc, "select_verification_command", return_value=command), \
+                mock.patch.object(sdlc, "verification_grant_reason", return_value=None), \
+                mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
+                mock.patch.object(sdlc.subprocess, "Popen", side_effect=start_sandbox):
+            result, exit_code, _duration = sdlc.run_windows_sandbox(
+                store, command, "AG-001", "work-1", input_fingerprint
+            )
+        self.assertEqual((result, exit_code), ("passed", 0))
+
+    def test_req_052_unavailable_isolation_falls_back_to_per_run_consent(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
+        input_fingerprint = "c" * 64
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+            self.assertEqual(self.human(
+                "autonomy", "grant-verify", "--by", "Pat",
+                "--command-fingerprint", command["fingerprint"],
+                "--input-fingerprint", input_fingerprint, "--session", "work-1",
+                "--expires-at", "2030-01-01T02:00:00Z",
+                typed="AUTONOMY GRANT-VERIFY AG-001",
+            ), 0, self.err)
+
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
+                mock.patch.object(
+                    sdlc, "run_windows_sandbox",
+                    side_effect=sdlc.VerificationIsolationUnavailable("Sandbox failed closed"),
+                ) as sandbox, \
+                mock.patch.object(sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            self.assertEqual(self.human(
+                "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1",
+                typed=f"RUN unit-tests {command['fingerprint']}",
+            ), 0, self.err)
+            sandbox.assert_called_once()
+            run.assert_called_once()
+        self.assertIn("Per-run authorization is required", self.out)
+        evidence = next(
+            event for event in reversed(sdlc.Store(self.root).load_all().history())
+            if event["event"] == "verification-run"
+        )
+        self.assertNotIn("isolation", evidence)
+
+    def test_req_052_input_fingerprint_drift_requires_per_run_consent(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat", typed="AUTONOMY SET-PROFILE balanced"
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
+        input_fingerprint = "c" * 64
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+            self.assertEqual(self.human(
+                "autonomy", "grant-verify", "--by", "Pat",
+                "--command-fingerprint", command["fingerprint"],
+                "--input-fingerprint", input_fingerprint, "--session", "work-1",
+                "--expires-at", "2030-01-01T02:00:00Z",
+                typed="AUTONOMY GRANT-VERIFY AG-001",
+            ), 0, self.err)
+
+        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc, "verification_input_fingerprint", return_value="d" * 64), \
+                mock.patch.object(sdlc, "run_windows_sandbox") as sandbox, \
+                mock.patch.object(sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            self.assertEqual(self.human(
+                "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1",
+                typed=f"RUN unit-tests {command['fingerprint']}",
+            ), 0, self.err)
+            sandbox.assert_not_called()
+            run.assert_called_once()
+        self.assertIn("Trusted verification inputs changed", self.out)
+
     def test_req_052_runner_distinguishes_failure_timeout_and_unsupported_platform(self):
         platform = "windows" if sys.platform == "win32" else sys.platform
         other = "linux" if platform == "windows" else "windows"
@@ -5519,11 +6357,12 @@ class SdlcCliTest(TrackerCase):
 class FakeGh:
     """Minimal in-memory stand-in for the gh CLI."""
 
-    def __init__(self, issues=None, auth_scopes=None):
+    def __init__(self, issues=None, auth_scopes=None, auth_login="octocat"):
         self.issues = issues or []
         self.labels = set()
         self.milestones = []
         self.auth_scopes = auth_scopes if auth_scopes is not None else ["repo", "project"]
+        self.auth_login = auth_login
         self.calls = []
         self.graphql_write_indices = set()
         self.project = {"id": "PROJECT_42", "fields": [], "items": []}
@@ -5562,6 +6401,8 @@ class FakeGh:
             self.labels.add(args[2])
             return ""
         if args[:2] == ["auth", "status"]:
+            if "login, scopes" in args[-1]:
+                return json.dumps([{"login": self.auth_login, "scopes": self.auth_scopes}])
             return json.dumps(self.auth_scopes)
         if args[:2] == ["issue", "create"]:
             number = len(self.issues) + 1
@@ -6687,6 +7528,163 @@ class IssuesSyncTest(TrackerCase):
     def sync(self, gh, *extra):
         with mock.patch.object(sdlc, "run_gh", gh):
             return self.run_cli("issues", "sync", *extra)
+
+    def prepare_github_sync_grant(self, gh, create_issues=True, fields=None):
+        self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
+        self.assertEqual(self.human(
+            "autonomy", "set-profile", "balanced", "--by", "Pat",
+            typed="AUTONOMY SET-PROFILE balanced",
+        ), 0, self.err)
+        args = [
+            "autonomy", "grant-sync", "--repository", "octocat/sample",
+            "--project", "octocat/42", "--by", "Pat",
+        ]
+        if create_issues:
+            args.append("--create-issues")
+        for field in fields or []:
+            args.extend(["--field", field])
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.human(
+                *args, typed="AUTONOMY GRANT-SYNC AG-001",
+            ), 0, self.err)
+
+    def sync_project_schema(self, gh):
+        for index, (name, kind) in enumerate(sdlc.PROJECT_FIELDS.items(), 1):
+            field_name = "Tracker Type" if name == "Type" else name
+            field = {
+                "id": f"FIELD_{index}",
+                "name": field_name,
+                "__typename": (
+                    "ProjectV2SingleSelectField" if kind == "SINGLE_SELECT" else "ProjectV2Field"
+                ),
+                "dataType": kind,
+            }
+            if kind == "SINGLE_SELECT":
+                field["options"] = [
+                    {"id": f"{name}_{option}", "name": option}
+                    for option in sdlc.PROJECT_FIELD_OPTIONS[name]
+                ]
+            gh.project["fields"].append(field)
+
+    def sync_labels(self, gh):
+        gh.labels.update({
+            sdlc.ISSUE_LABEL, "type:feature", "type:chore", "priority:should",
+        })
+
+    def test_req_072_grant_applies_only_fresh_allowed_issue_and_project_writes(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "chore", "--title", "Routine sync fixture"
+        ), 0, self.err)
+        gh = FakeGh()
+        self.sync_project_schema(gh)
+        self.sync_labels(gh)
+        self.prepare_github_sync_grant(
+            gh,
+            fields=("project:Status", "project:Tracker Type", "project:Priority", "project:Requirement"),
+        )
+
+        self.assertEqual(self.sync(gh, "--grant", "AG-001"), 0, self.err)
+
+        mutations = gh.mutations()
+        self.assertEqual(mutations.count(["issue", "create"]), 2)
+        self.assertTrue(mutations.count(["api", "graphql"]) >= 2)
+        self.assertFalse(any(call[:2] in (
+            ["issue", "edit"], ["issue", "close"], ["issue", "reopen"],
+            ["label", "create"],
+        ) for call in gh.calls))
+        history = sdlc.Store(self.root).load_all().history()
+        grant_uses = [event for event in history if event.get("event") == "autonomy-grant-use"]
+        self.assertEqual(grant_uses[-1]["outcome"], "applied")
+        self.assertRegex(grant_uses[-1]["plan_sha256"], r"^[0-9a-f]{64}$")
+        self.assertNotIn("authorization", json.dumps(grant_uses[-1]))
+
+    def test_req_072_grant_refuses_project_schema_changes_before_any_write(self):
+        self.approve_planning_fixture()
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "chore", "--title", "Routine sync fixture"
+        ), 0, self.err)
+        gh = FakeGh()
+        self.sync_labels(gh)
+        self.prepare_github_sync_grant(gh, fields=("project:Status", "project:Type"))
+
+        self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
+
+        self.assertIn("per-run review is required", self.err)
+        self.assertIn("create Project field", self.out)
+        self.assertEqual(gh.mutations(), [])
+        self.assertEqual(gh.issues, [])
+        history = sdlc.Store(self.root).load_all().history()
+        self.assertEqual(
+            [event["outcome"] for event in history if event.get("event") == "autonomy-grant-use"],
+            ["review-required"],
+        )
+
+    def test_req_072_grant_fails_closed_on_identity_target_and_policy_changes(self):
+        gh = FakeGh()
+        self.prepare_github_sync_grant(gh, fields=("issue:body", "project:Status"))
+
+        gh.auth_login = "different-account"
+        self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
+        self.assertIn("identity or authorization scopes changed", self.err)
+        gh.auth_login = "octocat"
+
+        self.assertEqual(self.sync(gh, "--grant", "AG-001", "--project", "octocat/43"), 2)
+        self.assertIn("Project does not match", self.err)
+        with mock.patch.object(sdlc, "AUTONOMY_POLICY_VERSION", 2):
+            self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
+        self.assertIn("stale-policy", self.err)
+        self.assertEqual(gh.mutations(), [])
+
+    def test_req_072_grant_refuses_a_plan_that_changes_between_previews(self):
+        gh = FakeGh()
+        self.prepare_github_sync_grant(gh, create_issues=True)
+        first = {
+            "sha256": "a" * 64,
+            "actions": ["create issue for T-001: [T-001] Work"],
+            "output": "Dry run: one planned create\n",
+            "counts": {},
+        }
+        changed = dict(first, sha256="b" * 64)
+        with mock.patch.object(sdlc, "capture_github_sync_plan", side_effect=[first, changed]):
+            self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
+
+        self.assertIn("plan changed after preview", self.err)
+        self.assertEqual(gh.mutations(), [])
+        self.assertEqual(gh.issues, [])
+
+    def test_req_072_grant_rejects_close_reopen_unlink_and_unapproved_fields(self):
+        grant = {
+            "scope": {
+                "create_issues": True,
+                "fields": ["issue:body", "project:Status"],
+            }
+        }
+        allowed = [
+            "create issue for T-001: [T-001] Work",
+            "add planned issue T-001 to GitHub Project octocat/42",
+            "set planned issue T-001 Project field Status=Todo",
+            "update #9 (T-009): issue:body",
+            "set #10 (T-010) Project field Status=In progress",
+        ]
+        self.assertEqual(sdlc.evaluate_github_sync_grant(allowed, grant, "octocat/42"), [])
+        actions = [
+            "create issue for T-001: [T-001] Work",
+            "close #1 (T-001 is complete or cancelled)",
+            "reopen #2: T-002 is active in the tracker",
+            "remove parent from #3 (T-003)",
+            "create Project field Tracker Type (SINGLE_SELECT)",
+            "set #4 (T-004) Project field Requirement=REQ-001",
+            "update #5 (T-005): issue:title",
+        ]
+
+        denials = sdlc.evaluate_github_sync_grant(actions, grant, "octocat/42")
+
+        self.assertEqual(len(denials), 6)
+        self.assertTrue(any("close" in item for item in denials))
+        self.assertTrue(any("reopen" in item for item in denials))
+        self.assertTrue(any("unlink" in item for item in denials))
+        self.assertTrue(any("Project field" in item for item in denials))
 
     def test_req_018_dry_run_counts_close_after_creating_cancelled_issue(self):
         self.approve_planning_fixture()

@@ -1,74 +1,76 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-029: defer the full NFR-04 benchmark from initial APICM release acceptance to T-211 follow-up; retain the twelve other REQ-071 Must criteria and make no token-savings claim",
+      "summary": "CR-030 G1 re-baseline: seven Must requirement changes and owner-endorsed Should REQ-072; G1 affected, G2/G3 affected for re-review in order; T3 required. Human approval remains pending. Q-014\u2013Q-017 are non-blocking G2 design questions. GitHub sync remains pending at owner request.",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/apicm-frd.md",
+        "docs/requirements/changes/CR-030.md",
         "docs/requirements/requirements-analysis.md",
         "docs/requirements/open-questions.md",
+        "docs/pm/traceability.md",
+        "docs/requirements/discussions/RD-004/manifest.json",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-029.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "c17d507a59c1599ba9ee4af4e7434336f7d9b89bc837bbb8f5edd68834b7549e",
-        "docs/requirements/apicm-frd.md": "3108f52198905b788d07142dd14e91bfb4ba7f78f9be96d074b3d4432b8dbb66",
-        "docs/requirements/requirements-analysis.md": "c71106e7e950fc904421a1815d5e90cebee66f096b9af68c2f07f38627d4cfc8",
-        "docs/requirements/open-questions.md": "21fac5763d32ca9ebe88deb327011e8906b552a3f4b9d00001ce20076c07aa2f",
-        ".sdlc/requirements.json": "f42fc5fb6af3c89e569505c33ae4a6be6862b2727dc8caf892bc18aaaca6af5e",
-        "docs/requirements/changes/CR-029.md": "ab58f803bbc3b32d7b408739fc6b5543a29b3e0cb1e07f471e5bd3013fe240b6",
-        ".sdlc/requirement_discussions.json": "18edacbfc6865ba2d162a1981042845acf3077e4f9c416633d8cc626d837e7bd",
-        ".sdlc/change_requests.json": "64f4d9c2968b15d398b8ec71cb79b148133edcee430ed60c4672fbfc338a5954"
+        "docs/requirements/srs.md": "7011fe1f761c1154664ff7eb645643862835f271ebfdebfa561243400967b9fe",
+        "docs/requirements/changes/CR-030.md": "4c3c321b115e9d2d5647a30766d86531ee126a8a44728c4a46aaef761b9aa404",
+        "docs/requirements/requirements-analysis.md": "048143e3ed7b5e20feb9d4837750d36acab98627135e72a695dd502a0add6965",
+        "docs/requirements/open-questions.md": "fa71627de6922e7edb34701081ac207bc5f04594170452cf80ac4a6c2dbd82f6",
+        "docs/pm/traceability.md": "246700ed5df6ef35c112f0ad50e289c4aa9bd261d384e380690c9bc0fc3bff1c",
+        "docs/requirements/discussions/RD-004/manifest.json": "1581bd53bc36424a3e9339c5199eedc512ae9e066eceafac3a39ca8da47fb7f0",
+        ".sdlc/requirements.json": "97737606d34216fe73b0980722a417db8d36d8a9c25a66d0a93f61a7de7fbdcd",
+        ".sdlc/requirement_discussions.json": "44f6075878185a22d102f05aee7602d915173332687f68fcff381fb7e71fb4e8",
+        ".sdlc/change_requests.json": "84ac0c8a9cf48669fd5eaffbddbe424337463ea3416919aa28f544f004ba494e"
       },
-      "requested_at": "2026-12-19T06:07:02+00:00",
+      "requested_at": "2026-12-21T08:23:34+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-19T06:07:33+00:00",
+      "decided_at": "2026-12-21T08:24:56+00:00",
       "note": "",
-      "baseline": "BL-022",
-      "manifest_sha256": "c6c200ca89b66ee26c8e3db15ac549874c0eb9b9b93eac5a6c5402039dd94b32",
+      "baseline": "BL-023",
+      "manifest_sha256": "09ad7bfecedf999de0e977a7bc7de2cac32b06a1b77a499316bc3b1af47f26cc",
       "baselined_changes": [
-        "CR-029"
+        "CR-030"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "Review BUG-013 concurrent SQLite lock risk and proposed bounded retry before existing explicit fallback",
+      "summary": "CR-030 autonomy profiles and scoped grants; 23 ADRs; T3",
       "artifacts": [
-        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md",
-        "docs/test/bugs/BUG-013-apicm-concurrent-context-lock-fallback.md"
+        "docs/design/architecture.md"
       ],
       "artifact_hashes": {
-        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "313954fabbc5cc473f2b2b385727a023efacfc6ad04de00fe4a264282cca009b",
-        "docs/test/bugs/BUG-013-apicm-concurrent-context-lock-fallback.md": "c3021548d5901cf14528caab8c213c75b34180456d77c0298429e9d63cee8502"
+        "docs/design/architecture.md": "079ae3a03904d574dacf79ecf2625e149e0b5bbc3d7e5d3d2e339dda6f219b87"
       },
-      "requested_at": "2026-12-20T18:08:00+00:00",
+      "requested_at": "2026-12-21T08:35:51+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-21T04:57:28+00:00",
+      "decided_at": "2026-12-21T08:36:58+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "One unestimated BUG-013 task in M67; G1 unchanged, G2 approved; bounded transient SQLite-lock retry with explicit persistent-failure fallback",
+      "summary": "CR-030: 8 tasks across M68-M70; 11.5 provisional person-days; 3 one-week iterations; Parimal Shere reviewed product instructions",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md"
+        "docs/pm/traceability.md",
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "3a2270a7dc0ac806971e55a08b18a160bf86569400ad569cb3da9d13a8e7dbe5",
-        "docs/pm/traceability.md": "f6d417cd3cf26f59d2cc90a74f2e143eb0fdf72b8dc17cc75be3482ecc2aa085"
+        "docs/plan/delivery-plan.md": "011e7693a0ce6243166bab4ba5ddd86bd5b4225c567da950dc35f248dcb17c14",
+        "docs/pm/traceability.md": "acca8fdc91d27f2b6855a1abc56d0b29c152df5acb11da9326c479b7ee421b2b",
+        ".github/instructions/product.instructions.md": "b69c6af8c645c231e11945915b375dd88686881a52589e685fd78776ffc5e999"
       },
-      "requested_at": "2026-12-21T05:04:38+00:00",
+      "requested_at": "2026-12-21T08:51:49+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-21T05:12:26+00:00",
+      "decided_at": "2026-12-21T08:53:36+00:00",
       "note": ""
     },
     "G4": {

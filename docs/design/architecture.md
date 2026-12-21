@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.13 · Status: CR-028 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022
+Version: 0.14 · Status: CR-030 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023
 
 ## 1. Overview and architectural style
 
@@ -1889,3 +1889,123 @@ results are claimed by this design.
 Storage/index choices are recorded in [ADR-021](../adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md);
 workflow integration and opt-in behavior are recorded in
 [ADR-022](../adr/ADR-022-opt-in-shared-apicm-workflow-integration.md).
+
+## 29. CR-030: Risk-based SDLC autonomy and scoped authorization
+
+### Context and authority model
+
+CR-030 reduces repeated prompts for routine, bounded work without transferring authority over
+requirements, gates, releases, or consequential effects to an agent. The autonomy profile and
+standing grants are separate controls: a profile selects which approved behaviors may be used,
+while each grant is limited to a specific action and trust boundary. The agent cannot create,
+extend, or broaden its own profile or grants.
+
+| Profile | Behavior |
+|---|---|
+| Assisted (default) | Preserve current confirmation behavior. No standing authorization is implied. |
+| Balanced | Reuse only individually granted actions while each grant remains valid and in scope. |
+| Autonomous | Balanced behavior plus completion of tasks preclassified as low risk in the approved G3 plan, only when all required evidence is complete and passing. |
+
+Profile changes and grant issuance/revocation require an explicit owner action and an audit
+record. Persistence is CLI-managed in `.sdlc/autonomy.json`; it contains grant metadata
+and fingerprints, never credentials. The audit history records the actor, action, scope, time,
+expiry and invalidation reason. Manual edits to this state are not supported.
+
+G1–G4 and deployment approvals, CR triage/approval, requirement maturity and changes, risk
+acceptance, and other actions outside an explicitly approved grant remain human decisions.
+Autonomy never converts missing, failed, skipped, unsupported, or unrun evidence into success.
+
+### Scoped authorization flows
+
+**GitHub synchronization.** A standing grant is owner-authorized for at most 30 days and is
+bound to the exact repository and Project. The recorded owner, target, authorization scope and
+policy version are rechecked before each application; a change or explicit revocation invalidates
+the grant. Every configured lifecycle sync still produces a fresh `issues sync --dry-run`
+preview. The grant may apply only managed issue creation and updates to owner-approved existing
+fields. Close/reopen, unlink, Project schema changes, unexpected operations, stale or ambiguous
+plans, target mismatch, and authorization errors stop the grant path and require per-run review.
+The tracker remains authoritative and sync remains one-way.
+
+**Verification commands.** A grant lasts for one work session and is bound to the exact command
+configuration and trusted-input fingerprints, including the repository and execution context.
+Reuse is allowed only in an isolated runner that denies network and credential access and
+confines writes to a scratch area. If that isolation or trusted-input verification is
+unavailable, require explicit consent for that run; this does not waive existing scope approval
+for side effects. Changed fingerprints, unknown effects, or scope drift invalidate reuse. Record
+the result and concise redacted evidence using the existing verification evidence policy.
+
+**Test exit criteria.** Criteria approved in the G3 plan are bound to that plan's scope, REQ set,
+test mapping and verification-command configuration. Reuse unchanged criteria without another
+approval prompt. Any change to a bound item requires owner reapproval. Reuse never suppresses
+failure, skip, unsupported-test, unrun-test, or coverage-gap reporting.
+
+**Low-risk task completion.** Only tasks preclassified in the approved G3 plan using strict task
+type and repository-path allowlists qualify. The approved criteria exclude security,
+authentication, dependencies, schemas, interfaces, UI, infrastructure, network, credentials,
+production and cross-component work. Scope drift, an unclassified task, or any uncertain risk
+fails closed to human review. Autonomous completion additionally requires complete requirement
+links, documentation outcome, all required checks passing, and task evidence. It does not skip
+gate approval, release review, or deployment approval.
+
+The G3 plan may include `docs/plan/autonomy-eligibility.json` (use the
+[`autonomy-eligibility.json` template](../../sdlc/templates/autonomy-eligibility.json)). Each entry
+names one task, its exact type and requirement links, exact repository-relative allowed paths, and
+the named verification checks required for completion. Only `doc`, `test`, and `chore` task types
+are accepted; wildcard paths, prohibited path areas, dependency manifests, change-request-linked
+tasks, and path sets spanning multiple parent directories are rejected (root-level common files may
+accompany one parent directory). The G3 request hashes the artifact and binds it to scope-relevant
+task and requirement data plus the verification-command configuration. An absent artifact, legacy G3
+approval, changed binding, missing task-start Git snapshot, out-of-scope path, or missing/nonpassing
+check requires human review. `task update --status done --autonomous` checks recorded verification
+events; it never runs commands. At task start the repository must have no uncommitted product
+changes, and only the task's tracker files may already be modified. Allowed paths are exact,
+wildcard-free files sharing one parent directory (root-level common files may accompany them);
+dependency manifests, `.github`, `.sdlc`, and protected path areas are rejected.
+
+**VS Code command guidance.** Offer an owner-configured, workspace-scoped exact allowlist only
+for local read-only commands: `python sdlc/tools/sdlc.py status`,
+`python sdlc/tools/sdlc.py task list`, `python sdlc/tools/sdlc.py trace`,
+`python sdlc/tools/sdlc.py validate`, and `git status`. Do not recommend global settings,
+executable-wide patterns, shell chains, wildcards, product commands, or networked GitHub
+previews. If exact repository and command scope cannot be enforced, do not recommend
+auto-approval.
+
+### Components, data and interfaces
+
+| Component | Responsibility | Requirements |
+|---|---|---|
+| Autonomy policy and grant manager | Set profiles; issue, inspect, expire and revoke scoped grants through CLI; audit decisions | REQ-024, REQ-072 |
+| Sync grant evaluator | Compare fresh dry-run plan, target and operations with the active grant before any write | REQ-017, REQ-018, REQ-038, REQ-072 |
+| Isolated verification runner | Verify command and trusted-input fingerprints; enforce no network/credentials and scratch-only writes for reusable grants | REQ-051, REQ-052, REQ-072 |
+| G3 task eligibility evaluator | Apply plan-bound type/path allowlists and evidence prerequisites; route unknown or changed scope to review | REQ-024, REQ-036, REQ-072 |
+| Exit-criteria and editor guidance | Reuse unchanged approved criteria and provide narrow, workspace-scoped read-only command guidance | REQ-051, REQ-052, REQ-072 |
+
+The CLI manages `.sdlc/autonomy.json` and appends matching audit events to
+`.sdlc/history.jsonl`. A grant record contains its kind, owner, target scope, permitted
+operations, command/input or policy fingerprints as applicable, issue/expiry times, status and
+revocation reason. It contains no token, secret, credential value or raw command output.
+Validation reports malformed, expired, mismatched or unaudited grants as errors; it never
+repairs or silently broadens them.
+
+### Security, verification and design risks
+
+- Grant checks are deny-by-default. A mismatch or missing verifier prevents unattended use and
+  produces a clear reason and an explicit per-run review path.
+- Dry-run previews remain mandatory for sync. A standing grant authorizes only the specified
+  allowlisted operations; it does not authorize GitHub Project schema changes or other external
+  writes.
+- Verification reuse requires both a matching command/configuration fingerprint and verified
+  trusted inputs. Process isolation is a prerequisite, not a declaration in configuration.
+- G3 task allowlists are project-specific, reviewed plan content. Do not infer low risk from a
+  task title, small diff, file count, or successful tests alone.
+- The test strategy covers grant expiry/revocation and scope changes, input/config fingerprint
+  drift, isolated-runner enforcement, unexpected sync operations, invalid task classification,
+  missing evidence, exit-criteria invalidation, and preserved human-only decisions.
+- REQ-036 requires T3 because this design changes approval semantics. A full synthetic
+  intake-to-release walkthrough must demonstrate all profiles and grant boundaries without
+  recording synthetic decisions as real approvals.
+- Decision rationale and selected controls are recorded in [ADR-023](../adr/ADR-023-owner-scoped-sdlc-autonomy.md);
+  GitHub, task-review and verification details are proposed as addenda to
+  [ADR-004](../adr/ADR-004-github-project-management-sync.md),
+  [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md), and
+  [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md).

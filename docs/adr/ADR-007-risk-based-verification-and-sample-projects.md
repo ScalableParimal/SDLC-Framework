@@ -43,3 +43,15 @@ and a reusable synthetic fixture.
   synthetic labeling, and reproducibility.
 - Implementation planning follows G1 and G2 re-approval, then G3 approval; no production code
   or fixture implementation is authorized by this decision alone.
+
+## CR-030 accepted G2 decision addendum (2026-12-21)
+
+In Autonomous, only tasks explicitly preclassified in the approved G3 plan under strict,
+project-specific task-type and repository-path allowlists may skip individual review. Exclude
+security, authentication, dependency, schema, interface, UI, infrastructure, network,
+credential, production and cross-component work. Unknown classifications and any scope drift
+fail closed to human review. Completion without an individual review prompt additionally
+requires complete requirement links, a documentation outcome, all required checks passing and
+task evidence. No task classification or evidence can bypass G1–G4, risk acceptance or
+deployment approval. This CR-030 design addendum was accepted at G2 on 2026-12-21;
+implementation still requires fresh G3 approval.

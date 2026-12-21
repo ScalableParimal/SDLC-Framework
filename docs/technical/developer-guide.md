@@ -19,9 +19,11 @@ Release/revision: v1.17.0 candidate (unreleased) | Document owner:
   versioned record ([architecture.md](../design/architecture.md), sections 4, 12, 22).
 - GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
 
-Approved design: [docs/design/architecture.md](../design/architecture.md) (sections 1–28).
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-022). Requirements:
-[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-071).
+Approved design baseline: [docs/design/architecture.md](../design/architecture.md) (sections
+1–29). CR-030 G2 is approved; implementation still requires fresh G3 approval.
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-023). Requirements:
+[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-072; latest G1 baseline
+BL-023).
 
 ### Components
 
@@ -86,9 +88,9 @@ requirements or lifecycle approvals.
 
 | File | Contents |
 |---|---|
-| `project.json` | Name, mode, phase, gates, configured roots, UX/docs settings, Project target, deployments |
+| `project.json` | Name, mode, phase, gates and their artifact/autonomy bindings, configured roots, UX/docs settings, Project target, deployments |
 | `requirements.json` | Requirements register, maturity, owners, endorsements, revisions |
-| `tasks.json` | Tasks, status, evidence, links, documentation outcomes |
+| `tasks.json` | Tasks, status, evidence, links, documentation outcomes, optional autonomy start/completion evidence |
 | `milestones.json` | Delivery milestones |
 | `change_requests.json` | CRs, triage, decisions, imports |
 | `requirement_discussions.json` | Questions and decisions |
@@ -101,6 +103,29 @@ requirements or lifecycle approvals.
 
 Never edit these files by hand. Legacy records must remain readable without rewriting them on
 load (ADR-015, ADR-017).
+
+G3 task eligibility is a reviewed repository artifact, not grant state. The optional
+`docs/plan/autonomy-eligibility.json` is hashed with G3 and bound to task/requirement scope and the
+verification-command registry. The exact-path allowlist, task-start Git revision, and required
+post-start verification events are checked by `task update --status done --autonomous`. That
+command consumes recorded `verification-run` events and never executes product commands. Legacy
+G3 records have no binding and cannot use the bypass.
+
+Assisted remains the default; only the named owner changes profiles or issues/revokes grants.
+For VS Code auto-approval, use only these exact workspace-scoped local read-only commands:
+`python sdlc/tools/sdlc.py status`, `python sdlc/tools/sdlc.py task list`,
+`python sdlc/tools/sdlc.py trace`, `python sdlc/tools/sdlc.py validate`, and `git status`.
+Do not approve shell chains, wildcards, product commands or networked GitHub previews.
+
+Verification command reuse is available only through the Windows Sandbox backend. A grant binds
+the exact command and trusted-input fingerprints, session ID, worktree and expiry. The staged
+repository is read-only; Windows Sandbox networking, clipboard and printer redirection are
+disabled, and host-visible writes are limited to temporary scratch/control folders. Commands
+with declared/unknown effects or configured host environment variables remain per-run authorized.
+The `verify fingerprint` command reports the values required by the owner-only `autonomy
+grant-verify` flow; if isolation or fingerprinting is unavailable, the caller must use ordinary
+per-run authorization. Staging omits `.git`, `.sdlc/cache`, autonomy state, and volatile
+verification history, so commands depending on those inputs should not use grant reuse.
 
 ### Requirement-neutral change requests
 

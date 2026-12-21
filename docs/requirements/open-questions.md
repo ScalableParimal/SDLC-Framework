@@ -62,3 +62,35 @@ requirement or G1 approval.
 | APICM/Q-007 | Pilot platform matrix | Windows and Linux, Python 3.10+ for the pilot verification matrix. | Answered |
 | CR-029/Q-008 | Follow-up milestone | Which future milestone or release and target date will complete deferred NFR-04 verification? | Answered by Parimal Shere on 2026-12-19: retain the benchmark in M66 with no date or release commitment until local tooling is authorized. Retire T-211 without verification and link a replacement to it when follow-up planning begins. |
 | CR-029/Q-009 | APICM release version | Which new release version will include APICM, given v1.16.0 is already published at a different baseline and commit? | Answered by Parimal Shere on 2026-12-19: target v1.17.0 under BL-022, subject to fresh G4 and deployment approval. Do not reuse v1.16.0. |
+
+## Risk-based SDLC autonomy (CR-030) discussion
+
+Parimal Shere answered the CR-030 tracker questions on 2026-12-21. The requirements were
+separately endorsed and baselined in BL-023; these G2 design decisions inform the proposed
+architecture and do not authorize implementation before G2/G3 re-approval.
+
+| Tracker question / decision | Topic | Recorded answer |
+|---|---|---|
+| Q-010 / D-003 | Profiles | Assisted preserves current confirmations by default. Balanced reuses individually granted approvals; Autonomous also allows eligible low-risk task completion. |
+| Q-011 / D-004 | GitHub sync | Standing grants cover managed issue creation and updates to existing approved fields only. Closing, reopening, unlinking and Project schema changes require per-run confirmation. |
+| Q-012 / D-005 | Verification | Use revocable, time-limited grants only in isolation with no network or credentials. Invalidate reuse when trusted execution inputs change; otherwise require fresh authorization. |
+| Q-013 / D-006 | Review and test exit criteria | Only preclassified low-risk tasks with complete evidence may skip individual review. Reuse approved exit criteria while scope is unchanged; log and propose test tasks for gaps. |
+
+Parimal Shere selected **Should** priority for REQ-072 and endorsed the current criteria for
+REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051, REQ-052 and REQ-072. The tracker records
+the endorsements and agreed maturity; G1 approval was separately recorded in BL-023.
+
+The following non-blocking G2 design questions are answered and captured in
+[RD-005](discussions/RD-005/manifest.json). The `CR-030/` prefix distinguishes these tracker
+questions from legacy questions with the same numeric IDs in earlier CR sections.
+
+| ID / decision | Question / topic | Answer / design decision | Status | Date |
+|---|---|---|---|---|
+| CR-030/Q-014 · D-007 | Verification-grant scope and fallback | One work session; bind to exact command and trusted-input fingerprints. If isolation or input verification is unavailable, require per-run consent. | Answered | 2026-12-21 |
+| CR-030/Q-015 · D-008 | Low-risk task classification | Preclassify in the approved G3 plan with strict task-type/path allowlists. Exclude security, auth, dependencies, schemas, interfaces, UI, infrastructure, network, credentials, production and cross-component work; fail closed on scope drift. | Answered | 2026-12-21 |
+| CR-030/Q-016 · D-009 | VS Code auto-approval scope | Exact local read-only commands only: `sdlc status`, `task list`, `trace`, `validate` and `git status`; all others require review. The design limits these to workspace scope. | Answered | 2026-12-21 |
+| CR-030/Q-017 · D-010 | Test exit-criteria invalidation | Bind to approved G3 scope, requirements, test mapping and command configuration; any change requires owner reapproval. | Answered | 2026-12-21 |
+| CR-030/Q-018 · D-011 | GitHub standing-grant lifetime | 30 days, bound to the exact repository and Project; revoke on owner, target, authorization-scope or policy change. | Answered | 2026-12-21 |
+
+These G2 design decisions were accepted by the owner on 2026-12-21. They do not authorize
+implementation; a fresh human G3 approval is still required.

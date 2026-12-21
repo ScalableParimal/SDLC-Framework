@@ -608,5 +608,34 @@
     "note": "",
     "document_hash": "ab58f803bbc3b32d7b408739fc6b5543a29b3e0cb1e07f471e5bd3013fe240b6",
     "baseline": "BL-022"
+  },
+  {
+    "id": "CR-030",
+    "title": "Risk-based SDLC autonomy with scoped standing approvals",
+    "requester": "Parimal Shere",
+    "reason": "Reduce repeated human confirmations during routine SDLC work while preserving security, quality, auditability, and human decisions at lifecycle gates and for high-impact actions. Requester approves recommendations 1-6 from the autonomy assessment for CR consideration: owner-controlled autonomy profiles; standing approval for scoped, reviewed GitHub sync; reusable authorization for unchanged safe verification commands; risk-based task review; reusable approved test exit criteria with post-hoc coverage-gap tracking; and narrowly scoped VS Code auto-approval for read-only commands. No implementation is authorized until the CR is formally approved and required lifecycle gates are satisfied.",
+    "requirements": [
+      "REQ-024",
+      "REQ-017",
+      "REQ-018",
+      "REQ-036",
+      "REQ-038",
+      "REQ-051",
+      "REQ-052",
+      "REQ-072"
+    ],
+    "document": "docs/requirements/changes/CR-030.md",
+    "status": "baselined",
+    "created_at": "2026-12-21T07:51:24+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-21T07:53:46+00:00",
+    "priority": "High",
+    "urgency": "High",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-21T07:55:13+00:00",
+    "note": "",
+    "document_hash": "4c3c321b115e9d2d5647a30766d86531ee126a8a44728c4a46aaef761b9aa404",
+    "baseline": "BL-023"
   }
 ]

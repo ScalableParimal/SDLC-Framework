@@ -5889,5 +5889,330 @@
         "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md"
       ]
     }
+  },
+  {
+    "id": "T-213",
+    "title": "Add CLI-managed autonomy profiles, grants, expiry, revocation and audit",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-024",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M68",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-21: python sdlc/tools/test_sdlc.py -k AutonomyFoundationTest -k req_024 -k req_052 -k validate_detects_hand_edited_approval: 16 passed; python sdlc/tools/test_docs.py: 20 passed; python sdlc/tools/sdlc.py validate: exit 0 with pending issue mappings and legacy D-001/D-002 warnings; git diff --check: exit 0. Foundation records only, no unattended actions; README, CHANGELOG and user guide updated. Hosted CI and synthetic T3 remain unrun."
+    ],
+    "notes": [
+      "2026-12-21T09:01:34+00:00 Owner accepted T-213 at review on 2026-12-21. GitHub sync remains pending at owner direction."
+    ],
+    "created_at": "2026-12-21T08:43:33+00:00",
+    "updated_at": "2026-12-21T09:01:34+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 361
+  },
+  {
+    "id": "T-214",
+    "title": "Test autonomy profile/grant lifecycle, audit integrity and legacy-state compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-024",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-213"
+    ],
+    "milestone": "M68",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py: 198 passed; python sdlc\\tools\\test_docs.py: 20 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with 14 warnings; python sdlc\\tools\\sdlc.py docs status: no missing outcomes; git diff --check: exit 0"
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T08:43:33+00:00",
+    "updated_at": "2026-12-21T09:14:57+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "reason": "Internal test and audit-integrity hardening; no user-facing behavior or documentation changed."
+    },
+    "issue": 362
+  },
+  {
+    "id": "T-215",
+    "title": "Apply only fresh, in-scope GitHub sync operations under active grants",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-018",
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-213",
+      "T-214"
+    ],
+    "milestone": "M69",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m py_compile sdlc\\tools\\sdlc.py: passed; python sdlc\\tools\\test_sdlc.py IssuesSyncTest AutonomyFoundationTest: 31 passed; python sdlc\\tools\\test_sdlc.py: 204 passed; python sdlc\\tools\\test_docs.py: 20 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with two legacy baseline warnings; docs status: no missing outcomes; git diff --check: clean; APICM refresh: no new proposals. README, CHANGELOG, and user guide updated; developer, operations, and handover guidance remains accurate for ordinary confirmed/release sync.",
+      "python -m py_compile sdlc\\tools\\sdlc.py: passed; python sdlc\\tools\\test_sdlc.py IssuesSyncTest AutonomyFoundationTest: 31 passed; python sdlc\\tools\\test_sdlc.py: 204 passed; python sdlc\\tools\\test_docs.py: 20 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with two legacy baseline warnings; docs status: no missing outcomes; git diff --check: clean; APICM refresh: no new proposals. README, CHANGELOG, and user guide updated; developer, operations, and handover guidance remains accurate for ordinary confirmed/release sync."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T08:43:33+00:00",
+    "updated_at": "2026-12-21T10:04:33+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 363
+  },
+  {
+    "id": "T-216",
+    "title": "Add one-session isolated verification grants with command/input fingerprints",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-052",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-213",
+      "T-214"
+    ],
+    "milestone": "M69",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc/tools/test_sdlc.py: 212 passed; python sdlc/tools/test_docs.py: 20 passed; python -m py_compile sdlc/tools/sdlc.py sdlc/tools/test_sdlc.py: passed; python sdlc/tools/sdlc.py validate: exit 0 with two existing legacy deployment warnings; docs status: enabled, no missing outcomes; git diff --check: clean; Windows Sandbox execution remains unverified on this host. APICM impact returned unrelated candidates; refresh created no proposals. Operations guide and client handover reviewed; no changes needed for local verification execution.",
+      "Owner accepted review. python sdlc/tools/test_sdlc.py: 212 passed; python sdlc/tools/test_docs.py: 20 passed; py_compile: passed; validate: exit 0 with two existing legacy deployment warnings; docs status: enabled/no missing outcomes; git diff --check: clean; live Windows Sandbox execution remains unverified on this host."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T08:43:34+00:00",
+    "updated_at": "2026-12-21T10:52:41+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 364
+  },
+  {
+    "id": "T-217",
+    "title": "Gate Autonomous task completion on G3 allowlists, complete evidence and unchanged criteria",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-024",
+      "REQ-036",
+      "REQ-051",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-215",
+      "T-216"
+    ],
+    "milestone": "M69",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py: 220 tests passed",
+      "python sdlc\\tools\\test_docs.py: 20 tests passed",
+      "python -m py_compile sdlc\\tools\\sdlc.py sdlc\\tools\\test_sdlc.py: passed",
+      "python sdlc\\tools\\sdlc.py validate: exit 0; legacy D-001/D-002 warnings",
+      "git diff --check: clean",
+      "python sdlc\\tools\\sdlc.py apicm refresh: updated=0, unchanged=20, proposals_created=0"
+    ],
+    "notes": [
+      "2026-12-21T11:43:40+00:00 T3 full synthetic intake-to-release walkthrough is reserved for dependent T-220; APICM stale-evidence proposals inspected and left pending for owner review.",
+      "2026-12-21T11:45:34+00:00 Accepted by Parimal Shere in conversation after review of implementation evidence; CR-030 T3 walkthrough remains assigned to T-220."
+    ],
+    "created_at": "2026-12-21T08:43:34+00:00",
+    "updated_at": "2026-12-21T11:45:34+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/design/architecture.md",
+        "docs/adr/ADR-023-owner-scoped-sdlc-autonomy.md"
+      ]
+    },
+    "issue": 365
+  },
+  {
+    "id": "T-218",
+    "title": "Update workflows and user/developer guidance for scoped autonomy and the exact command allowlist",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-018",
+      "REQ-024",
+      "REQ-036",
+      "REQ-038",
+      "REQ-051",
+      "REQ-052",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-217"
+    ],
+    "milestone": "M70",
+    "estimate": "1d",
+    "evidence": [
+      "python sdlc\\tools\\test_docs.py: 20 tests passed",
+      "python sdlc\\tools\\sdlc.py validate: exit 0; legacy D-001/D-002 warnings",
+      "git diff --check: clean",
+      "Manual acceptance check: default Assisted profile, owner-only profile/grant decisions, scoped expiries/revocation/fallbacks, exact workspace-local read-only command list, preserved human gates, and docs outcomes are described across README, CHANGELOG, workflows, product instructions and user/developer guides."
+    ],
+    "notes": [
+      "2026-12-21T11:50:12+00:00 Accepted by Parimal Shere in conversation after reviewing documentation evidence."
+    ],
+    "created_at": "2026-12-21T08:43:35+00:00",
+    "updated_at": "2026-12-21T11:50:12+00:00",
+    "ui": false,
+    "issue": 366,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/design/architecture.md"
+      ]
+    }
+  },
+  {
+    "id": "T-219",
+    "title": "Add CR-030 regression coverage for grants, invalidation, review routing and preserved gates",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-018",
+      "REQ-024",
+      "REQ-036",
+      "REQ-038",
+      "REQ-051",
+      "REQ-052",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-215",
+      "T-216",
+      "T-217"
+    ],
+    "milestone": "M70",
+    "estimate": "1.5d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py: 221 tests passed",
+      "python sdlc\\tools\\test_docs.py: 20 tests passed",
+      "python -m py_compile sdlc\\tools\\test_sdlc.py: passed",
+      "python sdlc\\tools\\sdlc.py validate: exit 0; legacy D-001/D-002 warnings",
+      "git diff --check: clean",
+      "Regression verified: Autonomous profile still requires interactive typed approval for G4 and deployment approval.",
+      "python sdlc\\tools\\sdlc.py apicm refresh: updated=0, unchanged=20, proposals_created=0"
+    ],
+    "notes": [
+      "2026-12-21T11:57:46+00:00 Existing APICM stale-evidence proposals remain pending for owner review; no proposals were created by refresh.",
+      "2026-12-21T11:58:50+00:00 Accepted by Parimal Shere in conversation after reviewing the 221-test verification and human gate/deployment regression."
+    ],
+    "created_at": "2026-12-21T08:43:35+00:00",
+    "updated_at": "2026-12-21T11:58:50+00:00",
+    "ui": false,
+    "issue": 367,
+    "documentation_outcome": {
+      "reason": "Test-only regression coverage; related user and developer guidance was updated in T-218."
+    }
+  },
+  {
+    "id": "T-220",
+    "title": "Run CR-030 synthetic intake-to-release T3 walkthrough and assemble readiness evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-017",
+      "REQ-018",
+      "REQ-024",
+      "REQ-036",
+      "REQ-038",
+      "REQ-051",
+      "REQ-052",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-030"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-218",
+      "T-219"
+    ],
+    "milestone": "M70",
+    "estimate": "2d",
+    "evidence": [
+      "python sdlc\\tools\\test_sdlc.py: 222 passed; python sdlc\\tools\\test_docs.py: 21 passed; focused T3 walkthrough: 1 passed; py_compile passed; validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: clean; readiness report: No-go; hosted governance CI on reviewed commit not run; Windows Sandbox and live VS Code settings not exercised.",
+      "python sdlc\\tools\\test_sdlc.py: 222 passed; focused T3 walkthrough: 1 passed; targeted isolation regressions: 3 passed; python sdlc\\tools\\test_docs.py: 21 passed; py_compile passed; validate: exit 0 with D-001/D-002 legacy warnings; docs status: no missing outcomes; git diff --check: clean; WindowsSandbox.exe absent on host; no repository workspace settings file; hosted governance CI remains unrun on a reviewed commit; readiness recommendation remains No-go."
+    ],
+    "notes": [
+      "2026-12-21T12:40:34+00:00 Reopened by owner to continue local verification of outstanding T3 evidence; hosted governance CI remains pending a reviewed commit."
+    ],
+    "created_at": "2026-12-21T08:43:35+00:00",
+    "updated_at": "2026-12-21T12:42:42+00:00",
+    "ui": false,
+    "issue": 368,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-CR-030.md",
+        "docs/review/review-CR-030-readiness.md"
+      ]
+    }
   }
 ]

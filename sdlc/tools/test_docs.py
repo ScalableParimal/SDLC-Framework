@@ -104,6 +104,36 @@ class ProductDocumentationReferenceTests(unittest.TestCase):
                 self.assertIn(reference, line)
 
 
+class AutonomyDocumentationTests(unittest.TestCase):
+    def test_req_072_auto_approval_guidance_uses_exact_workspace_allowlist(self):
+        expected = [
+            "python sdlc/tools/sdlc.py status",
+            "python sdlc/tools/sdlc.py task list",
+            "python sdlc/tools/sdlc.py trace",
+            "python sdlc/tools/sdlc.py validate",
+            "git status",
+        ]
+        instructions = (ROOT / ".github" / "instructions" / "product.instructions.md").read_text(
+            encoding="utf-8"
+        )
+        section = instructions.split("- Limit VS Code auto-approval guidance to ", 1)[1].split(
+            "\n- ", 1
+        )[0]
+        self.assertEqual(re.findall(r"`([^`]+)`", section), expected)
+        self.assertIn("workspace scope is enforceable", section)
+        self.assertIn("shell chains", section)
+        for relative in (
+            "README.md",
+            "sdlc/workflows/implement.md",
+            "docs/business/user-guide.md",
+            "docs/technical/developer-guide.md",
+        ):
+            content = (ROOT / relative).read_text(encoding="utf-8")
+            with self.subTest(path=relative):
+                for command in expected:
+                    self.assertIn(f"`{command}`", content)
+
+
 class BrownfieldStartWorkflowTests(unittest.TestCase):
     def test_req_046_start_routes_brownfield_initial_g1_before_normal_menu(self):
         workflow = (ROOT / "sdlc" / "workflows" / "start.md").read_text(encoding="utf-8")

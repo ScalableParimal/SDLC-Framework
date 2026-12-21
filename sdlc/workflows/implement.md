@@ -2,6 +2,13 @@
 
 Precondition: `gate check G3` exits 0.
 
+Assisted is the default profile; only the owner may select Balanced or Autonomous or issue/revoke
+grants. VS Code auto-approval is limited to these exact workspace-scoped local read-only commands:
+`python sdlc/tools/sdlc.py status`, `python sdlc/tools/sdlc.py task list`,
+`python sdlc/tools/sdlc.py trace`, `python sdlc/tools/sdlc.py validate`, and `git status`.
+Do not allow shell chains, wildcards, product commands or networked GitHub previews. These controls
+do not bypass CR decisions, G1–G4, release review or deployment approval.
+
 If a requirement addition or change is raised during implementation, do not edit an approved
 requirement or start work on the proposed scope directly. Follow [change.md](change.md): obtain
 BA triage and human CR approval before requirement edits, preserve the current approved baseline
@@ -23,6 +30,9 @@ principles as guidance for UI work, not as a start gate.
    If sync is configured or tracker issue mappings exist, run the required sync checkpoint after
    this status change: preview with `issues sync --dry-run`, show the result, and write only
    after explicit user confirmation. If declined, record the sync as pending.
+   In Autonomous, the task-start snapshot is captured only when the current G3 eligibility
+   artifact includes the task and the product worktree is clean. Otherwise use the human-review
+   path. Required checks are never run by `--autonomous`; they must have current recorded results.
 3. Propose a short plan: the files to touch, the tests to add, and the risks. Wait for an OK if the
    change is large (more than about 5 files, a new dependency, or a schema change). For small
    changes, proceed.
@@ -57,8 +67,11 @@ principles as guidance for UI work, not as a start gate.
    python sdlc/tools/sdlc.py task update T-00x --status review --evidence "pytest -q: 24 passed; ruff: clean; docs: README + CHANGELOG updated"
    ```
 
-9. Show the diff summary and ask the user to review. When the user accepts, run
-   `task update T-00x --status done`. Suggest a commit message that references the task and
+9. Show the diff summary. In Autonomous, use
+   `task update T-00x --status done --autonomous` only when the exact G3 eligibility binding,
+   changed paths, links, documentation outcome, evidence and required passing check records all
+   validate. Otherwise ask the user to review; when accepted, run `task update T-00x --status done`.
+   Suggest a commit message that references the task and
    REQ IDs, plus `Closes #<issue>` if the task has a GitHub issue (`task list` shows it). Commit only if asked.
    If sync is configured or tracker issue mappings exist, run `issues sync --dry-run` after
    tracker status changes and show the full preview. Run `issues sync` only after explicit user

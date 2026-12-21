@@ -31,8 +31,10 @@
 4. **Execute.** For product commands, present the exact arguments, directory, platform,
    and effects. Run only at the owner's explicit request and with the applicable current
    session authorization. For a configured command, use `verify run <name>` in the
-   owner's terminal; the CLI shows the configuration before prompting. Never run a
-   discovered command automatically. For manual tests, give the user step-by-step
+   owner's terminal. A matching owner grant may avoid a new prompt only when the isolated
+   Windows Sandbox and trusted-input checks succeed; otherwise the CLI requires per-run
+   authorization. Commands with effects or unknown scope still require fresh authorization.
+   Never run a discovered command automatically. For manual tests, give the user step-by-step
    scripts and record their results. Record existing CI/CD results as external references
    with `evidence add`, including source revision and observed or unverified provenance.
    Links and source-reported results do not count as framework-verified test passes; do not

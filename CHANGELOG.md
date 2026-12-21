@@ -2,6 +2,21 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## Unreleased
+
+- Add owner-confirmed autonomy profile and grant records, with Assisted as the default,
+  expiry and revocation, and tracker audit checks. Reuse eligible verification commands only
+  through one-session, fingerprint-bound Windows Sandbox grants with per-run fallback when
+  isolation or trusted-input checks fail. Allow task review bypass only for explicitly
+  G3-allowlisted low-risk work with complete passing evidence; all other work remains on review
+  (CR-030, REQ-024, REQ-051, REQ-052, REQ-072).
+- Allow explicitly selected GitHub sync grants to apply only fresh, target-bound issue creation
+  and approved field updates; reject stale identity, policy, target or out-of-scope plans before
+  GitHub writes (CR-030, REQ-017, REQ-018, REQ-038, REQ-072).
+- Gate Autonomous task review bypass on an optional G3-hashed eligibility artifact, exact
+  task/path scopes, unchanged task and verification criteria, and complete passing post-start
+  evidence; legacy G3 approvals remain ineligible (CR-030, REQ-024, REQ-036, REQ-051, REQ-072).
+
 ## 1.17.0 - Candidate (unreleased)
 
 - Add APICM as an opt-in, local product-intelligence capability for existing SDLC workflows

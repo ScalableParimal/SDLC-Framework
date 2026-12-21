@@ -322,6 +322,7 @@ before sharing. The verifier does not run build or test commands.
 python sdlc/tools/sdlc.py init --name "My Project"          # once (the AI does this in /sdlc-start)
 python sdlc/tools/sdlc.py sample create --dir PATH --phase design  # isolated walkthrough fixture
 python sdlc/tools/sdlc.py status                            # mode, phase, GitHub Project, gates, counts, next step
+python sdlc/tools/sdlc.py autonomy status                   # profile, owner and scoped grant dispositions
 python sdlc/tools/sdlc.py docs status                       # documentation setting and missing task outcomes
 python sdlc/tools/sdlc.py req add|update|list ...           # requirements register
 python sdlc/tools/sdlc.py req history REQ-001              # field-level revisions
@@ -531,15 +532,83 @@ use `--effect` to declare known effects or `--no-effects` to declare none.
 Run `verify add --help` for the CLI syntax.
 To run a configured command, use `verify run NAME` in an interactive terminal.
 Review the displayed arguments, repository, working directory and effects before
-confirming. A separate invocation asks again. The runner does not use a shell;
-on Windows select an `.exe` or `.com`, not a batch file. It passes `PATH`,
-`SYSTEMROOT` when present, and only explicitly listed extra environment variables.
+confirming. A separate invocation asks again unless the owner created a matching
+one-session verification grant. Reusable grants require Windows Sandbox and can be
+prepared with `verify fingerprint NAME`; create them with
+`autonomy grant-verify --command-fingerprint ... --input-fingerprint ... --session ID
+--expires-at UTC --by NAME`, then run `verify run NAME --grant AG-ID --session ID`.
+The command and trusted-input fingerprints, repository worktree, session ID, policy,
+and expiry must all match. Windows Sandbox disables networking, clipboard and printer
+redirection, mounts the staged repository read-only, and exposes only temporary scratch
+and control folders for writes. Commands with declared or unknown effects, configured
+host environment variables, unavailable isolation, or changed inputs require ordinary
+per-run authorization; this does not relax scope approval for side effects.
+The staged inputs omit `.git`, `.sdlc/cache`, autonomy state, and volatile verification
+history; commands that depend on those inputs should use per-run authorization.
+The runner does not use a shell;
+on Windows select an `.exe` or `.com`, not a batch file. For per-run execution it passes
+`PATH`, `SYSTEMROOT` when present, and only explicitly listed extra environment variables.
 The result records a fingerprint, platform, directory, duration and exit code;
 subprocess output is discarded. A failure or timeout does not count as a pass.
 For changes and fixes, map existing suites to the requirement and task IDs they
 verify in the [test plan template](sdlc/templates/test-plan.md), without moving
 product test files. Report partial coverage, skipped, unsupported and unrun cases
 separately in the [test report template](sdlc/templates/test-report.md).
+
+### Autonomous task completion
+
+Autonomous is opt-in and does not approve lifecycle gates. To allow review bypass for a
+specific low-risk task, include `docs/plan/autonomy-eligibility.json` in the G3 artifact request.
+Start from the safe empty [template](sdlc/templates/autonomy-eligibility.json) and list only
+explicit `doc`, `test`, or `chore` tasks, complete requirement links, exact repository-relative
+paths (no wildcards), and named required checks configured with no declared effects. Security,
+authentication, dependencies, schemas, interfaces/APIs, UI, infrastructure, network, credentials,
+production, change-request-linked and cross-component scopes are not eligible. The tracker rejects
+prohibited paths and task types.
+
+G3 binds the eligibility artifact to task and requirement scope and verification-command
+configuration. Any change makes the binding stale and requires owner reapproval. `--autonomous`
+completion also requires a clean product worktree at task start, exact path containment, complete
+task evidence and documentation outcome, and passing recorded results for each required check
+after task start. The option checks evidence; it does not run commands. Legacy G3 approvals or
+missing/stale evidence use the ordinary human-review path:
+
+```json
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "T-042",
+      "type": "doc",
+      "requirements": ["REQ-042"],
+      "allowed_paths": ["docs/business/user-guide.md"],
+      "required_checks": ["unit-tests"]
+    }
+  ]
+}
+```
+
+The required check must be registered with `verify add` and have no declared effects. Paths are
+exact file paths, must stay in one parent directory (root-level common files may accompany them),
+and cannot name dependency manifests or protected areas.
+
+```powershell
+python sdlc/tools/sdlc.py task update T-042 --status done --autonomous --evidence "unit-tests: 18 passed" --docs-updated docs/business/user-guide.md
+```
+
+Keep the human-review path for unclassified work, failures, skips, unsupported or unrun checks,
+scope drift, or any uncertainty. G1–G4, change-request decisions, release review, and deployment
+approval remain human-only.
+
+Assisted is the default profile; only the named owner can select Balanced or Autonomous or issue
+and revoke grants. GitHub grants are limited to 30 days and an exact repository/Project; verification
+grants cover one work session in the isolated runner. If scope, identity, inputs or isolation do not
+match, use the normal per-run authorization path.
+
+If configuring VS Code auto-approval, use only these exact workspace-scoped local read-only
+commands: `python sdlc/tools/sdlc.py status`, `python sdlc/tools/sdlc.py task list`,
+`python sdlc/tools/sdlc.py trace`, `python sdlc/tools/sdlc.py validate`, and `git status`.
+Do not allow shell chains, wildcards, product commands or networked GitHub previews.
 
 Requirements may have an optional subject area, set with `req add --area "Security"` or
 `req update REQ-001 --area "Security"`. Use `req list --area security` to filter by area
@@ -767,9 +836,18 @@ active requirement, and task without an issue number. These checks use only loca
 block gates, and do not call GitHub. `issues sync --project OWNER/NUMBER`
 overrides the saved target. When a target is selected, sync checks the active `gh` account for
 the `project` authorization scope and reports `gh auth refresh -s project` if it is missing.
-Run `issues sync --dry-run` first to preview Project field creation, missing select options,
-issue additions and field updates. Show the preview and obtain explicit confirmation before
-running `issues sync` to apply writes.
+For ordinary interactive writes, run `issues sync --dry-run` first to preview Project field
+creation, missing select options, issue additions and field updates. Show the preview and obtain
+explicit confirmation before running `issues sync` to apply writes.
+In Balanced or Autonomous, `issues sync --grant AG-001` can apply a fresh plan only when its
+repository, Project, active GitHub identity/scopes, policy and operations match that grant.
+The command runs and compares two read-only previews before writing. It permits granted issue
+creation and updates only to approved issue or existing Project fields; close/reopen, link/unlink,
+labels, milestones, Project membership changes outside a newly created issue, schema changes and
+other operations stop before GitHub writes and require per-run review. Use
+`issues sync --dry-run --grant AG-001` to check eligibility without applying. Sync-grant creation
+captures the current GitHub identity/scope fingerprint; changing the account or scopes invalidates
+the grant. Every application or review-required attempt is recorded without credentials.
 When sync is in use, the plan, implement, change, fix, test, review and deploy workflows require
 this preview after tracker changes. If you decline the write, record the sync as pending. Before
 requesting G4 or running `deploy request`, include any nonzero create, update, close, reopen or

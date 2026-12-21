@@ -143,6 +143,156 @@
       "responder": "Parimal Shere",
       "created_at": "2026-12-19T05:59:26+00:00",
       "answered_at": "2026-12-19T09:41:18+00:00"
+    },
+    {
+      "id": "Q-010",
+      "text": "Which profile is the default and what may each opt-in profile do?",
+      "blocking": true,
+      "requirements": [
+        "REQ-072"
+      ],
+      "source": "CR-030 owner discussion, 2026-12-21",
+      "recommended_default": "Assisted defaults to existing confirmations. Balanced reuses individually granted approvals. Autonomous also allows eligible low-risk task completion.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Assisted defaults to existing confirmations. Balanced reuses individually granted approvals. Autonomous also allows eligible low-risk task completion.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:38+00:00",
+      "answered_at": "2026-12-21T08:01:38+00:00"
+    },
+    {
+      "id": "Q-011",
+      "text": "Which GitHub sync operations may a standing grant cover?",
+      "blocking": true,
+      "requirements": [
+        "REQ-072",
+        "REQ-038"
+      ],
+      "source": "CR-030 owner discussion, 2026-12-21",
+      "recommended_default": "Allow managed issue creation and updates to existing approved fields only. Require per-run confirmation for closing, reopening, unlinking or Project schema changes.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Allow managed issue creation and updates to existing approved fields only. Require per-run confirmation for closing, reopening, unlinking or Project schema changes.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:38+00:00",
+      "answered_at": "2026-12-21T08:01:39+00:00"
+    },
+    {
+      "id": "Q-012",
+      "text": "When may verification authorization be reused?",
+      "blocking": true,
+      "requirements": [
+        "REQ-072",
+        "REQ-052"
+      ],
+      "source": "CR-030 owner discussion, 2026-12-21",
+      "recommended_default": "Use revocable, time-limited grants only in an isolated runner with no network or credentials; invalidate when trusted execution inputs change; otherwise prompt.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Use revocable, time-limited grants only in an isolated runner with no network or credentials; invalidate when trusted execution inputs change; otherwise prompt.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:39+00:00",
+      "answered_at": "2026-12-21T08:01:40+00:00"
+    },
+    {
+      "id": "Q-013",
+      "text": "When may a task skip individual review and reuse approved exit criteria?",
+      "blocking": true,
+      "requirements": [
+        "REQ-072",
+        "REQ-051"
+      ],
+      "source": "CR-030 owner discussion, 2026-12-21",
+      "recommended_default": "Only preclassified low-risk tasks with complete evidence may skip individual review; reuse approved exit criteria while scope is unchanged; log and propose test tasks for gaps.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Only preclassified low-risk tasks with complete evidence may skip individual review; reuse approved exit criteria while scope is unchanged; log and propose test tasks for gaps.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:40+00:00",
+      "answered_at": "2026-12-21T08:01:40+00:00"
+    },
+    {
+      "id": "Q-014",
+      "text": "How should verification grants be stored, expire, and fingerprint trusted execution inputs?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072",
+        "REQ-052"
+      ],
+      "source": "CR-030 G2 design clarification, 2026-12-21",
+      "recommended_default": "Keep revocable grants repository-scoped, time-limited to one work session, bound to exact command configuration and verified input hashes, and usable only in an isolated runner with no network or credentials.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "One work session; bind to command and trusted-input fingerprints; if isolation or input verification is unavailable, require per-run consent",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:08:58+00:00",
+      "answered_at": "2026-12-21T08:29:26+00:00"
+    },
+    {
+      "id": "Q-015",
+      "text": "Which objective conditions qualify a task to skip individual review in Autonomous?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072"
+      ],
+      "source": "CR-030 G2 design clarification, 2026-12-21",
+      "recommended_default": "Require an explicitly classified, narrow local change with no security, authentication, dependency, schema, interface, UI, infrastructure, production, network, credential, or cross-component effect; require all approved checks and documentation evidence to pass.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Preclassify in the approved G3 plan using a strict allowlist of task types/paths; exclude security, auth, dependencies, schemas, interfaces, UI, infrastructure, network, credentials, production and cross-component work; fail closed on scope drift",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:08:58+00:00",
+      "answered_at": "2026-12-21T08:29:26+00:00"
+    },
+    {
+      "id": "Q-016",
+      "text": "Which exact VS Code commands may be auto-approved, and at what settings scope?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072"
+      ],
+      "source": "CR-030 G2 design clarification, 2026-12-21",
+      "recommended_default": "Allow only explicit repository-scoped local read-only commands such as sdlc status, task list, trace, validate, and git status; exclude networked GitHub previews, product code, shell chains, wildcards, writes, credentials, and external effects.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Allow only exact local read-only commands: sdlc status, task list, trace, validate, and git status; require review for all other commands",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:08:59+00:00",
+      "answered_at": "2026-12-21T08:29:27+00:00"
+    },
+    {
+      "id": "Q-017",
+      "text": "When should approved test exit criteria be invalidated and need owner re-approval?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072",
+        "REQ-051"
+      ],
+      "source": "CR-030 G2 design clarification, 2026-12-21",
+      "recommended_default": "Bind criteria to the approved requirement set, task scope, and verification mapping; require renewed approval if any of these change, and otherwise preserve failure, skip, and coverage-gap reporting.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Bind to approved G3 scope, requirements, test mapping and command configuration; require owner reapproval if any change",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:08:59+00:00",
+      "answered_at": "2026-12-21T08:29:27+00:00"
+    },
+    {
+      "id": "Q-018",
+      "text": "How long does an owner-approved GitHub standing grant remain valid, and what invalidates it?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072",
+        "REQ-038"
+      ],
+      "source": "CR-030 G2 owner decision, 2026-12-21",
+      "recommended_default": "Grant access for 30 days per exact repository and Project; revoke if owner, target, authorization scope or policy changes.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Grant access for 30 days per exact repository and Project; revoke if owner, target, authorization scope or policy changes.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:35+00:00",
+      "answered_at": "2026-12-21T08:29:36+00:00"
     }
   ],
   "decisions": [
@@ -171,6 +321,147 @@
       "created_at": "2026-12-14T10:27:15+00:00",
       "updated_by": "Parimal Shere",
       "updated_at": "2026-12-14T10:27:15+00:00"
+    },
+    {
+      "id": "D-003",
+      "outcome": "Assisted defaults to existing confirmations. Balanced reuses individually granted approvals. Autonomous also allows eligible low-risk task completion.",
+      "rationale": "Keep existing behavior by default and separate permission grants from profile selection.",
+      "requirements": [
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-010"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:38+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:01:38+00:00"
+    },
+    {
+      "id": "D-004",
+      "outcome": "Allow managed issue creation and updates to existing approved fields only. Require per-run confirmation for closing, reopening, unlinking or Project schema changes.",
+      "rationale": "Reduce routine sync prompts without delegating changes to issue state or the Project structure.",
+      "requirements": [
+        "REQ-072",
+        "REQ-038"
+      ],
+      "questions": [
+        "Q-011"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:39+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:01:39+00:00"
+    },
+    {
+      "id": "D-005",
+      "outcome": "Use revocable, time-limited grants only in an isolated runner with no network or credentials; invalidate when trusted execution inputs change; otherwise prompt.",
+      "rationale": "An unchanged command line does not guarantee unchanged or safe program behavior.",
+      "requirements": [
+        "REQ-072",
+        "REQ-052"
+      ],
+      "questions": [
+        "Q-012"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:40+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:01:40+00:00"
+    },
+    {
+      "id": "D-006",
+      "outcome": "Only preclassified low-risk tasks with complete evidence may skip individual review; reuse approved exit criteria while scope is unchanged; log and propose test tasks for gaps.",
+      "rationale": "Preserve human release review and complete evidence without repeatedly confirming already approved criteria.",
+      "requirements": [
+        "REQ-072",
+        "REQ-051"
+      ],
+      "questions": [
+        "Q-013"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:01:41+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:01:41+00:00"
+    },
+    {
+      "id": "D-007",
+      "outcome": "Verification grants expire at the end of one work session and bind to the exact command and trusted-input fingerprints. If isolation or input verification is unavailable, require per-run consent.",
+      "rationale": "Consent must not survive the execution context or be reused when executable inputs are not verified.",
+      "requirements": [
+        "REQ-072",
+        "REQ-052"
+      ],
+      "questions": [
+        "Q-014"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:26+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:29:26+00:00"
+    },
+    {
+      "id": "D-008",
+      "outcome": "Only tasks preclassified in the approved G3 plan using a strict type/path allowlist may be low-risk. Exclude security, authentication, dependencies, schemas, interfaces, UI, infrastructure, network, credentials, production and cross-component work; fail closed on any scope drift.",
+      "rationale": "Plan-time classification preserves owner control while preventing uncertain or high-impact work from bypassing review.",
+      "requirements": [
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-015"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:26+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:29:26+00:00"
+    },
+    {
+      "id": "D-009",
+      "outcome": "The workspace-scoped VS Code allowlist is limited to exact local read-only commands: sdlc status, task list, trace, validate and git status. All other commands, including networked GitHub previews, require review.",
+      "rationale": "An exact local-only allowlist avoids broad shell approval and excludes external effects.",
+      "requirements": [
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-016"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:27+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:29:27+00:00"
+    },
+    {
+      "id": "D-010",
+      "outcome": "Bind reusable test exit criteria to the approved G3 scope, requirements, test mapping and command configuration. Any change to these requires owner reapproval; unchanged criteria may be reused.",
+      "rationale": "A changed scope or verification mapping can invalidate previously approved coverage.",
+      "requirements": [
+        "REQ-072",
+        "REQ-051"
+      ],
+      "questions": [
+        "Q-017"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:27+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:29:27+00:00"
+    },
+    {
+      "id": "D-011",
+      "outcome": "GitHub standing grants expire after 30 days and are bound to the exact repository and Project. Revoke them when the owner, target, authorization scope or policy changes.",
+      "rationale": "Limit the persistence of external-write authorization and invalidate it when its trust boundary changes.",
+      "requirements": [
+        "REQ-072",
+        "REQ-038"
+      ],
+      "questions": [
+        "Q-018"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-21T08:29:36+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-21T08:29:36+00:00"
     }
   ]
 }

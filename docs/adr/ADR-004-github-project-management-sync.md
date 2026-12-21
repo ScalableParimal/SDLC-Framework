@@ -129,3 +129,15 @@ presentation hierarchy and do not determine roll-up membership.
 The implementation must cover cross-milestone task assignments and secondary requirement links,
 including parent status, body and Project field consistency, close/reopen behavior, and
 idempotency. This addendum takes effect only after G2 approval.
+
+## CR-030 accepted G2 decision addendum (2026-12-21)
+
+An owner may authorize a revocable GitHub standing grant for no more than 30 days, bound to the
+exact repository and Project and to an explicit permitted-operation set. Recheck the grant and
+the current dry-run plan before every application. Only managed issue creation and updates to
+owner-approved existing fields are eligible for unattended application. Close/reopen, unlink,
+Project schema changes, unexpected operations, stale or ambiguous plans, target mismatch, or
+changed owner, authorization scope or policy require per-run review; do not partially apply the
+eligible subset. Record grant use and outcomes without storing credentials or sensitive payloads.
+The grant changes neither tracker authority nor the one-way projection. This addendum was
+accepted at G2 on 2026-12-21; implementation still requires fresh G3 approval.
