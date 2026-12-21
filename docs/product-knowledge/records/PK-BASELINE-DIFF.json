@@ -15,15 +15,15 @@
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes",
-      "line": 2624,
+      "line": 3195,
       "evidence_type": "test",
-      "fingerprint": "sha256:d2965d955fb4b26e80cd5dd8f29c689552e3096786c688e73b1c9f57d23a94fd"
+      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-18T09:19:23.907703Z",
-    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+    "accepted_at": "2026-12-21T16:20:11.974939Z",
+    "source_revision": "415450f817bb47aa797ab7e67a88d5467a60bb60"
   }
 }
