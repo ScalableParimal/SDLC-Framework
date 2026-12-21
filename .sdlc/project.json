@@ -1,7 +1,7 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "implementation",
+  "phase": "release",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
@@ -74,7 +74,7 @@
       "note": ""
     },
     "G4": {
-      "status": "pending",
+      "status": "approved",
       "summary": "v1.18.0 restricted-pilot release readiness: Go (7c7e07e10e73008152f2ea43f2e7423fd9eea1d9)",
       "artifacts": [
         "docs/review/review-1.18.0.md",
@@ -84,7 +84,10 @@
         "docs/review/review-1.18.0.md": "4c6f7291a6f84879c16bd462b3d772d38c254709b177026ca3e1333af159f555",
         "docs/test/test-report-1.18.0.md": "8017e77b0a56dca46e0d916d5776cc28ce51fcef10b26db58f3a7027b2a210b9"
       },
-      "requested_at": "2026-12-21T15:34:45+00:00"
+      "requested_at": "2026-12-21T15:34:45+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-21T15:35:52+00:00",
+      "note": ""
     }
   },
   "deployments": [

@@ -15,8 +15,8 @@ Intended baseline: BL-023; verify the baseline recorded by the deployment reques
 - The reviewed tag candidate is `7c7e07e10e73008152f2ea43f2e7423fd9eea1d9` on
   `release/R1.0-candidate`. Its framework version is `1.18.0`. APICM CI run 50835074082 and
   SDLC governance run 50835074668 passed on this exact SHA. Do not tag a later evidence commit.
-- A fresh G4 is still required for this exact release review. The prior G4
-  approval predates CR-030's G1-G3 decisions; only the human approver may approve G4.
+- Fresh G4 for this exact release review was approved by Parimal Shere at
+  `2026-12-21T15:35:52+00:00`. The approval remains separate from deployment approval.
 - The owner-approved restricted pilot keeps verification on per-run consent and leaves reusable
   Sandbox grants and custom VS Code auto-approval disabled. No successful Windows Sandbox runtime
   session or active VS Code harness/settings scope was verified.
@@ -29,16 +29,17 @@ Intended baseline: BL-023; verify the baseline recorded by the deployment reques
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Review the versioned release notes, test report, readiness review, changelog, and guide metadata. | Candidate documents agree on v1.18.0, BL-023, restricted-pilot limits, and the code SHA. | Pending |
-| 2 | Run `python sdlc\tools\sdlc.py issues sync --dry-run` before the G4 request; show any non-zero changes and apply only after explicit confirmation. | No unreviewed GitHub Project changes remain. | Pending |
-| 3 | After the owner agrees with the Go recommendation, request G4 with `python sdlc\tools\sdlc.py gate request G4 --artifact docs/review/review-1.18.0.md --artifact docs/test/test-report-1.18.0.md --summary "v1.18.0 restricted-pilot release readiness: Go"`. | A fresh G4 request references the reviewed v1.18.0 artifacts. | Human review pending |
-| 4 | Owner runs `python sdlc\tools\sdlc.py gate approve G4 --by "Parimal Shere"` in an interactive terminal. | Human G4 approval is recorded for the reviewed artifacts. | Human only |
-| 5 | Run `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.18.0 --plan docs/release/deployment-plan-1.18.0.md`; inspect the created deployment record and its baseline. | Tracker creates a deployment request; its baseline is verified as BL-023. | Pending G4 |
-| 6 | Owner reviews the plan and runs `python sdlc\tools\sdlc.py deploy approve <D-xxx> --by "Parimal Shere"` in an interactive terminal. | Deployment-specific human approval is recorded. | Human only |
-| 7 | Run `python sdlc\tools\sdlc.py deploy check <D-xxx>`. | Exit 0 before any release publication. | Pending approval |
-| 8 | After explicit authorization, create and push the annotated tag with `git tag -a v1.18.0 7c7e07e10e73008152f2ea43f2e7423fd9eea1d9 -m "v1.18.0"` and `git push origin refs/tags/v1.18.0`. Verify the peeled commit with `git ls-remote --tags origin 'refs/tags/v1.18.0^{}'` before creating the draft with `gh release create v1.18.0 --verify-tag --draft --title "v1.18.0" --notes-file docs\release\release-notes-1.18.0.md`. | Remote annotated tag resolves to the approved, CI-verified commit. The approved notes are the release body, not an uploaded asset. | Not authorized |
-| 9 | Verify the draft via `gh release view v1.18.0 --json name,tagName,url,isDraft,body` and compare the body against the notes stored in the tagged commit. After explicit publication authorization, run `gh release edit v1.18.0 --draft=false` and recheck the release and peeled tag. | Draft content is correct before publication; final release is not a draft and still points to the reviewed commit. | Not authorized |
-| 10 | After owner-authorized publication and verification, run `python sdlc\tools\sdlc.py deploy record <D-xxx> --result succeeded --evidence "<release URL, tag target SHA, and verified CI/release checks>"`. Preview GitHub Project sync and apply only with explicit confirmation. | Tracker records only the observed outcome. | Pending |
+| 1 | Review the versioned release notes, test report, readiness review, changelog, and guide metadata. | Candidate documents agree on v1.18.0, BL-023, restricted-pilot limits, and tag candidate `7c7e07e10e73008152f2ea43f2e7423fd9eea1d9`. | Done |
+| 2 | Run `python sdlc\tools\sdlc.py issues sync --dry-run` before the deployment request; apply only after explicit confirmation if a preview reports changes. | Dry run reported zero changes; no live sync was needed. | Done |
+| 3 | Request G4 with `python sdlc\tools\sdlc.py gate request G4 --artifact docs/review/review-1.18.0.md --artifact docs/test/test-report-1.18.0.md --summary "v1.18.0 restricted-pilot release readiness: Go (7c7e07e10e73008152f2ea43f2e7423fd9eea1d9)"`. | Fresh G4 request references the reviewed v1.18.0 artifacts. | Done |
+| 4 | Owner approves G4 in an interactive terminal after reviewing both artifacts. | G4 approval recorded for the reviewed artifacts. | Done — Parimal Shere, `2026-12-21T15:35:52+00:00` |
+| 5 | Run `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.18.0 --plan docs/release/deployment-plan-1.18.0.md`; inspect the created deployment record and its baseline. | Tracker creates a deployment request; verify its baseline is BL-023. | Next |
+| 6 | After the deployment request, run `python sdlc\tools\sdlc.py issues sync --dry-run`; show any non-zero changes and apply only after explicit confirmation. | Preview is recorded; no live sync without owner confirmation. | Pending |
+| 7 | Owner reviews the plan and runs `python sdlc\tools\sdlc.py deploy approve <D-xxx> --by "Parimal Shere"` in an interactive terminal. | Separate deployment-specific human approval is recorded. | Human only |
+| 8 | Run `python sdlc\tools\sdlc.py deploy check <D-xxx>`. | Exit 0 before any release publication. | Pending approval |
+| 9 | After explicit authorization, create and push the annotated tag with `git tag -a v1.18.0 7c7e07e10e73008152f2ea43f2e7423fd9eea1d9 -m "v1.18.0"` and `git push origin refs/tags/v1.18.0`. Verify the peeled commit with `git ls-remote --tags origin 'refs/tags/v1.18.0^{}'` before creating the draft with `gh release create v1.18.0 --verify-tag --draft --title "v1.18.0" --notes-file docs\release\release-notes-1.18.0.md`. | Remote annotated tag resolves to the approved, CI-verified commit. The approved notes are the release body, not an uploaded asset. | Not authorized |
+| 10 | Verify the draft via `gh release view v1.18.0 --json name,tagName,url,isDraft,body` and compare the body against the notes stored in the tagged commit. After explicit publication authorization, run `gh release edit v1.18.0 --draft=false` and recheck the release and peeled tag. | Draft content is correct before publication; final release is not a draft and still points to the reviewed commit. | Not authorized |
+| 11 | After owner-authorized publication and verification, run `python sdlc\tools\sdlc.py deploy record <D-xxx> --result succeeded --evidence "<release URL, tag target SHA, and verified CI/release checks>"`. Preview GitHub Project sync and apply only with explicit confirmation. | Tracker records only the observed outcome. | Pending |
 
 ## Smoke tests and health checks
 
