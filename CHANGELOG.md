@@ -4,6 +4,8 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+## 1.18.0 - Candidate (unreleased)
+
 - Add owner-confirmed autonomy profile and grant records, with Assisted as the default,
   expiry and revocation, and tracker audit checks. Reuse eligible verification commands only
   through one-session, fingerprint-bound Windows Sandbox grants with per-run fallback when
