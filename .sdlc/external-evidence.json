@@ -95,6 +95,44 @@
       "deployments": [
         "D-010"
       ]
+    },
+    {
+      "id": "EV-006",
+      "kind": "test",
+      "source": "GitHub Actions: SDLC governance",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49359785947",
+      "source_revision": "c863bda1f46287d606347325492f7679119934b1",
+      "run_id": "49359785947",
+      "source_reported_result": "success; tracker self-test, validate, and traceability summary passed",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-14T18:26:28+00:00",
+      "crs": [
+        "CR-021"
+      ],
+      "tasks": [
+        "T-173"
+      ],
+      "deployments": []
+    },
+    {
+      "id": "EV-007",
+      "kind": "test",
+      "source": "GitHub Actions: SDLC governance",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49363067852",
+      "source_revision": "9d43d409b7486d01e2b9a85a5dbb048b7f4c26e0",
+      "run_id": "49363067852",
+      "source_reported_result": "success; tracker self-test, validate, and traceability summary passed",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-14T18:42:26+00:00",
+      "crs": [
+        "CR-021"
+      ],
+      "tasks": [
+        "T-173"
+      ],
+      "deployments": []
     }
   ]
 }

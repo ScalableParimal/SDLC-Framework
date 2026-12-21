@@ -1,92 +1,96 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "release",
+  "phase": "operations",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "Re-baseline the approved CR-020 change to REQ-017: derive Epic and Feature delivery status from all tracker-assigned/linked tasks while preserving GitHub hierarchy.",
+      "summary": "G1 re-baseline to include approved requirement-neutral CR-027; no requirement text changes",
       "artifacts": [
         "docs/requirements/srs.md",
-        "docs/requirements/changes/CR-020.md",
-        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md",
+        "docs/requirements/changes/CR-027.md",
+        "docs/requirements/changes/CR-027-g1-review.md",
+        "docs/pm/traceability.md",
         ".sdlc/requirements.json",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "6fe54842dc4f2c8d088c1fd1762390d3fad01f733e12a7aaadce386a1ddd9eae",
-        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
-        "docs/test/bugs/BUG-010-github-parent-delivery-rollups.md": "e1bab0325baa30881ba3f9e1369ff4fdd741e381885cfde86dded994f26c6ce1",
-        ".sdlc/requirements.json": "aee2ae133091b6bacbd9d27444aeea49f1459d3812f4f2ffc5fe023dbeb2d5c0",
+        "docs/requirements/srs.md": "c2f11a02a927ff5b1c91fcc8e8577f208fc797ea54271ecd2cb99b97b9389adc",
+        "docs/requirements/changes/CR-027.md": "b47191b072e367fbf6052f8de5de7532f199e3bd3a2ca4b77e2557ffd4cd2a85",
+        "docs/requirements/changes/CR-027-g1-review.md": "a00a484b1657d2316e1f61ae6a94dc4ad8967d951624ab87a788176e41e48f22",
+        "docs/pm/traceability.md": "d6bd41209786b20225ccfc0770906c585e33e3904e4238cc32c8e09f7a5e4bc3",
+        ".sdlc/requirements.json": "9ade502f3bff80c5197ac00c09d5a2669614e3babfe581d9dd96bf80da4ae385",
         ".sdlc/requirement_discussions.json": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
-        ".sdlc/change_requests.json": "13371bfc952ca088a39a6b35693d6d5b4f7d676a309ce4f278422c54678d5fec"
+        ".sdlc/change_requests.json": "116c3c8a21c4a5c5790730fedf4cba74f18969ac43ab1c8b4ed3921fe78bf77d"
       },
-      "requested_at": "2026-12-14T15:06:44+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T15:08:03+00:00",
+      "requested_at": "2026-12-17T10:07:46+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T10:08:44+00:00",
       "note": "",
-      "baseline": "BL-013",
-      "manifest_sha256": "c47c4217495a574e9b269b70f0088583ad8c4d0b27e0cc9a8f49e6a7836a1857",
+      "baseline": "BL-020",
+      "manifest_sha256": "c07dffd6e3e6ace1c8b57a4848e245cafa1347b78e50dc5136fb2a104eab606e",
       "baselined_changes": [
-        "CR-020"
+        "CR-027"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-020 G2 re-approval: preserve GitHub's single-parent hierarchy while deriving Epic and Feature delivery roll-ups from tracker assignments and all requirement links.",
+      "summary": "CR-025: explicit requirement-neutral CR classification and G1 baselining design",
       "artifacts": [
         "docs/design/architecture.md",
-        "docs/adr/ADR-004-github-project-management-sync.md",
-        "docs/requirements/changes/CR-020.md"
+        "docs/adr/ADR-015-business-analyst-requirements-workspace.md",
+        "docs/adr/ADR-019-explicit-deployment-supersession.md",
+        "docs/adr/ADR-020-requirement-neutral-change-request-baselining.md",
+        "docs/requirements/changes/CR-025-impact.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "97f9410c250052ac3ea3a017e1f01e2f7b9c5d52fd92391e6223206b250475f6",
-        "docs/adr/ADR-004-github-project-management-sync.md": "3b6901a6765c89bb921cef2f2d704a52530dae884add24fdf568a02ea47db0f3",
-        "docs/requirements/changes/CR-020.md": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d"
+        "docs/design/architecture.md": "4fdbf822d1005ac4469149602b0a7fc97c213dd85e6f49679076a641c136b705",
+        "docs/adr/ADR-015-business-analyst-requirements-workspace.md": "6f1d7012cfa9b196c27432b3f3f158cfe46459a3cf1a65123f5afb652388d4c9",
+        "docs/adr/ADR-019-explicit-deployment-supersession.md": "1b0987631a124f9b757883237b8692c854b2de4ba919575b5e05fef359740f22",
+        "docs/adr/ADR-020-requirement-neutral-change-request-baselining.md": "adb01b87a3d96fc10a113229cca7acbf9e85a03d87ff54226135e21512d422d3",
+        "docs/requirements/changes/CR-025-impact.md": "16abe6eb91b8d18ff5baa4395d361babe27df3a124bafc0ba3634b4ef8905ae5"
       },
-      "requested_at": "2026-12-14T15:10:14+00:00",
-      "decided_by": "SCalableParimal",
-      "decided_at": "2026-12-14T15:11:13+00:00",
+      "requested_at": "2026-12-17T06:28:45+00:00",
+      "decided_by": "ScalableParimal",
+      "decided_at": "2026-12-17T06:29:38+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-020 G3 re-approval: one T-165 task, estimated 0.5 developer-day, first available one-week iteration after approval; owner reviewed product instructions; no calendar date or live GitHub write.",
+      "summary": "1 task in 1 iteration: BUG-011 regression coverage and current baseline/ADR reference correction",
       "artifacts": [
         "docs/plan/delivery-plan.md",
-        "docs/pm/traceability.md",
-        "docs/test/test-plan.md",
-        ".github/instructions/product.instructions.md"
+        "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "5f157f70a5e730d6bf259dbe7a8ee1539e7cac407eae1dbb6b39dde4d435d8f8",
-        "docs/pm/traceability.md": "f97e8833e23e71aadaaaf1259f299eb00bd9868aa5429abd083be73bf8190975",
-        "docs/test/test-plan.md": "dad894865195d6921b7052e0fa4700b7de8fcaa178f7089717cc150d2f8791f2",
-        ".github/instructions/product.instructions.md": "d8f642dad0c40ee7a7480313e447ec8892a80af81823bb077e32493f2d0870a8"
+        "docs/plan/delivery-plan.md": "0d56cb977cdadef148c7118e390783e13f718d5a5992c0ed18569b7541f74f20",
+        "docs/pm/traceability.md": "32d1d36773b828e7469909125f00cdb2ebf24a5f2f0fa10237e36405d2ddc0be"
       },
-      "requested_at": "2026-12-14T15:24:24+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T15:28:29+00:00",
+      "requested_at": "2026-12-17T11:32:26+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T11:35:27+00:00",
       "note": ""
     },
     "G4": {
       "status": "approved",
-      "summary": "v1.12.1 CR-020 release readiness: Go",
+      "summary": "v1.15.0 documentation corrections: Go to review (T-191, T-192, T-193); no public release edit",
       "artifacts": [
-        "docs/review/review-CR-020.md",
-        "docs/test/test-report-CR-020.md"
+        "docs/review/review-1.15.0-documentation-addendum.md",
+        "docs/test/test-report-1.15.0-documentation-addendum.md",
+        "docs/release/release-notes-1.15.0.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-CR-020.md": "9ffa24770658a87e40fd95e53aa88db3a40249f2b1bae5bf2485a1a7211e7117",
-        "docs/test/test-report-CR-020.md": "13b507968ac2cf82028d7f4de7e1b82eed958d54b9f6883502d81da937eb48dc"
+        "docs/review/review-1.15.0-documentation-addendum.md": "eeaded5088dd8cf1b85698190a40d31db01c67f27ef67864464fe2b7917f7d15",
+        "docs/test/test-report-1.15.0-documentation-addendum.md": "a1dbcd2e901398775fda26190e995fe7c7fb99ca1eaf32c3c7554279def32a22",
+        "docs/release/release-notes-1.15.0.md": "c40f53f414e61640d004d3fbb9b3265bd46771a421922ce84e4cd42050e493cd"
       },
-      "requested_at": "2026-12-14T16:01:20+00:00",
-      "decided_by": "ScalableParimal",
-      "decided_at": "2026-12-14T16:04:19+00:00",
+      "requested_at": "2026-12-17T13:00:16+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T13:03:07+00:00",
       "note": ""
     }
   },
@@ -257,7 +261,94 @@
       "approved_at": "2026-12-14T16:15:21+00:00",
       "evidence": "gh release view v1.12.1 verified tagName=v1.12.1, isDraft=false, URL=https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.12.1, and notes matched docs/release/release-notes-1.12.1.md; git ls-remote --tags origin verified the annotated tag peels to 2814044a9eeecf692a14ae7e48b7cf82d43ed736",
       "finished_at": "2026-12-14T16:20:32+00:00"
+    },
+    {
+      "id": "D-014",
+      "env": "github-release",
+      "version": "1.13.0",
+      "plan": "docs/release/deployment-plan-1.13.0.md",
+      "baseline_id": "BL-014",
+      "status": "succeeded",
+      "requested_at": "2026-12-14T18:57:52+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-14T18:59:50+00:00",
+      "evidence": "Published GitHub Release v1.13.0 verified at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.13.0; annotated tag peels to 2faef42018682c68913e9dad15ffda3e38dd8ed7; hosted governance CI run 49367435286 passed on exact commit; release metadata and notes match.",
+      "finished_at": "2026-12-14T19:08:13+00:00"
+    },
+    {
+      "id": "D-015",
+      "env": "github-release",
+      "version": "1.14.0",
+      "plan": "docs/release/deployment-plan-1.14.0.md",
+      "baseline_id": "BL-015",
+      "status": "superseded",
+      "requested_at": "2026-12-16T08:00:18+00:00",
+      "approved_by": "Parimal Shere",
+      "approved_at": "2026-12-16T08:30:47+00:00",
+      "supersession": {
+        "replacement_id": "D-016",
+        "by": "Parimal Shere",
+        "reason": "D-016 published the corrected v1.14.0 candidate; D-015 was unused.",
+        "at": "2026-12-16T16:13:51+00:00"
+      }
+    },
+    {
+      "id": "D-016",
+      "env": "github-release",
+      "version": "1.14.0",
+      "plan": "docs/release/deployment-plan-1.14.0-corrected.md",
+      "baseline_id": "BL-015",
+      "status": "succeeded",
+      "requested_at": "2026-12-16T09:22:56+00:00",
+      "approved_by": "Parimal Shere",
+      "approved_at": "2026-12-16T09:38:02+00:00",
+      "evidence": "GitHub Release published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.14.0; v1.14.0 tag peels to 09a7d3f9d3a7c063a5628e96b5d0e4eccc66eccd; hosted governance run 49768143900 succeeded on that SHA.",
+      "finished_at": "2026-12-16T10:01:43+00:00"
+    },
+    {
+      "id": "D-017",
+      "env": "github-release",
+      "version": "1.15.0",
+      "plan": "docs/release/deployment-plan-1.15.0.md",
+      "baseline_id": "BL-016",
+      "status": "succeeded",
+      "requested_at": "2026-12-16T17:01:04+00:00",
+      "approved_by": "Parimal Shere",
+      "approved_at": "2026-12-16T17:03:37+00:00",
+      "evidence": "Public GitHub release https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.15.0 verified isDraft=false; annotated v1.15.0 tag resolves to 7512e59c4e5c4d515a68bc1bb7151b592df07c0e; hosted governance run 49864895132 conclusion success on the same SHA.",
+      "finished_at": "2026-12-16T18:21:58+00:00"
+    },
+    {
+      "id": "D-018",
+      "env": "github-release",
+      "version": "1.16.0",
+      "plan": "docs/release/deployment-plan-1.16.0.md",
+      "baseline_id": "BL-018",
+      "status": "succeeded",
+      "requested_at": "2026-12-17T08:25:57+00:00",
+      "approved_by": "ScalableParimal",
+      "approved_at": "2026-12-17T08:27:22+00:00",
+      "evidence": "GitHub release published at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.16.0; tag v1.16.0 resolves to 958a2bbbf63a27324a7ee242b6fed56a454e6ba3; publishedAt 2026-12-17T08:50:49Z; release body matches reviewed notes; draft=false; 0 assets",
+      "finished_at": "2026-12-17T08:51:18+00:00"
+    },
+    {
+      "id": "D-019",
+      "env": "github-release",
+      "version": "1.15.0",
+      "plan": "docs/release/deployment-plan-1.15.0-release-notes-correction.md",
+      "baseline_id": "BL-020",
+      "status": "succeeded",
+      "requested_at": "2026-12-17T13:12:13+00:00",
+      "approved_by": "Parimal Shere",
+      "approved_at": "2026-12-17T13:17:33+00:00",
+      "evidence": "Body-only edit verified at https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.15.0; read-back matches G4-approved notes (normalized line endings and terminal newline); release ID, name, target, publication state and timestamp unchanged; v1.15.0 tag unchanged and peels to 7512e59c4e5c4d515a68bc1bb7151b592df07c0e; zero assets; D-017 unchanged.",
+      "finished_at": "2026-12-17T13:19:30+00:00"
     }
   ],
-  "github_project": "ScalableParimal/5"
+  "github_project": "ScalableParimal/5",
+  "documentation": {
+    "enabled": true,
+    "by": "Parimal Shere",
+    "at": "2026-12-16T07:18:07+00:00"
+  }
 }

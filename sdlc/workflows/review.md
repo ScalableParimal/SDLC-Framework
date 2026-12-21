@@ -34,7 +34,9 @@ non-blocking UI review guidance, without asking for a UX gate decision.
 
 Preconditions: every task is done or cancelled (`task list`), and a current test report exists.
 
-1. Run `validate` and `trace --out docs/pm/traceability.md`.
+1. Run `validate` and `trace --out docs/pm/traceability.md`. Check `docs status`. For
+   opted-in projects, any missing documentation outcome reported by validation is **No-go**;
+   record the task IDs and do not request G4 until each is resolved.
    Before requesting G4, run `issues sync --dry-run` when sync is configured or issue mappings
    exist. List non-zero `created`, `updated`, `closed`, `reopened`, and `linked` counts as
    outstanding in the readiness evidence. Show the full preview and run `issues sync` only after
@@ -48,6 +50,11 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
      (and the user guide, if one exists) and `CHANGELOG.md` directly. If task evidence says
      no update was needed, verify the reason against the change and the existing docs.
      Any unexplained gap means **No-go** until it is fixed.
+   - for opted-in projects, inspect the recorded outcomes for this release. Open each updated
+     document and check it against the applicable approved requirements, implementation, and
+     owner-supplied operational facts. Review no-update reasons against the change. Verify
+     completeness, accuracy and safe handling of sensitive information with the reviewer;
+     a recorded outcome does not prove that the document is correct.
    - the approved verification tier is met and its evidence and any owner-accepted risk are
      recorded in the test and review reports.
    - the version and changelog are ready

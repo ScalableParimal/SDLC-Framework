@@ -2,6 +2,48 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.16.0 - Candidate (unreleased)
+
+- Let a named human classify an approved change as requirement-neutral and include it in a
+  reviewed G1 baseline without inventing requirement revisions (CR-025, REQ-057, REQ-062).
+- Validate neutral classification evidence across CR state, audit history and G1 snapshots, and
+  surface its baseline association in CR and requirements reports (CR-025, REQ-057, REQ-062).
+- Document the requirement-neutral classification and G1 workflow, its task-hold behavior, and
+  the separate release and deployment approvals, and clarify the change-request ID examples
+  (CR-025, REQ-057, REQ-062).
+
+## 1.15.0 - Candidate (unreleased)
+
+- Allow a named human to retire an unused deployment approval after a matching, later
+  deployment succeeds, preserving the original approval and recording the reason and
+  replacement in the tracker audit history (CR-023, REQ-070).
+- Report the replacement, reject superseded approvals at execution checks, and validate the
+  decision against the deployment audit trail (CR-023, REQ-070).
+
+## 1.14.0 - Published (2026-12-16)
+
+- Add human-confirmed product documentation opt-in with a missing-outcome inventory and
+  preflight covering existing tasks, including completed work (CR-022, REQ-069).
+- Record updated documentation paths or a reason for no update per task, and enforce outcomes
+  for opted-in projects at review, completion, validation, and release readiness (CR-022, REQ-069).
+- Provide user, developer, operations, and client handover templates and integrate their
+  maintenance into implementation, fixes, and release review (CR-022, REQ-069).
+- Draft the four guides for this repository as examples of the workflow. They are not approved
+  for client handover.
+
+## 1.13.0 - Published (2026-12-14)
+
+- Record the readable framework release from `sdlc/VERSION` alongside SHA-256 fingerprints
+  for applied installer changes, without rewriting legacy receipt entries (CR-021, REQ-068).
+- Preview existing-install upgrades with ownership checks, release notes, a deterministic
+  plan hash, and explicit per-path replacements instead of broad `--force` (CR-021, REQ-068).
+- Apply reviewed upgrades with atomic per-file writes and receipt updates, reporting partial
+  progress without automatic rollback (CR-021, REQ-068).
+- Offer opt-in pruning for obsolete receipt-verified framework files and managed instruction
+  sections without removing surrounding product text (CR-021, REQ-068).
+- Run trusted offline tracker validation after upgrades and report the result separately from
+  file application, without executing product verification commands (CR-021, REQ-068).
+
 ## 1.12.1 - Candidate (not released)
 
 - Derive GitHub Epic and Feature delivery status from tracker task assignments and requirement

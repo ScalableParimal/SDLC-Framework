@@ -1,6 +1,6 @@
 # Software Requirements Specification — Agentic SDLC Framework
 
-Version: 1.10 · Source: `requirements/security-testing.md`
+Version: 1.13 · Source: `requirements/security-testing.md`
 
 ## 1. Document control
 
@@ -21,6 +21,9 @@ Version: 1.10 · Source: `requirements/security-testing.md`
 | 1.8 | Submitted for G1 review | 2026-12-13 | Parimal Shere | Adds CR-018 requirements REQ-057–REQ-064 for BA-led requirement maturity, decisions, discussion rounds, owner endorsements, triage, clarification addenda and affected-only work pauses. |
 | 1.9 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-019 requirements REQ-065 through REQ-067 for export-first client handover. |
 | 1.10 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Amends REQ-017 acceptance criteria under CR-020 to derive Epic and Feature delivery status from tracker assignments. |
+| 1.11 | Submitted for G1 review | 2026-12-14 | Parimal Shere | Adds CR-021 requirement REQ-068 for safe, reviewable upgrades in adopted product repositories. |
+| 1.12 | Submitted for G1 review | 2026-12-16 | Parimal Shere | Adds CR-023 requirement REQ-070 for explicitly superseding unused deployment approvals after a matching deployment succeeds. |
+| 1.13 | Submitted for G1 review | 2026-12-17 | Copilot | Adds owner-endorsed CR-025 acceptance criteria to REQ-057, REQ-062, and REQ-070 for requirement-neutral change requests. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -65,6 +68,8 @@ without losing the distinction between an approved baseline and proposed work.
 - [CR-017](changes/CR-017.md)
 - [CR-018](changes/CR-018.md)
 - [CR-019](changes/CR-019.md)
+- [CR-022](changes/CR-022.md)
+- [CR-023](changes/CR-023.md)
 - IEEE 29148 requirements-engineering guidance; alignment only, not certification.
 
 ## 4. Scope and product perspective
@@ -94,6 +99,9 @@ without losing the distinction between an approved baseline and proposed work.
   the prototype for approved requirements.
 - Product-specific Copilot instruction files derived from approved architecture, requirements
   and (when enabled) UX design, kept separate from framework-owned instructions.
+- Opt-in product documentation workflows and templates for user, technical/developer,
+  infrastructure/operations, and client handover documents, with CLI-enforced documentation
+  outcomes for implementation tasks and release-readiness checks.
 - Safe adoption of the framework on existing product repositories, including evidence-based
   discovery and approved recording of the existing-code baseline without modifying product files.
 - Impact-based change and defect workflows for adopted products, incremental requirement
@@ -140,13 +148,14 @@ without losing the distinction between an approved baseline and proposed work.
 | REQ-009 | Describe coverage boundaries and avoid false assurance | must | `requirements/security-testing.md#Initial acceptance expectations` | Given any scan result, when users read the report or workflow summary, then skipped checks, limitations, and the need for human review are explicit; no clean result is presented as proof of security. |
 | REQ-010 | Make security testing opt-in and advisory by default | must | `docs/requirements/changes/CR-001-optional-security-testing.md` | Given a project with security testing not enabled, when its normal SDLC workflow runs, then security scans are not run. Given an enabled scan with findings or scanner failure, when the normal SDLC progresses, then findings do not block progression by default and failures are marked incomplete, never passed. Given a project that explicitly enables enforcement and a check would block, when a human records a risk decision with owner, rationale, mitigation, and expiry, then the workflow records the decision and allows the human-authorized continuation. |
 
-### 6.3 Framework documentation
+### 6.3 Framework and product documentation
 
 | ID | Requirement | Priority | Source | Acceptance criteria |
 |---|---|---|---|---|
 | REQ-011 | Keep the framework user guide complete | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given the framework README, when a user reads it, then the workflow command table lists every `/sdlc-*` command including `/sdlc-security`, a section explains optional security scanning and links to `security/README.md`, and the README links to `CHANGELOG.md`. |
 | REQ-012 | Detect user-guide drift automatically | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a prompt file `.github/prompts/<name>.prompt.md`, when the framework test suite runs locally or in the SDLC governance CI workflow, then the suite fails and names the command if `/<name>` has no row in the README command table, and passes when every prompt has a row. |
 | REQ-013 | Include docs in the definition of done | must | `docs/requirements/changes/CR-003-framework-docs-currency.md` | Given a task that adds or changes a user-facing feature, when the implement workflow reaches review or done, then it requires the README and `CHANGELOG.md` to be updated (or records why no update is needed), and the review workflow checks this before recommending release. |
+| REQ-069 | Maintain complete product documentation throughout change delivery | must | `docs/requirements/changes/CR-022.md` | Given a product repository opts into this capability, when documentation is prepared, then the framework provides workflow guidance and templates for a user manual, technical/developer guide, infrastructure/operations guide, and client handover index. Given an implementation task changes product behavior, an API, configuration, or infrastructure in an opted-in repository, when the task is moved to review, then the CLI rejects the transition unless the task records updated documentation paths or a non-empty reason why no documentation update is needed. Given an opted-in repository has a task missing its documentation outcome, when validate or release readiness checks run, then the missing task is identified and release readiness is blocked; when documentation is not enabled, existing projects and legacy tracker state remain compatible without a documentation-specific blocker. |
 
 ### 6.4 GitHub project management
 
@@ -229,12 +238,12 @@ without losing the distinction between an approved baseline and proposed work.
 
 | ID | Requirement | Priority | Source | Acceptance criteria |
 |---|---|---|---|---|
-| REQ-057 | Keep unrelated work moving during requirement re-baselining | must | `docs/requirements/changes/CR-018.md#REQ-057` | Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1–G3 artifacts. Work implementing the proposed change cannot start before the required approvals. |
+| REQ-057 | Keep unrelated work moving during requirement re-baselining | must | `docs/requirements/changes/CR-018.md#REQ-057` | Given an approved G1 baseline and a pending change that requires re-baselining, the last approved baseline remains effective until the new G1 is approved. Tasks linked to affected or change-pending requirements, linked to the change request, or with unresolved impact are paused; the owner may confirm an unresolved task is unrelated. Unrelated existing work may continue under already-approved G1–G3 artifacts. Work implementing the proposed change cannot start before the required approvals.<br>A task linked to a requirement-neutral CR remains paused until a human-approved G1 baseline explicitly includes that CR and the task's applicable delivery approvals are in place. Baselining that CR removes only that CR's pause: other pending changes, unresolved impact, and normal task guards still apply. |
 | REQ-058 | Track requirement maturity and defer out-of-scope items | must | `docs/requirements/changes/CR-018.md#REQ-058` | Requirement maturity (`proposed`, `in discussion`, `agreed`) is tracked separately from approval/baseline status. Only agreed, in-scope requirements may enter the active G1 baseline; proposed and in-discussion requirements remain visible but are excluded. Deferred requirements remain traceable with their rationale and target release, are excluded from the active baseline, and do not block G1. Before G1 request, every in-scope requirement is agreed or explicitly deferred; unresolved blocking questions prevent the request. Reactivating a deferred requirement after G1 requires an approved CR. |
 | REQ-059 | Link questions and decisions to requirements | must | `docs/requirements/changes/CR-018.md#REQ-059` | Questions and decisions receive stable Q-xxx and D-xxx IDs and link to affected REQ IDs, source, answer or outcome, responsible person and date. Open questions remain visibly open and are never treated as accepted assumptions. An open blocking question prevents G1 request; open non-blocking questions remain visible in the G1 evidence. A decision that changes an approved requirement is applied only through an approved CR and the required baseline process. |
 | REQ-060 | Record and compare requirement discussion rounds | must | `docs/requirements/changes/CR-018.md#REQ-060` | Each elicitation round has a unique label and date, records the affected requirements and questions or decisions, and preserves a named draft snapshot. Earlier snapshots are not overwritten. The BA can review a readable difference between rounds, including added, changed, deferred and removed requirements and the linked rationale or decision. |
 | REQ-061 | Record requirement ownership and stakeholder endorsements | must | `docs/requirements/changes/CR-018.md#REQ-061` | Each in-scope requirement has one or more assigned owners before it can be marked agreed. Each assigned owner can record an endorsement or request changes, with person and date, against that requirement. A requirement cannot become agreed until all assigned owners endorse it. Endorsements are recorded as stakeholder input and do not replace or simulate the single human G1 approval. |
-| REQ-062 | Triage change requests before formal approval | must | `docs/requirements/changes/CR-018.md#REQ-062` | A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits. |
+| REQ-062 | Triage change requests before formal approval | must | `docs/requirements/changes/CR-018.md#REQ-062` | A new CR starts as submitted. A BA records triage and moves it to triaged before a decision, with affected or planned requirements and priority/urgency visible. A named human makes the formal approval decision. Deferred or withdrawn requests require a rationale and retain their history; a deferred request may return to triage with a new recorded decision, while a withdrawn request is not silently reopened. Only an approved CR authorizes requirement edits.<br>A named human explicitly confirms that an approved CR does not change requirement wording, scope, priority, or acceptance behavior. G1 review binds the unchanged requirement scope, the approved CR document, and the classification decision to the new baseline and audit history. No requirement revision is fabricated. If the classification is missing, ambiguous, or contradicted by a requirement revision under that CR, the neutral route is refused; requirement-changing CRs still require revisions covering their full approved scope. Existing CRs are not automatically classified or baselined. |
 | REQ-063 | Handle behavior-preserving wording clarifications without a new G1 | must | `docs/requirements/changes/CR-018.md#REQ-063` | A wording-only clarification still requires an approved CR and a recorded human review that confirms intent, scope and acceptance behavior are unchanged. Record the proposed clarification as a separate addendum linked to the approved baseline and requirement; do not modify the approved SRS, requirement register, baseline snapshot or baseline ID. Any change to normative requirement wording, acceptance behavior, scope, priority, or unresolved meaning follows the full CR and G1 re-baseline process. |
 | REQ-064 | Summarize baseline changes in business language | must | `docs/requirements/changes/CR-018.md#REQ-064` | For two approved baselines, produce a stakeholder-readable summary of requirements added, changed, deferred or removed, the business reason and linked CR, and the affected scope. The summary distinguishes requirement changes from wording-only clarification addenda, cites source requirement IDs, and does not invent impacts or estimates absent from approved evidence. |
 
@@ -246,6 +255,18 @@ without losing the distinction between an approved baseline and proposed work.
 | REQ-066 | Preview and export a framework-free product snapshot | must | `docs/requirements/changes/CR-019.md` | In greenfield and adopted Git projects, `/sdlc-handover` provides a read-only preview listing inclusions, exclusions and transformations. Export requires owner confirmation bound to the committed revision, file selection, transformations and a new destination outside the source repository; it refuses changed plans, unresolved ownership and unsafe or existing destinations. It preserves selected product source, tests, build and CI configuration, licences, approved documentation and product text outside valid managed markers. It excludes framework tooling, private tracker state and Git metadata/history and leaves the source unchanged. Selected submodules, Git LFS pointers and symlinks block export unless explicitly excluded or resolved offline and reviewed in a new plan. The exporter does not fetch or follow them automatically. |
 | REQ-067 | Verify and report on the exported product | must | `docs/requirements/changes/CR-019.md` | Check the delivered inventory and file checksums against the reviewed plan. Report remaining references to excluded framework assets in CI, instructions and documentation; block export on known build, CI or operational dependencies and require owner review of uncertain references. Report the source revision, exclusions, transformations and verification results locally. Run product checks on the export only when separately authorized and report unrun checks as unverified. Prompt the owner to review confidential material, reuse rights and external-service ownership before sharing. Do not push, transfer or change remote resources. |
 
+### 6.13 Safe framework upgrades
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-068 | Safely upgrade adopted product repositories | must | `docs/requirements/changes/CR-021.md` | An upgrade preview identifies added, updated, merged, skipped, removed, and conflicting files without writing files or tracker state; it reports differences against recorded ownership fingerprints and flags local edits or ambiguous ownership for review. Applied upgrades record a human-readable framework release/version and relevant upgrade notes while retaining content fingerprints; locally modified or ambiguous files are preserved unless the owner explicitly authorizes a reviewed replacement. Obsolete files are removed only when the installation receipt verifies framework ownership and unchanged content; proposed removals appear in the preview, and modified, unowned, or ambiguous files are retained for review. After upgrade, validation findings are reported distinctly from the change preview. Upgrade does not execute configured product verification commands or alter approvals, baselines, or deployments. Tracker-state migrations are versioned and only introduced when a schema change requires them; a migration preview identifies proposed state changes, legacy state remains readable until explicit migration is applied, and migration behavior is covered by backward-compatibility tests. |
+
+### 6.14 Deployment approval supersession
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-070 | Explicitly supersede unused deployment approvals | must | `docs/requirements/changes/CR-023.md#REQ-070` | Given a source deployment is approved but not executed and a later deployment has succeeded for the same version and environment, when a named human explicitly supersedes the source with the successful deployment and supplies a non-blank reason, then the tracker records superseded status, replacement ID, decision maker, reason, and timestamp in state and history while preserving the original request, baseline, and approval details. Given the source is completed or already superseded, the replacement is the source itself, the replacement is not later, the version or environment differs, or the replacement has not succeeded, when supersession is attempted, then the CLI refuses without changing state. Given a deployment is superseded, when status, deploy list, deploy check, trace, or validate run, then it is identified and linked to its replacement, excluded from executable deployment recommendations, refused by deploy check, and checked against the audit history. Existing records remain unchanged unless explicitly superseded; supersession changes tracker state only and does not modify releases, tags, or environments.<br>Reviewing or baselining a requirement-neutral correction to published release notes leaves recorded deployment outcomes, approval eligibility, supersession links, tags, and assets unchanged. It neither edits the public release nor authorizes such an edit; applicable release and deployment approvals and separate owner authorization still apply. |
+
 The existing requirements REQ-001 to REQ-028 retain their registered criteria. The CR-007
 requirements REQ-029 to REQ-035 are baselined in BL-001. The CR-008 requirements REQ-036 to
 REQ-037 are baselined in BL-002. CR-009 requirement REQ-038 is baselined in BL-003. The CR-010
@@ -254,6 +275,9 @@ REQ-044 to REQ-045 are baselined in BL-005. The CR-013 requirements REQ-046 to R
 baselined in BL-006. The CR-014 requirements REQ-049 to REQ-052 are baselined in BL-007. The
 original CR-015 requirements REQ-053 to REQ-055 are captured in BL-008. This revision
 clarifies REQ-055 under CR-016 and adds REQ-056 under CR-017, baselined in BL-010.
+CR-021 adds REQ-068, baselined in BL-014, and CR-022 adds REQ-069, baselined in BL-015.
+CR-023 added REQ-070, which is baselined in BL-017. CR-025 revises REQ-057, REQ-062, and
+REQ-070 in this G1 submission; BL-017 remains the last approved baseline until human G1 approval.
 
 ### Retired requirement
 
@@ -303,6 +327,8 @@ questions.
   between this SRS and the tracker register; it does not change the approved feature scope.
 - [CR-003](changes/CR-003-framework-docs-currency.md) adds REQ-011 to REQ-013 so the framework's
   own user guide stays current as features change.
+- [CR-022](changes/CR-022.md) adds REQ-069 for opt-in product documentation and documentation
+  outcome enforcement across implementation and release review.
 - [CR-004](changes/CR-004-github-project-management-sync.md) adds REQ-014 to REQ-018 so a
   project manager can track Epics, Features, Tasks and Bugs on GitHub issues and a GitHub Project
   board. The tracker stays the source of truth. Native GitHub issue types need an organization

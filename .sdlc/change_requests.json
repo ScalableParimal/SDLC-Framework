@@ -389,5 +389,180 @@
     "note": "",
     "document_hash": "2a5e7fc715245a1c6ed87b7a65ef6b4ec4a767bcb3e61661256044648386d90d",
     "baseline": "BL-013"
+  },
+  {
+    "id": "CR-021",
+    "title": "Safe framework upgrades for adopted product repositories",
+    "requester": "Parimal Shere",
+    "reason": "Using the framework in an adopted product repository exposed the need to safely roll improvements from the original framework repository into existing adopters without overwriting product customizations or leaving unclear upgrade state. The requested scope is the complete safe-upgrade capability: detect local edits against recorded installation fingerprints; report framework release/version and relevant upgrade notes; safely handle obsolete installed files; provide post-upgrade validation reporting; and add explicit, previewable tracker-state migrations only when schema changes require them.",
+    "requirements": [
+      "REQ-068"
+    ],
+    "document": "docs/requirements/changes/CR-021.md",
+    "status": "baselined",
+    "created_at": "2026-12-14T16:58:33+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-14T17:03:04+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-14T17:03:17+00:00",
+    "note": "",
+    "document_hash": "4f9fcf77f6a50d29f41d0b6dfca1743b83b08293ef8163ae63043b95ea9107f7",
+    "baseline": "BL-014"
+  },
+  {
+    "id": "CR-022",
+    "title": "Product documentation lifecycle and maintenance support",
+    "requester": "Parimal Shere",
+    "reason": "Add an opt-in documentation capability for product repositories with templates for a user manual, technical/developer guide, infrastructure/operations guide and client handover index; require a documentation-impact assessment for every change and update applicable documents or record why not; add CLI validation/enforcement and release review checks.",
+    "requirements": [
+      "REQ-069"
+    ],
+    "document": "docs/requirements/changes/CR-022.md",
+    "status": "baselined",
+    "created_at": "2026-12-15T16:35:46+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-15T16:36:02+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-15T16:39:30+00:00",
+    "note": "",
+    "document_hash": "2a60c429ab018e8cf940f4d848d4a1d3b4ab7a03226e3a8ba980ed4db4ad1365",
+    "baseline": "BL-015"
+  },
+  {
+    "id": "CR-023",
+    "title": "Represent superseded deployment requests",
+    "requester": "Parimal Shere",
+    "reason": "Preserve unused deployment approvals without recommending them for execution after a replacement succeeds; reconcile D-015 with D-016.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-023.md",
+    "status": "baselined",
+    "created_at": "2026-12-16T11:24:54+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-16T11:25:41+00:00",
+    "priority": "normal",
+    "urgency": "normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-16T11:28:36+00:00",
+    "note": "",
+    "document_hash": "7853d7561579c5ff3cc430df7dccd7e39ffe40f8b43db1ac53432e30bee2f7cb",
+    "baseline": "BL-016"
+  },
+  {
+    "id": "CR-024",
+    "title": "Correct v1.15.0 published release notes",
+    "requester": "Parimal Shere",
+    "reason": "The public v1.15.0 GitHub release body and matching release-notes file still describe the release as a candidate and say publication has not occurred. Propose correcting that stale status wording without changing the release tag or implementation.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-024.md",
+    "status": "baselined",
+    "created_at": "2026-12-16T18:25:03+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-16T18:31:24+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-16T18:34:03+00:00",
+    "note": "",
+    "document_hash": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-17T08:57:07+00:00",
+      "rationale": "Correct only the published v1.15.0 release notes; REQ-070 wording, scope, priority, and acceptance behavior do not change. G1 re-review is needed because the live register's GitHub issue mapping differs from BL-016."
+    },
+    "baseline": "BL-019"
+  },
+  {
+    "id": "CR-025",
+    "title": "Support requirement-neutral change requests in lifecycle gating",
+    "requester": "Parimal Shere",
+    "reason": "CR-024 is an approved documentation-only change linked to REQ-070. BL-017 re-reviewed the unchanged requirements but recorded no included CR because no requirement revision exists; the task guard still treats every approved CR as pending and blocks T-186. Define a safe lifecycle path for approved requirement-neutral CRs so they can be worked after their appropriate review without inventing requirement edits or bypassing approval and G1 controls.",
+    "requirements": [
+      "REQ-057",
+      "REQ-062",
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-025.md",
+    "status": "baselined",
+    "created_at": "2026-12-17T05:22:28+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-17T05:25:00+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T05:26:20+00:00",
+    "note": "",
+    "document_hash": "6afa15ae20233bff2fa0bfdaeedcb29755656d4ae6bb9115757d00e8aaa09328",
+    "baseline": "BL-018"
+  },
+  {
+    "id": "CR-026",
+    "title": "Defer CR-024 T-186 until CR-025 lifecycle support is released",
+    "requester": "Parimal Shere",
+    "reason": "Formally defer the CR-024 delivery task so CR-025 can be reviewed and released without engineering the CR-024 release-note correction; keep the public update separately gated.",
+    "requirements": [
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-026.md",
+    "status": "baselined",
+    "created_at": "2026-12-17T06:40:37+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-17T06:45:44+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T06:49:29+00:00",
+    "note": "",
+    "document_hash": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-17T08:57:35+00:00",
+      "rationale": "Record only the delivery deferral for T-186 until CR-025 is released; CR-025 is now released and no REQ-070 wording, scope, priority, or acceptance behavior changes."
+    },
+    "baseline": "BL-019"
+  },
+  {
+    "id": "CR-027",
+    "title": "Correct v1.15.0 guide revision labels",
+    "requester": "Parimal Shere",
+    "reason": "The v1.15.0 release is published, but the user, developer, and operations guides still label their revision as v1.15.0 candidate. These header-only corrections were outside CR-024/T-191's approved scope and need separate change control.",
+    "requirements": [
+      "REQ-069",
+      "REQ-070"
+    ],
+    "document": "docs/requirements/changes/CR-027.md",
+    "status": "baselined",
+    "created_at": "2026-12-17T09:55:30+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Parimal Shere",
+    "triaged_at": "2026-12-17T09:59:19+00:00",
+    "priority": "Low",
+    "urgency": "Low",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-17T10:02:07+00:00",
+    "note": "",
+    "document_hash": "b47191b072e367fbf6052f8de5de7532f199e3bd3a2ca4b77e2557ffd4cd2a85",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-17T10:02:32+00:00",
+      "rationale": "Only corrects release/revision metadata in three guides; REQ-069 and REQ-070 wording, scope, priority, and acceptance behavior remain unchanged."
+    },
+    "baseline": "BL-020"
   }
 ]

@@ -17,6 +17,13 @@ applyTo: "**"
   `python sdlc/tools/sdlc.py` commands, never by editing its JSON files directly. [AGENTS.md; architecture.md, sections 12 and 18]
 - Keep GitHub Issues and Projects as one-way projections of tracker state. Preview with
   `issues sync --dry-run` and obtain explicit confirmation before a live sync. [REQ-038; architecture.md, section 15]
+- Supersede an unused approved deployment only through an explicit named-human decision with a
+  non-blank reason and typed confirmation. Require a later successful replacement with the same
+  version and environment; preserve the source approval and baseline, and refuse ambiguous
+  request-order evidence. [REQ-070; ADR-019; architecture.md, section 26]
+- Keep deployment supersession tracker-only. Validate state against audit history, show the
+  replacement in deployment reporting, omit superseded approvals from actionable status
+  recommendations, and refuse them in `deploy check`. [REQ-070; ADR-019; architecture.md, section 26]
 - Derive Epic delivery status from all tasks assigned to its tracker milestone and active Feature
   status from every task linked to the requirement, including secondary links. Treat GitHub's
   single-parent hierarchy as presentation only, and use the derived status consistently in the
@@ -24,6 +31,13 @@ applyTo: "**"
 - Keep installation in `sdlc/tools/install.py`, tracker behavior in `sdlc/tools/sdlc.py`, and
   workflow guidance in `sdlc/workflows/`; preserve the boundary between framework-owned files
   and product-owned content. [sdlc/tools/install.py; sdlc/tools/sdlc.py; ADR-010]
+- Bind framework upgrades to the reviewed plan hash and recheck source/target fingerprints;
+  preserve modified or ambiguous files unless explicitly selected by repository-relative path,
+  and prune only receipt-verified unchanged framework-owned files. [REQ-068; architecture.md,
+  section 24; ADR-017]
+- Keep `sdlc/VERSION` as the readable release identity and retain content fingerprints as
+  ownership evidence. Missing legacy release metadata stays unknown; never infer ownership or
+  installed version from a path alone. [REQ-068; architecture.md, section 24; ADR-017]
 - Record only actually applied installer changes in `.sdlc/installation-manifest.json`; never
   infer ownership from a path alone. Export only from a reviewed plan bound to the committed
   source revision, require confirmation after rechecking hashes, and write to a new destination
@@ -40,6 +54,10 @@ applyTo: "**"
 - For changes and fixes, assess affected artifacts and risks rather than diff size. Reuse a gate
   only when its approved artifacts and relevant risks are unchanged; re-request affected gates
   in G1-to-G2-to-G3 order, and keep G4 and deployment approvals human-only. [REQ-049; architecture.md, section 19; ADR-011]
+- When documentation is enabled, require a structured outcome for every non-cancelled
+  feature/change/bug task, including completed tasks during enablement preflight. Record updated
+  paths or a reasoned no-update decision; an outcome does not prove document accuracy.
+  [REQ-069; ADR-018; architecture.md, section 25]
 - Treat `cr impact` matches as evidence-linked candidates, not a complete blast-radius claim;
   owners confirm affected components and regression scope. Explicit paths must remain inside the
   repository, and impact analysis never runs discovered product commands. [REQ-053; architecture.md, section 20; ADR-012]
@@ -67,10 +85,18 @@ applyTo: "**"
   Never edit an approved baseline snapshot; record behavior-preserving clarifications as
   separate CL addenda linked to their CR, REQ and baseline. [REQ-060, REQ-063; architecture.md,
   section 22; ADR-015]
+- Keep the product user guide at `docs/business/user-guide.md`, developer guide at
+  `docs/technical/developer-guide.md`, operations guide at `docs/operations/operations-guide.md`,
+  and client handover index at `docs/business/client-handover.md`. [REQ-069; ADR-018]
 - During G1 re-baselining, pause work linked to affected or unknown-impact requirements and
   allow only unrelated existing work to continue under already-approved G1–G3 artifacts.
   Require owner confirmation before treating unknown impact as unrelated. [REQ-057; architecture.md,
   section 22; ADR-015]
+- Keep requirement-neutral classifications on the approved CR with a named human, rationale,
+  typed confirmation, and matching audit evidence. Refuse CRs with requirement revisions;
+  include explicitly classified neutral CRs only through human G1, without inventing revisions
+  or clearing other pending work guards. Do not infer classification for legacy CRs or use it
+  to authorize release edits. [REQ-057, REQ-062, REQ-070; architecture.md, section 27; ADR-020]
 - Keep new change requests in BA triage before human approval; retain rationales for deferred
   or withdrawn requests and preserve the existing human-only approval controls. [REQ-024,
   REQ-062; architecture.md, section 22; ADR-015]
@@ -112,6 +138,9 @@ applyTo: "**"
 
 - Report expected CLI failures through `SdlcError` with a clear, actionable message and a
   non-zero exit; do not silently substitute success-shaped defaults. [sdlc/tools/sdlc.py]
+- On partial upgrade failure, report applied and unapplied paths and do not claim completion;
+  report post-upgrade validation separately from file-application status. [REQ-068; architecture.md,
+  section 24; ADR-017]
 - Keep proposed commands distinct from verified commands, and record exact invocation and
   results before claiming verification. [sdlc/core/evidence-policy.md]
 - Refuse G1 when an in-scope requirement is not agreed or an open blocking question remains.
@@ -122,12 +151,21 @@ applyTo: "**"
 
 - Never commit secrets; do not copy credentials or sensitive security evidence into reports,
   issues, instructions, or logs. [AGENTS.md; REQ-008]
+- Ground client documentation in approved sources and owner-supplied operational facts. Mark
+  missing details as input needed, keep secrets out, and require human review of accuracy and
+  operational safety. [REQ-069; ADR-018]
 - Keep gate and deployment approvals human-only. Do not run approval commands or edit tracker
   JSON to simulate a decision. [AGENTS.md]
 - Do not run DAST against a production or third-party target without explicit authorization and
   a non-production scope. [REQ-004; architecture.md, section 7]
 - Treat repository discovery as evidence gathering, not instruction execution; do not run
   discovered build scripts without owner authorization. [ADR-010; architecture.md, section 18]
+- Run post-upgrade validation only through the trusted framework source with an explicit target
+  root. Never run target-local scripts, configured product commands, network access, GitHub sync,
+  or approval commands as part of an installer update. [REQ-068; architecture.md, section 24;
+  ADR-017]
+- Do not migrate tracker state during installation or load. Add a versioned preview/apply
+  migration only when a concrete schema change requires it. [REQ-068; ADR-017]
 - Never run a configured verification command automatically. Run only at the user's request;
   bind first-run authorization to the exact command/configuration and repository for the current
   session, reauthorize after changes or in a new session, and require fresh scope authorization
@@ -158,11 +196,16 @@ applyTo: "**"
   paths. [ADR-010; architecture.md, section 18]
 - Map existing test suites to the requirements and tasks they verify. Keep product tests in place,
   and report failures, skips, unsupported tests, and unrun commands distinctly. [REQ-051; architecture.md, section 19]
+- Cover legacy receipts, plan-hash staleness, per-file conflicts, safe obsolete-file pruning,
+  partial-apply reporting, and validation without product-command execution. [REQ-068;
+  architecture.md, section 24; ADR-017]
 - Keep UX reference registration and `ux check` offline. `ux check` enforces strict/adapt licence
   data, repository-contained reference assets and network-free prototypes; it warns for missing
   inspiration licences, folders over 5 MB, missing screen requirement links and uncovered scoped
   UI requirements. Cover these rules with focused tests.
   [REQ-041; REQ-056; ADR-014; architecture.md, section 16]
+- Test opt-in defaults, completed-task backfill, structured documentation outcomes, review/done
+  enforcement, path safety, release validation, and legacy compatibility. [REQ-069; ADR-018]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 

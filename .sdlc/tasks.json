@@ -332,8 +332,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:18+00:00",
-    "updated_at": "2026-12-03T14:42:18+00:00",
-    "issue": 36
+    "updated_at": "2026-12-16T06:24:49+00:00",
+    "issue": 36,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-016",
@@ -354,8 +361,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:03:09+00:00",
-    "issue": 37
+    "updated_at": "2026-12-16T06:24:49+00:00",
+    "issue": 37,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-017",
@@ -376,8 +390,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:47:34+00:00",
-    "issue": 38
+    "updated_at": "2026-12-16T06:24:50+00:00",
+    "issue": 38,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-018",
@@ -398,8 +419,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:53:05+00:00",
-    "issue": 39
+    "updated_at": "2026-12-16T06:24:50+00:00",
+    "issue": 39,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-019",
@@ -419,8 +447,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T15:57:14+00:00",
-    "issue": 40
+    "updated_at": "2026-12-16T06:24:50+00:00",
+    "issue": 40,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-020",
@@ -444,8 +479,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:19+00:00",
-    "updated_at": "2026-12-03T16:12:44+00:00",
-    "issue": 41
+    "updated_at": "2026-12-16T06:24:51+00:00",
+    "issue": 41,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-021",
@@ -466,8 +508,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:24:31+00:00",
-    "issue": 42
+    "updated_at": "2026-12-16T06:24:51+00:00",
+    "issue": 42,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-022",
@@ -490,8 +539,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:36:50+00:00",
-    "issue": 43
+    "updated_at": "2026-12-16T06:24:51+00:00",
+    "issue": 43,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-023",
@@ -516,8 +572,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T13:39:20+00:00",
-    "updated_at": "2026-12-03T16:57:47+00:00",
-    "issue": 44
+    "updated_at": "2026-12-16T06:24:52+00:00",
+    "issue": 44,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-024",
@@ -691,8 +754,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-03T18:19:35+00:00",
-    "updated_at": "2026-12-04T05:30:09+00:00",
-    "issue": 52
+    "updated_at": "2026-12-16T06:24:52+00:00",
+    "issue": 52,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-032",
@@ -709,9 +778,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:27+00:00",
-    "updated_at": "2026-12-04T06:36:48+00:00",
+    "updated_at": "2026-12-16T06:24:52+00:00",
     "milestone": "M6",
-    "issue": 53
+    "issue": 53,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-033",
@@ -730,9 +806,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:27+00:00",
-    "updated_at": "2026-12-04T06:42:20+00:00",
+    "updated_at": "2026-12-16T06:24:53+00:00",
     "milestone": "M7",
-    "issue": 54
+    "issue": 54,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-034",
@@ -751,9 +834,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:27+00:00",
-    "updated_at": "2026-12-04T06:48:49+00:00",
+    "updated_at": "2026-12-16T06:24:53+00:00",
     "milestone": "M7",
-    "issue": 55
+    "issue": 55,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-035",
@@ -773,9 +863,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:27+00:00",
-    "updated_at": "2026-12-04T07:01:09+00:00",
+    "updated_at": "2026-12-16T06:24:53+00:00",
     "milestone": "M7",
-    "issue": 56
+    "issue": 56,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-036",
@@ -794,9 +891,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:28+00:00",
-    "updated_at": "2026-12-04T07:10:22+00:00",
+    "updated_at": "2026-12-16T06:24:54+00:00",
     "milestone": "M8",
-    "issue": 57
+    "issue": 57,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-037",
@@ -816,9 +920,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T06:18:28+00:00",
-    "updated_at": "2026-12-04T07:27:48+00:00",
+    "updated_at": "2026-12-16T06:24:54+00:00",
     "milestone": "M8",
-    "issue": 58
+    "issue": 58,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-038",
@@ -907,8 +1018,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T08:10:34+00:00",
-    "updated_at": "2026-12-04T08:17:15+00:00",
-    "issue": 62
+    "updated_at": "2026-12-16T06:24:54+00:00",
+    "issue": 62,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-042",
@@ -927,8 +1045,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T08:22:09+00:00",
-    "updated_at": "2026-12-04T08:27:23+00:00",
-    "issue": 63
+    "updated_at": "2026-12-16T06:24:55+00:00",
+    "issue": 63,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-043",
@@ -947,8 +1072,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T08:27:24+00:00",
-    "updated_at": "2026-12-04T08:30:20+00:00",
-    "issue": 64
+    "updated_at": "2026-12-16T06:24:55+00:00",
+    "issue": 64,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-044",
@@ -967,8 +1099,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T08:30:21+00:00",
-    "updated_at": "2026-12-04T08:37:00+00:00",
-    "issue": 65
+    "updated_at": "2026-12-16T06:24:55+00:00",
+    "issue": 65,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-045",
@@ -987,8 +1126,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T08:39:21+00:00",
-    "updated_at": "2026-12-04T08:46:03+00:00",
-    "issue": 66
+    "updated_at": "2026-12-16T06:24:56+00:00",
+    "issue": 66,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-046",
@@ -1006,8 +1152,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T09:08:31+00:00",
-    "updated_at": "2026-12-04T09:25:13+00:00",
-    "issue": 67
+    "updated_at": "2026-12-16T06:24:56+00:00",
+    "issue": 67,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-047",
@@ -1067,8 +1220,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:50+00:00",
-    "updated_at": "2026-12-04T13:10:38+00:00",
-    "issue": 83
+    "updated_at": "2026-12-16T06:24:56+00:00",
+    "issue": 83,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-050",
@@ -1088,8 +1247,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:50+00:00",
-    "updated_at": "2026-12-04T13:16:04+00:00",
-    "issue": 84
+    "updated_at": "2026-12-16T06:24:57+00:00",
+    "issue": 84,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-051",
@@ -1109,8 +1274,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:50+00:00",
-    "updated_at": "2026-12-04T13:19:56+00:00",
-    "issue": 85
+    "updated_at": "2026-12-16T06:24:57+00:00",
+    "issue": 85,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-052",
@@ -1130,8 +1301,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:50+00:00",
-    "updated_at": "2026-12-04T13:26:17+00:00",
-    "issue": 86
+    "updated_at": "2026-12-16T06:24:57+00:00",
+    "issue": 86,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-053",
@@ -1152,8 +1329,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:50+00:00",
-    "updated_at": "2026-12-04T13:32:17+00:00",
-    "issue": 87
+    "updated_at": "2026-12-16T06:24:58+00:00",
+    "issue": 87,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-054",
@@ -1173,8 +1356,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:51+00:00",
-    "updated_at": "2026-12-04T13:34:55+00:00",
-    "issue": 88
+    "updated_at": "2026-12-16T06:24:58+00:00",
+    "issue": 88,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-055",
@@ -1195,8 +1384,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:51+00:00",
-    "updated_at": "2026-12-04T13:49:58+00:00",
-    "issue": 89
+    "updated_at": "2026-12-16T06:24:58+00:00",
+    "issue": 89,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-056",
@@ -1217,8 +1412,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:51+00:00",
-    "updated_at": "2026-12-04T14:11:46+00:00",
-    "issue": 90
+    "updated_at": "2026-12-16T06:24:58+00:00",
+    "issue": 90,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-057",
@@ -1240,8 +1441,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-04T12:55:51+00:00",
-    "updated_at": "2026-12-04T14:14:56+00:00",
-    "issue": 91
+    "updated_at": "2026-12-16T06:24:59+00:00",
+    "issue": 91,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-058",
@@ -1347,8 +1554,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:17+00:00",
-    "updated_at": "2026-12-05T05:10:02+00:00",
-    "issue": 105
+    "updated_at": "2026-12-16T06:24:59+00:00",
+    "issue": 105,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-062",
@@ -1366,8 +1579,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:18+00:00",
-    "updated_at": "2026-12-05T05:14:01+00:00",
-    "issue": 106
+    "updated_at": "2026-12-16T06:24:59+00:00",
+    "issue": 106,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-063",
@@ -1386,8 +1605,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:18+00:00",
-    "updated_at": "2026-12-05T05:44:46+00:00",
-    "issue": 107
+    "updated_at": "2026-12-16T06:25:00+00:00",
+    "issue": 107,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-064",
@@ -1406,8 +1631,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:18+00:00",
-    "updated_at": "2026-12-05T06:57:08+00:00",
-    "issue": 108
+    "updated_at": "2026-12-16T06:25:00+00:00",
+    "issue": 108,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-065",
@@ -1427,8 +1658,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:18+00:00",
-    "updated_at": "2026-12-05T08:24:48+00:00",
-    "issue": 109
+    "updated_at": "2026-12-16T06:25:00+00:00",
+    "issue": 109,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-066",
@@ -1450,8 +1687,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:19+00:00",
-    "updated_at": "2026-12-05T08:32:30+00:00",
-    "issue": 110
+    "updated_at": "2026-12-16T06:25:01+00:00",
+    "issue": 110,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-067",
@@ -1472,8 +1715,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T04:09:19+00:00",
-    "updated_at": "2026-12-05T08:38:44+00:00",
-    "issue": 111
+    "updated_at": "2026-12-16T06:25:01+00:00",
+    "issue": 111,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-068",
@@ -1588,8 +1837,11 @@
     ],
     "notes": [],
     "created_at": "2026-12-05T14:13:45+00:00",
-    "updated_at": "2026-12-05T14:22:09+00:00",
-    "issue": 120
+    "updated_at": "2026-12-16T06:25:01+00:00",
+    "issue": 120,
+    "documentation_outcome": {
+      "reason": "Test-only portability correction; it changed no user-facing behavior or operator procedure."
+    }
   },
   {
     "id": "T-072",
@@ -1628,8 +1880,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-07T08:19:52+00:00",
-    "updated_at": "2026-12-07T08:39:51+00:00",
-    "issue": 122
+    "updated_at": "2026-12-16T06:25:02+00:00",
+    "issue": 122,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-074",
@@ -1649,8 +1907,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-07T08:19:52+00:00",
-    "updated_at": "2026-12-07T08:55:51+00:00",
-    "issue": 123
+    "updated_at": "2026-12-16T06:25:02+00:00",
+    "issue": 123,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-075",
@@ -1670,8 +1934,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-07T08:19:53+00:00",
-    "updated_at": "2026-12-07T09:00:28+00:00",
-    "issue": 124
+    "updated_at": "2026-12-16T06:25:02+00:00",
+    "issue": 124,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-076",
@@ -1754,8 +2024,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-07T12:57:45+00:00",
-    "updated_at": "2026-12-08T01:14:57+00:00",
-    "issue": 131
+    "updated_at": "2026-12-16T06:25:03+00:00",
+    "issue": 131,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-080",
@@ -1842,8 +2119,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-08T08:23:39+00:00",
-    "updated_at": "2026-12-08T08:55:15+00:00",
-    "issue": 143
+    "updated_at": "2026-12-16T06:25:03+00:00",
+    "issue": 143,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-084",
@@ -1863,8 +2146,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-08T08:23:40+00:00",
-    "updated_at": "2026-12-08T09:03:41+00:00",
-    "issue": 144
+    "updated_at": "2026-12-16T06:25:03+00:00",
+    "issue": 144,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-085",
@@ -1883,8 +2172,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-08T08:23:40+00:00",
-    "updated_at": "2026-12-08T09:07:19+00:00",
-    "issue": 145
+    "updated_at": "2026-12-16T06:25:04+00:00",
+    "issue": 145,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-086",
@@ -1904,8 +2199,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-08T08:23:40+00:00",
-    "updated_at": "2026-12-08T09:12:49+00:00",
-    "issue": 146
+    "updated_at": "2026-12-16T06:25:04+00:00",
+    "issue": 146,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-087",
@@ -2070,8 +2371,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-08T15:31:51+00:00",
-    "updated_at": "2026-12-09T05:08:56+00:00",
-    "issue": 158
+    "updated_at": "2026-12-16T06:25:04+00:00",
+    "issue": 158,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-094",
@@ -2161,8 +2468,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-09T11:37:17+00:00",
-    "updated_at": "2026-12-09T12:13:09+00:00",
-    "issue": 167
+    "updated_at": "2026-12-16T06:25:05+00:00",
+    "issue": 167,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-098",
@@ -2183,8 +2496,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-09T11:37:17+00:00",
-    "updated_at": "2026-12-09T12:52:25+00:00",
-    "issue": 168
+    "updated_at": "2026-12-16T06:25:05+00:00",
+    "issue": 168,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-099",
@@ -2230,8 +2549,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-09T11:37:17+00:00",
-    "updated_at": "2026-12-10T01:12:46+00:00",
-    "issue": 170
+    "updated_at": "2026-12-16T06:25:05+00:00",
+    "issue": 170,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-101",
@@ -2385,9 +2710,15 @@
       "2026-12-10T10:45:43+00:00 Owner accepted T-106; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:29+00:00",
-    "updated_at": "2026-12-10T10:45:43+00:00",
+    "updated_at": "2026-12-16T06:25:06+00:00",
     "ui": false,
-    "issue": 184
+    "issue": 184,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-107",
@@ -2410,9 +2741,15 @@
       "2026-12-10T10:49:57+00:00 Owner accepted T-107; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:30+00:00",
-    "updated_at": "2026-12-10T10:49:57+00:00",
+    "updated_at": "2026-12-16T06:25:06+00:00",
     "ui": false,
-    "issue": 185
+    "issue": 185,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-108",
@@ -2460,9 +2797,15 @@
       "2026-12-10T10:57:41+00:00 Owner accepted T-109; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:30+00:00",
-    "updated_at": "2026-12-10T10:57:41+00:00",
+    "updated_at": "2026-12-16T06:25:06+00:00",
     "ui": false,
-    "issue": 187
+    "issue": 187,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-110",
@@ -2486,9 +2829,15 @@
       "2026-12-10T11:01:37+00:00 Owner accepted T-110; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:30+00:00",
-    "updated_at": "2026-12-10T11:01:37+00:00",
+    "updated_at": "2026-12-16T06:25:07+00:00",
     "ui": false,
-    "issue": 188
+    "issue": 188,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-111",
@@ -2513,9 +2862,15 @@
       "2026-12-10T11:03:37+00:00 Owner accepted T-111; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:31+00:00",
-    "updated_at": "2026-12-10T11:03:37+00:00",
+    "updated_at": "2026-12-16T06:25:07+00:00",
     "ui": false,
-    "issue": 189
+    "issue": 189,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-112",
@@ -2567,9 +2922,15 @@
       "2026-12-10T11:07:31+00:00 Owner accepted T-113; Project sync deferred."
     ],
     "created_at": "2026-12-10T10:01:31+00:00",
-    "updated_at": "2026-12-10T11:07:31+00:00",
+    "updated_at": "2026-12-16T06:25:07+00:00",
     "ui": false,
-    "issue": 191
+    "issue": 191,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-114",
@@ -2652,9 +3013,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T00:51:24+00:00",
-    "updated_at": "2026-12-11T04:02:38+00:00",
+    "updated_at": "2026-12-16T06:25:08+00:00",
     "ui": false,
-    "issue": 200
+    "issue": 200,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-117",
@@ -2696,9 +3063,16 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T00:51:25+00:00",
-    "updated_at": "2026-12-11T05:38:32+00:00",
+    "updated_at": "2026-12-16T06:25:08+00:00",
     "ui": false,
-    "issue": 202
+    "issue": 202,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-119",
@@ -2740,9 +3114,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T00:51:25+00:00",
-    "updated_at": "2026-12-11T07:05:00+00:00",
+    "updated_at": "2026-12-16T06:25:08+00:00",
     "ui": false,
-    "issue": 204
+    "issue": 204,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-121",
@@ -2783,9 +3163,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T00:51:26+00:00",
-    "updated_at": "2026-12-11T09:22:37+00:00",
+    "updated_at": "2026-12-16T06:25:09+00:00",
     "ui": false,
-    "issue": 206
+    "issue": 206,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-123",
@@ -2902,9 +3288,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T12:10:04+00:00",
-    "updated_at": "2026-12-11T13:41:48+00:00",
+    "updated_at": "2026-12-16T06:25:09+00:00",
     "ui": false,
-    "issue": 211
+    "issue": 211,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-128",
@@ -2992,8 +3384,11 @@
     ],
     "notes": [],
     "created_at": "2026-12-11T16:01:16+00:00",
-    "updated_at": "2026-12-11T16:10:23+00:00",
-    "issue": 216
+    "updated_at": "2026-12-16T06:25:09+00:00",
+    "issue": 216,
+    "documentation_outcome": {
+      "reason": "Test-fixture Git identity correction; no product behavior or user/developer/operations procedure changed."
+    }
   },
   {
     "id": "T-132",
@@ -3012,9 +3407,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T13:32:11+00:00",
-    "updated_at": "2026-12-13T13:52:59+00:00",
+    "updated_at": "2026-12-16T06:25:10+00:00",
     "ui": false,
-    "issue": 221
+    "issue": 221,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-133",
@@ -3059,9 +3460,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T13:32:11+00:00",
-    "updated_at": "2026-12-13T14:08:36+00:00",
+    "updated_at": "2026-12-16T06:25:10+00:00",
     "ui": false,
-    "issue": 223
+    "issue": 223,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-135",
@@ -3235,9 +3642,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:06+00:00",
-    "updated_at": "2026-12-13T16:57:38+00:00",
+    "updated_at": "2026-12-16T06:25:10+00:00",
     "ui": false,
-    "issue": 241
+    "issue": 241,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-142",
@@ -3258,9 +3671,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:06+00:00",
-    "updated_at": "2026-12-13T17:09:51+00:00",
+    "updated_at": "2026-12-16T06:25:11+00:00",
     "ui": false,
-    "issue": 242
+    "issue": 242,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-143",
@@ -3280,9 +3699,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:06+00:00",
-    "updated_at": "2026-12-13T17:20:48+00:00",
+    "updated_at": "2026-12-16T06:25:11+00:00",
     "ui": false,
-    "issue": 243
+    "issue": 243,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-144",
@@ -3302,9 +3727,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:06+00:00",
-    "updated_at": "2026-12-14T04:25:11+00:00",
+    "updated_at": "2026-12-16T06:25:11+00:00",
     "ui": false,
-    "issue": 244
+    "issue": 244,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-145",
@@ -3353,9 +3784,15 @@
       "2026-12-14T05:42:05+00:00 Including requirement discussion state in three-way reconciliation"
     ],
     "created_at": "2026-12-13T16:31:07+00:00",
-    "updated_at": "2026-12-14T05:50:16+00:00",
+    "updated_at": "2026-12-16T06:25:12+00:00",
     "ui": false,
-    "issue": 246
+    "issue": 246,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-147",
@@ -3377,9 +3814,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:07+00:00",
-    "updated_at": "2026-12-14T06:15:36+00:00",
+    "updated_at": "2026-12-16T06:25:12+00:00",
     "ui": false,
-    "issue": 247
+    "issue": 247,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-148",
@@ -3400,9 +3843,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:08+00:00",
-    "updated_at": "2026-12-14T06:33:20+00:00",
+    "updated_at": "2026-12-16T06:25:12+00:00",
     "ui": false,
-    "issue": 248
+    "issue": 248,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-149",
@@ -3423,9 +3872,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:08+00:00",
-    "updated_at": "2026-12-14T06:56:08+00:00",
+    "updated_at": "2026-12-16T06:25:13+00:00",
     "ui": false,
-    "issue": 249
+    "issue": 249,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-150",
@@ -3473,9 +3928,15 @@
     ],
     "notes": [],
     "created_at": "2026-12-13T16:31:09+00:00",
-    "updated_at": "2026-12-14T07:26:05+00:00",
+    "updated_at": "2026-12-16T06:25:13+00:00",
     "ui": false,
-    "issue": 251
+    "issue": 251,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-152",
@@ -3592,8 +4053,14 @@
       "2026-12-14T12:18:22+00:00 Live GitHub sync deferred by owner until the CR-019 implementation batch is complete."
     ],
     "created_at": "2026-12-14T11:45:02+00:00",
-    "updated_at": "2026-12-14T12:27:16+00:00",
-    "issue": 261
+    "updated_at": "2026-12-16T06:25:13+00:00",
+    "issue": 261,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-156",
@@ -3617,8 +4084,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-14T11:45:03+00:00",
-    "updated_at": "2026-12-14T12:33:19+00:00",
-    "issue": 262
+    "updated_at": "2026-12-16T06:25:14+00:00",
+    "issue": 262,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-157",
@@ -3642,8 +4115,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-14T11:45:03+00:00",
-    "updated_at": "2026-12-14T12:37:00+00:00",
-    "issue": 263
+    "updated_at": "2026-12-16T06:25:14+00:00",
+    "issue": 263,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-158",
@@ -3667,8 +4146,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-14T11:45:04+00:00",
-    "updated_at": "2026-12-14T12:51:52+00:00",
-    "issue": 264
+    "updated_at": "2026-12-16T06:25:14+00:00",
+    "issue": 264,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-159",
@@ -3692,8 +4177,14 @@
     ],
     "notes": [],
     "created_at": "2026-12-14T11:45:04+00:00",
-    "updated_at": "2026-12-14T12:54:24+00:00",
-    "issue": 265
+    "updated_at": "2026-12-16T06:25:15+00:00",
+    "issue": 265,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
   },
   {
     "id": "T-160",
@@ -3859,8 +4350,903 @@
       "2026-12-14T15:13:19+00:00 CR-020 G3 estimate: 0.5 day; schedule in the first available one-week iteration after G3 approval; no committed calendar date."
     ],
     "created_at": "2026-12-14T14:59:39+00:00",
-    "updated_at": "2026-12-14T15:41:11+00:00",
+    "updated_at": "2026-12-16T06:25:15+00:00",
     "ui": false,
-    "issue": 271
+    "issue": 271,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-166",
+    "title": "Add canonical framework version and compatible receipt release metadata",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M47",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 24 passed (archive install, legacy receipt preservation, invalid source/receipt tests). python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_docs.py': 17 passed. python -X utf8 sdlc\\tools\\sdlc.py validate: exit 0 with unmapped GitHub and legacy baseline warnings. git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-16T06:25:15+00:00",
+    "issue": 276,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-167",
+    "title": "Generate ownership-aware previews and hash-bound per-file conflict plans",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-166"
+    ],
+    "milestone": "M47",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 26 passed (ownership, marker preservation, release notes, legacy entry, no writes, and stale source/target/receipt hashes). test_docs.py: 17 passed under the same unittest command. validate and git diff --check: exit 0; existing mapping and legacy baseline warnings. Docs: README and CHANGELOG updated. Apply remains T-168."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-16T06:25:16+00:00",
+    "issue": 277,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-168",
+    "title": "Apply reviewed plans with atomic per-file writes and failure reporting",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167"
+    ],
+    "milestone": "M48",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 27 passed, including matching apply, preserved conflicts, stale rejection and simulated receipt failure. test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:44+00:00",
+    "updated_at": "2026-12-16T06:25:16+00:00",
+    "issue": 278,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-169",
+    "title": "Safely prune receipt-owned obsolete framework files",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167",
+      "T-168"
+    ],
+    "milestone": "M48",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 28 passed (safe pruning, default no-write, stale opt-in hash, product text/modified/pre-existing/unowned preservation). test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-16T06:25:16+00:00",
+    "issue": 279,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-170",
+    "title": "Report trusted offline validation after a complete upgrade",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-168",
+      "T-169"
+    ],
+    "milestone": "M48",
+    "estimate": "1d",
+    "evidence": [
+      "2026-12-14 REQ-068: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_install.py': 29 passed (trusted validator succeeds, target validator and configured canaries not run, validation failure reported without rollback, no validation after partial apply). test_docs.py: 17 passed under the same command. validate and git diff --check: exit 0. Docs: README and CHANGELOG updated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-16T06:25:17+00:00",
+    "issue": 280,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-171",
+    "title": "Test receipt compatibility, plan staleness, conflicts, pruning, and partial failures",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-166",
+      "T-167",
+      "T-168",
+      "T-169",
+      "T-170"
+    ],
+    "milestone": "M49",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-14 REQ-068: initial full unittest run found two handover fixture regressions caused by treating tracker initialization as framework installation. Fixed detection; python -X utf8 -m unittest discover -s sdlc\\tools then passed all 295 tests, including malformed markers, blocked destinations and unsafe replacement inputs. git diff --check: exit 0. No user-facing documentation change for these tests; installer docs remain in README/CHANGELOG."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T18:12:56+00:00",
+    "issue": 281
+  },
+  {
+    "id": "T-172",
+    "title": "Document upgrade previews, conflict resolution, pruning, and validation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-167",
+      "T-169",
+      "T-170"
+    ],
+    "milestone": "M49",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: README upgrade workflow, Unreleased CHANGELOG, and matching development release notes document preview/apply, selective conflicts, pruning, recovery and offline validation. python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_docs.py': 17 passed. Installer --help: exit 0 and documented flags present. Matching release-notes-1.13.0-dev.md present; git diff --check: exit 0."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:45+00:00",
+    "updated_at": "2026-12-14T18:14:56+00:00",
+    "issue": 282
+  },
+  {
+    "id": "T-173",
+    "title": "Complete REQ-068 T2 adopter walkthrough and final verification evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-068"
+    ],
+    "change_requests": [
+      "CR-021"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-171",
+      "T-172"
+    ],
+    "milestone": "M49",
+    "estimate": "1.5d",
+    "evidence": [
+      "2026-12-14 REQ-068: tagged v1.12.1 synthetic adopter walkthrough exited 0; stable read-only preview; stale apply exit 2 without writes; reviewed apply and trusted validator exit 0; tracker byte preservation and repeat with 0 writes. Full framework regression: python -X utf8 -m unittest discover -s sdlc\\tools, 295 passed. validate and git diff --check: exit 0. Evidence: docs/test/test-report-CR-021.md. Hosted governance CI on reviewed commit has not run; T2 evidence incomplete. No product tests, live sync or deployment.",
+      "2026-12-14 REQ-068: owner accepted local T2 evidence. Tagged v1.12.1 adopter preview deterministic and no-write; stale apply exit 2 without writes; reviewed apply and trusted validator exit 0; lifecycle state preserved and repeat applied 0 changes. Full framework regression: python -X utf8 -m unittest discover -s sdlc\\tools, 295 passed. validate and git diff --check: exit 0. Evidence in docs/test/test-report-CR-021.md. Keep in review: hosted governance CI on reviewed commit pending.",
+      "2026-12-14 REQ-068: owner accepted local T2 walkthrough and hosted governance CI. GitHub Actions run 49359785947 passed on code commit c863bda1f46287d606347325492f7679119934b1; observed result registered as EV-006. Local regression suite: python -X utf8 -m unittest discover -s sdlc\\tools, 295 passed. validate and git diff --check: exit 0. T2 walkthrough report: docs/test/test-report-CR-021.md."
+    ],
+    "notes": [],
+    "created_at": "2026-12-14T17:38:46+00:00",
+    "updated_at": "2026-12-14T18:27:19+00:00",
+    "issue": 283
+  },
+  {
+    "id": "T-174",
+    "title": "Add opt-in documentation configuration and enablement preflight",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M50",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069 -k req_040_ux: 5 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: exit 0. README and CHANGELOG updated. Live GitHub sync deferred to end per owner."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T06:25:17+00:00",
+    "issue": 290,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/business/client-handover.md"
+      ]
+    }
+  },
+  {
+    "id": "T-175",
+    "title": "Record structured documentation outcomes and enforce task transitions",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174"
+    ],
+    "milestone": "M50",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069 -k req_040_ux: 7 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. README and CHANGELOG updated. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T06:25:17+00:00",
+    "issue": 291,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/business/client-handover.md"
+      ]
+    }
+  },
+  {
+    "id": "T-176",
+    "title": "Add user, developer, operations, and handover templates",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M51",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_docs.py: 17 passed; four template files and workflow links verified; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Docs workflow is the template catalog; README and changelog coverage for the complete delivery is planned in T-179. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:47+00:00",
+    "updated_at": "2026-12-16T04:28:32+00:00",
+    "issue": 292
+  },
+  {
+    "id": "T-177",
+    "title": "Integrate documentation outcomes into implementation, fix, and review workflows",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174",
+      "T-175",
+      "T-176"
+    ],
+    "milestone": "M51",
+    "estimate": "1.5d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Implement/fix gather outcomes and release review separates recorded status from content quality. User-facing rollup planned in T-179. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T04:32:12+00:00",
+    "issue": 293
+  },
+  {
+    "id": "T-178",
+    "title": "Test documentation opt-in, backfill, enforcement, and compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-174",
+      "T-175",
+      "T-176",
+      "T-177"
+    ],
+    "milestone": "M52",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-069: python -X utf8 sdlc/tools/test_sdlc.py -k req_069: 6 passed, including custom docs root, link escape, and reopening cancelled work; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. No user-facing change in this test task. Live GitHub sync pending until end.",
+      "Full regression: python -X utf8 sdlc/tools/test_sdlc.py: 177 passed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T04:57:20+00:00",
+    "issue": 294
+  },
+  {
+    "id": "T-179",
+    "title": "Update README, changelog, proposal, and documentation guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-175",
+      "T-176",
+      "T-177"
+    ],
+    "milestone": "M52",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069: README, CHANGELOG, docs prompt, and proposal cover the workflow, deliverables, update timing, and G3-approved plan. python -X utf8 sdlc/tools/test_docs.py: 17 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git diff --check: exit 0. Live GitHub sync pending until end."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T05:01:02+00:00",
+    "issue": 295
+  },
+  {
+    "id": "T-180",
+    "title": "Complete REQ-069 T2 sample walkthrough and final evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [
+      "CR-022"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-178",
+      "T-179"
+    ],
+    "milestone": "M52",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069 T2 local evidence: python -X utf8 sdlc/tools/test_sdlc.py: 177 passed; python -X utf8 sdlc/tools/test_docs.py: 17 passed; python -X utf8 -: disposable synthetic walkthrough passed after correcting fixture setup, stopping at pending G4; validate and git diff --check: exit 0. See docs/test/test-report-CR-022.md. Hosted governance CI on reviewed commit and end-of-work live GitHub sync are pending.",
+      "CI-equivalent suite on current working tree: python -X utf8 -m unittest discover -s sdlc/tools -v: 301 passed, 0 failed, 0 skipped. Hosted CI unavailable for uncommitted candidate; prior successful runs are earlier SHAs. See docs/test/test-report-CR-022.md. Live issue sync deferred until end per owner.",
+      "Hosted governance CI: https://github.com/ScalableParimal/SDLC-Framework/actions/runs/49727233731 succeeded on reviewed implementation commit e91718a4bf1b04b9ac47415ce8f36199a08dd01e; checkout, dependency installation, tracker self-test, validation, and traceability passed. See docs/test/test-report-CR-022.md.",
+      "Owner reviewed and accepted T-180 verification evidence."
+    ],
+    "notes": [],
+    "created_at": "2026-12-15T17:27:48+00:00",
+    "updated_at": "2026-12-16T05:35:23+00:00",
+    "issue": 302
+  },
+  {
+    "id": "T-181",
+    "title": "Add explicit deployment supersession command and source transition",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M53",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -v: 7 passed; python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 17 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Docs: README.md, docs/business/user-guide.md and CHANGELOG.md. GitHub sync deferred for the batch; no real supersession performed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:45+00:00",
+    "updated_at": "2026-12-16T13:37:01+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "issue": 307
+  },
+  {
+    "id": "T-182",
+    "title": "Integrate superseded deployments with status, checks, reports, and audit validation",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-181"
+    ],
+    "milestone": "M53",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -k req_030 -k req_055 -v: 18 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Docs: user guide and changelog updated. GitHub sync remains deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:46+00:00",
+    "updated_at": "2026-12-16T14:04:57+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "issue": 308
+  },
+  {
+    "id": "T-183",
+    "title": "Test REQ-070 eligibility, audit integrity, and legacy compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-181",
+      "T-182"
+    ],
+    "milestone": "M54",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p 'test_*.py' -k deployment -k req_070 -k req_029 -k req_030 -k req_055 -v: 21 passed, 0 failures/skips. git diff --check: exit 0. Evidence covers invalid and duplicate decisions, chronology, no-write refusal, legacy reporting and reconciliation. GitHub sync deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:46+00:00",
+    "updated_at": "2026-12-16T14:07:20+00:00",
+    "issue": 309
+  },
+  {
+    "id": "T-184",
+    "title": "Update REQ-070 proposal, product documentation, and lifecycle guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-182"
+    ],
+    "milestone": "M54",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 17 passed. python sdlc\\tools\\sdlc.py validate: exit 0 with deferred issue-link and legacy baseline warnings; git diff --check: exit 0. Proposal, developer and operations guides, lifecycle and deployment workflow explain tracker-only decision, checks and stop conditions. GitHub sync deferred."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:47+00:00",
+    "updated_at": "2026-12-16T14:08:42+00:00",
+    "issue": 310
+  },
+  {
+    "id": "T-185",
+    "title": "Complete REQ-070 T3 walkthrough and readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-023"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-183",
+      "T-184"
+    ],
+    "milestone": "M55",
+    "estimate": "2d",
+    "evidence": [
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed; 0 failed or skipped, including isolated REQ-070 T3 walkthrough with simulated decisions. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. See docs/test/test-report-CR-023.md. Hosted governance on a reviewed commit is still unverified; GitHub issue sync deferred; no real approvals or supersession performed.",
+      "2026-12-16: python -X utf8 -m unittest discover -s sdlc\\tools -v: 309 passed, 0 failed or skipped; includes synthetic intake-to-release T3 walkthrough. python sdlc\\tools\\sdlc.py validate: exit 0 with warnings. gh run watch 49817886788 --repo ScalableParimal/SDLC-Framework --exit-status --compact: exit 0; gh run view 49817886788 --repo ScalableParimal/SDLC-Framework --json headSha,status,conclusion,url: success at df547c72cb0ded198cb197aa4e29ceddd43e4d66. Details in docs/test/test-report-CR-023.md. No live issue sync or D-015 decision."
+    ],
+    "notes": [],
+    "created_at": "2026-12-16T13:21:47+00:00",
+    "updated_at": "2026-12-16T14:20:40+00:00",
+    "issue": 311
+  },
+  {
+    "id": "T-186",
+    "title": "Correct v1.15.0 release-note wording and prepare public update",
+    "type": "doc",
+    "status": "cancelled",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-024",
+      "CR-026"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M56",
+    "estimate": "1d",
+    "evidence": [],
+    "notes": [
+      "2026-12-17T06:50:31+00:00 Deferred under approved CR-026 until CR-025 lifecycle support is released. No correction delivered; preserve CR-024 and plan a successor after explicit G1 baselining."
+    ],
+    "created_at": "2026-12-17T05:03:33+00:00",
+    "updated_at": "2026-12-17T06:50:31+00:00",
+    "issue": 317
+  },
+  {
+    "id": "T-187",
+    "title": "Implement explicit neutral CR classification and G1 inclusion",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-062"
+    ],
+    "change_requests": [
+      "CR-025"
+    ],
+    "impact_assessments": [
+      {
+        "change_request": "CR-024",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not execute the v1.15.0 release-note correction or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:48+00:00"
+      },
+      {
+        "change_request": "CR-026",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not apply or reverse the T-186 deferral or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:49+00:00"
+      }
+    ],
+    "depends_on": [],
+    "milestone": "M57",
+    "estimate": "2d",
+    "evidence": [
+      "REQ-057/062: python -X utf8 -m unittest discover -s sdlc\\tools -p test_sdlc.py -k neutral_cr -k neutral_classification -k apply_changes_before_baselining -k rebaseline_retains_effective_baseline: 4 passed; python -X utf8 sdlc\\tools\\test_docs.py: 18 passed; tracker validate exit 0 with GitHub and legacy baseline warnings; git diff --check clean."
+    ],
+    "notes": [
+      "2026-12-17T07:00:46+00:00 Owner accepted T-187 after review."
+    ],
+    "created_at": "2026-12-17T06:52:37+00:00",
+    "updated_at": "2026-12-17T07:00:46+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 318
+  },
+  {
+    "id": "T-188",
+    "title": "Validate and report neutral CR evidence and approval boundaries",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-062"
+    ],
+    "change_requests": [
+      "CR-025"
+    ],
+    "impact_assessments": [
+      {
+        "change_request": "CR-024",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not execute the v1.15.0 release-note correction or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:49+00:00"
+      },
+      {
+        "change_request": "CR-026",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not apply or reverse the T-186 deferral or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:49+00:00"
+      }
+    ],
+    "depends_on": [
+      "T-187"
+    ],
+    "milestone": "M57",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc\\tools\\test_sdlc.py: 188 tests passed; python -X utf8 sdlc\\tools\\test_docs.py: 18 tests passed; python sdlc\\tools\\sdlc.py validate: exit 0, 9 existing mapping/baseline warnings; git diff --check: passed",
+      "python -X utf8 sdlc\\tools\\test_sdlc.py: 188 tests passed; python -X utf8 sdlc\\tools\\test_docs.py: 18 tests passed; python sdlc\\tools\\sdlc.py validate: exit 0, 9 existing mapping/baseline warnings; git diff --check: passed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T06:52:38+00:00",
+    "updated_at": "2026-12-17T07:12:19+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 319
+  },
+  {
+    "id": "T-189",
+    "title": "Document the requirement-neutral change workflow",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-062"
+    ],
+    "change_requests": [
+      "CR-025"
+    ],
+    "impact_assessments": [
+      {
+        "change_request": "CR-024",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not execute the v1.15.0 release-note correction or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:50+00:00"
+      },
+      {
+        "change_request": "CR-026",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not apply or reverse the T-186 deferral or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:50+00:00"
+      }
+    ],
+    "depends_on": [
+      "T-188"
+    ],
+    "milestone": "M57",
+    "estimate": "1d",
+    "evidence": [
+      "python -X utf8 sdlc\\tools\\test_docs.py: 18 tests passed; python sdlc\\tools\\sdlc.py validate: exit 0, 9 existing mapping/baseline warnings; git diff --check: passed",
+      "python -X utf8 sdlc\\tools\\test_docs.py: 18 tests passed; python sdlc\\tools\\sdlc.py validate: exit 0, 9 existing mapping/baseline warnings; git diff --check: passed"
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T06:52:38+00:00",
+    "updated_at": "2026-12-17T07:16:43+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "issue": 320
+  },
+  {
+    "id": "T-190",
+    "title": "Verify neutral CR lifecycle and complete T3 readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-057",
+      "REQ-062"
+    ],
+    "change_requests": [
+      "CR-025"
+    ],
+    "impact_assessments": [
+      {
+        "change_request": "CR-024",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not execute the v1.15.0 release-note correction or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:50+00:00"
+      },
+      {
+        "change_request": "CR-026",
+        "decision": "unrelated",
+        "by": "Parimal Shere",
+        "rationale": "Owner-confirmed scope: generic REQ-057/062 lifecycle delivery only; does not apply or reverse the T-186 deferral or change release or deployment behavior.",
+        "at": "2026-12-17T06:52:51+00:00"
+      }
+    ],
+    "depends_on": [
+      "T-189"
+    ],
+    "milestone": "M57",
+    "estimate": "2d",
+    "evidence": [
+      "python -X utf8 sdlc\\tools\\test_sdlc.py: 190 tests passed; python -X utf8 sdlc\\tools\\test_docs.py: 18 tests passed; python sdlc\\tools\\sdlc.py validate: exit 0, 9 mapping/legacy warnings; git diff --check: passed; hosted governance: not run, requires an authorized reviewed commit",
+      "Hosted SDLC governance run 50003108039 succeeded on reviewed commit 76f4526473a4d84f57899db4a330888add9ba53b (workflow_dispatch; exact SHA verified with gh run view).",
+      "Owner accepted T-190 evidence after hosted governance run 50003108039 succeeded on reviewed commit 76f4526473a4d84f57899db4a330888add9ba53b."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T06:52:38+00:00",
+    "updated_at": "2026-12-17T07:50:44+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-plan.md",
+        "docs/test/test-report-CR-025.md",
+        "docs/pm/traceability.md"
+      ]
+    },
+    "issue": 321
+  },
+  {
+    "id": "T-191",
+    "title": "Correct v1.15.0 release notes and prepare a reviewed public update",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-024"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M58",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-070 / CR-024: python -X utf8 sdlc/tools/test_docs.py: 18 passed; python sdlc/tools/sdlc.py validate: exit 0 with 11 warnings; git diff --check: exit 0. Verified v1.15.0 title, BL-016 retained, stale candidate wording removed, D-017 succeeded. The local notes are the proposed public body; no public changes. Guides and handover unchanged: no product behavior changed and public wording is still outstanding. Hosted governance on the reviewed revision remains pending for G4."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T09:22:22+00:00",
+    "updated_at": "2026-12-17T09:35:04+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/release/release-notes-1.15.0.md"
+      ]
+    },
+    "issue": 322
+  },
+  {
+    "id": "T-192",
+    "title": "Correct v1.15.0 guide revision labels",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069",
+      "REQ-070"
+    ],
+    "change_requests": [
+      "CR-027"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M59",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069 and REQ-070: compared each guide against HEAD and verified exactly one revision-header change (v1.15.0 candidate to v1.15.0), with all other lines unchanged. python -X utf8 sdlc/tools/test_docs.py: 18 passed. python -X utf8 sdlc/tools/sdlc.py validate: exit 0, 13 warnings (11 unmapped tracker items, 2 legacy deployment baseline links). git diff --check: exit 0. No product behavior change, so README and CHANGELOG updates are not needed. Hosted governance on the reviewed commit remains pending.",
+      "python -X utf8 sdlc/tools/test_docs.py: 18 passed; python -X utf8 sdlc/tools/sdlc.py validate: exit 0 with 13 disclosed warnings; git diff --check: exit 0; exact header-only diff verified; GitHub Actions run 50035198943 succeeded on reviewed commit 7326b8b."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T10:12:00+00:00",
+    "updated_at": "2026-12-17T10:50:14+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 323
+  },
+  {
+    "id": "T-193",
+    "title": "BUG-011: Correct current baseline and ADR references",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-069"
+    ],
+    "change_requests": [],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M60",
+    "estimate": "1d",
+    "evidence": [
+      "REQ-069 / BUG-011: python -X utf8 sdlc/tools/test_docs.py ProductDocumentationReferenceTests reproduced five stale-reference assertions; python -X utf8 sdlc/tools/test_docs.py passed 19 tests after the fix; git diff --check passed. Updated the two draft guides without changing acceptance or release state.",
+      "Owner accepted BUG-011 correction only. REQ-069 regression reproduced five stale-reference assertions; python -X utf8 sdlc/tools/test_docs.py passed 19 tests; python -X utf8 sdlc/tools/sdlc.py validate exited 0 with 15 warnings (13 unmapped GitHub items, two legacy deployment baselines); git diff --check passed."
+    ],
+    "notes": [],
+    "created_at": "2026-12-17T11:16:49+00:00",
+    "updated_at": "2026-12-17T12:01:16+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/client-handover.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 324
   }
 ]

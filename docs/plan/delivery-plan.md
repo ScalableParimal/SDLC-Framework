@@ -1,8 +1,10 @@
-# Delivery plan — CR-007 through CR-019
+# Delivery plan — CR-007 through CR-022
 
-Status: CR-007–CR-018 planning entries and tasks are recorded; the CR-019 plan is owner-reviewed and its G3 request awaits human approval.
-Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, and CR-019 REQ-065–REQ-067
-Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md)
+# Delivery plan — CR-007 through CR-022
+
+Status: CR-021 G3 was approved on 2026-12-14. CR-022 G3 was approved by ScalableParimal on 2026-12-16; implementation of T-174–T-180 is in progress, with T-174–T-179 done and T-180 in review.
+Scope: CR-007 REQ-029–REQ-035, CR-008 REQ-036–REQ-037, CR-009 REQ-038, CR-010/CR-011 REQ-039–REQ-043, CR-012 REQ-044–REQ-045, CR-013 REQ-046–REQ-048, CR-014 REQ-049–REQ-052, CR-015 REQ-053–REQ-055, CR-016 REQ-055, CR-017 REQ-056, CR-018 REQ-057–REQ-064, CR-019 REQ-065–REQ-067, CR-020 REQ-017, CR-021 REQ-068, and CR-022 REQ-069
+Source: [CR-007](../requirements/changes/CR-007.md), [CR-008](../requirements/changes/CR-008.md), [CR-009](../requirements/changes/CR-009.md), [CR-010](../requirements/changes/CR-010.md), [CR-011](../requirements/changes/CR-011.md), [CR-012](../requirements/changes/CR-012.md), [CR-013](../requirements/changes/CR-013.md), [CR-014](../requirements/changes/CR-014.md), [CR-015](../requirements/changes/CR-015.md), and [CR-016](../requirements/changes/CR-016.md); CR-012 is based on approved baseline [BL-005](../requirements/baselines/BL-005/manifest.json) and [ADR-009](../adr/ADR-009-product-specific-copilot-instructions.md); CR-014 is based on approved baseline [BL-007](../requirements/baselines/BL-007/manifest.json) and [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md); CR-016 is based on [BL-009](../requirements/baselines/BL-009/manifest.json) and [ADR-013](../adr/ADR-013-preserve-audit-event-multiplicity.md); CR-021 is based on approved baseline [BL-014](../requirements/baselines/BL-014/manifest.json), [ADR-017](../adr/ADR-017-safe-framework-upgrades.md), and [CR-021](../requirements/changes/CR-021.md); CR-022 is based on approved baseline [BL-015](../requirements/baselines/BL-015/manifest.json), [ADR-018](../adr/ADR-018-product-documentation-lifecycle.md), architecture section 25, and [CR-022](../requirements/changes/CR-022.md)
 Schedule: Approval-based; no fixed calendar date
 
 ## Plan summary
@@ -1042,3 +1044,480 @@ updates, 25 closes, 0 reopens, 1 hierarchy link, 1 Project item addition, and 28
 - `git diff --check`: exit 0.
 - Hosted governance CI has not run on this change. Live GitHub synchronization remains
   deferred for the consolidated end-of-work sync.
+
+## CR-021 G3 plan — Safe framework upgrades
+
+[CR-021](../requirements/changes/CR-021.md) and REQ-068 are approved at CR and G1; G1 baseline
+[BL-014](../requirements/baselines/BL-014/manifest.json) and G2 decision
+[ADR-017](../adr/ADR-017-safe-framework-upgrades.md) are approved. This plan covers the affected
+G3 scope only. The older G3 approval does not authorize implementation of CR-021; request a
+fresh G3 decision after owner review. Do not begin production implementation before that approval.
+
+### Delivery assumptions and estimate
+
+- Product owner and approver: Parimal Shere; delivery: one developer/assistant.
+- Iterations are one week, scheduled only after fresh G3 approval. No calendar date is committed.
+- The repository's existing definition of done applies. Approval and review wait time is excluded.
+- Provisional effort is 12 person-days across three iterations. This is an estimate, not a
+  schedule commitment.
+- The `.github/instructions/product.instructions.md` CR-021 guidance was reviewed and accepted
+  by the owner for G3 evidence on 2026-12-14.
+- No migration runner is planned: the approved design preserves schema-v1 receipts. Add a
+  versioned migration only if implementation discovers a concrete schema change that requires it.
+
+### Milestones
+
+| Milestone | Scope | Target | Exit criteria |
+|---|---|---|---|
+| M47 — Release identity and safe previews | T-166–T-167 | First one-week iteration after fresh G3 | `sdlc/VERSION` and receipt release identity are defined compatibly; dry-run plans represent ownership and conflict choices and produce a stable plan hash. |
+| M48 — Safe apply, pruning, and validation | T-168–T-170 | Second one-week iteration | Apply rechecks the approved plan and fingerprints, stages per-file atomic changes, reports partial outcomes, prunes only eligible receipt-owned unchanged files when opted in, and invokes only the trusted offline validator. |
+| M49 — Tests, documentation, and T2 readiness | T-171–T-173 | Third one-week iteration | Focused compatibility and failure tests pass; upgrade guidance is documented; a synthetic T2 adopter walkthrough and final evidence review are complete. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-166 — Add canonical framework version and compatible receipt release metadata | M47 | 1 day | None | `sdlc/VERSION` and receipt release metadata coexist with the current content fingerprint; schema-v1 receipts remain readable. |
+| T-167 — Generate ownership-aware previews and hash-bound per-file conflict plans | M47 | 2 days | T-166 | Dry-run classifies target files, defaults to preserving changed/unowned/ambiguous content, exposes explicit per-path replacement, hashes canonical choices, and rejects stale source/target fingerprints. |
+| T-168 — Apply reviewed plans with atomic per-file writes and failure reporting | M48 | 1.5 days | T-167 | Apply requires the matching plan hash, rechecks fingerprints, stages and replaces files individually, and reports successes/failures without implying full success after a partial apply. |
+| T-169 — Safely prune receipt-owned obsolete framework files | M48 | 1.5 days | T-167 | Pruning is opt-in and limited to receipt-owned unchanged files; modified, unowned, or ambiguous files and product text outside valid managed markers are preserved. |
+| T-170 — Report trusted offline validation after a complete upgrade | M48 | 1 day | T-168, T-169 | The trusted framework-source validator is run against the target explicitly; validation outcome is distinct from apply outcome and does not invoke target-local scripts or configured product tests. |
+| T-171 — Test receipt compatibility, plan staleness, conflicts, pruning, and partial failures | M49 | 2 days | T-166–T-170 | Focused installer tests cover schema-v1 compatibility, changed files, stale hashes/fingerprints, safe pruning, per-file failures, and explicit validation results. |
+| T-172 — Document upgrade previews, conflict resolution, pruning, and validation | M49 | 1.5 days | T-167, T-169, T-170 | README and CHANGELOG explain release identity, safe preview/apply, conflict choices, opt-in pruning, partial outcomes, and validation boundaries. |
+| T-173 — Complete REQ-068 T2 adopter walkthrough and final verification evidence | M49 | 1.5 days | T-171, T-172 | A synthetic already-adopted product repo is previewed, safely upgraded, and validated; final REQ-068 evidence and limitations are recorded. |
+
+Critical paths converge at T-170: T-166 → T-167 → T-168 → T-170 and T-166 → T-167 → T-169
+→ T-170. Either implementation branch is estimated at 5.5 person-days before the shared
+T-171 → T-173 verification work; the end-to-end critical path is 9 person-days. T-172 can
+proceed alongside the later implementation and test work after its dependencies are complete.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Product-owned or locally modified files are overwritten or removed | Medium | High | Preserve by default; require explicit path replacement; prune only opt-in, receipt-owned, unchanged files; test boundary cases. |
+| Source or target changes between preview and apply | Medium | High | Bind apply to a canonical plan hash and recheck all relevant fingerprints before changing files. |
+| An interrupted multi-file upgrade leaves a mixed version | Medium | High | Stage and atomically replace each file, report each result and partial failure explicitly, then run separate offline validation. |
+| Validation executes untrusted product-repository commands | Low | High | Invoke only the trusted framework-source validator with an explicit target root; never run target-local scripts or configured tests automatically. |
+| A future receipt change silently breaks existing adopters | Medium | Medium | Keep schema-v1 receipts readable and add migration support only alongside a concrete approved schema change. |
+
+### G3 review and proposed verification
+
+G3 evidence set: approved [CR-021](../requirements/changes/CR-021.md), REQ-068 SRS and proposal,
+approved [BL-014](../requirements/baselines/BL-014/manifest.json), approved
+[ADR-017](../adr/ADR-017-safe-framework-upgrades.md) and architecture section 24, this delivery
+plan, generated [traceability report](../pm/traceability.md), and owner-reviewed
+[product instructions](../../.github/instructions/product.instructions.md).
+
+Proposed implementation verification: focused REQ-068 cases in `sdlc/tools/test_sdlc.py`,
+`python -X utf8 sdlc\tools\test_sdlc.py`, `python -X utf8 sdlc\tools\test_docs.py`,
+`python sdlc\tools\sdlc.py validate`, regenerated traceability, and `git diff --check`.
+These are planned checks, not observed results. Configured verification commands remain subject
+to the repository's explicit authorization policy.
+
+Tracker registration created M47–M49 and T-166–T-173 with REQ-068/CR-021 links and the
+dependencies above. GitHub Project synchronization is not authorized: preview with
+`python sdlc\tools\sdlc.py issues sync --dry-run` and obtain separate owner confirmation before
+any live sync.
+
+### Planning evidence (2026-12-14)
+
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-068 is linked
+  to T-166–T-173 and remains uncovered because implementation and test tasks are still todo.
+- `python sdlc\tools\sdlc.py validate`: exit 0. Warnings are missing GitHub issue mappings for
+  M47–M49, REQ-068, and T-166–T-173, plus legacy D-001/D-002 records without linked baselines.
+- `python sdlc\tools\sdlc.py issues sync --dry-run`: previewed 12 issue creations, 9 hierarchy
+  links, 12 Project item additions, and 62 Project field settings; 271 records unchanged. No
+  live GitHub writes were made.
+- `git diff --check`: exit 0. Tests were not run because no production code changed.
+
+## CR-022 G3 plan — Product documentation lifecycle
+
+[CR-022](../requirements/changes/CR-022.md) and REQ-069 are approved at CR and G1; G1 baseline
+[BL-015](../requirements/baselines/BL-015/manifest.json), G2 decision
+[ADR-018](../adr/ADR-018-product-documentation-lifecycle.md), and architecture section 25 are
+approved. CR-022 G3 was approved by ScalableParimal on 2026-12-16. Implementation proceeds under
+the approved plan, one task at a time; the plan does not authorize release or deployment.
+
+### Delivery assumptions and estimate
+
+- Product owner and final approver: Parimal Shere; delivery team: one developer.
+- Iterations are one week and start only after fresh G3 approval. No calendar date is committed.
+- Provisional effort is 11 person-days across three iterations, excluding approval and review
+  wait time. This estimate is not a schedule commitment.
+- The repository's standard definition of done applies. The owner reviewed and accepted the
+  CR-022 product-specific instructions for G3 evidence.
+- Reuse the existing Python CLI, tracker, test harness, repository scaffold, and governance CI;
+  no new runtime dependency, service, or deployment is planned.
+- The change adds no lifecycle gate. Documentation stays opt-in and disabled by default.
+
+### Milestones and iterations
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M50 — Documentation configuration and task outcomes | T-174–T-175 | First one-week iteration after fresh G3 | 3.5 days | Documentation is opt-in; enablement preflight inventories every non-cancelled feature/change/bug task, including completed tasks; outcomes are structured and enforced before review/done. |
+| M51 — Product document templates and lifecycle workflows | T-176–T-177 | Second one-week iteration | 3.5 days | User, developer, operations, and handover templates are available at approved locations; implementation, fix, and review workflows capture and assess documentation outcomes. |
+| M52 — Regression, guidance, and T2 readiness | T-178–T-180 | Third one-week iteration | 4 days | Focused compatibility and enforcement tests, updated README/changelog/guidance, a synthetic T2 walkthrough, and final REQ-069 evidence are complete. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-174 — Add opt-in documentation configuration and enablement preflight | M50 | 1.5 days | None | Disabled-by-default configuration remains backward compatible; preflight lists missing outcomes and blocks enablement until all required tasks are backfilled. |
+| T-175 — Record structured documentation outcomes and enforce task transitions | M50 | 2 days | T-174 | Updated repository-relative paths and a reasoned no-update outcome are mutually exclusive; unsafe paths are rejected; enabled code tasks cannot bypass review/done outcome checks. |
+| T-176 — Add user, developer, operations, and handover templates | M51 | 2 days | None | Templates cover the user guide, developer guide, operations guide, and client handover index at the approved document locations. |
+| T-177 — Integrate documentation outcomes into implementation, fix, and review workflows | M51 | 1.5 days | T-174, T-175, T-176 | Workflows ask for an applicable document update or a reasoned no-update outcome; review checks sources and human-facing accuracy rather than treating path presence as proof. |
+| T-178 — Test documentation opt-in, backfill, enforcement, and compatibility | M52 | 2 days | T-174, T-175, T-176, T-177 | Focused REQ-069 tests cover disabled and legacy behavior, completed-task backfill, path validation, status enforcement, validation, and release readiness. |
+| T-179 — Update README, changelog, proposal, and documentation guidance | M52 | 1 day | T-175, T-176, T-177 | User-facing capability and setup guidance are documented; missing product-operational facts remain clearly marked for owner input. |
+| T-180 — Complete REQ-069 T2 sample walkthrough and final evidence | M52 | 1 day | T-178, T-179 | A synthetic project exercises opt-in, backfill, a documentation outcome, and enforcement, stopping before any gate approval; evidence and limitations are recorded. |
+
+Critical path: T-174 → T-175 → T-177 → T-178 → T-180 (approximately 8 person-days).
+T-176 can start independently; T-179 follows the documentation and workflow work and joins the
+final verification milestone.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Historical tasks make opt-in backfill costly or incomplete | Medium | High | Make the complete non-cancelled task inventory visible and refuse enablement until every required outcome, including completed work, is recorded. |
+| An outcome record is mistaken for proof that documentation is accurate or complete | Medium | High | Keep semantic quality review human-led; check documents against approved requirements, implementation evidence, and owner-supplied facts. |
+| Client documentation contains secrets or invented operational procedures | Low | High | Exclude credentials and secret values; mark unknown procedures as input needed; require owner review of operational and recovery instructions. |
+| A documentation path escapes the repository or points outside the approved documentation area | Low | High | Accept only safe repository-relative documentation paths, reject traversal/absolute paths, and test path boundary cases. |
+| Additive state changes break existing projects or tasks when the feature is disabled | Low | High | Treat missing legacy configuration as disabled, avoid migration, preserve prior task data, and test legacy-state compatibility. |
+
+### Dependencies and verification proposal
+
+- G1 BL-015 and G2 ADR-018/architecture section 25 are approved; CR-022 requires a fresh G3
+  request and human approval before implementation.
+- The opt-in capability must not block projects that do not enable it. No tracker migration,
+  network behavior, semantic document generator, new gate, or direct runtime deployment is in
+  scope.
+- The four deliverables use the approved locations: existing
+  `docs/business/user-guide.md`, new `docs/technical/developer-guide.md`,
+  `docs/operations/operations-guide.md`, and `docs/business/client-handover.md`.
+- Proposed verification after implementation: focused REQ-069 cases in
+  `sdlc/tools/test_sdlc.py`; `python -X utf8 sdlc\tools\test_sdlc.py`;
+  `python -X utf8 sdlc\tools\test_docs.py`; `python sdlc\tools\sdlc.py validate`;
+  hosted governance CI on the reviewed commit; and the T2 synthetic-project walkthrough.
+  These are planned checks, not observed results. Configured verification commands remain
+  subject to their explicit authorization policy.
+- G3 evidence set: approved [CR-022](../requirements/changes/CR-022.md), REQ-069 and
+  [BL-015](../requirements/baselines/BL-015/manifest.json), approved
+  [ADR-018](../adr/ADR-018-product-documentation-lifecycle.md) and architecture section 25,
+  this plan, generated [traceability report](../pm/traceability.md), and owner-reviewed
+  [product instructions](../../.github/instructions/product.instructions.md).
+
+### Planning evidence (2026-12-15)
+
+- `python sdlc\tools\sdlc.py task list --status todo`: T-174–T-180 are registered as todo and
+  linked to REQ-069; task dependencies and estimates are recorded above.
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-069 is linked
+  to its seven planned tasks.
+- `python sdlc\tools\sdlc.py issues sync --dry-run`: previewed before live sync; the owner
+  explicitly authorized the preview. The initial sync partially applied and reported missing
+  issue IDs for REQ-069 and T-180; subsequent authorized syncs completed the remaining link and
+  Project-field updates. A final dry run reported zero creates, updates, closes, reopens, links,
+  or Project-field changes (294 unchanged).
+- `python sdlc\tools\sdlc.py validate`: exit 0; the only warnings are legacy D-001 and D-002
+  records without linked approved requirement baselines.
+- `git diff --check`: exit 0. Tests were not run because no production code changed.
+
+## CR-023 G3 plan — Explicit deployment supersession
+
+[CR-023](../requirements/changes/CR-023.md) and REQ-070 are approved and baselined in
+[BL-016](../requirements/baselines/BL-016/manifest.json). G2 is approved with
+[ADR-019](../adr/ADR-019-explicit-deployment-supersession.md) and architecture section 26.
+This plan requests fresh G3 approval; it does not authorize implementation, release, or
+deployment.
+
+### Delivery assumptions and estimate
+
+- Target: next maintenance release, approval-based; no calendar date is committed.
+- Product owner and final approver: Parimal Shere. AI assistant support for implementation,
+  tests, documentation, and evidence starts only after G3 approval. No additional team capacity
+  is assumed.
+- Iterations are one week and start after fresh G3 approval. Provisional effort is 10 person-days
+  across three iterations, excluding gate and review wait time; it is not a schedule commitment.
+- The standard definition of done applies. The existing Python CLI, tracker, test harness,
+  documentation, and governance CI are reused; no scaffold, test harness, CI pipeline, or runtime
+  dependency is added.
+- Product documentation is enabled. Code tasks must record updated document paths or a reasoned
+  no-update outcome before review or completion.
+
+### Milestones and iterations
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M53 — CR-023 core deployment supersession | T-181–T-182 | First one-week iteration after G3 | 4 days | The explicit source transition and command are implemented; eligibility, reporting, executable-work guards, and audit validation follow the approved G2 design. |
+| M54 — CR-023 regression tests and documentation | T-183–T-184 | Second one-week iteration | 4 days | Focused REQ-070 tests pass; the proposal, user/developer/operations guidance, deployment/lifecycle workflows, README, and changelog describe the implemented behavior. |
+| M55 — CR-023 T3 walkthrough and readiness | T-185 | Third one-week iteration | 2 days | The isolated synthetic intake-to-release walkthrough, final validation, and hosted governance evidence are recorded with synthetic decisions clearly identified. |
+
+### Task plan and dependencies
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-181 — Add explicit deployment supersession command and source transition | M53 | 2 days | None | A named human can supersede only an eligible unused approval with a matching later successful deployment; state and audit record the same decision while preserving request, baseline, and approval details. |
+| T-182 — Integrate superseded deployments with status, checks, reports, and audit validation | M53 | 2 days | T-181 | Superseded records are excluded from actionable recommendations, refused by `deploy check`, shown with their replacement, and validated against request order and audit evidence. |
+| T-183 — Test REQ-070 eligibility, audit integrity, and legacy compatibility | M54 | 2 days | T-181, T-182 | Focused tests cover valid and invalid transitions, chronology, preservation of approval/baseline data, audit mismatches and multiplicity, reporting/guards, and unchanged legacy records. |
+| T-184 — Update REQ-070 proposal, product documentation, and lifecycle guidance | M54 | 2 days | T-182 | User, developer, and operations documentation plus lifecycle/deployment guidance, README, changelog, and proposal reflect verified behavior; task documentation outcomes are recorded. |
+| T-185 — Complete REQ-070 T3 walkthrough and readiness evidence | M55 | 2 days | T-183, T-184 | A synthetic project exercises the approved path without real gate approvals or external deployment; focused checks, validation, documentation checks, and hosted governance evidence are recorded. |
+
+Critical path: T-181 → T-182 → either T-183 or T-184 → T-185 (approximately 8 person-days).
+T-183 and T-184 can proceed in parallel after T-182. Estimates are provisional.
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A still-valid approval is retired or an ineligible replacement is accepted | Low | High | Fail closed on source state, exact version/environment, success, and audit request order; test every rejected condition. |
+| Deployment state and its audit event diverge | Medium | High | Validate source, replacement, decision fields, and event linkage; report inconsistencies without repair or event deduplication. |
+| A superseded deployment remains actionable or can pass the execution check | Low | High | Cover `status`, deployment reporting, `trace`, and `deploy check` with focused regression tests. |
+| Legacy or ambiguous history blocks legitimate reconciliation | Medium | Medium | Keep existing records readable without migration; reject ambiguous ordering without timestamp/list-order fallback and document the reason. |
+| Synthetic evidence is mistaken for a real approval or deployment | Low | High | Isolate the walkthrough, label synthetic decisions, stop before real gate approval, and keep supersession tracker-only. |
+
+### Dependencies and verification proposal
+
+- REQ-070 is baselined in BL-016 and G2 is approved. The prior G3 approval is affected and must
+  be requested again; no implementation starts before fresh human G3 approval.
+- Supersession is a tracker-only operation. The only planned historical reconciliation is
+  D-015 → D-016 after implementation and verification; it must not alter the published v1.14.0
+  release, tag, or environment.
+- Proposed verification after G3: focused REQ-070 coverage in
+  `sdlc/tools/test_sdlc.py`; `python -X utf8 sdlc\tools\test_sdlc.py`;
+  `python -X utf8 sdlc\tools\test_docs.py`; `python sdlc\tools\sdlc.py validate`;
+  hosted governance on the reviewed commit; and the isolated T3 walkthrough. These are planned
+  checks, not observed results. Configured verification commands remain subject to their
+  authorization policy.
+- G3 evidence: approved CR-023, REQ-070 and BL-016; approved ADR-019 and architecture section 26;
+  this plan; generated traceability; and owner-reviewed
+  [product instructions](../../.github/instructions/product.instructions.md).
+- GitHub issue synchronization is deferred until the end of this CR-023 work, per the owner's
+  direction. No sync preview or live sync has been run for these planning changes; it remains
+  pending.
+
+### Planning evidence (2026-12-16)
+
+- `python sdlc\tools\sdlc.py status` and `gate check G2`: G2 approved; phase is planning.
+- `python sdlc\tools\sdlc.py docs status`: documentation enabled; no missing task outcomes.
+- Owner confirmed approval-based scheduling, one-week iterations, the named team roles above,
+  and the repository's standard definition of done.
+- Owner review: Parimal Shere reviewed and approved this plan and the product-specific
+  instructions for G3 submission on 2026-12-16. This review is not G3 gate approval.
+- `milestone list` and `task list --status todo`: three CR-023 milestones and five linked
+  REQ-070 tasks are registered with estimates and dependencies.
+- The task documentation outcomes were recorded without claiming future updates:
+
+  ```text
+  python sdlc/tools/sdlc.py task update T-181 --docs-not-needed "No separate documentation edits in this implementation task; T-184 will update the user, developer, and operations guides after behavior is implemented."
+  python sdlc/tools/sdlc.py task update T-182 --docs-not-needed "No separate documentation edits in this integration task; T-184 will update reporting and deployment guidance after behavior is implemented."
+  ```
+- `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md`: completed; REQ-070 maps to
+  T-181–T-185.
+- `python sdlc\tools\sdlc.py validate`: exit 0. Warnings are limited to missing GitHub issue
+  numbers for the new REQ-070 tasks/milestones and legacy D-001/D-002 baseline links. Issue sync
+  remains deferred as stated above.
+
+## CR-024 G3 plan — Successor after BL-019
+
+[CR-024](../requirements/changes/CR-024.md) and [CR-026](../requirements/changes/CR-026.md)
+are approved, classified requirement-neutral by Parimal Shere, and included in BL-019. G1
+approval is recorded in the tracker. `gate check G2` was rechecked after G1 and remains
+approved. The [G1 review](../requirements/changes/CR-024-026-g1-review.md) records the
+requirement-neutral scope and evidence.
+The approved business diff from BL-018 to BL-019 contains no requirement additions, changes,
+deferrals, or removals; it records CR-024 and CR-026 and their neutral classifications.
+
+The original T-186 remains cancelled as a deferral under CR-026; it is not reopened. Its
+successor is T-191 in M58, linked to CR-024 and REQ-070. This G3 plan covers only the local
+v1.15.0 release-note correction and preparation of the matching public body. It does not change
+REQ-070 or authorize an edit to the public release.
+
+No v1.15.0 release-note content is changed before G3 approval. After G3 approval, T-191 will
+correct the local release notes and prepare the exact proposed public body for review. A public
+body update still requires fresh G4 approval, a separate deployment approval for the
+`github-release` content update, and separate explicit owner authorization. Preserve D-017's
+succeeded outcome, the v1.15.0 tag and assets, and the original approved G4 evidence.
+
+### Delivery assumptions and estimate
+
+- Target: no committed date; schedule after G3 approval, consistent with the owner-selected Low
+  urgency.
+- Team: Parimal Shere is owner and final approver; Copilot prepares documentation and evidence;
+  no additional capacity is assumed.
+- Iteration length: one week. T-191 is estimated at one day; this is not a schedule commitment.
+- The repository standard definition of done applies. The local notes and proposed public body
+  must match; the eventual public edit remains gated by fresh G4, a deployment approval, and
+  explicit owner authorization.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M58 — CR-024 v1.15.0 release-note correction - successor | T-191 | After G3 approval; one-week iteration | 1 day | Local notes accurately describe the published release; the proposed public body matches; focused documentation checks and validation are recorded. No public edit occurs in this milestone before its separate release approvals. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-191 — Correct v1.15.0 release notes and prepare a reviewed public update | M58 | 1 day | None | Updated local notes remove stale candidate/not-published wording; proposed body is byte-for-byte reviewable against them; focused documentation checks and validation pass; task documentation outcome is recorded. Do not edit the remote body before G4 and separate deployment/owner approval. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Public notes are edited before the corrected wording is reviewed | Low | High | Keep T-191 limited to local notes and a proposed body; require fresh G4, deployment approval, and separate owner authorization before the remote edit. |
+| Local and public release notes diverge | Medium | Medium | Compare the full proposed body with the local release-notes file before the public edit and verify the remote body after it. |
+| The correction is mistaken for a new build or tag | Low | High | Keep the v1.15.0 tag, assets, code, and D-017 unchanged; treat this as a release-content update only. |
+| Previous G4 evidence is altered | Low | High | Preserve the approved review/test reports; create new review evidence for the corrected content. |
+| Legacy baseline warnings are misrepresented as new failures | Low | Low | Record D-001/D-002 warnings separately; do not infer missing baselines. |
+
+### Verification and gate sequence
+
+- G1 is approved as BL-019 and G2 remains approved after recheck. G3 is affected and is
+  requested with this plan and refreshed traceability.
+- After G3 approval, verify the local correction with `python -X utf8
+  sdlc\tools\test_docs.py` and `python sdlc\tools\sdlc.py validate`; review the exact proposed
+  public body. These are planned checks, not observed results.
+- Request fresh G4 against the corrected content and verification evidence. Then follow the
+  deployment workflow for any public release-body update. D-017 remains the completed v1.15.0
+  publication record; no remote edit is authorized by this G3 plan.
+- GitHub issue synchronization remains deferred until the end of the CR-024 work. The current
+  dry run reports 9 creates, 14 updates, 6 closes, 1 reopen, 6 links, and 289 unchanged. It
+  includes reopening #306 (REQ-070) and creating the successor milestone/task records. No live
+  sync was run.
+
+### CR-026 disposition of T-186
+
+Under approved CR-026, T-186 remains cancelled as deferred, not delivered. CR-024 and CR-026
+are now baselined in BL-019. T-191 is the successor for CR-024; it does not include a public
+release-body edit. No v1.15.0 release-note correction has been made, and D-017 remains unchanged.
+
+## CR-025 G3 plan — Requirement-neutral change request baselining
+
+BL-018 and the CR-025 G2 design are approved. See [architecture section 27](../design/architecture.md#27-cr-025-requirement-neutral-change-request-baselining)
+and [ADR-020](../adr/ADR-020-requirement-neutral-change-request-baselining.md). The owner
+confirmed approval-based scheduling, one-week iterations, existing roles (Parimal Shere as
+owner and approver; Copilot prepares changes and evidence), and the standard definition of
+done. Estimates are provisional; no dates or release version are committed.
+
+M57 covers four tasks over two iterations, approximately six person-days excluding approval
+and review waits. The critical path is T-187 → T-188 → T-189 → T-190.
+
+| Iteration | Task | Requirements | Estimate | Exit evidence |
+|---|---|---|---:|---|
+| 1 | T-187 — Explicit neutral classification and G1 inclusion | REQ-057, REQ-062 | 2d | Named interactive decision, auditable G1 inclusion, no fabricated revisions, existing CR path preserved. |
+| 1 | T-188 — Validate and report neutral CR evidence and approval boundaries | REQ-057, REQ-062 | 1d | State, audit, snapshot and task guard agree; mismatches fail closed and legacy records stay readable. |
+| 2 | T-189 — Document the requirement-neutral change workflow | REQ-057, REQ-062 | 1d | Workflow and relevant user, developer and operations guidance describe classification, G1 and remaining approvals. |
+| 2 | T-190 — Verify neutral CR lifecycle and complete T3 readiness evidence | REQ-057, REQ-062 | 2d | Focused tracker and docs tests, tracker validation, isolated T3 walkthrough and hosted governance on the reviewed commit. Record REQ-070 invariant evidence using synthetic release/deployment state; do not make real release edits or change deployment behavior. |
+
+| Risk | Mitigation |
+|---|---|
+| A normative CR enters the neutral path | Refuse mixed or partial states; verify revision and scope checks in focused tests. |
+| Classification evidence diverges | Cross-check the decision, approved document, audit event and G1 snapshot; test stale and inconsistent evidence. |
+| Baselining one CR clears unrelated holds | Test linked and unresolved-impact cases with another pending CR. |
+| The release-note correction is mistaken for part of CR-025 | Keep T-186 deferred, verify the release/deployment invariant in isolation, and retain separate approvals for the successor. |
+| Legacy records or hosted evidence are misinterpreted | Test legacy reads without migration; bind hosted results to the reviewed revision and label synthetic decisions. |
+
+No work starts before fresh G3 approval. The owner confirmed CR-024 and CR-026 are unrelated
+to these bounded implementation tasks; both decisions are recorded on each task. Reassess
+before work if task scope changes. The owner also confirmed review of the updated
+[product instructions](../../.github/instructions/product.instructions.md).
+The standard definition of done includes review, focused tests and CI, documented outcomes,
+and requirement-linked evidence. G4 and deployment approvals are separate and human-only.
+GitHub Project writes remain deferred pending explicit confirmation; rerun the preview before
+G4 and deployment review.
+
+## CR-027 G3 plan — v1.15.0 guide revision labels
+
+CR-027 is approved, classified requirement-neutral by Parimal Shere, and baselined in BL-020.
+The [G1 review](../requirements/changes/CR-027-g1-review.md) records that no requirements
+changed. `gate check G2` was rechecked after G1 and remains approved; the design-impact assessment
+records G2 unchanged. No architecture, implementation, or UX scope is affected.
+
+This plan covers only the release/revision headers in the user, developer, and operations guides.
+T-192 does not extend T-191 and does not authorize edits to the public v1.15.0 release body,
+deployment records, tag, or assets. Preserve each guide's draft-for-owner-review status, review
+date, and all content other than the three candidate labels.
+
+No guide edits start before G3 approval. After approval, T-192 will make the three header-only
+changes, run focused documentation checks and tracker validation, and record documentation
+outcomes. A fresh G4 review is required after implementation and verification.
+
+- Target: no committed date; schedule after G3 approval, consistent with CR-027's Low urgency.
+- Team: Parimal Shere is owner and final approver; Copilot prepares the documentation update and
+  evidence; no additional capacity is assumed.
+- Iteration length: one week. T-192 is estimated at one day; this is not a schedule commitment.
+- The standard definition of done applies. No change to release content, code, deployment outcome,
+  tag, or assets is included.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M59 — CR-027 v1.15.0 guide revision labels | T-192 | After G3 approval; one-week iteration | 1 day | Exactly the three guide revision labels are corrected; focused docs checks and validation are recorded; no other guide or release content is changed. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-192 — Correct v1.15.0 guide revision labels | M59 | 1 day | None | Update only the three `Release/revision` labels; run `python -X utf8 sdlc\tools\test_docs.py` and `python -X utf8 sdlc\tools\sdlc.py validate`; record updated documentation paths and results; obtain hosted governance evidence on the reviewed commit. Preserve all draft status and release/deployment state. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| The edit is mistaken for guide acceptance or handover | Low | High | Preserve each draft notice, owner/review metadata, and `[Input needed]` content; change only the version label. |
+| The correction is mistaken for a public release update | Low | High | Keep T-192 limited to local guide headers; do not edit the public release body, tag, assets, or D-017. |
+| Unrelated guide content changes during a metadata edit | Low | Medium | Review the focused diff and reject unrelated edits before G4. |
+| Unsynced tracker warnings are mistaken for new validation failures | Low | Low | Report existing unsynced items and legacy D-001/D-002 warnings separately. |
+
+### Verification and sync status
+
+- Proposed T1 verification: focused documentation tests, tracker validation, and hosted
+  governance on the reviewed commit. These are planned checks, not observed results.
+- Request fresh G4 after T-192 is done and the verification evidence is reviewed. G4 and any
+  deployment/public-release action remain separate human decisions.
+- The live GitHub sync remains deferred until the end of the CR work. The latest dry run after
+  adding M59/T-192 reports 11 creates, 15 updates, 8 closes, 2 reopens, 7 links, and 288
+  unchanged. It would reopen #301 (REQ-069) and #306 (REQ-070) after BL-020 made those
+  requirements active. No live sync was run.
+
+## BUG-011 G3 plan — current documentation references
+
+BUG-011 records stale baseline and ADR references in the draft client handover and developer
+guide. The defect is limited to documentation currency and its regression coverage; it does not
+change requirement wording, architecture, application behavior, deployment state, or release
+content. G1 and G2 remain unchanged. The earlier G3 approval did not include this newly registered
+task, so no implementation or test changes start until a fresh G3 approval covers this plan.
+
+The [bug report](../test/bugs/BUG-011-document-cross-reference-currency.md) links the defect to
+REQ-069. T-193 is registered in M60 and is estimated at one day. It will add focused regression
+coverage in `sdlc/tools/test_docs.py` for the current approved baseline and latest ADR references,
+then update only the corresponding stale references in `docs/business/client-handover.md` and
+`docs/technical/developer-guide.md`. Preserve the draft/unaccepted notices and all unrelated
+content. Do not edit the public v1.15.0 release body, deployment records, tag, or assets.
+
+### Milestone and task plan
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---:|---|
+| M60 — BUG-011 documentation currency | T-193 | After fresh G3 approval; one-week iteration | 1 day | Regression test demonstrates the stale-reference defect and passes after the exact current baseline/ADR references are corrected; focused docs suite and tracker validation recorded; no unrelated or public release changes. |
+
+| Task | Milestone | Estimate | Dependencies | Exit evidence |
+|---|---|---:|---|---|
+| T-193 — BUG-011: Correct current baseline and ADR references | M60 | 1 day | None | Add REQ-069-tagged regression coverage; update only current baseline and ADR references in the handover and developer guide; run focused docs tests and tracker validation; record documentation outcome and reviewed diff. |
+
+### Risks and mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A stale reference remains or the test only checks hard-coded values | Low | Medium | Derive the expected baseline and latest ADR from repository/tracker evidence; verify the test fails against the current stale references before fixing them. |
+| A reference correction is mistaken for document acceptance | Low | High | Preserve draft and unaccepted notices and do not infer owner approval. |
+| The defect fix is mistaken for a public v1.15.0 release edit | Low | High | Restrict changes to the test and the two local documentation files; review the final diff. |
+
+### Verification and sync status
+
+- Proposed checks after G3 approval: reproduce the failure with the focused regression test, run
+  `python -X utf8 sdlc\tools\test_docs.py`, then run
+  `python -X utf8 sdlc\tools\sdlc.py validate`. These are planned, not observed results.
+- After implementation, update BUG-011 with the root cause, fix, and regression test name; record
+  the task's documentation outcome and request a fresh G4 review after completion.
+- The required GitHub reconciliation preview after registering M60/T-193 was run. It reports
+  13 creates, 15 updates, 10 closes, 1 reopen, 8 links, and 288 unchanged. The live sync is
+  deferred until the end as directed; no GitHub write was made.

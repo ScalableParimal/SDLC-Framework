@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "BL-019",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-17T09:09:00+00:00",
+  "change_requests": [
+    {
+      "id": "CR-024",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-16T18:34:03+00:00",
+      "classification": {
+        "kind": "requirement-neutral",
+        "by": "Parimal Shere",
+        "at": "2026-12-17T08:57:07+00:00",
+        "rationale": "Correct only the published v1.15.0 release notes; REQ-070 wording, scope, priority, and acceptance behavior do not change. G1 re-review is needed because the live register's GitHub issue mapping differs from BL-016."
+      }
+    },
+    {
+      "id": "CR-026",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T06:49:29+00:00",
+      "classification": {
+        "kind": "requirement-neutral",
+        "by": "Parimal Shere",
+        "at": "2026-12-17T08:57:35+00:00",
+        "rationale": "Record only the delivery deferral for T-186 until CR-025 is released; CR-025 is now released and no REQ-070 wording, scope, priority, or acceptance behavior changes."
+      }
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "c2f11a02a927ff5b1c91fcc8e8577f208fc797ea54271ecd2cb99b97b9389adc",
+      "bytes_sha256": "42a23f6f01f7012cda6395ea7817992f6a1afc451b6210015dfab8397a4fac30"
+    },
+    "docs/requirements/changes/CR-024-026-g1-review.md": {
+      "sha256": "e5cb29289273db08a3149341fbbb7d10c8d46fd2f02014dc18ced0d7fefc694b",
+      "bytes_sha256": "c284b791577d426f7111f856055ab366eb0778235aaefcce782b0225ef1c4371"
+    },
+    "docs/requirements/changes/CR-024-impact.md": {
+      "sha256": "8822ccc6dcea1b939d12324b26b7bb432316e03987e49ab95f2d4d570909d064",
+      "bytes_sha256": "0e63b29e0534a30b3e581281098574f45fc7e409a8170e311226d5df1b47694c"
+    },
+    "docs/requirements/changes/CR-026-impact.md": {
+      "sha256": "c10efa58dd99adf38d843d96da53feeb93e723995474df100f09f230b54debbb",
+      "bytes_sha256": "96813ebb42392d7f3e50bad4eecc79839a177adde9821631c67d1009d8158033"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "ff5c8f06bc41aa260ef5a3e854d286bca7630a0c2a2994fa41e61ce36f0dec09",
+      "bytes_sha256": "ca49fbdb9fe1bd0682db1cc8aa370ea038fb7342e91ade0f0c051af7ce297d79"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "9ade502f3bff80c5197ac00c09d5a2669614e3babfe581d9dd96bf80da4ae385",
+      "bytes_sha256": "5382c1955b1d077dc5c9779e2e0559ada689118c181efff77b4491749a3651ac"
+    },
+    "docs/requirements/changes/CR-024.md": {
+      "sha256": "ea1021e5dea14cd5114102fd7897c7106ca4e9c2691313653e4a356459ad6b95",
+      "bytes_sha256": "949884eb90a81aec0ecdbce3880deb0471984fcb656304dfe15041c5f76f8acd"
+    },
+    "docs/requirements/changes/CR-026.md": {
+      "sha256": "56eb239013ad1d49eef5e2a7232069fbbbfb6891b88ee035e53cc7b81c1af314",
+      "bytes_sha256": "300c090c00ed7fbfc89bc8726940089bc5583db6e682e86c29643b7b38158106"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
+      "bytes_sha256": "34bccfbdd2749e0bcb0067b3b0daabfdae63704345ce31a5ac0340f6e373ff37"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "4693f0132b2f8c6058500c2b140bf2f582de8b68355ebbe608dab71d5d627832",
+      "bytes_sha256": "f8fca41d3bb93dbaeee7442cefcfe5431bd12e5796416128156cc5dab1a73711"
+    }
+  }
+}

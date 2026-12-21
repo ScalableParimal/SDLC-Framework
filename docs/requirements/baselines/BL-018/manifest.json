@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "BL-018",
+  "approved_by": "ScalableParimal",
+  "approved_at": "2026-12-17T06:22:39+00:00",
+  "change_requests": [
+    {
+      "id": "CR-025",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-17T05:26:20+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "c2f11a02a927ff5b1c91fcc8e8577f208fc797ea54271ecd2cb99b97b9389adc",
+      "bytes_sha256": "42a23f6f01f7012cda6395ea7817992f6a1afc451b6210015dfab8397a4fac30"
+    },
+    "docs/requirements/changes/CR-025.md": {
+      "sha256": "6afa15ae20233bff2fa0bfdaeedcb29755656d4ae6bb9115757d00e8aaa09328",
+      "bytes_sha256": "68a5ba2e28dc9a43933604e2bb2f742a3556f591a3c24af01704d5436e9aed6c"
+    },
+    "docs/requirements/changes/CR-025-impact.md": {
+      "sha256": "16abe6eb91b8d18ff5baa4395d361babe27df3a124bafc0ba3634b4ef8905ae5",
+      "bytes_sha256": "029f364248d5b4f9dc5e923d9f4689e874d5982adf74eb60254b137b3aa9b0e8"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "f8d136f826e5761c1e25abc27a60a9a1db31ac3dd0eff8c8fd225f8469822bae",
+      "bytes_sha256": "e2f52e7bf9f9c2b2480475b201ebc5e1130e47d97292d27771633ee7f23973c0"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "d9fac918290caf480cacfd64d2fd63d5c9dd9644e41672fe049a869a0f17a86b",
+      "bytes_sha256": "f95096478126557a9ad98129c69e1b03562b0df1995b29680da6184a0170898f"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "585dd1547daa2870762a498dd94607ab6926d3fc22ec64bebbb7275d65073353",
+      "bytes_sha256": "34bccfbdd2749e0bcb0067b3b0daabfdae63704345ce31a5ac0340f6e373ff37"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "9d651e3ac7c2b48316c8c1c06c63a8eb2885cfa561d6b53430ec8230acb85252",
+      "bytes_sha256": "b700d09b47d3d7a768594701083abb451613463cfee2a86d1d6c1b0aafe06ca7"
+    }
+  }
+}

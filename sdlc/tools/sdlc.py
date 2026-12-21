@@ -1353,6 +1353,99 @@ def cmd_ux_configure(args) -> int:
     return 0
 
 
+def documentation_enabled(s: Store) -> bool:
+    return s.project.get("documentation", {}).get("enabled", False) is True
+
+
+def task_requires_documentation(task: dict) -> bool:
+    return task["type"] in CODE_TASK_TYPES and task["status"] != "cancelled"
+
+
+def has_documentation_outcome(task: dict) -> bool:
+    outcome = task.get("documentation_outcome")
+    if not isinstance(outcome, dict):
+        return False
+    if outcome.keys() == {"paths"}:
+        paths = outcome["paths"]
+        return isinstance(paths, list) and bool(paths) and all(
+            isinstance(path, str) and path.strip() for path in paths
+        )
+    if outcome.keys() == {"reason"}:
+        reason = outcome["reason"]
+        return isinstance(reason, str) and bool(reason.strip())
+    return False
+
+
+def missing_documentation_outcomes(s: Store) -> list[str]:
+    return [
+        task["id"] for task in s.tasks
+        if task_requires_documentation(task) and not has_documentation_outcome(task)
+    ]
+
+
+def documentation_outcome_message(missing: list[str]) -> str:
+    return (
+        "Missing documentation outcomes: " + ", ".join(missing)
+        + ". Record one with `task update <id> --docs-updated <path>` or `--docs-not-needed <reason>`."
+    )
+
+
+def documentation_update_path(s: Store, value: str) -> str:
+    windows_path = PureWindowsPath(value)
+    if windows_path.drive or windows_path.root:
+        raise SdlcError("A documentation path must be repository-relative.")
+    relative = validate_repo_relative_path(s.root, value.replace("\\", "/"), "documentation path")
+    target = s.project_path(relative)
+    docs_root = s.project_path(s.configured_root("docs"))
+    resolved = target.resolve()
+    root_document = (
+        target.parent == s.root
+        and target.name in {"README.md", "CHANGELOG.md"}
+        and resolved == target
+    )
+    if not target.is_file() or not (
+        root_document
+        or (target.is_relative_to(docs_root) and resolved.is_relative_to(docs_root.resolve()))
+    ):
+        raise SdlcError(f"Not an existing project documentation file: {relative}.")
+    return target.relative_to(s.root).as_posix()
+
+
+def cmd_docs_status(args) -> int:
+    s = open_store(args)
+    print(f"Product documentation: {'enabled' if documentation_enabled(s) else 'disabled'}")
+    missing = missing_documentation_outcomes(s)
+    print("Tasks missing documentation outcomes: " + (", ".join(missing) if missing else "none"))
+    return 0
+
+
+def cmd_docs_configure(args) -> int:
+    s = open_store(args)
+    enabled = args.action == "enable"
+    by = args.by.strip()
+    if not by:
+        raise SdlcError("Provide the human decision maker's name with --by.")
+    if enabled == documentation_enabled(s):
+        raise SdlcError(f"Product documentation is already {'enabled' if enabled else 'disabled'}.")
+    if enabled:
+        missing = missing_documentation_outcomes(s)
+        if missing:
+            raise SdlcError(documentation_outcome_message(missing))
+        details = {}
+    else:
+        reason = args.reason.strip()
+        if not reason:
+            raise SdlcError("Provide a non-empty reason for disabling documentation with --reason.")
+        details = {"reason": reason}
+    confirm_human("ENABLE DOCS" if enabled else "DISABLE DOCS")
+    state = {"enabled": enabled, "by": by, "at": now(), **details}
+    s.project["documentation"] = state
+    s._save("project.json", s.project)
+    s.log(f"docs-{args.action}", **state)
+    print(f"Product documentation: {'enabled' if enabled else 'disabled'}")
+    return 0
+
+
 def cmd_status(args) -> int:
     s = open_store(args)
     p = s.project
@@ -1457,6 +1550,142 @@ def verify_gate_artifacts(s: Store, gate_id: str, gate: dict) -> dict[str, bytes
     return contents
 
 
+def neutral_classification(cr: dict, events: list[dict]) -> dict | None:
+    cr_id = cr["id"]
+    decisions = [
+        event for event in events
+        if event.get("event") == "cr-classify" and event.get("id") == cr_id
+    ]
+    if "classification" not in cr and not decisions:
+        return None
+    decision = cr.get("classification")
+    if (
+        cr.get("status") not in ("approved", "baselined")
+        or not isinstance(decision, dict)
+        or decision.get("kind") != "requirement-neutral"
+        or any(
+            not isinstance(decision.get(key), str) or not decision[key].strip()
+            for key in ("by", "at", "rationale")
+        )
+        or len(decisions) != 1
+        or decisions[0].get("classification") != decision
+        or decisions[0].get("requirements") != cr.get("requirements")
+        or decisions[0].get("document_hash") != cr.get("document_hash")
+    ):
+        raise SdlcError(f"{cr_id} has invalid or ambiguous requirement-neutral classification evidence.")
+    return decision
+
+
+def baseline_change_request_issues(
+    s: Store, baseline_id: str, manifest: dict, approval_event: dict, events: list[dict]
+) -> list[str]:
+    errors = []
+    changes = manifest.get("change_requests", [])
+    if not isinstance(changes, list) or any(
+        not isinstance(change, dict) or not isinstance(change.get("id"), str)
+        for change in changes
+    ):
+        return [f"{baseline_id} has invalid approved change-request links."]
+    change_ids = [change["id"] for change in changes]
+    if len(set(change_ids)) != len(change_ids):
+        errors.append(f"{baseline_id} has duplicate approved change-request links.")
+    approved_ids = approval_event.get("baselined_changes")
+    if approved_ids is not None and approved_ids != change_ids:
+        errors.append(f"{baseline_id} change-request links do not match G1 approval history.")
+
+    artifacts = manifest.get("artifacts", {})
+    if not isinstance(artifacts, dict):
+        return [*errors, f"{baseline_id} has invalid snapshot artifact metadata."]
+    if CR_ARTIFACT not in artifacts:
+        if any("classification" in change for change in changes):
+            errors.append(f"{baseline_id} classifies a change request without a CR register snapshot.")
+        return errors
+
+    cr_path = (
+        f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
+    )
+    try:
+        snapshot_records = json.loads(artifact_bytes(s, cr_path))
+    except (SdlcError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return [*errors, f"{baseline_id} has invalid change-request snapshot data: {exc}"]
+    if not isinstance(snapshot_records, list) or any(
+        not isinstance(record, dict) or not isinstance(record.get("id"), str)
+        for record in snapshot_records
+    ):
+        return [*errors, f"{baseline_id} has an invalid change-request register snapshot."]
+    snapshots = {record["id"]: record for record in snapshot_records}
+    if len(snapshots) != len(snapshot_records):
+        errors.append(f"{baseline_id} has duplicate change requests in its register snapshot.")
+
+    live_crs = {record.get("id"): record for record in s.change_requests}
+    for change in changes:
+        cr_id = change["id"]
+        snapshot = snapshots.get(cr_id)
+        if snapshot is None:
+            errors.append(f"{baseline_id} is missing the snapshot for linked change request {cr_id}.")
+            continue
+        if any(change.get(field) != snapshot.get(field) for field in ("decided_by", "decided_at")):
+            errors.append(f"{baseline_id} decision details for {cr_id} do not match its CR snapshot.")
+        try:
+            classification = neutral_classification(snapshot, events)
+        except SdlcError as exc:
+            errors.append(str(exc))
+            continue
+        if classification is None:
+            if "classification" in change:
+                errors.append(f"{baseline_id} has classification details for unclassified {cr_id}.")
+        elif change.get("classification") != classification:
+            errors.append(f"{baseline_id} classification for {cr_id} does not match its CR snapshot.")
+        live_cr = live_crs.get(cr_id)
+        if classification is not None and live_cr is not None:
+            try:
+                live_classification = neutral_classification(live_cr, events)
+            except SdlcError as exc:
+                errors.append(str(exc))
+            else:
+                if live_classification != classification:
+                    errors.append(f"{cr_id} classification does not match its approved baseline snapshot.")
+        if live_cr is not None and live_cr.get("status") == "baselined" and (
+            live_cr.get("baseline") != baseline_id
+        ):
+            errors.append(f"{cr_id} baseline association does not match {baseline_id}.")
+    return errors
+
+
+def require_no_cr_revisions(s: Store, cr_id: str, events: list[dict]) -> None:
+    if any(
+        revision.get("cr") == cr_id
+        for requirement in s.requirements for revision in requirement.get("history", [])
+    ) or any(
+        event.get("cr") == cr_id and "revision" in event
+        for event in events
+    ):
+        raise SdlcError(f"{cr_id} has requirement revisions and cannot use the requirement-neutral route.")
+
+
+def require_unchanged_cr_scope(s: Store, cr: dict, approved_register: list[dict]) -> None:
+    scope = cr.get("requirements")
+    if not isinstance(scope, list) or not scope or any(not isinstance(rid, str) for rid in scope):
+        raise SdlcError(f"{cr['id']} needs a valid, non-empty requirement scope.")
+    approved = {req["id"]: req for req in approved_register}
+    live = {req["id"]: req for req in s.requirements}
+    fields = ("title", "type", "priority", "acceptance", "deferral_reason", "target_release")
+    for rid in scope:
+        before, after = approved.get(rid), live.get(rid)
+        if (
+            before is None or after is None
+            or (before["status"] == "removed") != (after["status"] == "removed")
+            or any(before.get(field) != after.get(field) for field in fields)
+        ):
+            raise SdlcError(f"{cr['id']} requirement scope differs from the approved baseline at {rid}.")
+
+
+def approved_register_for_neutral_cr(s: Store) -> list[dict]:
+    if not (baseline_id := latest_baseline_id(s)):
+        raise SdlcError("Requirement-neutral classification requires an existing approved G1 baseline.")
+    return load_baseline(s, baseline_id)[1]
+
+
 def changes_for_baseline(s: Store) -> list[dict]:
     applied: dict[str, set[str]] = {}
     for requirement in s.requirements:
@@ -1467,15 +1696,25 @@ def changes_for_baseline(s: Store) -> list[dict]:
     if issues := missing_change_records(s, events):
         raise SdlcError(issues[0])
     changes = []
+    approved_register = None
     for cr in s.change_requests:
         ids = applied.get(cr["id"])
-        if cr["status"] != "approved" or not ids:
+        if cr["status"] != "approved":
+            continue
+        classification = neutral_classification(cr, events)
+        if not ids and classification is None:
             continue
         if issues := cr_audit_issues(cr, events):
             raise SdlcError(issues[0])
-        missing = sorted(set(cr["requirements"]) - ids)
-        if missing:
-            raise SdlcError(f"{cr['id']} is partially applied; finish changes for {', '.join(missing)} before requesting G1.")
+        if classification is not None:
+            require_no_cr_revisions(s, cr["id"], events)
+            if approved_register is None:
+                approved_register = approved_register_for_neutral_cr(s)
+            require_unchanged_cr_scope(s, cr, approved_register)
+        else:
+            missing = sorted(set(cr["requirements"]) - (ids or set()))
+            if missing:
+                raise SdlcError(f"{cr['id']} is partially applied; finish changes for {', '.join(missing)} before requesting G1.")
         changes.append(cr)
     return changes
 
@@ -1604,6 +1843,8 @@ def cmd_gate_request(args) -> int:
     if gate_id == "G3" and not s.tasks:
         raise SdlcError("Add planned tasks (task add) before requesting G3.")
     if gate_id == "G4":
+        if documentation_enabled(s) and (missing := missing_documentation_outcomes(s)):
+            raise SdlcError(documentation_outcome_message(missing))
         open_tasks = [t["id"] for t in s.tasks if t["status"] not in ("done", "cancelled")]
         if open_tasks:
             raise SdlcError("All tasks must be done or cancelled before G4. Open: " + ", ".join(open_tasks))
@@ -1631,7 +1872,8 @@ def cmd_gate_request(args) -> int:
     if changes and s.project.get("mode") == "brownfield":
         srs = s.docs_relative("requirements", "srs.md")
         if srs not in artifacts:
-            raise SdlcError(f"Include the revised SRS with --artifact {srs} before requesting G1.")
+            label = "revised " if any("classification" not in cr for cr in changes) else ""
+            raise SdlcError(f"Include the {label}SRS with --artifact {srs} before requesting G1.")
     if gate_id == "UX":
         required_ux_artifacts = {s.rel(artifact) for artifact in UX_REQUIRED_ARTIFACTS}
         if missing := required_ux_artifacts.difference(artifacts):
@@ -1797,7 +2039,13 @@ def snapshot_baseline(s: Store, gate: dict, contents: dict[str, bytes], by: str,
         "id": baseline_id,
         "approved_by": by,
         "approved_at": at,
-        "change_requests": [{key: cr[key] for key in ("id", "decided_by", "decided_at")} for cr in changes],
+        "change_requests": [
+            {
+                **{key: cr[key] for key in ("id", "decided_by", "decided_at")},
+                **({"classification": cr["classification"]} if "classification" in cr else {}),
+            }
+            for cr in changes
+        ],
         "artifacts": {
             path: {"sha256": gate["artifact_hashes"][path], "bytes_sha256": hashlib.sha256(data).hexdigest()}
             for path, data in contents.items()
@@ -1914,6 +2162,8 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
         if baseline_number(baseline_id) > target_number:
             break
         manifest, _ = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(s, baseline_id, manifest, event, audit_events):
+            raise SdlcError(issues[0])
         manifest_crs = manifest.get("change_requests", [])
         cr_registry_path = (
             f"{s.docs_relative('requirements', 'baselines')}/{baseline_id}/files/{CR_ARTIFACT}"
@@ -1944,6 +2194,11 @@ def baseline_revision_history(s: Store, target_manifest: dict) -> list[dict]:
                 "details": (
                     f"{title}; requested by {requester}; approved by {cr.get('decided_by', 'not recorded')}; "
                     f"included in {baseline_id}."
+                    + (
+                        f" Classified requirement-neutral by {cr['classification'].get('by')}: "
+                        f"{cr['classification'].get('rationale')}."
+                        if isinstance(cr.get("classification"), dict) else ""
+                    )
                 ),
             })
 
@@ -2288,6 +2543,10 @@ def business_baseline_diff_markdown(
         if not low_number < number <= high_number:
             continue
         interval_manifest, _ = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(
+            s, baseline_id, interval_manifest, event, s.history()
+        ):
+            raise SdlcError(issues[0])
         interval_crs = approved_baseline_change_requests(s, interval_manifest)
         for change in interval_manifest.get("change_requests", []):
             cr_id = change["id"]
@@ -2422,6 +2681,14 @@ def business_baseline_diff_markdown(
             f"- Business reason: {rationale_text(cr.get('reason'))}",
             f"- Approved by: {markdown_table_cell(change.get('decided_by', 'Not recorded'))}",
             f"- Approved at: {markdown_table_cell(change.get('decided_at', 'Not recorded'))}",
+            *(
+                [
+                    f"- Classification: requirement-neutral by "
+                    f"{markdown_table_cell(change['classification'].get('by'))}; "
+                    f"rationale: {markdown_table_cell(change['classification'].get('rationale'))}"
+                ]
+                if isinstance(change.get("classification"), dict) else []
+            ),
             f"- Affected scope: {', '.join(scope) if scope else 'Not recorded'}",
             f"- Baseline delta scope: {', '.join(affected) if affected else 'No register delta recorded'}",
         ))
@@ -2658,6 +2925,7 @@ def cmd_cr_import(args) -> int:
 
 def cmd_cr_list(args) -> int:
     s = open_store(args)
+    events = s.history()
     for cr in s.change_requests:
         label = "historical - decision outside tracker" if cr["status"] == "historical" else cr["status"]
         print(f"{cr['id']} [{label}] {cr['title']}")
@@ -2669,6 +2937,12 @@ def cmd_cr_list(args) -> int:
                 details.append(f"triaged by={cr['triage_owner']}")
             if cr.get("disposition_rationale"):
                 details.append(f"rationale={cr['disposition_rationale']}")
+            if classification := neutral_classification(cr, events):
+                details.append(
+                    f"classification=requirement-neutral by {classification['by']} "
+                    f"at {classification['at']}: {classification['rationale']}"
+                )
+            details.append(f"baseline={cr.get('baseline', 'not baselined')}")
             print("  " + "; ".join(details))
     if not s.change_requests:
         print("No tracked change requests.")
@@ -2714,8 +2988,11 @@ def cmd_clarification_add(args) -> int:
     cr_id = args.cr.upper()
     baseline_id = args.baseline.upper()
     cr = s.find(s.change_requests, cr_id, "change request")
-    if cr.get("status") != "approved" or cr_audit_issues(cr, s.history(), s):
+    events = s.history()
+    if cr.get("status") != "approved" or cr_audit_issues(cr, events, s):
         raise SdlcError(f"{cr_id} must have a valid human approval before clarification.")
+    if neutral_classification(cr, events) is not None:
+        raise SdlcError(f"{cr_id} is requirement-neutral and must be baselined through G1.")
     if issues := clarification_state_issues(s):
         raise SdlcError(issues[0])
 
@@ -3169,6 +3446,41 @@ def cmd_cr_impact(args) -> int:
     return 0
 
 
+def cmd_cr_classify(args) -> int:
+    s = open_store(args)
+    cr_id = args.id.upper()
+    by, rationale = args.by.strip(), args.rationale.strip()
+    if not by or not rationale:
+        raise SdlcError(f"{cr_id} requires a named decision maker and a non-blank rationale.")
+
+    def eligible_cr() -> dict:
+        cr = s.find(s.change_requests, cr_id, "change request")
+        events = s.history()
+        if cr.get("status") != "approved" or cr_audit_issues(cr, events):
+            raise SdlcError(f"{cr_id} must have a valid human approval before classification.")
+        if neutral_classification(cr, events) is not None:
+            raise SdlcError(f"{cr_id} already has a requirement-neutral classification.")
+        verify_cr_document(cr, artifact_bytes(s, cr["document"]))
+        require_no_cr_revisions(s, cr_id, events)
+        require_unchanged_cr_scope(s, cr, approved_register_for_neutral_cr(s))
+        return cr
+
+    cr = eligible_cr()
+    print(f"{cr_id}: {cr['title']}; review {cr['document']} and confirm its requirement scope is unchanged.")
+    confirm_human(f"CLASSIFY {cr_id} REQUIREMENT-NEUTRAL")
+    s.load_all()
+    current = eligible_cr()
+    if current != cr:
+        raise SdlcError(f"{cr_id} changed during confirmation. Review it again.")
+    decision = {"kind": args.classification, "by": by, "at": now(), "rationale": rationale}
+    current["classification"] = decision
+    s._save(CR_FILENAME, s.change_requests)
+    s.log("cr-classify", id=cr_id, at=decision["at"], classification=decision,
+          requirements=current["requirements"], document_hash=current["document_hash"])
+    print(f"{cr_id} classified as requirement-neutral by {by}; request G1 to baseline it.")
+    return 0
+
+
 def cmd_cr_decide(args) -> int:
     s = open_store(args)
     cr = s.find(s.change_requests, args.id, "change request")
@@ -3214,6 +3526,8 @@ def authorize_requirement_edit(s: Store, req_id: str, cr_id: str | None) -> str 
     cr = s.find(s.change_requests, cr_id, "change request")
     if cr["status"] != "approved" or cr_audit_issues(cr, events):
         raise SdlcError(f"{cr['id']} has no valid pending-baseline approval for requirement edits.")
+    if neutral_classification(cr, events) is not None:
+        raise SdlcError(f"{cr['id']} is requirement-neutral and cannot authorize requirement revisions.")
     if req_id not in cr["requirements"]:
         raise SdlcError(f"{cr['id']} does not cover {req_id}.")
     path = cr["document"]
@@ -3768,15 +4082,17 @@ def requirements_history_markdown(s: Store) -> str:
     baselines = baseline_events(s)
     ordered = sorted(baselines.items(), key=lambda item: baseline_number(item[0]))
     snapshots = []
+    audit_events = s.history()
     for baseline_id, event in ordered:
         manifest, register = read_baseline(s, baseline_id, event)
+        if issues := baseline_change_request_issues(s, baseline_id, manifest, event, audit_events):
+            raise SdlcError(issues[0])
         snapshots.append((baseline_id, manifest, register))
 
     lines.extend(("", "## Approved baselines", ""))
     if not snapshots:
         lines.append("_No approved requirement baseline is recorded._")
     previous: dict[str, dict] = {}
-    audit_events = s.history()
     for index, (baseline_id, manifest, register) in enumerate(snapshots):
         baseline_requirements_by_id = {requirement["id"]: requirement for requirement in register}
         initial = index == 0
@@ -3817,7 +4133,15 @@ def requirements_history_markdown(s: Store) -> str:
                 f"- Requested by: {markdown_table_cell(cr.get('requester', 'not recorded'))}",
                 f"- Approved by: {markdown_table_cell(manifest_cr.get('decided_by', 'not recorded'))}",
                 f"- Decision time: {markdown_table_cell(manifest_cr.get('decided_at', 'not recorded'))}",
+                f"- Baseline status: baselined in {baseline_id}",
             ))
+            if classification := manifest_cr.get("classification"):
+                lines.append(
+                    f"- Classification: requirement-neutral by "
+                    f"{markdown_table_cell(classification.get('by'))} at "
+                    f"{markdown_table_cell(classification.get('at'))}; rationale: "
+                    f"{markdown_table_cell(classification.get('rationale'))}"
+                )
             changes = baseline_cr_requirements(cr_id, previous, baseline_requirements_by_id)
             for category in ("added", "changed", "removed"):
                 descriptions = [
@@ -3834,7 +4158,7 @@ def requirements_history_markdown(s: Store) -> str:
         lines.extend(("#### Deployments", ""))
         if deployments:
             lines.extend(
-                f"- {deployment['id']}: {deployment['status']} - {deployment['version']} to "
+                f"- {deployment['id']}: {deployment_status_label(deployment)} - {deployment['version']} to "
                 f"{deployment['env']}"
                 for deployment in sorted(deployments, key=lambda item: item["id"])
             )
@@ -3873,7 +4197,7 @@ def requirements_history_markdown(s: Store) -> str:
     if unlinked:
         lines.extend(("## Deployments without a recorded baseline", ""))
         lines.extend(
-            f"- {deployment['id']}: {deployment['status']} - {deployment['version']} to "
+            f"- {deployment['id']}: {deployment_status_label(deployment)} - {deployment['version']} to "
             f"{deployment['env']}"
             for deployment in sorted(unlinked, key=lambda item: item["id"])
         )
@@ -4498,6 +4822,16 @@ def cmd_task_update(args) -> int:
             ),
         )
     task = s.find(s.tasks, args.id, "task")
+    docs_details = {}
+    if args.docs_updated:
+        paths = list(dict.fromkeys(documentation_update_path(s, path) for path in args.docs_updated))
+        docs_details["documentation_outcome"] = {"paths": paths}
+    elif args.docs_not_needed is not None:
+        reason = args.docs_not_needed.strip()
+        if not reason:
+            raise SdlcError("Provide a non-empty reason with --docs-not-needed.")
+        docs_details["documentation_outcome"] = {"reason": reason}
+    task.update(docs_details)
     ui_details = {"ui": args.ui} if args.ui is not None else {}
     task.update(ui_details)
     linked = task.get("change_requests", [])
@@ -4562,6 +4896,11 @@ def cmd_task_update(args) -> int:
             ]
             if blocked_by:
                 raise SdlcError(f"{task['id']} depends on unfinished task(s): {', '.join(blocked_by)}")
+        if (
+            args.status in ("review", "done") and task["type"] in CODE_TASK_TYPES
+            and documentation_enabled(s) and not has_documentation_outcome(task)
+        ):
+            raise SdlcError(documentation_outcome_message([task["id"]]))
         if args.status == "done" and not task["evidence"]:
             raise SdlcError("A task can only be done with verification evidence (--evidence).")
         task["status"] = args.status
@@ -4570,7 +4909,7 @@ def cmd_task_update(args) -> int:
     s.log(
         "task-update", id=task["id"], status=task["status"],
         milestone=task.get("milestone"), evidence=args.evidence or [],
-        change_requests=added_change_requests, **ui_details,
+        change_requests=added_change_requests, **ui_details, **docs_details,
     )
     print(f"{task['id']} -> {task['status']}")
     return 0
@@ -5527,10 +5866,127 @@ def cmd_deploy_approve(args) -> int:
     return 0
 
 
+def deployment_event(events: list[dict], deploy_id: str, kind: str) -> tuple[int, dict]:
+    matches = [
+        (i, event) for i, event in enumerate(events)
+        if event.get("event") == kind and event.get("id") == deploy_id
+    ]
+    if len(matches) != 1:
+        raise SdlcError(
+            f"{deploy_id} needs exactly one {kind} event in history.jsonl; found {len(matches)}."
+        )
+    return matches[0]
+
+
+def check_supersession_evidence(
+    source: dict, replacement: dict, events: list[dict], *, before: int | None = None,
+) -> None:
+    source_id, replacement_id = source["id"], replacement["id"]
+    if source_id == replacement_id:
+        raise SdlcError(f"{source_id} cannot supersede itself.")
+    if any(source[key] != replacement[key] for key in ("version", "env")):
+        raise SdlcError(f"{replacement_id} must match {source_id}'s version and environment.")
+    if replacement["status"] != "succeeded":
+        raise SdlcError(f"{replacement_id} has not succeeded.")
+    if "finished_at" in source or any(
+        event.get("event") == "deploy-record" and event.get("id") == source_id
+        for event in events
+    ):
+        raise SdlcError(f"{source_id} already has a recorded deployment outcome.")
+
+    requests = []
+    approvals = []
+    for deploy in (source, replacement):
+        deploy_id = deploy["id"]
+        request_index, request = deployment_event(events, deploy_id, "deploy-request")
+        if any(request.get(key) != deploy.get(key)
+               for key in ("version", "env", "plan", "baseline_id", "requested_at")):
+            raise SdlcError(f"{deploy_id} does not match its deploy-request audit event.")
+        approval_index, approval = deployment_event(events, deploy_id, "deploy-approve")
+        approved_by = deploy.get("approved_by")
+        if (not isinstance(approved_by, str) or not approved_by.strip()
+                or approval.get("by") != approved_by or request_index >= approval_index):
+            raise SdlcError(f"{deploy_id} does not have a matching deploy approval after its request.")
+        requests.append(request_index)
+        approvals.append(approval_index)
+    if requests[0] >= requests[1]:
+        raise SdlcError(f"{replacement_id} must have been requested later than {source_id} in history.jsonl.")
+
+    result_index, result = deployment_event(events, replacement_id, "deploy-record")
+    cutoff = len(events) if before is None else before
+    if (result.get("result") != "succeeded" or result.get("evidence") != replacement.get("evidence")
+            or not approvals[1] < result_index < cutoff or approvals[0] >= cutoff):
+        raise SdlcError(f"{replacement_id} has no matching successful result before supersession.")
+
+
+def supersession_candidates(s: Store, source_id: str, replacement_id: str) -> tuple[dict, dict]:
+    deployments = s.project["deployments"]
+    source = s.find(deployments, source_id, "deployment")
+    replacement = s.find(deployments, replacement_id, "replacement deployment")
+    for candidate in (source, replacement):
+        if sum(d["id"].upper() == candidate["id"].upper() for d in deployments) != 1:
+            raise SdlcError(f"{candidate['id']} has ambiguous deployment records.")
+    if source["status"] != "approved" or "supersession" in source:
+        raise SdlcError(f"{source['id']} is '{source['status']}'; only unused approvals can be superseded.")
+    try:
+        events = s.history()
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read deployment evidence in history.jsonl: {exc}") from exc
+    if any(not isinstance(event, dict) for event in events):
+        raise SdlcError("Cannot verify deployment evidence: history.jsonl contains a non-object event.")
+    if any(event.get("event") == "deploy-supersede" and event.get("id") == source["id"]
+           for event in events):
+        raise SdlcError(f"{source['id']} already has a deploy-supersede audit event; run validate.")
+    check_supersession_evidence(source, replacement, events)
+    return source, replacement
+
+
+def cmd_deploy_supersede(args) -> int:
+    by, reason = args.by.strip(), args.reason.strip()
+    if not by or not reason:
+        raise SdlcError("Supersession requires a non-blank decision maker (--by) and reason (--reason).")
+    s = open_store(args)
+    source, replacement = supersession_candidates(s, args.id, args.replacement)
+    source_id, replacement_id = source["id"], replacement["id"]
+    print(f"Supersede {source_id} with {replacement_id} ({source['version']} -> {source['env']}).")
+    print(f"Decision by {by}: {reason}")
+    confirm_human(f"SUPERSEDE {source_id} WITH {replacement_id}")
+
+    s = Store(s.root).load_all()
+    current, current_replacement = supersession_candidates(s, source_id, replacement_id)
+    if current != source or current_replacement != replacement:
+        raise SdlcError("Deployment records changed while awaiting confirmation; review and retry.")
+    decision = {"replacement_id": replacement_id, "by": by, "reason": reason, "at": now()}
+    current.update(status="superseded", supersession=decision)
+    try:
+        s._save("project.json", s.project)
+    except OSError as exc:
+        raise SdlcError(f"Could not save supersession of {source_id}: {exc}") from exc
+    try:
+        s.log("deploy-supersede", id=source_id, **decision)
+    except OSError as exc:
+        raise SdlcError(
+            f"{source_id} was marked superseded but the audit event could not be written: {exc}"
+        ) from exc
+    print(f"{source_id} superseded by {replacement_id}. No deployment was executed.")
+    return 0
+
+
+def deployment_status_label(deployment: dict) -> str:
+    status = deployment["status"]
+    if status != "superseded":
+        return status
+    decision = deployment.get("supersession")
+    replacement_id = decision.get("replacement_id") if isinstance(decision, dict) else None
+    if not isinstance(replacement_id, str) or not re.fullmatch(r"D-\d+", replacement_id):
+        return "superseded (invalid replacement link; run validate)"
+    return f"superseded (replaced by {replacement_id})"
+
+
 def cmd_deploy_check(args) -> int:
     s = open_store(args)
     dep = s.find(s.project["deployments"], args.id, "deployment")
-    print(f"{dep['id']}: {dep['status']} ({dep['version']} -> {dep['env']})")
+    print(f"{dep['id']}: {deployment_status_label(dep)} ({dep['version']} -> {dep['env']})")
     return 0 if dep["status"] == "approved" else 1
 
 
@@ -5550,7 +6006,7 @@ def cmd_deploy_list(args) -> int:
     s = open_store(args)
     for d in s.project["deployments"]:
         baseline = d.get("baseline_id") or "unlinked"
-        print(f"{d['id']:<6} {d['status']:<12} {d['env']:<12} {d['version']:<10} "
+        print(f"{d['id']:<6} {deployment_status_label(d):<12} {d['env']:<12} {d['version']:<10} "
               f"{baseline:<10} {d['plan']}")
     return 0
 
@@ -5587,7 +6043,7 @@ def trace_markdown(s: Store) -> str:
     for deployment in s.project["deployments"]:
         baseline = deployment.get("baseline_id") or "not recorded (legacy)"
         lines.append(
-            f"| {deployment['id']} | {deployment['status']} | {deployment['env']} | "
+            f"| {deployment['id']} | {deployment_status_label(deployment)} | {deployment['env']} | "
             f"{deployment['version']} | {baseline} |"
         )
     return "\n".join(lines) + "\n"
@@ -5962,6 +6418,8 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     p = s.project
+    if documentation_enabled(s) and (missing := missing_documentation_outcomes(s)):
+        errors.append(documentation_outcome_message(missing))
     if p.get("synthetic_fixture") is True:
         warnings.append(
             "Project is a synthetic sample fixture; its artifacts and gate decisions are test data, not real project evidence."
@@ -6184,10 +6642,13 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     warnings.extend(product_instruction_warnings(s))
     for baseline_id, event in baseline_events(s).items():
         try:
-            read_baseline(s, baseline_id, event)
+            manifest, _ = read_baseline(s, baseline_id, event)
         except SdlcError as exc:
             errors.append(str(exc))
             continue
+        errors.extend(
+            baseline_change_request_issues(s, baseline_id, manifest, event, s.history())
+        )
         if warning := approved_edition_drift_warning(s, baseline_id):
             warnings.append(warning)
     errors.extend(audit_issues(s))
@@ -6251,6 +6712,10 @@ def cr_audit_issues(cr: dict, events: list[dict], s: Store | None = None) -> lis
                 errors.append(str(exc))
         return errors
 
+    try:
+        neutral_classification(cr, events)
+    except SdlcError as exc:
+        errors.append(str(exc))
     added = next((e for e in events if e["event"] == "cr-add" and e.get("id") == cr_id), {})
     if any(added.get(key) != cr[key] for key in ("title", "requester", "reason", "requirements", "document")):
         errors.append(f"{cr_id} does not match its change registration in history.jsonl.")
@@ -6482,6 +6947,46 @@ def missing_change_records(s: Store, events: list[dict]) -> list[str]:
             for cr_id in sorted(registered - present)]
 
 
+def supersession_audit_issues(deployments: list[dict], events: list[dict]) -> list[str]:
+    errors = []
+    by_id: dict[str, list[dict]] = {}
+    for deployment in deployments:
+        by_id.setdefault(deployment["id"], []).append(deployment)
+    for event in events:
+        if event.get("event") != "deploy-supersede":
+            continue
+        deploy_id = event.get("id")
+        records = by_id.get(deploy_id, []) if isinstance(deploy_id, str) else []
+        if len(records) != 1 or records[0]["status"] != "superseded":
+            errors.append(f"{deploy_id!r} has a deploy-supersede audit event without a unique superseded source.")
+
+    fields = ("replacement_id", "by", "reason", "at")
+    for source in deployments:
+        source_id = source["id"]
+        if source["status"] != "superseded":
+            if "supersession" in source:
+                errors.append(f"{source_id} has supersession details but is not superseded.")
+            continue
+        decision = source.get("supersession")
+        if not isinstance(decision, dict) or any(
+            not isinstance(decision.get(key), str) or not decision[key].strip() for key in fields
+        ):
+            errors.append(f"{source_id} is superseded but has incomplete supersession details.")
+            continue
+        replacements = by_id.get(decision["replacement_id"], [])
+        if len(replacements) != 1:
+            errors.append(f"{source_id} has an unknown or ambiguous replacement {decision['replacement_id']}.")
+            continue
+        try:
+            index, event = deployment_event(events, source_id, "deploy-supersede")
+            if any(event.get(key) != decision[key] for key in fields):
+                raise SdlcError(f"{source_id} does not match its deploy-supersede audit event.")
+            check_supersession_evidence(source, replacements[0], events, before=index)
+        except SdlcError as exc:
+            errors.append(str(exc))
+    return errors
+
+
 def audit_issues(s: Store) -> list[str]:
     """Decisions must match human or explicitly synthetic audit history."""
     from security_policy import SecurityPolicyError, audit_decisions, read_decision_state
@@ -6639,6 +7144,7 @@ def audit_issues(s: Store) -> list[str]:
         approval = approved_deploys.get(d["id"])
         if approval is None or approval.get("by") != d.get("approved_by"):
             errors.append(f"{d['id']} is {d['status']} but history.jsonl has no matching human deploy approval.")
+    errors.extend(supersession_audit_issues(s.project["deployments"], events))
     errors.extend(missing_change_records(s, events))
     for cr in s.change_requests:
         errors.extend(cr_audit_issues(cr, events, s))
@@ -7347,7 +7853,7 @@ def _reconcile_event_scope(event: dict) -> tuple[str, str] | None:
         return ("gate", str(event.get("gate", "")))
     if name in ("cr-approve", "cr-reject"):
         return ("change-request", str(event.get("id", "")))
-    if name == "deploy-approve":
+    if name in ("deploy-approve", "deploy-supersede"):
         return ("deployment", str(event.get("id", "")))
     if name in ("security-risk-decision", "security-incomplete-ack"):
         decision = event.get("decision")
@@ -8124,6 +8630,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", required=True)
     p.set_defaults(func=cmd_ux_configure)
 
+    docs = sub.add_parser("docs", help="Configure optional product documentation")
+    docs_commands = docs.add_subparsers(dest="action", required=True)
+    p = docs_commands.add_parser("status", help="Show documentation status and missing outcomes")
+    p.set_defaults(func=cmd_docs_status)
+    p = docs_commands.add_parser("enable", help="Enable documentation (human only)")
+    p.add_argument("--by", required=True)
+    p.set_defaults(func=cmd_docs_configure)
+    p = docs_commands.add_parser("disable", help="Disable documentation (human only)")
+    p.add_argument("--by", required=True)
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_docs_configure)
+
     p = sub.add_parser("phase", help="Move to a lifecycle phase (gate-checked)")
     p.add_argument("phase", choices=PHASES)
     p.set_defaults(func=cmd_phase)
@@ -8199,6 +8717,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable)")
     p.add_argument("--rationale", help="Document the artifact and risk assessment for this approved change")
     p.set_defaults(func=cmd_cr_impact)
+    p = cr.add_parser("classify", help="Human only; classify an approved CR as requirement-neutral")
+    p.add_argument("id")
+    p.add_argument("--classification", choices=["requirement-neutral"], required=True)
+    p.add_argument("--by", required=True)
+    p.add_argument("--rationale", required=True)
+    p.set_defaults(func=cmd_cr_classify)
     for action in ("approve", "reject"):
         p = cr.add_parser(action, help="Human only; interactive confirmation required")
         p.add_argument("id")
@@ -8369,6 +8893,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--milestone", help="Assign the task to a delivery milestone")
     p.add_argument("--evidence", action="append", help="Verification evidence, e.g. test command + result")
     p.add_argument("--note")
+    docs_outcome = p.add_mutually_exclusive_group()
+    docs_outcome.add_argument("--docs-updated", action="append", metavar="PATH",
+                              help="Updated repository-relative documentation file (repeatable)")
+    docs_outcome.add_argument("--docs-not-needed", metavar="REASON",
+                              help="Reason no documentation update is needed")
     p.add_argument("--ui", action=argparse.BooleanOptionalAction, help="Classify as UI or non-UI work")
     p.set_defaults(func=cmd_task_update)
     p = task.add_parser("impact", help="Record an owner assessment of a task and approved change request")
@@ -8403,6 +8932,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id")
     p.add_argument("--by", required=True)
     p.set_defaults(func=cmd_deploy_approve)
+    p = dep.add_parser("supersede", help="Retire an unused approval; human confirmation required")
+    p.add_argument("id")
+    p.add_argument("--replacement", required=True, help="Later successful deployment ID")
+    p.add_argument("--by", required=True)
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_deploy_supersede)
     p = dep.add_parser("check", help="Exit 0 only if the deployment is approved")
     p.add_argument("id")
     p.set_defaults(func=cmd_deploy_check)

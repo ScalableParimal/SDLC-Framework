@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
+Generated 2026-12-17T12:01:16+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -58,17 +58,20 @@ Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
 | REQ-054 Integrate existing delivery evidence and issue backlogs | must | baselined | T-118 (done), T-120 (done), T-124 (done) | T-119 (done), T-121 (done), T-125 (done), T-126 (done) | yes |
 | REQ-055 Reconcile parallel tracker work safely | must | baselined | T-122 (done), T-124 (done), T-127 (done), T-129 (done), T-131 (done) | T-123 (done), T-125 (done), T-126 (done), T-128 (done), T-130 (done) | yes |
 | REQ-056 Accept reference designs for the UX prototype | should | baselined | T-132 (done), T-134 (done), T-136 (done), T-137 (done), T-138 (done) | T-133 (done), T-135 (done), T-139 (done), T-140 (done) | yes |
-| REQ-057 Keep unrelated work moving during requirement re-baselining | must | baselined | T-144 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-057 Keep unrelated work moving during requirement re-baselining | must | baselined | T-144 (done), T-152 (done), T-187 (done), T-188 (done), T-189 (done) | T-145 (done), T-153 (done), T-154 (done), T-190 (done) | yes |
 | REQ-058 Track requirement maturity and defer out-of-scope items | must | baselined | T-141 (done), T-142 (done), T-147 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
 | REQ-059 Link questions and decisions to requirements | must | baselined | T-146 (done), T-147 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
 | REQ-060 Record and compare requirement discussion rounds | must | baselined | T-148 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
 | REQ-061 Record requirement ownership and stakeholder endorsements | must | baselined | T-141 (done), T-142 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
-| REQ-062 Triage change requests before formal approval | must | baselined | T-143 (done), T-152 (done) | T-145 (done), T-153 (done), T-154 (done) | yes |
+| REQ-062 Triage change requests before formal approval | must | baselined | T-143 (done), T-152 (done), T-187 (done), T-188 (done), T-189 (done) | T-145 (done), T-153 (done), T-154 (done), T-190 (done) | yes |
 | REQ-063 Handle behavior-preserving wording clarifications without a new G1 | must | baselined | T-149 (done), T-152 (done) | T-150 (done), T-153 (done), T-154 (done) | yes |
 | REQ-064 Summarize baseline changes in business language | must | baselined | T-151 (done), T-152 (done) | T-153 (done), T-154 (done) | yes |
 | REQ-065 Record installation ownership for handover | must | baselined | T-155 (done), T-156 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-066 Preview and export a framework-free product snapshot | must | baselined | T-157 (done), T-158 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
 | REQ-067 Verify and report on the exported product | must | baselined | T-159 (done), T-160 (done), T-163 (done) | T-161 (done), T-162 (done), T-164 (done) | yes |
+| REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
+| REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (done), T-193 (done) | T-178 (done), T-180 (done) | yes |
+| REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (done) | T-183 (done), T-185 (done) | yes |
 
 ## Deployment baseline traceability
 
@@ -86,3 +89,9 @@ Generated 2026-12-14T15:58:50+00:00 by `sdlc trace`.
 | D-010 | succeeded | github-release | 1.10.0 | BL-010 |
 | D-011 | succeeded | github-release | 1.11.0 | BL-011 |
 | D-012 | succeeded | github-release | 1.12.0 | BL-012 |
+| D-013 | succeeded | github-release | 1.12.1 | BL-013 |
+| D-014 | succeeded | github-release | 1.13.0 | BL-014 |
+| D-015 | superseded (replaced by D-016) | github-release | 1.14.0 | BL-015 |
+| D-016 | succeeded | github-release | 1.14.0 | BL-015 |
+| D-017 | succeeded | github-release | 1.15.0 | BL-016 |
+| D-018 | succeeded | github-release | 1.16.0 | BL-018 |

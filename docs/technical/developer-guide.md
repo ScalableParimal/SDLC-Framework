@@ -1,0 +1,224 @@
+# Developer guide - Agentic SDLC Framework
+
+Release/revision: v1.15.0 | Document owner:
+[Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
+
+> **Draft for owner review.** Written for maintainers who change, test, or release the framework
+> itself. Its sources are the approved architecture, ADRs, the README, product instructions, and
+> the code layout. Procedures not verified in this repository are marked **[Input needed]**.
+
+## Architecture and code layout
+
+### Style and constraints
+
+- A repository-native toolkit. Markdown rules and workflows are read by AI assistants, and a
+  standard-library Python CLI enforces lifecycle state and human gates.
+- Python 3.10+ with **no runtime dependencies** for the tracker and installer. The optional
+  security layer and its tests use `PyYAML` and `jsonschema`.
+- Markdown is the reviewed format, JSON in `.sdlc/` is the tracker state, and Git is the
+  versioned record ([architecture.md](../design/architecture.md), sections 4, 12, 22).
+- GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
+
+Approved design: [docs/design/architecture.md](../design/architecture.md) (sections 1–26).
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-020). Requirements:
+[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-070).
+
+### Components
+
+| Component | Location | Responsibility | Key ADR / section |
+|---|---|---|---|
+| Operating rules | [AGENTS.md](../../AGENTS.md) | Portable rules every AI assistant follows | – |
+| Copilot adapters | [.github/prompts/](../../.github/prompts/), [.github/agents/sdlc.agent.md](../../.github/agents/sdlc.agent.md), [.github/copilot-instructions.md](../../.github/copilot-instructions.md), [.github/instructions/product.instructions.md](../../.github/instructions/product.instructions.md) | `/sdlc-*` slash commands, SDLC agent, repository and product instructions | ADR-009 |
+| Lifecycle core | [sdlc/core/](../../sdlc/core/) | Phases and gates, evidence policy, verification tiers | ADR-005, ADR-007 |
+| Workflows | [sdlc/workflows/](../../sdlc/workflows/) | One interactive workflow per activity (start, intake, design, ux, plan, implement, test, review, deploy, change, fix, status, docs, adopt, handover) | – |
+| Templates | [sdlc/templates/](../../sdlc/templates/) | SRS, ADR, architecture, plan, tests, review, deployment, CR, bug, BRD, proposal, UX, guides, CI pipelines | ADR-018 |
+| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020 |
+| Installer / upgrader | [sdlc/tools/install.py](../../sdlc/tools/install.py) | Greenfield install, brownfield adopt, receipt, reviewed upgrades and pruning | ADR-010, ADR-016, ADR-017 |
+| Handover export | [sdlc/tools/handover.py](../../sdlc/tools/handover.py) | Export-first handover planning and verification helpers | ADR-016 |
+| UX checker | [sdlc/tools/ux_check.py](../../sdlc/tools/ux_check.py) | Offline token, contrast, reference, and prototype checks | ADR-008, ADR-014 |
+| Security layer | `sdlc/tools/security_*.py`, [security/](../../security/) | Opt-in scanners, normalization, SARIF/SBOM reports, policy | ADR-001–ADR-003 |
+| CI | [.github/workflows/](../../.github/workflows/) | Governance on push to `main` and on PRs; manual security scan | architecture §8 |
+| Samples | [sdlc/samples/](../../sdlc/samples/) | Synthetic walkthrough fixtures | ADR-007 |
+
+### Data flow
+
+1. A user invokes a workflow (for example `/sdlc-plan`). The assistant reads `AGENTS.md`, the
+   workflow, and the templates, then drafts Markdown under `docs/`.
+2. Every state change goes through `python sdlc/tools/sdlc.py <command>`. The CLI loads `.sdlc/`
+   JSON, applies rules, writes atomically (`*.tmp` then replace), and appends an event to
+   `.sdlc/history.jsonl`.
+3. Human-only commands call `confirm_human()`. It refuses when stdin isn't a TTY and requires an
+   exact typed phrase.
+4. `validate` (locally and in CI) cross-checks state against history, so approvals that weren't
+   recorded as human decisions are detected.
+5. Optionally, `issues sync` projects the state to GitHub through `gh`, after a dry-run preview
+   and explicit confirmation.
+
+### Tracker state (`.sdlc/`)
+
+| File | Contents |
+|---|---|
+| `project.json` | Name, mode, phase, gates, configured roots, UX/docs settings, Project target, deployments |
+| `requirements.json` | Requirements register, maturity, owners, endorsements, revisions |
+| `tasks.json` | Tasks, status, evidence, links, documentation outcomes |
+| `milestones.json` | Delivery milestones |
+| `change_requests.json` | CRs, triage, decisions, imports |
+| `requirement_discussions.json` | Questions and decisions |
+| `clarifications.json` | `CL-<n>` addenda registry (created when used) |
+| `verification-commands.json` | Named verification commands (created when used) |
+| `external-evidence.json` | CI/CD evidence references |
+| `security-decisions.json` | Security risk decisions (created when used) |
+| `installation-manifest.json` | Installer receipt in product repositories |
+| `history.jsonl` | Append-only audit log |
+
+Never edit these files by hand. Legacy records must remain readable without rewriting them on
+load (ADR-015, ADR-017).
+
+### Requirement-neutral change requests
+
+The approved CR record stores the explicit `requirement-neutral` classification, named decision
+maker, timestamp, and rationale. A matching `cr-classify` event records the same classification,
+scope, and approved document hash. G1 snapshots copy the classification into the baseline
+manifest and retain the CR register used for review.
+
+`validate` checks that classification evidence matches between live state and audit history,
+that the G1 manifest agrees with its snapshotted CR register and approval event, and that the CR's
+baseline association is consistent. Mismatches fail validation. Legacy baselines without
+classification remain readable. The task guard continues to hold approved CR work until G1
+baselines that CR; classifying one CR does not clear other CR or requirement-impact holds.
+
+For REQ-070, the source deployment stores the `superseded` status and a `supersession` object
+with `replacement_id`, `by`, `reason`, and `at`. `deploy-supersede` mirrors those decision fields
+in the audit log. Eligibility and validation use the order of the request events in the log,
+not timestamps or array order. A successful result must precede the supersession decision.
+Existing deployment records need no migration. See [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md).
+
+### Tests
+
+All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/):
+
+| Suite | Covers |
+|---|---|
+| `test_sdlc.py` | Tracker commands, gates, CRs, BA workflow, sync planning, reconcile, docs outcomes |
+| `test_install.py` | Install, adopt, receipts, upgrade plans, pruning |
+| `test_docs.py` | README command table and documentation consistency |
+| `test_security_*.py` | Security profile, adapters, normalization, reports, schemas, policy, DAST safety |
+
+Name or tag new tests with the requirement ID they verify (for example `test_req069_...`).
+Use temporary project roots, never this repository's live `.sdlc/`.
+
+## Local development
+
+### Toolchain
+
+| Tool | Version | Notes |
+|---|---|---|
+| Python | 3.10+ (CI uses 3.12) | Required |
+| git | Any recent version | Required |
+| `PyYAML`, `jsonschema` | Pinned in [security/requirements.txt](../../security/requirements.txt) and [security/test-requirements.txt](../../security/test-requirements.txt) | Needed by the security tests |
+| `gh` | Any recent version | Only for Issues/Project sync and releases |
+| Semgrep, Trivy, Gitleaks, ZAP | See [security/README.md](../../security/README.md) | Only for real scans; the tests use fixtures |
+
+### Setup
+
+```powershell
+git clone https://github.com/ScalableParimal/SDLC-Framework.git
+cd SDLC-Framework
+python -m pip install -r security/requirements.txt -r security/test-requirements.txt
+```
+
+No sample configuration or secrets are needed. Don't add `.env` files; they are git-ignored.
+
+### Build, run, lint and test
+
+There is no build step. Run the CLI directly:
+
+```powershell
+python sdlc/tools/sdlc.py status
+python sdlc/tools/sdlc.py validate
+```
+
+Verified commands (run on Windows during CR-022 in this repository):
+
+| Command | Expected result | Evidence |
+|---|---|---|
+| `python -X utf8 -m unittest discover -s sdlc\tools -v` | All tests pass | 301 passed, 0 failed, 0 skipped ([test report](../test/test-report-CR-022.md)) |
+| `python -X utf8 sdlc\tools\test_sdlc.py` | Tracker suite passes | 177 passed |
+| `python -X utf8 sdlc\tools\test_docs.py` | Docs suite passes | 17 passed |
+| `python sdlc\tools\sdlc.py validate` | Exit 0 | Warnings remain for legacy deployments D-001/D-002 without linked baselines |
+| `git diff --check` | No whitespace errors | Exit 0 |
+
+On Windows, use `-X utf8` so that Unicode output in reports doesn't fail on the console code page.
+
+Linting: [Input needed — no linter is configured in this repository. Confirm whether one should be adopted.]
+
+### Try changes safely
+
+- Create a synthetic project outside this repository:
+  `python sdlc/tools/sdlc.py sample create --dir C:\temp\sample --phase implement`.
+- Or run `python sdlc/tools/sdlc.py --root C:\temp\scratch init --name "Scratch"` in an empty folder.
+- Never run state-changing commands against the framework's own `.sdlc/` for experiments.
+
+## Interfaces and data
+
+| Interface | Contract | Compatibility rule | Tests |
+|---|---|---|---|
+| Tracker CLI | `python sdlc/tools/sdlc.py --help` and each `<group> --help` | Change existing options or behavior only under an approved CR. Errors raise `SdlcError` with a non-zero exit. | `test_sdlc.py` |
+| Installer CLI | `python sdlc/tools/install.py --help` | Upgrade plans are bound by SHA-256 hash. `--force` only applies to first installs. | `test_install.py` |
+| `.sdlc/` JSON | See *Tracker state* above | Legacy records stay readable. Migrations need a versioned preview/apply command and an approved CR. | `test_sdlc.py`, `validate` |
+| Audit log | `history.jsonl`, one JSON object per line with `at` and `event` | Append-only. Reconcile preserves every occurrence (ADR-013). | `test_sdlc.py` |
+| Gate evidence | Artifact hashes in gate requests. G1 snapshots under `docs/requirements/baselines/BL-<n>/` with `manifest.json` | Snapshots are immutable | `test_sdlc.py` |
+| Installer receipt | `.sdlc/installation-manifest.json` with SHA-256 fingerprints and the release from `sdlc/VERSION` | Missing release metadata stays unknown | `test_install.py` |
+| UX references | `docs/ux/references.json` | Local metadata only, no fetching | `test_sdlc.py` |
+| Security profile | [security/security-profile.yml](../../security/security-profile.yml) and [security/schemas/](../../security/schemas/) | Disabled and advisory by default | `test_security_*.py` |
+| Security outputs | SARIF 2.1.0, CycloneDX, Markdown | Schema-validated. No secrets or snippets. | `test_security_schemas.py`, `test_security_reporting.py` |
+| GitHub | `gh` CLI (issues, milestones, Projects v2) | One-way. Dry run first. | `test_sdlc.py` (planning logic, no network) |
+
+## Change and troubleshoot the code
+
+### Making a framework change
+
+1. Use `/sdlc-change` or `/sdlc-fix`. Assess which approved artifacts and risks are affected.
+   Re-request affected gates in G1–G3 order; reuse a gate only if its reviewed scope and risks
+   are unchanged. Release readiness and deployment still need separate human decisions.
+2. Choose the verification tier ([verification-tiers.md](../../sdlc/core/verification-tiers.md)).
+   Use T1 when assistant instructions don't change, T2 when they do, and T3 when phases, gates, or
+   approval semantics change.
+3. Follow the [product instructions](../../.github/instructions/product.instructions.md):
+   standard library only, `pathlib.Path`, type annotations, argparse entry points, `SdlcError` for
+   expected failures, and boundaries between `sdlc.py`, `install.py`, and the workflows.
+4. When a user-facing command, option, workflow, or behavior changes, update
+   [README.md](../../README.md) and [CHANGELOG.md](../../CHANGELOG.md) in the same change.
+   `test_docs.py` fails if a prompt file has no row in the README command table.
+5. Record a documentation outcome on each code task (`--docs-updated` or `--docs-not-needed`).
+6. Run the full suite and `validate`, then push. The governance workflow runs on pull requests and
+   on pushes to `main`.
+
+### CI
+
+[.github/workflows/sdlc-governance.yml](../../.github/workflows/sdlc-governance.yml) installs the
+security test dependencies, runs `unittest discover -s sdlc/tools`, runs `status` and `validate`,
+and writes `status` and `trace` to the run summary. Its permissions are read-only (`contents: read`).
+
+Known notice: GitHub reports that Node.js 20 is deprecated for `actions/checkout@v4` and
+`actions/setup-python@v5`. This doesn't block the run. [Input needed — owner to decide when to
+update the action versions.]
+
+### Diagnostics
+
+- `python sdlc/tools/sdlc.py status`, `validate`, and `trace` are the main diagnostics.
+- `validate` exit 1 lists each error. Common causes are hand-edited approvals, done tasks without
+  evidence, must-have requirements without tasks, and (when docs tracking is enabled) missing
+  documentation outcomes.
+- To inspect history, read `.sdlc/history.jsonl`. Never rewrite it.
+- To reproduce a fault, create a sample or scratch project, then add a failing test in the matching
+  `test_*.py`.
+
+### Escalation
+
+Unresolved defects: raise a bug through `/sdlc-fix`, which creates a tracker task and, after a
+confirmed sync, a GitHub issue. Maintainer contact: [Input needed].
+
+For releasing and production procedures, see the
+[operations guide](../operations/operations-guide.md). Never include tokens, credentials, private
+security findings, or customer data in issues, logs, or documents.

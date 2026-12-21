@@ -1,0 +1,169 @@
+# Infrastructure and operations guide - Agentic SDLC Framework
+
+Release/revision: v1.15.0 | Document owner:
+[Input needed] | Reviewed: Draft reviewed by owner for readiness preparation, 2026-12-16
+
+> **Draft for owner review.** The framework is a repository toolkit, not a hosted service. Its
+> "infrastructure" is the GitHub repository, GitHub Actions, GitHub Releases, and the GitHub
+> Project board. The procedures below come from the approved architecture (section 8), the
+> governance workflow, and the recorded release plans, for example
+> [deployment-plan-1.13.0.md](../release/deployment-plan-1.13.0.md). Missing operational facts are
+> marked **[Input needed]**. No secret values appear in this document.
+
+## Environments and infrastructure
+
+| Environment / service | Purpose | Location | Owner |
+|---|---|---|---|
+| Source repository | Versioned source of record for code, docs, and `.sdlc/` state | `https://github.com/ScalableParimal/SDLC-Framework` | ScalableParimal (as recorded in the release plans); confirm the backup owner [Input needed] |
+| GitHub Actions: SDLC governance | Tests and `validate` on PRs and pushes to `main`; manual dispatch | [.github/workflows/sdlc-governance.yml](../../.github/workflows/sdlc-governance.yml) | [Input needed] |
+| GitHub Actions: Optional security scan | Manual dispatch only. Runs only when the profile is enabled. | [.github/workflows/security-scan.yml](../../.github/workflows/security-scan.yml) | [Input needed] |
+| GitHub Releases (`github-release`) | The only deployment target, for publishing versioned releases | Repository Releases page | ScalableParimal (D-016) |
+| GitHub Issues and Project v2 | One-way projection of tracker state | Project `ScalableParimal/5` | [Input needed] |
+| Adopting product repositories | Consumers that install or upgrade the framework | Each product's own repository | Each product owner |
+
+There is no runtime service, database, feature flag, application endpoint, or cloud resource. No
+infrastructure-as-code exists in this repository. This matches the approved deployment view
+(architecture section 8) and the release plans.
+
+### Configuration ownership
+
+| Configuration | Location | Changed by |
+|---|---|---|
+| Release identity | [sdlc/VERSION](../../sdlc/VERSION) | Release preparer, matching the release version |
+| Tracker state | `.sdlc/` | Only through `python sdlc/tools/sdlc.py` |
+| GitHub Project target | `project set` / `project show` | Project owner |
+| Security profile | [security/security-profile.yml](../../security/security-profile.yml) (disabled by default) | Security owner [Input needed] |
+| Pinned test dependencies | [security/requirements.txt](../../security/requirements.txt), [security/test-requirements.txt](../../security/test-requirements.txt) | Maintainers, through change control |
+
+### Access boundaries and credentials
+
+- Repository write, release, and Project permissions are managed in GitHub. Access list:
+  [Input needed].
+- `gh` authentication belongs to the operator. Run `gh auth login`, and add the scope with
+  `gh auth refresh -s project` for Project sync. Never copy tokens into plans, chat, issues, or logs.
+- The governance workflow uses read-only `contents: read` permissions.
+- Branch protection and required reviews on `main` are recommended (README, *Limits of this
+  version*). Current settings: [Input needed].
+
+## Deployment and rollback
+
+A deployment is the publication of a GitHub Release. Each one needs a fresh G4 for its scope and
+a separate human deployment approval.
+
+### Preconditions
+
+1. All tasks in scope are `done` or `cancelled`. If documentation tracking is enabled, every code
+   task has a documentation outcome.
+2. A release-readiness review (`docs/review/review-<ver>.md`) and release notes
+   (`docs/release/release-notes-<ver>.md`) are prepared. `sdlc/VERSION` and the CHANGELOG
+   heading match the version.
+3. **A fresh G4 for the change scope** has been approved by a human, and
+   `python -X utf8 sdlc\tools\sdlc.py gate check G4` exits 0. Don't reuse an earlier G4 that
+   predates the change. The current G4 predates CR-023.
+4. GitHub sync preview has been reviewed and applied after confirmation, and a fresh dry run
+   reports no outstanding changes.
+
+### Procedure (authorized role: owner approves; operator executes)
+
+| # | Step | Verify | Who |
+|---|---|---|---|
+| 1 | Draft `docs/release/deployment-plan-<ver>.md` from the [template](../../sdlc/templates/deployment-plan.md) | Plan reviewed | Operator |
+| 2 | `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run`, then a confirmed `issues sync` | Follow-up dry run shows 0 changes | Operator / Owner |
+| 3 | `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version <ver> --plan docs/release/deployment-plan-<ver>.md` | `deploy list` shows the request and its baseline | Operator |
+| 4 | Owner runs `deploy approve D-<n> --by "Name"` in an interactive terminal | `deploy check D-<n>` exits 0 | Owner, then operator |
+| 5 | Confirm hosted governance CI passed on the exact release commit. Create an annotated tag `v<ver>` on it and a draft release from the release notes. | Tag and draft target the CI-verified commit | Operator |
+| 6 | Publish only after separate, explicit owner authorization | `gh release view v<ver> --repo ScalableParimal/SDLC-Framework --json tagName,isDraft,targetCommitish,url,body` | Operator |
+| 7 | `deploy record D-<n> --result succeeded --evidence "<release URL and checks>"` | `deploy list` shows `succeeded` | Operator |
+
+Verified history: D-001 to D-014 and D-016 (v1.1.0 to v1.14.0) are recorded as succeeded.
+D-015 is superseded by D-016. D-001 and D-002 predate baseline recording and remain unlinked.
+
+### Retire an unused approval
+
+If a later deployment for the same version and environment has succeeded, use the
+[supersession procedure](../../sdlc/workflows/deploy.md#retire-an-unused-approval-after-a-replacement-succeeds-req-070).
+The owner reviews the IDs, provides a reason, and confirms the tracker-only decision in an
+interactive terminal. Check that `deploy list` shows the replacement, `deploy check` refuses the
+old request, and `validate` reports no audit inconsistency. If validation or the audit write
+fails, stop and involve the maintainer; don't edit the tracker by hand, deploy again, or touch
+the tag or release.
+
+### Requirement-neutral changes
+
+An approved requirement-neutral CR is a tracker change-control decision, not release
+authorization. Confirm with `cr list` that a named human recorded the classification, then require
+G1 approval before treating the CR as baselined or releasing its task hold. Run `validate` to
+confirm the live CR, audit record, and approved baseline snapshot agree. Reassess affected gates
+and obtain separate G4, publication, and deployment approvals as required. Classification or G1
+approval alone must not change published release notes, tags, deployment outcomes, or
+supersession records.
+
+### Post-deployment checks
+
+- The tag peels to the intended commit, `isDraft=false`, and the body matches the release notes.
+- The governance run on that commit has passed.
+
+### Rollback decision points
+
+| Trigger | Action |
+|---|---|
+| G4, deployment approval, CI, tag, or draft metadata is missing or mismatched | Stop. Don't create or publish the release. Report the mismatch and wait for the owner. |
+| Published release content or target is wrong | Stop further release actions. Don't delete, retarget, or withdraw a release or tag without separate explicit owner authorization. Propose a corrected patch release through change control. |
+
+There's no runtime rollback. Adopting products roll back by keeping or restoring their own
+committed files. The installer has no automatic rollback and reports applied and unapplied paths
+on a partial failure.
+
+### Supporting adopting products during upgrades
+
+Product owners upgrade from a trusted checkout of the new release with the reviewed plan
+workflow: preview with `--dry-run`, review the plan hash, then apply with `--apply-plan`. See the
+[user guide](../business/user-guide.md), task 20, and the README. The upgrade runs only offline
+validation from the trusted source. It never runs product scripts, verification commands, network
+access, GitHub sync, or approval commands.
+
+## Monitoring and support
+
+| Signal | Where | Severity guidance | Owner |
+|---|---|---|---|
+| Governance workflow failure on `main` or a PR | GitHub Actions run summary | High on `main`: blocks releases | [Input needed] |
+| `validate` errors | Local run or CI step | High: indicates inconsistent or hand-edited state | Maintainers |
+| `validate` warnings (legacy deployments, missing issue mappings, stale instructions) | Local run or CI | Low: review during release preparation | Maintainers |
+| Issues reported by adopters | GitHub Issues [Input needed — confirm the channel] | Triage via `/sdlc-fix` or `/sdlc-change` | [Input needed] |
+| Deprecation notices (for example Node.js 20 for `actions/checkout@v4`, `actions/setup-python@v5`) | CI annotations | Low until a removal date is announced | [Input needed] |
+
+Alerting and dashboards: [Input needed — confirm what is configured].
+Escalation channel: [Input needed].
+
+### Collecting safe diagnostics
+
+Ask for: `sdlc/VERSION`, OS and Python version, the exact command, the error text, and the output
+of `status` and `validate`. Never request or store tokens, `.env` contents, private security
+reports, or customer data. Security scan artifacts are private CI artifacts; public summaries
+show only status and counts.
+
+## Backup, recovery and maintenance
+
+### Backup and recovery
+
+| Item | Backup | Restore check | Owner |
+|---|---|---|---|
+| Source, docs, and `.sdlc/` state | The GitHub remote plus every clone. `.sdlc/` and `docs/requirements/baselines/` are committed with each change. | `git clone`, then `status` and `validate` exit 0 | [Input needed] |
+| Release tags and notes | GitHub Releases; notes also in `docs/release/` | `gh release view v<ver>` | [Input needed] |
+| GitHub Issues/Project | Managed fields can be reconciled from the tracker; sync does not restore comments or board configuration | A dry run shows the expected changes; confirm any live sync separately | [Input needed] |
+
+Retention, recovery targets (RPO/RTO), and disaster recovery drills: [Input needed]. No restore
+drill evidence has been recorded.
+
+### Routine maintenance
+
+| Activity | Suggested trigger | Owner |
+|---|---|---|
+| Review pinned `PyYAML` and `jsonschema` versions | When a security advisory or new release appears [Input needed — agree cadence] | Maintainers |
+| Update GitHub Action versions (`checkout`, `setup-python`) | Before the Node.js 20 removal date | Maintainers |
+| Review scanner versions and pinned ZAP image in the security workflow | [Input needed — agree cadence] | Security owner |
+| Bump `sdlc/VERSION` and the CHANGELOG heading | Every release | Release preparer |
+| Run `validate` and resolve new warnings | Before each G4 request | Maintainers |
+| Confirm the Issues/Project sync dry run shows no outstanding changes | Before G4 and deployment requests | Operator |
+
+All maintenance changes go through `/sdlc-change` or `/sdlc-fix` with the normal gates.

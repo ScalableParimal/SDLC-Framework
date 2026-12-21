@@ -2,10 +2,10 @@
 
 | Document control | Value |
 |---|---|
-| Status | CR-019 G1, G2, and G3 approvals recorded; consult the tracker for task progress |
-| Version | 1.5 |
-| Date | 2026-12-14 |
-| Source baseline | BL-008 for prior scope; CR-018 requirements baselined in BL-011; CR-019 requirements baselined in BL-012 |
+| Status | CR-023 G1/G2/G3 approved; verification in progress, release not authorized |
+| Version | 1.7 |
+| Date | 2026-12-16 |
+| Source baseline | BL-015 for current requirements; prior release/baseline references retained below |
 | Decision authority | ScalableParimal |
 
 ## 1. Executive summary
@@ -27,6 +27,14 @@ CR-019 adds export-first client handover: versioned installation ownership recei
 reviewable plan bound to a committed revision, a separately confirmed local export without Git
 history, and output verification. It preserves the source repository and does not automate
 remote changes, in-place removal, or client account transfers.
+CR-021 proposes a safe, reviewable upgrade path for adopted repositories: detect local edits,
+identify framework releases, retire only verified obsolete framework files, report validation
+findings, and preview any required tracker migration. It preserves customized and ambiguous
+content and does not change approvals or baselines automatically.
+CR-022 proposes an opt-in product documentation lifecycle with user, technical/developer,
+infrastructure/operations, and client handover documents. It adds structured documentation
+outcomes to task tracking, CLI enforcement before review, and validation/release checks; the
+capability remains disabled unless a product owner enables it.
 CR-009 makes the existing one-way GitHub Project sync a required lifecycle action and adds local
 signals for missing synchronization. Workflows require a dry-run and explicit confirmation before
 writes; `status` and offline `validate` expose the target and missing mappings without changing
@@ -95,6 +103,10 @@ Success means:
 - Product owners can create a locally verified product snapshot for client handover without
   transferring framework tooling, private tracker state, or Git history, while reviewing
   ambiguous ownership, unsupported files and remaining framework dependencies.
+- Existing adopters can receive framework improvements through a reviewable upgrade that
+  detects local changes and avoids silently replacing product content or tracker decisions.
+- Product owners can maintain user, developer, operations, and handover documentation alongside
+  product changes, with an explicit recorded outcome when a change does not require a document update.
 
 ## 3. Scope
 
@@ -136,9 +148,18 @@ Success means:
   standard-library, local-tracker architecture.
 - Implement approved CR-019 after fresh G3 approval: record installer ownership evidence,
   plan and confirm a local export from a committed revision, verify the exported copy, and
-  require explicit review for legacy ownership and unsupported content. Do not remove files
-  in place, rewrite Git history, fetch assets, execute product commands automatically, or
-  mutate remote services.
+  require explicit review for legacy ownership and unsupported content. CR-019 does not add
+  an in-place framework uninstall, rewrite Git history, fetch assets, execute product commands
+  automatically, or mutate remote services.
+- Implement approved CR-021 only after the updated G1 and affected G2/G3 approvals: provide
+  previewable, ownership-aware upgrades, release identification, safe retirement of verified
+  obsolete files, separate validation reporting, and explicit migration previews only when
+  tracker schema changes require them. Preserve locally modified or ambiguous files; do not
+  change approval or baseline state automatically.
+- Implement CR-022 after BL-015 and approved G2, with a fresh G3 plan: provide owner-controlled opt-in,
+  user/technical/operations/handover templates, structured task documentation outcomes, and
+  validation/release checks. Backfill all non-cancelled feature/change/bug tasks before
+  enablement; do not block projects that leave the capability disabled.
 
 Traceability for CR-007: REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, and REQ-035.
 Traceability for CR-008: REQ-036 and REQ-037.
@@ -151,6 +172,11 @@ Traceability for CR-016: REQ-055 (preserve repeated audit event occurrences).
 Traceability for CR-018: REQ-057, REQ-058, REQ-059, REQ-060, REQ-061, REQ-062, REQ-063, and
 REQ-064 (baselined in BL-011).
 Traceability for CR-019: REQ-065, REQ-066, and REQ-067 (baselined in BL-012).
+Traceability for CR-021: REQ-068 (baselined in BL-014).
+Traceability for CR-022: REQ-069 (baselined in BL-015; G2 and affected G3 approved).
+Traceability for CR-023: REQ-070 (baselined in BL-016; G2 and affected G3 approved).
+CR-021, CR-022, and CR-023 add REQ-068, REQ-069, and REQ-070 to the active must-have set,
+baselined in BL-014, BL-015, and BL-016 respectively.
 The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,
 REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017,
 REQ-018, REQ-019, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-028, REQ-029, REQ-030,
@@ -170,8 +196,9 @@ for requirement evolution and decisions.
 - An approver registry or identity provider; `--by` remains a human-entered name.
 - Automatic Word/PDF generation, electronic signatures, or certification claims.
 - Runtime deployment or changes to the published v1.1.0 release.
-- In-place framework removal, Git-history rewriting, remote publishing or cleanup, and
-  automatic transfer of client accounts or external services.
+- Full in-place framework removal/uninstall, Git-history rewriting, remote publishing or
+  cleanup, and automatic transfer of client accounts or external services. CR-021's
+  ownership-verified removal of obsolete framework files during an upgrade is in scope.
 
 ## 4. Proposed solution and architecture
 
@@ -217,6 +244,14 @@ installation manifest, an external reviewable plan bound to the committed tree, 
 confirmed local export, and integrity/dependency verification. Missing or changed ownership
 evidence requires explicit classification; no source, Git history, or remote service is mutated.
 
+For CR-022, approved G2 [architecture section 25](../design/architecture.md) and
+[ADR-018](../adr/ADR-018-product-documentation-lifecycle.md) define an owner-controlled,
+disabled-by-default capability. Structured task outcomes identify updated document paths or a
+reasoned no-update decision. Enablement preflights all non-cancelled feature/change/bug tasks,
+including completed history. User, developer, operations, and handover documents use established
+repository paths; CLI checks do not certify content accuracy. Implementation follows the
+G3-approved [delivery plan](../plan/delivery-plan.md).
+
 ## 5. Deliverables
 
 1. Deployment requests linked to the latest approved requirement baseline.
@@ -247,14 +282,18 @@ evidence requires explicit classification; no source, Git history, or remote ser
     stakeholder-readable baseline differences.
 16. An ownership manifest and reviewed export/verification workflow for framework-free client
     handover, preserving the original repository and explicitly resolving ambiguous files.
+17. A previewable, ownership-aware framework upgrade for existing adopters, including cautious
+    obsolete-file handling and explicit tracker migration only where needed.
+18. An opt-in product documentation lifecycle with structured task outcomes, four document
+    templates, and CLI/release checks.
 
 ## 6. Delivery plan
 
 | Item | Preliminary estimate |
 |---|---|
-| Target release | Future release after CR-019 implementation, version/date TBD; subject to G4 readiness and separate deployment approval |
-| Schedule and target dates | CR-018: four planned iterations; CR-019: three planned one-week iterations; approval-based, no fixed calendar date |
-| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks; CR-018: 18 across 14 tasks; CR-019: 13.5 across 10 tasks. Estimates are provisional and exclude approval/review wait time. |
+| Target release | Future release after the G3-approved CR-022 plan is implemented, version/date TBD; subject to G4 readiness and separate deployment approval |
+| Schedule and target dates | CR-018: four planned iterations; CR-019 and CR-022: three planned one-week iterations each; approval-based, no fixed calendar date |
+| Effort | CR-007: 14.5 provisional person-days across 10 tasks; CR-008: 8.5 across six tasks; CR-009: 7.5 across five tasks; CR-018: 18 across 14 tasks; CR-019: 13.5 across 10 tasks; CR-022: 11 across seven tasks. Estimates are provisional and exclude approval/review wait time. |
 | Team and roles | One developer; Parimal Shere is product owner and approver; no additional capacity or reviewer availability is assumed |
 | Cost | [Input needed — no rates, budget, or billable team capacity were provided] |
 
@@ -265,6 +304,8 @@ is recorded in the approved revised G3 plan. The CR-009 estimate is recorded in 
 The CR-018 estimate and four-iteration sequencing are detailed in
 [delivery-plan.md](../plan/delivery-plan.md). The CR-019 estimate and three-iteration sequencing
 are provisional and are detailed in the G3-approved plan.
+For CR-022, the approved plan covers M50–M52 and T-174–T-180. The estimate and iteration
+sequence are not a delivery date or cost commitment.
 
 ## 7. Risks and mitigations
 
@@ -290,6 +331,9 @@ are provisional and are detailed in the G3-approved plan.
 | Handover misclassifies framework or product files | Product content may be omitted or internal tooling may be transferred | Use a versioned ownership receipt as evidence; require explicit owner classification for missing or changed receipts; bind export to reviewed paths and hashes |
 | A handover plan becomes stale or writes to an unsafe destination | Delivered files may differ from reviewed scope or overwrite content | Recheck source revision and hashes, require a new destination, stage and verify before publishing, and require explicit confirmation |
 | Static checks miss an excluded framework dependency or restricted content | Client delivery may be incomplete or disclose material | Block known build/CI/operational references, flag uncertain matches, and require owner confidentiality and rights review; do not claim automated completeness |
+| An upgrade overwrites customized files or drops legacy tracker data | Product guidance or lifecycle records may be lost | Compare against installation fingerprints, preserve modified or ambiguous files, preview obsolete-file handling and any versioned migration, and require explicit owner action |
+| Documentation is stale, incomplete, or unsafe for client operations | Users may follow incorrect procedures or sensitive details may be exposed | Ground drafts in approved sources, mark unknowns as input needed, prohibit secrets, and require human review |
+| Opting in requires substantial backfill for historical tasks | Adoption may be delayed or validation may remain blocked | Preview the non-cancelled code-task inventory with `docs status`; record updated paths or reasoned no-update outcomes before enabling |
 
 ## 8. Assumptions and dependencies
 
@@ -326,6 +370,8 @@ are provisional and are detailed in the G3-approved plan.
 - CR-019 REQ-065–REQ-067 are baselined in BL-012, with G2 and G3 approvals recorded.
   The selected delivery context is one developer, three one-week iterations,
   no committed date, and the repository's standard definition of done.
+- CR-022 REQ-069 is baselined in BL-015 and its affected G2/G3 decisions are recorded in the
+  tracker. No release date is committed.
 - Changes to the proposal after design and planning will be marked with the applicable baseline
   and refreshed inputs.
 
@@ -345,3 +391,10 @@ before this revision. Those decisions do not cover CR-016. This proposal does no
 a release or deployment.
 CR-019 requirements are baselined in BL-012 and its G1, G2, and G3 approvals are recorded.
 This proposal does not authorize release or deployment.
+CR-022 REQ-069 is baselined in BL-015; G2 and fresh G3 approval are recorded. The proposal does
+not authorize release or deployment.
+CR-023 REQ-070 is baselined in BL-016, and its G2 design and affected G3 plan are approved.
+An owner can retire an unused approval after a later deployment of the same version to the
+same environment succeeds, without changing the published release. The
+[delivery plan](../plan/delivery-plan.md) records the estimate and verification scope. G4 and
+deployment approval remain separate.

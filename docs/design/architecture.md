@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.9 · Status: CR-019 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016
+Version: 0.12 · Status: CR-025 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020
 
 ## 1. Overview and architectural style
 
@@ -1383,3 +1383,360 @@ Primary risks are false ownership attribution, accidental exclusion of product f
 plans, incomplete framework-reference detection, and leaking internal material. Fail closed on
 ambiguous ownership and stale inputs; report static-analysis limits and keep the client review
 checklist explicit. No automated scan is represented as a confidentiality or licence guarantee.
+
+## 24. CR-021: Safe framework upgrades for adopted product repositories
+
+This design supports REQ-068 after its G1 approval. It extends the existing standard-library
+installer and tracker without adding a lifecycle phase, approval gate, runtime dependency, or
+network service. Existing G1/G2/G3 approvals remain independent human decisions.
+
+### Context and upgrade flow
+
+```mermaid
+flowchart LR
+  maintainer[Framework maintainer] --> source[Framework source: version and release notes]
+  source --> planner[Read-only upgrade planner]
+  adopter[Adopted repository: files and ownership receipt] --> planner
+  planner --> preview[File actions, conflicts and plan hash]
+  owner[Product owner] -->|review and choose per-file replacements| preview
+  preview -->|plan hash and explicit options| applier[Upgrade applier]
+  applier --> adopter
+  applier -->|read-only validation via trusted source CLI| validator[Framework validator]
+  validator --> report[Apply result and separate validation findings]
+```
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Release identity | Read the canonical human-readable framework release and matching release notes; retain a source-content fingerprint | `sdlc/VERSION`, `docs/release/release-notes-<version>.md`; local files | REQ-068 |
+| Upgrade planner | Compare source files with the destination and receipt; classify updates, additions, local edits, ambiguous ownership, and obsolete paths; generate a deterministic plan hash | `sdlc/tools/install.py`; standard-library paths and SHA-256 | REQ-048, REQ-065, REQ-068 |
+| Conflict resolver | Preserve modified/unowned paths by default and accept explicit path-level replacement choices | Installer CLI; repository-relative paths only | REQ-068 |
+| Upgrade applier | Recheck the plan, stage each file, atomically replace it, record completed actions, and report partial results | Installer; same-directory temporary files and atomic replace | REQ-068 |
+| Obsolete-file pruner | Remove only previewed, receipt-owned, unchanged framework files when explicitly requested; preserve product text outside valid managed sections | Installer and `.sdlc/installation-manifest.json` | REQ-048, REQ-065, REQ-068 |
+| Post-upgrade validator | Run the trusted source checkout's offline `sdlc.py --root <target> validate`; report its result separately without running configured product commands | Source framework CLI; read-only target state | REQ-051, REQ-052, REQ-068 |
+| Tracker migration path | When a tracker schema change actually requires migration, add a named versioned preview and separate explicit apply; no generic runner is built without a concrete migration | `.sdlc/`; local JSON and audit history | REQ-026, REQ-068 |
+
+### Data and version compatibility
+
+- Add `sdlc/VERSION` as the canonical human-readable release identifier. The installer records
+  that value on each applied receipt entry as optional `framework_release`; its existing
+  `framework_version` SHA-256 bundle fingerprint remains intact for compatibility and content
+  verification. Entries without `framework_release` continue to load and display their release
+  as unknown; no receipt or tracker migration is needed for this additive field.
+- Use the matching versioned release-note files in `docs/release/` for the preview. When the
+  installed release is known, show notes newer than that version through the source release.
+  For legacy receipts with no readable release, show the current release notes and explicitly
+  state that the previous version is unknown. Missing notes are reported, never represented as
+  an empty change set.
+- The plan hash is SHA-256 over canonical plan data: source release and bundle fingerprint,
+  resolved target identity, current target and receipt fingerprints, ordered file actions,
+  replacement selections, and obsolete-file options. The preview writes no plan file.
+- For any future tracker schema migration, retain legacy read compatibility until a named,
+  versioned migration is previewed and explicitly applied. Do not migrate state during install
+  or load. Add migration-specific `migrate preview <id>` and `migrate apply <id> --plan-hash
+  <sha256>` commands only with the schema change that requires them. The current design adds
+  no tracker schema migration or generic migration runner.
+
+### Interfaces and safety behavior
+
+- `install.py <target> --adopt --dry-run` lists all additions, updates, managed-section merges,
+  unchanged/skipped paths, conflicts, possible obsolete removals, release notes, and the plan
+  hash. It writes neither target files nor tracker state.
+- `--replace <repo-relative-path>` is repeatable and applies only to a conflict shown in the
+  reviewed preview. `--apply-plan <sha256>` is required to apply the same options and choices.
+  Recheck source and destination fingerprints immediately before writes; abort and require a
+  new preview if any input differs. Retire global `--force` as a conflict override so it cannot
+  silently authorize replacing multiple locally edited or unowned files.
+- `--prune-obsolete` is a separate opt-in included in the plan hash. Delete a whole file only
+  when its receipt says the installer created it and the current content matches its recorded
+  fingerprint. For a valid marker-managed instruction section, remove only that unchanged
+  section and preserve all text outside it. Retain changed, pre-existing, unowned, or ambiguous
+  paths for owner review. Remove a receipt entry only after the corresponding removal succeeds.
+- Stage each replacement in its destination directory and use atomic per-file replacement.
+  Update the receipt atomically after each completed file. If a later action fails, report the
+  exact applied and unapplied paths and return failure; never report the upgrade as complete.
+  A subsequent preview must safely distinguish completed entries from remaining conflicts.
+- After successful file application, invoke the trusted framework source CLI with an explicit
+  `--root <target>` to run offline `validate`. Do not invoke the target repository's
+  `sdlc.py`, configured build/test/lint commands, network calls, GitHub sync, deployment, or
+  approval commands. If the target has no initialized tracker, report validation as not
+  applicable. Validation errors and warnings remain a separate result; files are not rolled
+  back on validation findings.
+
+### Security and verification
+
+Continue using installer path-containment, symlink, receipt-integrity, and managed-marker
+checks. A missing or invalid receipt never grants ownership. Never remove files based only on
+their path or an older framework directory layout. Do not log product content, secrets, or
+environment values.
+
+Focused REQ-068 coverage belongs in `sdlc/tools/test_install.py` and, if migration support is
+needed, `sdlc/tools/test_sdlc.py`. Cover legacy receipts, release display, mismatched and
+unowned files, exact per-file selections, stale plan hashes, safe pruning, managed-section
+preservation, dry-run no-write behavior, partial apply reporting, and validation through the
+trusted CLI without product-command execution. The required T2 synthetic-adopter walkthrough
+stops before any gate approval.
+
+## 25. CR-022: Product documentation lifecycle and maintenance support
+
+This design supports REQ-069. Product documentation is optional per repository. When enabled,
+the tracker requires a documentation outcome for every non-cancelled feature, change, or bug
+task, including tasks completed before enablement. Owners must backfill those outcomes before
+the capability can be enabled; completed tasks are not exempt.
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Product owner] -->|human-confirmed opt-in| docscli[Documentation CLI]
+  docscli --> project[.sdlc project configuration]
+  docscli --> inventory[Existing code-task outcome inventory]
+  author[Developer / agent] --> taskcli[Task CLI]
+  taskcli -->|updated paths or no-update rationale| taskstate[.sdlc task state and history]
+  taskcli -->|requires outcome before review or done| work[Implementation task]
+  work --> documents[Versioned product documentation]
+  validator[validate and release review] -->|report missing outcomes| taskstate
+  templates[Documentation templates] --> documents
+  reviewer[Product owner / client reviewer] --> documents
+```
+
+The CLI never infers documentation coverage from a code diff and does not certify prose quality.
+It requires an auditable outcome; reviewers remain responsible for accuracy and operational
+safety. Documentation drafts use approved requirements, design, code/configuration evidence,
+and owner-supplied operational facts. Unknown procedures remain `[Input needed]`; credentials
+and secret values are never documented.
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| Documentation configuration | Show status and enable or disable documentation enforcement after named human confirmation | `sdlc/tools/sdlc.py docs`; `.sdlc/project.json`; default disabled | REQ-069 |
+| Enablement preflight | List every non-cancelled feature/change/bug task missing an outcome; refuse enablement until all are backfilled | Tracker task records and CLI; no automatic migration | REQ-069 |
+| Documentation outcome | Record one or more repository-relative document paths, or a non-empty reason that no update is needed | `task update`; `.sdlc/tasks.json` and append-only history | REQ-069 |
+| Transition enforcement | Require an outcome before an opted-in code task enters `review` or `done`; do not allow direct-to-done bypass | Existing task status transition checks | REQ-069 |
+| State and release validation | Identify opted-in code tasks without outcomes; block validation/release readiness until resolved | `validate`, `sdlc/workflows/review.md` | REQ-069 |
+| User guide | Explain user journeys, roles, setup, troubleshooting and support | Existing `docs/business/user-guide.md`; extend `sdlc/templates/user-guide.md` | REQ-069 |
+| Developer guide | Explain architecture, code layout, setup, interfaces, build/test and troubleshooting | `docs/technical/developer-guide.md`; new template | REQ-069 |
+| Operations guide | Explain infrastructure, environments, configuration, deployment, monitoring, recovery, maintenance and ownership | `docs/operations/operations-guide.md`; new template | REQ-069 |
+| Client handover index | Point to delivered code, documents, owners, revision, limitations and client actions | `docs/business/client-handover.md`; new template | REQ-069 |
+
+### Data model and compatibility
+
+- Add an optional `documentation` project setting with `enabled`, enable/disable actor and
+  timestamp metadata. Absence means disabled; legacy project state remains readable without a
+  migration. Enablement and disablement are explicit, named, interactive CLI decisions recorded
+  in history.
+- Add an optional per-task documentation outcome. Exactly one form is accepted: one or more
+  repository-relative updated paths, or a non-empty no-update rationale. Reject absolute paths,
+  traversal outside the repository, and paths that do not identify repository documentation.
+  Preserve prior outcomes when a task is otherwise updated.
+- When disabled, documentation outcomes are advisory task metadata and do not block existing
+  workflows. Before enabling, the CLI reports and requires outcomes for every non-cancelled
+  feature, change, or bug task, including completed tasks. Cancelled tasks are excluded because
+  they did not deliver a product change.
+- While enabled, `validate` checks all non-cancelled code tasks, and task transitions to `review`
+  or `done` reject missing outcomes. Disabling requires named human confirmation and a reason;
+  it does not erase recorded outcomes.
+- This adds no lifecycle gate, tracker file, network access, or automatic semantic documentation
+  generator.
+
+### Interfaces and lifecycle integration
+
+```text
+python sdlc/tools/sdlc.py docs status
+python sdlc/tools/sdlc.py docs enable --by "<name>"
+python sdlc/tools/sdlc.py docs disable --by "<name>" --reason "<why>"
+python sdlc/tools/sdlc.py task update T-xxx --docs-updated docs/business/user-guide.md
+python sdlc/tools/sdlc.py task update T-xxx --docs-not-needed "<reason>"
+```
+
+`--docs-updated` is repeatable and mutually exclusive with `--docs-not-needed`. An outcome may
+be recorded without changing task status, enabling owners to backfill existing tasks before
+enablement. The workflow records document paths or a reason in the task evidence. The review
+workflow checks the corresponding files and source alignment; `validate` checks the structured
+outcome, not semantic accuracy.
+
+The docs workflow drafts only the deliverables selected by the product owner. It links each
+document to relevant requirement IDs and its reviewed release/revision, identifies document
+owners, and distinguishes verified procedures from assumptions or input needed. Implementation
+and fix workflows record an outcome for each affected task; release review checks the same
+outcomes before G4. Existing `docs/business/user-guide.md` remains in place.
+
+### Security, verification and design risks
+
+- Reject unsafe document paths and do not follow links outside the repository.
+- Never copy credentials, secret values, private security findings, or unverified production
+  instructions into client-facing documents. Use placeholders and owner-provided facts.
+- Test disabled and legacy behavior, enablement preflight/backfill (including completed tasks),
+  updated-path and no-update outcomes, invalid paths, review/done transition enforcement,
+  `validate`, release readiness, and disablement without data loss.
+- The opt-in backfill may be substantial for repositories with long task histories; `docs status`
+  must make the task inventory visible before enablement.
+- CLI checks prove that an outcome was recorded, not that documents are complete, readable,
+  secure, or operationally correct. Human review remains mandatory.
+- Run the T2 synthetic-project walkthrough through opt-in, backfill, a documentation update and
+  review enforcement; stop before any gate approval.
+
+  ## 26. CR-023: Explicitly supersede unused deployment approvals
+
+  This design supports REQ-070. Supersession is a named human decision that retires an unused
+  deployment approval only after a later deployment of the same version to the same environment
+  has succeeded. It is a tracker-only operation: it does not change a release, tag, or environment.
+  See [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md).
+
+  ### Context and workflow
+
+  ```mermaid
+  flowchart LR
+    source[Unused approved deployment] --> command[Named human deploy supersede command]
+    replacement[Later matching deployment] -->|successful result| command
+    history[Append-only deployment audit] -->|request order and successful result| command
+    command -->|status and replacement metadata| source
+    command -->|decision, reason, actor, time| history
+    source -->|excluded from actionable recommendations| status[status and deploy check]
+    source --> reports[deployment list and trace]
+    validate[validate] -->|state and audit linkage| source
+    validate --> history
+  ```
+
+  ### Components and requirements
+
+  | Component | Responsibility | Location / technology | Requirements |
+  |---|---|---|---|
+  | Supersession command | Validate eligibility, obtain an explicit named human decision and typed confirmation, and record the reason and replacement | Existing `deploy` command family in `sdlc/tools/sdlc.py` | REQ-070 |
+  | Deployment state | Mark only the unused source request superseded and link it to the replacement without changing its request, baseline, or approval details | Existing deployment records in `.sdlc/project.json` | REQ-070; REQ-028; REQ-029 |
+  | Supersession audit | Append the source and replacement IDs, decision maker, reason, and time to the append-only audit log | `.sdlc/history.jsonl`; existing audit helpers | REQ-070; REQ-028 |
+  | Deployment reporting and guard | Show the superseded state and replacement; omit it from actionable `status` recommendations and refuse it in `deploy check` | Existing deployment list, `status`, `trace`, and deploy check interfaces | REQ-070 |
+  | State/audit validation | Verify each supersession link and decision against the audit history without collapsing event occurrences | Existing `validate` | REQ-070; ADR-013 |
+
+  ### Data model and compatibility
+
+  - Add a `superseded` deployment status and optional source-record fields for the replacement ID,
+    decision maker, reason, and decision time. Preserve existing request data, baseline link, and
+    any original approval fields; do not transfer the approval to the replacement.
+  - Append a `deploy-supersede` event containing the source ID, replacement ID, named decision
+    maker, reason, and time. Validation checks the source record against its audit event and the
+    replacement's request and successful result evidence. Duplicate-looking events are not
+    deduplicated; ambiguous or inconsistent evidence is reported.
+  - Do not migrate existing deployment records. Absence of supersession fields means unchanged
+    legacy behavior, and no existing approval is retired automatically.
+
+  ### Eligibility and interfaces
+
+  The source must still be approved and unused. Reject completed, already-superseded, or otherwise
+  ineligible source records. The replacement must be a different deployment whose version and
+  environment exactly match the source, whose `deploy-request` event occurs later in append-only
+  history, and whose recorded result is `succeeded`. If request-order evidence is missing or
+  ambiguous, refuse the operation rather than infer chronology from timestamps or list position.
+  Validate all preconditions before changing state.
+
+  Proposed interface:
+
+  ```text
+  python sdlc/tools/sdlc.py deploy supersede D-015 --replacement D-016 --by "<name>" --reason "<why>"
+  ```
+
+  The command requires the existing interactive human-confirmation pattern, with a typed
+  confirmation identifying both deployment IDs. It records no new deployment approval and runs no
+  GitHub synchronization or external deployment action. `deploy list` and `trace` show the
+  replacement link; `status` excludes superseded records from actionable deployment
+  recommendations; `deploy check` rejects a superseded record with an explicit explanation.
+
+  `validate` reports a mismatch between deployment state and the `deploy-supersede` event, a
+  missing event for a superseded record, or an audit event with no corresponding state. It does
+  not repair tracker state or alter audit history.
+
+  ### Security, verification and design risks
+
+  - Require a non-blank reason and named human; typed confirmation makes the deliberate source and
+    replacement choice visible at the point of action. The recorded name remains an auditable
+    assertion, not cryptographic identity.
+  - Never infer supersession from matching versions, successful deployment records, or stale
+    recommendations. Only the explicit command changes an approved source record.
+  - Focused REQ-070 tests cover valid supersession, each rejected eligibility condition, preserved
+    approval/baseline data, audit mismatch and duplicate-event handling, legacy records,
+    recommendations, `deploy check`, and reporting.
+  - The T3 verification tier additionally requires CLI validation, hosted governance, and an
+    isolated synthetic intake-to-release walkthrough. Synthetic decisions must be labeled; the
+    walkthrough cannot approve real gates.
+  - After implementation and verification, the only planned tracker reconciliation is D-015 to
+    D-016. It must not modify the published v1.14.0 release or tag.
+
+## 27. CR-025: Requirement-neutral change request baselining
+
+This design supports the CR-025 amendments to REQ-057, REQ-062, and REQ-070. It extends the
+local change-request and affected-task model in
+[ADR-015](../adr/ADR-015-business-analyst-requirements-workspace.md) without creating
+requirement revisions for a change that leaves requirement wording, scope, priority, and
+acceptance behavior unchanged.
+The deployment and release invariants in [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md)
+remain unchanged. The classification design is recorded in
+[ADR-020](../adr/ADR-020-requirement-neutral-change-request-baselining.md).
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  approved[Approved CR] --> classify[Named human classifies as requirement-neutral]
+  classify -->|classification decision and rationale| register[CR register and audit history]
+  register -->|no requirement revisions; approved CR document| g1[G1 review]
+  g1 -->|CR explicitly included| baseline[Immutable baseline manifest]
+  baseline -->|status baselined and baseline link| cr[CR record]
+  cr -->|this CR is no longer pending| guard[Task work guard]
+  other[Other pending CRs or unresolved impacts] --> guard
+```
+
+### Components and requirements
+
+| Component | Responsibility | Location / technology | Requirements |
+|---|---|---|---|
+| CR classification command | Require an approved CR, a named human, a non-blank rationale, and interactive typed confirmation; verify its approved document and ensure no requirement revision exists for that CR | Existing `cr` command family in `sdlc/tools/sdlc.py` | REQ-062 |
+| CR classification state | Store the explicit `requirement-neutral` classification and decision metadata on the CR record; append the same decision to audit history | `.sdlc/change_requests.json`; `.sdlc/history.jsonl` | REQ-062 |
+| G1 baseline selection | Include a CR only when its approved scope is fully revised through the normal route, or when it is explicitly classified neutral and has no requirement revisions; bind the CR document, register, and decision into the reviewed snapshot | Existing G1 gate, `changes_for_baseline`, and `docs/requirements/baselines/BL-<n>/` | REQ-057; REQ-062 |
+| Baseline and task state | On approved G1, mark an included neutral CR baselined with its baseline ID; keep unrelated approved CRs pending and preserve the existing affected-task guard | Existing `.sdlc/project.json`, `.sdlc/change_requests.json`, and task transition checks | REQ-057 |
+| Release/deployment boundary | Keep release notes, tags, assets, deployment outcomes, approval eligibility, and supersession links unchanged; classification or G1 approval never authorizes a public release edit | Existing release and deployment records; separate release/deployment approvals remain required | REQ-070; ADR-019 |
+| Reporting and validation | Show the classification and baseline association; verify CR state, classification audit, baseline membership, and snapshot evidence without repairing inconsistencies | Existing `cr list`, baseline reports, `req report`, and `validate` | REQ-057; REQ-062 |
+
+### Data model and compatibility
+
+- Add an optional classification object to an approved CR record containing the classification
+  (`requirement-neutral`), decision maker, timestamp, and non-blank rationale. Record a matching
+  append-only `cr-classify` event. Classification is a human assertion, not an inferred property
+  of a document-only label or missing requirement history.
+- The `cr classify` command is explicit, named, and interactively confirmed. It refuses CRs that
+  are not approved, whose approved document hash does not match, or that have any requirement
+  revision recorded under the CR. Classification cannot create, rewrite, or suppress requirement
+  history.
+- A G1 request includes an explicitly classified neutral CR only when the approved CR document,
+  unchanged requirement scope, CR register, classification decision, and audit event agree. The
+  baseline manifest records the CR and its classification decision; the exact CR register and
+  approved CR document are retained with the reviewed artifacts.
+- On G1 approval, the included CR becomes `baselined` and records the new baseline ID. An
+  unclassified approved CR is not automatically included or closed; its tasks remain paused.
+  Requirement-changing CRs continue to require actual revisions for every requirement in their
+  approved scope and retain the existing partial-application refusal.
+- Existing records with no classification remain unclassified. Existing baseline manifests
+  remain valid without migration. No classification or ownership is inferred from paths,
+  document titles, task links, or absent requirement revisions.
+
+### Interfaces, guards, security and verification
+
+Proposed interface:
+
+```text
+python sdlc/tools/sdlc.py cr classify CR-xxx --classification requirement-neutral --by "<name>" --rationale "<why>"
+```
+
+The G1 route remains the only way to baseline and close an approved neutral CR. The task guard
+continues to pause work linked to any approved CR or its requirements. Once G1 baselines one CR,
+only that CR's pause is removed; other approved changes, unresolved impact assessments, and the
+normal G1–G3 guards continue to apply. This route does not authorize editing or publishing
+release notes.
+
+Focused tests cover explicit classification and audit evidence; rejection of unapproved, stale,
+or requirement-revised CRs; inclusion only after G1; absence of automatic classification for
+legacy CRs; refusal of partial requirement-changing CRs; task unblocking only for the baselined
+CR; preservation of other pending-change pauses; baseline reporting and validation; and unchanged
+deployment/release state. The T3 synthetic walkthrough exercises nominal and refusal paths using
+synthetic decisions only; it cannot approve real project gates.

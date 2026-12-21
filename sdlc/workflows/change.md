@@ -59,6 +59,18 @@ Use this workflow for new features, or for changes to requirements that are alre
      actual changes, then update the SRS. Use `--status removed` for retirement and
      `--replace-acceptance` to replace acceptance criteria. Use `--area "<area>"` to set or
      change a subject area under the same CR authorization rules. `req history REQ-xxx` shows changes.
+   - If the approved CR changes no requirement wording, scope, priority, or acceptance behavior,
+     a named human may classify it as requirement-neutral with
+     `cr classify CR-xxx --classification requirement-neutral --by "<name>" --rationale "<why>"`.
+     The command requires interactive typed confirmation and records the decision in the CR and
+     audit history. Do not infer this classification from a title or from the absence of edits.
+     The requirements in scope must still match the approved G1 baseline, and the CR must have
+     no requirement revisions.
+   - Classification does not baseline or close the CR and does not clear linked task holds.
+     Request G1 with the CR register and classification included in the reviewed snapshot.
+     Only G1 approval baselines the CR and removes that CR's hold; other pending changes and
+     impact holds remain. Use `cr list`, `baseline show BL-<n>`, and `validate` to inspect the
+     recorded classification and its baseline association.
    - Classify the approved change before applying it. Any change to normative wording, scope,
      priority, acceptance behavior, or unresolved meaning requires the normal G1 re-baseline
      route. Only a behavior-preserving wording clarification may use
@@ -77,6 +89,9 @@ Use this workflow for new features, or for changes to requirements that are alre
      planning. If planning is needed, do it only after the updated G1 is approved.
    - A CR imported with `cr import` is historical traceability only; it never authorizes these
      edits. Use a currently approved CR for requirement changes.
+   - Requirement-neutral classification and G1 do not authorize release-note edits, publication,
+     tag changes, deployment outcomes, or supersession. Reassess G2/G3/G4 and obtain any required
+     release or deployment approvals separately.
    - If a GitHub Project target is configured or issue mappings exist, run
      `issues sync --dry-run` after tracker changes and show the full preview. Run `issues sync`
      only after explicit user confirmation. If declined, record the sync as pending. Reconcile
