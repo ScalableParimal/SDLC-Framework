@@ -1,8 +1,8 @@
 # Deployment plan - v1.20.0 (draft)
 
-Status: Draft; release parameters confirmed, but no deployment request or deployment approval is recorded.
+Status: Deployment request D-023 recorded; deployment approval remains pending.
 Environment: `github-release` | Method: GitHub Release with an annotated tag.
-Deployment ID: Not requested | Proposed window: None (source-only release) |
+Deployment ID: D-023 (requested) | Proposed window: None (source-only release) |
 Owner: Parimal Shere.
 
 Requirements: REQ-071 | Proposed baseline: BL-025 (verify from the deployment record).
