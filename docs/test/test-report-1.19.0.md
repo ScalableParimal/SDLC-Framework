@@ -2,9 +2,9 @@
 
 - Change: CR-031
 - Requirement baseline: BL-024
-- Candidate implementation commit: `cb263c3f33828edb226f661dd1ee6aab01393f39`
+- Candidate release commit: `3096607ff40d3507dc8ca80ec02a74b1969cfba1`
 - Environment: Windows, Python 3.14.7. GitHub tests use fake responses; deployment is simulated.
-- Exact release commit: pending final artifact review.
+- No tag has been created and no release has been published.
 
 ## Verified results
 
@@ -16,7 +16,8 @@
 | Tracker validation | `python sdlc\tools\sdlc.py validate` | Exit 0. Existing warnings identify legacy D-001/D-002 records without linked approved baselines. |
 | Traceability | `python sdlc\tools\sdlc.py trace --out docs\pm\traceability.md` | Exit 0. All must requirements and CR-031 REQ-073–REQ-076 are covered by tracker tasks. |
 | Documentation outcomes | `python sdlc\tools\sdlc.py docs status` | Product documentation is enabled; no task outcomes are missing. |
-| Hosted governance CI | [Run 50978145228](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50978145228) | Success on the exact candidate implementation commit. Tracker self-test, validation, and traceability summary passed. Existing Node.js 20 deprecation annotation was non-blocking. |
+| Hosted governance CI (implementation commit) | [Run 50978145228](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50978145228) | Success on `cb263c3f33828edb226f661dd1ee6aab01393f39`. Tracker self-test, validation, and traceability summary passed. Existing Node.js 20 deprecation annotation was non-blocking. |
+| Hosted governance CI (v1.19.0 candidate) | [Run 50986538359](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50986538359) | Success on exact candidate release commit `3096607ff40d3507dc8ca80ec02a74b1969cfba1`. Tracker self-test, validation, and traceability summary passed. Existing Node.js 20 deprecation annotation was non-blocking. |
 | Repository QA state | `python sdlc\tools\sdlc.py qa status` | Integration disabled. No real build, test environment, or regression plan was supplied; optional real-project QA readiness was not run. |
 
 ## Detailed CR-031 evidence
@@ -28,7 +29,6 @@ It does not establish real-product QA outcomes or approve a release.
 
 ## Limitations
 
-The hosted run verifies the candidate implementation commit, not a future release commit
-containing the versioned documentation artifacts. Run the required governance checks on the
-exact release candidate before G4. Existing D-001/D-002 validation warnings are unrelated legacy
-baseline-link warnings and remain visible.
+Governance CI passed on the exact candidate release commit. Keep that SHA as the proposed tag
+target; do not tag a later evidence-only commit. Existing D-001/D-002 validation warnings are
+unrelated legacy baseline-link warnings and remain visible.

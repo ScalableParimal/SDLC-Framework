@@ -8,10 +8,10 @@ before deployment | Owner: Pending confirmation
 Requirements: REQ-017, REQ-018, REQ-020, REQ-049, REQ-051, REQ-073–REQ-076 |
 Baseline: BL-024 (verify from the deployment record; do not infer).
 
-The implementation candidate commit `cb263c3f33828edb226f661dd1ee6aab01393f39` passed hosted
-governance CI. The exact release commit and tag target are not yet selected; they must be
-reviewed after release artifacts are finalized. This draft authorizes no GitHub write,
-tag creation, or publication.
+Candidate release commit: `3096607ff40d3507dc8ca80ec02a74b1969cfba1`.
+Hosted governance CI passed on this exact commit. It is the proposed tag target, subject to
+fresh G4 and separate deployment approval. This draft authorizes no GitHub write, tag creation,
+or publication.
 
 ## Prerequisites
 
