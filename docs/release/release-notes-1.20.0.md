@@ -33,10 +33,8 @@ No separate fixes are claimed.
 
 Hosted governance CI and the Windows/Linux APICM matrix passed on candidate commit
 `dad3de7341f836508ce2bc4caa6681f789f56c71`, which reports framework version 1.20.0.
-The deployment request is approved and a draft release is authorized. Nothing has been
-published under v1.20.0. The draft GitHub Release exists at
-https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-8bf2a5e22ee646f0498c;
-publishing it remains a separate owner decision.
+D-023 is approved and the GitHub Release is a draft. It remains unpublished; publication requires
+separate owner authorization.
 
 ## Upgrade / migration notes
 

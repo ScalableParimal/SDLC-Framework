@@ -11,7 +11,7 @@ Candidate source commit: `dad3de7341f836508ce2bc4caa6681f789f56c71` on
 `release/R1.0-candidate`; `sdlc/VERSION` is `1.20.0`. Tag only this exact, owner-reviewed
 commit. The earlier commit `3923cc9` was not release-eligible because it contained version
 `1.19.0`.
-Draft release: [v1.20.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-8bf2a5e22ee646f0498c);
+Draft release: [v1.20.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-f8f761598702c8089fbe);
 the tag resolves to the candidate commit and the draft body matches the approved release notes.
 
 ## Prerequisites

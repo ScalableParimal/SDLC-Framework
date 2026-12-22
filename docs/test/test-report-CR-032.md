@@ -94,7 +94,7 @@ The corrected-candidate runs emitted non-failing Node.js 20 deprecation warnings
 
 - The annotated `v1.20.0` tag resolves to candidate commit
   `dad3de7341f836508ce2bc4caa6681f789f56c71`, whose `sdlc/VERSION` is `1.20.0`.
-- The [GitHub Release draft](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-8bf2a5e22ee646f0498c)
+- The [GitHub Release draft](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-f8f761598702c8089fbe)
   is unpublished and its body matches `release-notes-1.20.0.md`.
 - D-023 remains approved; no deployment outcome has been recorded and the draft has not been
   published.
