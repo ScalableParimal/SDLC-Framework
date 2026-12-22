@@ -1,4 +1,4 @@
-# Release notes - v1.20.0 (draft)
+# Release notes - v1.20.0
 
 Requirement baseline: BL-025 (recorded on deployment request D-023).
 
@@ -29,14 +29,12 @@ must review the exact batch preview and type its confirmation.
 
 No separate fixes are claimed.
 
-## Known issues
+## Release status
 
 Hosted governance CI and the Windows/Linux APICM matrix passed on candidate commit
 `dad3de7341f836508ce2bc4caa6681f789f56c71`, which reports framework version 1.20.0.
-D-023 is approved and the GitHub Release is a draft. It remains unpublished; publication requires
-separate owner authorization.
+D-023 succeeded and v1.20.0 was published on 2026-12-22.
 
 ## Upgrade / migration notes
 
-The approved plan expects no new runtime dependency or state migration. Confirm this against the
-final candidate before publication.
+No new runtime dependency or state migration is required for this release.
