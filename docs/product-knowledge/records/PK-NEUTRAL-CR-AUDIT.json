@@ -26,13 +26,13 @@
       "path": ".github/instructions/product.instructions.md",
       "line": 96,
       "evidence_type": "documentation",
-      "fingerprint": "sha256:73b5c10a5a75ef664db126be17fc7227bdd9fefebe04b253d44ad828951cade1"
+      "fingerprint": "sha256:7e15189e68034397fe3e7420f9f9931bc782e4063221405af73d5a8719a1f2ed"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-21T16:20:12.006724Z",
-    "source_revision": "415450f817bb47aa797ab7e67a88d5467a60bb60"
+    "accepted_at": "2026-12-22T11:03:08.256293Z",
+    "source_revision": "c99e9dba9684acf4d841685ac7187cca4108aa89"
   }
 }
