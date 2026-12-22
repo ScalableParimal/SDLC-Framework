@@ -1,25 +1,23 @@
-# Deployment plan - v1.20.0 (draft)
+# Deployment plan - v1.20.0 to github-release
 
-Status: D-023 is approved; annotated tag `v1.20.0` and a matching draft GitHub Release exist.
-Publication still requires separate explicit authorization.
+Status: D-023 succeeded; v1.20.0 was published on 2026-12-22.
 Environment: `github-release` | Method: GitHub Release with an annotated tag.
 Deployment ID: D-023 | Window: None (source-only release) |
 Owner: Parimal Shere.
 
 Requirements: REQ-071 | Recorded baseline: BL-025.
-Candidate source commit: `dad3de7341f836508ce2bc4caa6681f789f56c71` on
-`release/R1.0-candidate`; `sdlc/VERSION` is `1.20.0`. Tag only this exact, owner-reviewed
-commit. The earlier commit `3923cc9` was not release-eligible because it contained version
-`1.19.0`.
-Draft release: [v1.20.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-f8f761598702c8089fbe);
-the tag resolves to the candidate commit and the draft body matches the approved release notes.
+Published source commit: `dad3de7341f836508ce2bc4caa6681f789f56c71` on
+`release/R1.0-candidate`; the tagged `sdlc/VERSION` is `1.20.0`. The earlier commit `3923cc9`
+was not release-eligible because it contained version `1.19.0`.
+Published release: [v1.20.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.20.0),
+published 2026-12-22 10:54:37 UTC. The annotated tag resolves to the source commit and the
+published body matched the approved release notes at verification.
 
 ## Prerequisites
 
 - The owner confirmed version `1.20.0`, target, method, window, and rollback expectations.
-  The latest published release and tag are v1.19.0 (published 2026-12-22). The changelog now
-  distinguishes the 1.20.0 candidate from the published 1.19.0 release. The candidate commit
-  itself must contain `sdlc/VERSION` = `1.20.0` before it can be tagged.
+  The prior published release was v1.19.0. The v1.20.0 candidate contains
+  `sdlc/VERSION` = `1.20.0` and is now published.
 - Hosted governance CI passed in run
   [51036990057](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990057);
   the APICM Windows/Linux matrix passed in run
@@ -45,10 +43,10 @@ the tag resolves to the candidate commit and the draft body matches the approved
 | 2 | Commit and publish the reviewed candidate; run hosted governance CI and the Windows/Linux APICM matrix on that exact revision. | Clean candidate with all required checks passing. | Owner / CI |
 | 3 | Run `python sdlc\tools\sdlc.py validate` and `python sdlc\tools\sdlc.py gate check G4`. | Validation has no unresolved blockers; G4 is approved for the exact reviewed scope. | Assistant prepares evidence; owner reviews |
 | 4 | Before the deployment request, run `python sdlc\tools\sdlc.py issues sync --dry-run` again and show its preview; apply any newly proposed changes only after explicit owner confirmation. | No outstanding projection changes, or any unapplied changes are recorded and reported as pending. | Assistant prepares preview; owner authorizes any writes |
-| 5 | Request only after owner review: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.20.0 --plan docs/release/deployment-plan-1.20.0.md`. | Tracker creates a deployment request linked to the latest approved baseline. | Assistant after owner review |
-| 6 | Owner runs `python sdlc\tools\sdlc.py deploy approve D-00x --by "<name>"`; then check with `python sdlc\tools\sdlc.py deploy check D-00x`. | Typed human approval is recorded and the deployment check exits 0. | Owner |
-| 7 | Create the authorized annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata. | Completed: `v1.20.0` points to the exact candidate; draft notes match. Do not publish without separate owner authorization. | Assistant |
-| 8 | After publication, verify the release body and tag target; record the observed outcome with `python sdlc\tools\sdlc.py deploy record D-00x --result succeeded --evidence "<redacted verification summary>"`. | Tracker records the verified release outcome. | Owner / assistant |
+| 5 | Request after owner review: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.20.0 --plan docs/release/deployment-plan-1.20.0.md`. | Completed: D-023 requested against BL-025. | Assistant |
+| 6 | Owner runs `python sdlc\tools\sdlc.py deploy approve D-023 --by "Parimal Shere"`; then check with `python sdlc\tools\sdlc.py deploy check D-023`. | Completed: approval recorded and deployment check exited 0. | Owner |
+| 7 | Create the authorized annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata. | Completed: `v1.20.0` points to the exact candidate and release notes matched. | Assistant |
+| 8 | Verify the published release body and tag target; record the outcome with `python sdlc\tools\sdlc.py deploy record D-023 --result succeeded --evidence "<redacted verification summary>"`. | Completed: release verified and D-023 recorded as succeeded. | Assistant |
 
 ## Smoke tests and health checks
 

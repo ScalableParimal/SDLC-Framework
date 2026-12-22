@@ -90,19 +90,18 @@ The version-corrected candidate is
 The corrected-candidate runs emitted non-failing Node.js 20 deprecation warnings for
 `actions/checkout@v4` and `actions/setup-python@v5`.
 
-## Draft release verification
+## Published release verification
 
 - The annotated `v1.20.0` tag resolves to candidate commit
   `dad3de7341f836508ce2bc4caa6681f789f56c71`, whose `sdlc/VERSION` is `1.20.0`.
-- The [GitHub Release draft](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-f8f761598702c8089fbe)
-  is unpublished and its body matches `release-notes-1.20.0.md`.
-- D-023 remains approved; no deployment outcome has been recorded and the draft has not been
-  published.
+- The [v1.20.0 GitHub Release](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.20.0)
+  is published; its body matched `release-notes-1.20.0.md` when verified.
+- D-023 is recorded as succeeded with the verified tag, version, and release-body evidence.
 
 ## Exit criteria
 
 Local T2 regression, installer, documentation, tracker-validation, refresh, and read-only preview
 evidence is assembled. Hosted checks passed on the version-corrected candidate. D-023 approval is
-recorded; the annotated tag and unpublished draft release were verified. The historical
+recorded as succeeded; the annotated tag and published release were verified. The historical
 22-obsolete/2-citation queue was not reproduced because it is no longer the current queue; no live
 proposal decision was made.

@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.20.0 - Candidate (unreleased)
+## 1.20.0 - Published (2026-12-22)
 
 - Reconcile recovered APICM evidence and duplicate pending proposals without changing accepted
   records; changed evidence with a resolvable anchor produces a citation-only proposal
