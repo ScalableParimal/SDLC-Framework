@@ -1,7 +1,7 @@
 # Deployment plan - v1.20.0 (draft)
 
-Status: D-023 is approved; the owner authorized an annotated tag and draft release. Publication
-still requires separate explicit authorization.
+Status: D-023 is approved; annotated tag `v1.20.0` and a matching draft GitHub Release exist.
+Publication still requires separate explicit authorization.
 Environment: `github-release` | Method: GitHub Release with an annotated tag.
 Deployment ID: D-023 | Window: None (source-only release) |
 Owner: Parimal Shere.
@@ -11,6 +11,8 @@ Candidate source commit: `dad3de7341f836508ce2bc4caa6681f789f56c71` on
 `release/R1.0-candidate`; `sdlc/VERSION` is `1.20.0`. Tag only this exact, owner-reviewed
 commit. The earlier commit `3923cc9` was not release-eligible because it contained version
 `1.19.0`.
+Draft release: [v1.20.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/untagged-8bf2a5e22ee646f0498c);
+the tag resolves to the candidate commit and the draft body matches the approved release notes.
 
 ## Prerequisites
 
@@ -45,7 +47,7 @@ commit. The earlier commit `3923cc9` was not release-eligible because it contain
 | 4 | Before the deployment request, run `python sdlc\tools\sdlc.py issues sync --dry-run` again and show its preview; apply any newly proposed changes only after explicit owner confirmation. | No outstanding projection changes, or any unapplied changes are recorded and reported as pending. | Assistant prepares preview; owner authorizes any writes |
 | 5 | Request only after owner review: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.20.0 --plan docs/release/deployment-plan-1.20.0.md`. | Tracker creates a deployment request linked to the latest approved baseline. | Assistant after owner review |
 | 6 | Owner runs `python sdlc\tools\sdlc.py deploy approve D-00x --by "<name>"`; then check with `python sdlc\tools\sdlc.py deploy check D-00x`. | Typed human approval is recorded and the deployment check exits 0. | Owner |
-| 7 | Create the authorized annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata. | Draft references the exact approved candidate and notes; do not publish without separate owner authorization. | Assistant |
+| 7 | Create the authorized annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata. | Completed: `v1.20.0` points to the exact candidate; draft notes match. Do not publish without separate owner authorization. | Assistant |
 | 8 | After publication, verify the release body and tag target; record the observed outcome with `python sdlc\tools\sdlc.py deploy record D-00x --result succeeded --evidence "<redacted verification summary>"`. | Tracker records the verified release outcome. | Owner / assistant |
 
 ## Smoke tests and health checks
