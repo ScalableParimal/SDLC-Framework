@@ -56,6 +56,59 @@ class ApicmRepositoryTest(TrackerCase):
             },
         }
 
+    def make_citation_proposals(self, count):
+        self.assertEqual(
+            self.human(
+                "apicm", "enable", "--by", "Pat", "--delegate", "Lee",
+                typed="ENABLE APICM",
+            ),
+            0,
+            self.err,
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_paths = []
+        source_paths = []
+        for index in range(count):
+            source = f"src/orders_{index}.py"
+            record = self.make_record(
+                self.root,
+                record_id=f"PK-BATCH-{index}",
+                source=source,
+                claim=f"Order workflow {index}",
+            )
+            record["evidence"][0].update({"symbol": "create_order", "line": 1})
+            record_path = records_dir / f"batch_{index}.json"
+            record_path.write_text(json.dumps(record), encoding="utf-8")
+            record_paths.append(record_path)
+            source_paths.append(self.root / source)
+
+        git_options = [
+            "-c", "user.name=APICM Test",
+            "-c", "user.email=apicm-test@example.invalid",
+        ]
+        subprocess.run(
+            ["git", *git_options, "add", "-A"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            ["git", *git_options, "commit", "--quiet", "-m", "APICM test baseline"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+
+        for source_path in source_paths:
+            original = source_path.read_text(encoding="utf-8")
+            source_path.write_text("# shifted citation\n" + original, encoding="utf-8")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        result = json.loads(self.out)
+        self.assertEqual(result["proposals_created"], count, result)
+        return record_paths, source_paths, result["proposal_ids"]
+
     def test_req_071_opt_in_does_not_enable_another_repository(self):
         other = self.root / "other"
         other.mkdir()
@@ -728,6 +781,385 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertEqual(context["records"], [])
         self.assertNotIn("RAW_SECRET_VALUE", self.out)
 
+    def test_req_071_refresh_proposes_citation_only_update_for_resolved_symbol(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_path = records_dir / "order.json"
+        record = self.make_record(self.root)
+        record["evidence"][0].update({"symbol": "create_order", "line": 1})
+        original_record = json.dumps(record).encode("utf-8")
+        record_path.write_bytes(original_record)
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+
+        source = self.root / "src" / "orders.py"
+        source.write_text(
+            "# source moved down\n"
+            "def create_order():\n"
+            "    return 'RAW_SECRET_VALUE'\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        refreshed = json.loads(self.out)
+        self.assertEqual(refreshed["proposals_created"], 1, refreshed)
+        proposal_id = refreshed["proposal_ids"][0]
+
+        self.assertEqual(self.run_cli("apicm", "proposal", "show", proposal_id), 0, self.err)
+        proposal = json.loads(self.out)
+        self.assertEqual(proposal["type"], "citation-refresh")
+        self.assertEqual(proposal["current"]["claim"], record["claim"])
+        self.assertEqual(proposal["proposed"]["claim"], record["claim"])
+        self.assertEqual(proposal["current"]["evidence"][0]["line"], 1)
+        self.assertEqual(proposal["proposed"]["evidence"][0]["line"], 2)
+        self.assertNotEqual(
+            proposal["current"]["evidence"][0]["fingerprint"],
+            proposal["proposed"]["evidence"][0]["fingerprint"],
+        )
+        self.assertEqual(record_path.read_bytes(), original_record)
+        self.assertNotIn("RAW_SECRET_VALUE", self.out)
+
+        self.assertNotEqual(
+            self.human(
+                "apicm", "proposal", "accept", proposal_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {proposal_id}",
+            ),
+            0,
+        )
+        self.assertIn("batch review", self.err)
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["proposals_created"], 0)
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        pending = json.loads(self.out)
+        self.assertEqual([item["id"] for item in pending], [proposal_id])
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+    def test_req_071_refresh_proposes_fingerprint_for_unverifiable_revision_citation(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_path = records_dir / "order.json"
+        record = self.make_record(self.root)
+        citation = record["evidence"][0]
+        citation.pop("fingerprint")
+        citation.update({
+            "revision": "missing-revision",
+            "symbol": "create_order",
+            "line": 1,
+        })
+        original_record = json.dumps(record).encode("utf-8")
+        record_path.write_bytes(original_record)
+
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        refreshed = json.loads(self.out)
+        self.assertEqual(refreshed["proposals_created"], 1, refreshed)
+        proposal_id = refreshed["proposal_ids"][0]
+        self.assertEqual(self.run_cli("apicm", "proposal", "show", proposal_id), 0, self.err)
+        proposal = json.loads(self.out)
+        self.assertEqual(proposal["type"], "citation-refresh")
+        proposed_citation = proposal["proposed"]["evidence"][0]
+        self.assertEqual(proposed_citation["line"], 1)
+        self.assertRegex(proposed_citation["fingerprint"], r"^sha256:[a-f0-9]{64}$")
+        self.assertNotIn("revision", proposed_citation)
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+    def test_req_071_citation_batch_accepts_multiple_items_after_one_confirmation(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(2)
+        settings = {"owner": "Pat", "delegates": ["Lee"], "excluded_paths": []}
+        preview = apicm_index.prepare_citation_batch(
+            self.root, settings, "Pat", [], []
+        )
+        self.assertEqual(set(preview["included_ids"]), set(proposal_ids))
+        self.assertEqual(len(preview["included"]), 2)
+
+        with mock.patch.object(sdlc, "confirm_human", wraps=sdlc.confirm_human) as confirm:
+            self.assertEqual(
+                self.human(
+                    "apicm",
+                    "proposal",
+                    "review-batch",
+                    "--by",
+                    "Pat",
+                    typed=f"ACCEPT APICM CITATION BATCH {preview['batch_id']}",
+                ),
+                0,
+                self.err,
+            )
+            confirm.assert_called_once_with(
+                f"ACCEPT APICM CITATION BATCH {preview['batch_id']}"
+            )
+        result_text = self.out.split("Citation-refresh batch result:\n", 1)[1]
+        result = json.loads(result_text)
+        self.assertEqual({item["id"] for item in result["accepted"]}, set(proposal_ids))
+        self.assertEqual(result["stale"], [])
+
+        for record_path, proposal_id in zip(record_paths, proposal_ids):
+            accepted = json.loads(record_path.read_text(encoding="utf-8"))
+            self.assertEqual(accepted["claim"], f"Order workflow {proposal_ids.index(proposal_id)}")
+            self.assertEqual(accepted["freshness"], "current")
+            self.assertEqual(accepted["review"]["reviewer"], "Pat")
+            self.assertRegex(
+                accepted["review"]["source_revision"], r"^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+            )
+            self.assertEqual(accepted["evidence"][0]["line"], 2)
+            self.assertEqual(
+                apicm_index.show_proposal(self.root, proposal_id)["status"], "accepted"
+            )
+
+    def test_req_071_citation_batch_binding_covers_record_and_citation_metadata(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(1)
+        settings = {"owner": "Pat", "delegates": ["Lee"], "excluded_paths": []}
+        original_record = record_paths[0].read_bytes()
+
+        for field, replacement in (
+            ("record_id", "PK-CHANGED"),
+            ("line", 3),
+            ("symbol", "changed_symbol"),
+        ):
+            with self.subTest(field=field):
+                preview = apicm_index.prepare_citation_batch(
+                    self.root, settings, "Pat", [], []
+                )
+                preview["included"][0]["proposed_evidence"][0][field] = replacement
+                with self.assertRaisesRegex(ValueError, "preview binding is invalid"):
+                    apicm_index.apply_citation_batch(
+                        self.root, settings, "Pat", preview, []
+                    )
+                self.assertEqual(record_paths[0].read_bytes(), original_record)
+                self.assertEqual(
+                    apicm_index.show_proposal(self.root, proposal_ids[0])["status"],
+                    "pending",
+                )
+
+    def test_req_071_citation_batch_rechecks_each_record_and_evidence_and_exclusions(self):
+        record_paths, source_paths, proposal_ids = self.make_citation_proposals(5)
+        settings = {"owner": "Pat", "delegates": ["Lee"], "excluded_paths": []}
+        excluded_id = proposal_ids[4]
+        preview = apicm_index.prepare_citation_batch(
+            self.root, settings, "Lee", [excluded_id], []
+        )
+        self.assertEqual(set(preview["included_ids"]), set(proposal_ids[:4]))
+        self.assertEqual(preview["excluded_ids"], [excluded_id])
+
+        source_paths[0].write_text(
+            "# changed after batch preview\n"
+            + source_paths[0].read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        record = json.loads(record_paths[1].read_text(encoding="utf-8"))
+        record["certainty"] = "inferred"
+        record_paths[1].write_text(json.dumps(record), encoding="utf-8")
+        proposal_path, proposal = apicm_index._read_proposal(
+            self.root, proposal_ids[2]
+        )
+        proposal["proposed"]["evidence"][0]["line"] = 3
+        apicm_index._write_json_atomic(proposal_path, proposal)
+        before_records = [
+            path.read_bytes()
+            for path in (record_paths[0], record_paths[1], record_paths[2], record_paths[4])
+        ]
+
+        result = apicm_index.apply_citation_batch(
+            self.root, settings, "Lee", preview, []
+        )
+        self.assertEqual([item["id"] for item in result["accepted"]], [proposal_ids[3]])
+        self.assertEqual(
+            {item["id"] for item in result["stale"]},
+            {proposal_ids[0], proposal_ids[1], proposal_ids[2]},
+        )
+        self.assertEqual(result["excluded_ids"], [excluded_id])
+        self.assertEqual(
+            [
+                record_paths[0].read_bytes(),
+                record_paths[1].read_bytes(),
+                record_paths[2].read_bytes(),
+                record_paths[4].read_bytes(),
+            ],
+            before_records,
+        )
+        for proposal_id in (proposal_ids[0], proposal_ids[1], proposal_ids[2], excluded_id):
+            self.assertEqual(
+                apicm_index.show_proposal(self.root, proposal_id)["status"], "pending"
+            )
+
+    def test_req_071_citation_batch_resumes_after_record_write(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(1)
+        settings = {"owner": "Pat", "delegates": ["Lee"], "excluded_paths": []}
+        preview = apicm_index.prepare_citation_batch(
+            self.root, settings, "Pat", [], []
+        )
+        original_write = apicm_index._write_json_atomic
+        write_count = 0
+
+        def fail_final_proposal_write(path, value):
+            nonlocal write_count
+            write_count += 1
+            if write_count == 3:
+                raise ValueError("simulated proposal finalization failure")
+            return original_write(path, value)
+
+        with mock.patch.object(
+            apicm_index, "_write_json_atomic", side_effect=fail_final_proposal_write
+        ):
+            with self.assertRaisesRegex(ValueError, "was written.*finalization failed"):
+                apicm_index.apply_citation_batch(
+                    self.root, settings, "Pat", preview, []
+                )
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_ids[0])["status"], "accepting"
+        )
+        self.assertEqual(
+            json.loads(record_paths[0].read_text(encoding="utf-8"))["evidence"][0]["line"],
+            2,
+        )
+
+        resumed_preview = apicm_index.prepare_citation_batch(
+            self.root, settings, "Pat", [], []
+        )
+        resumed = apicm_index.apply_citation_batch(
+            self.root, settings, "Pat", resumed_preview, []
+        )
+        self.assertEqual([item["id"] for item in resumed["accepted"]], proposal_ids)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_ids[0])["status"], "accepted"
+        )
+
+    def test_req_071_citation_batch_rejects_non_owner_and_delegate(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(1)
+        original_record = record_paths[0].read_bytes()
+        self.assertEqual(
+            self.run_cli(
+                "apicm",
+                "proposal",
+                "review-batch",
+                "--by",
+                "Pat",
+                "--exclude",
+                proposal_ids[0],
+            ),
+            0,
+            self.err,
+        )
+        self.assertIn(proposal_ids[0], self.out)
+        self.assertEqual(record_paths[0].read_bytes(), original_record)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_ids[0])["status"], "pending"
+        )
+
+        self.assertNotEqual(
+            self.run_cli(
+                "apicm", "proposal", "review-batch", "--by", "Sam"
+            ),
+            0,
+        )
+        self.assertIn("configured owner or a delegate", self.err)
+        with mock.patch.object(
+            sdlc,
+            "confirm_human",
+            side_effect=sdlc.SdlcError(
+                "Approvals and rejections must be confirmed by a human."
+            ),
+        ):
+            self.assertNotEqual(
+                self.run_cli(
+                    "apicm", "proposal", "review-batch", "--by", "Pat"
+                ),
+                0,
+            )
+        self.assertIn("confirmed by a human", self.err)
+        self.assertEqual(record_paths[0].read_bytes(), original_record)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_ids[0])["status"], "pending"
+        )
+
+    def test_req_071_refresh_supersedes_proposals_when_evidence_recovers(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_path = records_dir / "order.json"
+        record = self.make_record(self.root)
+        original_record = json.dumps(record).encode("utf-8")
+        original_source = (self.root / "src" / "orders.py").read_bytes()
+        record_path.write_bytes(original_record)
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+
+        (self.root / "src" / "orders.py").write_text(
+            "def create_order():\n    return 'temporarily changed'\n", encoding="utf-8"
+        )
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        proposal_id = json.loads(self.out)["proposal_ids"][0]
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+        (self.root / "src" / "orders.py").write_bytes(original_source)
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        refreshed = json.loads(self.out)
+        self.assertEqual(refreshed["invalidated"], 0, refreshed)
+        self.assertEqual(refreshed["proposals_created"], 0, refreshed)
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+        self.assertEqual(self.run_cli("apicm", "proposal", "show", proposal_id), 0, self.err)
+        superseded = json.loads(self.out)
+        self.assertEqual(superseded["status"], "superseded")
+        self.assertIn("superseded_reason", superseded)
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        remaining = json.loads(self.out)
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0]["status"], "superseded")
+        self.assertEqual(record_path.read_bytes(), original_record)
+
+    def test_req_071_refresh_keeps_one_pending_proposal_per_record(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_path = records_dir / "order.json"
+        record = self.make_record(self.root)
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+
+        source = self.root / "src" / "orders.py"
+        source.write_text("def create_order():\n    return 'change one'\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        first_id = json.loads(self.out)["proposal_ids"][0]
+        source.unlink()
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        refreshed = json.loads(self.out)
+        self.assertEqual(refreshed["proposals_created"], 1, refreshed)
+        second_id = refreshed["proposal_ids"][0]
+        self.assertNotEqual(first_id, second_id)
+
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        proposals = json.loads(self.out)
+        pending = [proposal for proposal in proposals if proposal["status"] == "pending"]
+        superseded = [proposal for proposal in proposals if proposal["status"] == "superseded"]
+        self.assertEqual([proposal["id"] for proposal in pending], [second_id])
+        self.assertEqual([proposal["id"] for proposal in superseded], [first_id])
+
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        repeated = json.loads(self.out)
+        self.assertEqual(repeated["proposals_created"], 0, repeated)
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        self.assertEqual(
+            sum(proposal["status"] == "pending" for proposal in json.loads(self.out)), 1
+        )
+
     def test_req_071_rejected_proposal_leaves_record_unchanged(self):
         self.assertEqual(
             self.human(
@@ -771,6 +1203,12 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertEqual(rejected["status"], "rejected")
         self.assertEqual(rejected["review"]["reviewer"], "Lee")
         self.assertEqual(rejected["review"]["note"], "Needs a code review first")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["proposals_created"], 0)
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        self.assertEqual(
+            [proposal["status"] for proposal in json.loads(self.out)], ["rejected"]
+        )
 
     def test_req_071_proposal_acceptance_resumes_after_partial_write(self):
         records_dir = self.root / "docs" / "product-knowledge" / "records"

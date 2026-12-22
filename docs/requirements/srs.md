@@ -28,6 +28,7 @@ Version: 1.17 · Source: `requirements/security-testing.md`
 | 1.15 | Draft for owner review | 2026-12-19 | Copilot | Revises REQ-071 under CR-029 to defer NFR-04 from initial APICM release acceptance without claiming token savings. |
 | 1.16 | Draft for G1 submission | 2026-12-21 | Copilot | Adds REQ-072 and revises REQ-017, REQ-018, REQ-024, REQ-036, REQ-038, REQ-051 and REQ-052 under CR-030. |
 | 1.17 | Draft for G1 submission | 2026-12-21 | Copilot | Adds owner-endorsed REQ-073–REQ-076 and CR-031 acceptance addenda to REQ-017, REQ-020, REQ-049 and REQ-051 for opt-in, non-blocking tester and QA capabilities. |
+| 1.18 | Draft for G1 submission | 2026-12-22 | Copilot | Revises REQ-071 FR-06 under approved CR-032 for automatic proposal reconciliation and owner/delegate batch review of citation-only refreshes. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -291,7 +292,7 @@ observed behavior from approved requirements.
 
 | ID | Requirement | Priority | Source | Acceptance criteria |
 |---|---|---|---|---|
-| REQ-071 | Provide evidence-backed product intelligence and context management | must | `docs/requirements/changes/CR-028.md`; `docs/requirements/changes/CR-029.md`; `docs/requirements/apicm-frd.md` | FR-01–FR-09 and NFR-01–NFR-03 cover portable discovery with deeper Python analysis; evidence-separated reconstruction; versioned reviewed knowledge; budgeted task-specific retrieval; explicit impact candidates; owner-reviewed updates; freshness/conflict validation; shared workflow integration and fallback; incremental indexing; local-only processing and exclusions; unchanged human governance; and portable model-independent operation. NFR-04 and all its benchmark thresholds are retained in the FRD for follow-up, outside initial release acceptance. The initial release makes no token-savings claim. NFR-05/06 remain Should candidates outside this scope. |
+| REQ-071 | Provide evidence-backed product intelligence and context management | must | `docs/requirements/changes/CR-028.md`; `docs/requirements/changes/CR-029.md`; `docs/requirements/changes/CR-032.md`; `docs/requirements/apicm-frd.md` | FR-01–FR-09 and NFR-01–NFR-03 cover portable discovery with deeper Python analysis; evidence-separated reconstruction; versioned reviewed knowledge; budgeted task-specific retrieval; explicit impact candidates; owner-reviewed updates; freshness/conflict validation; shared workflow integration and fallback; incremental indexing; local-only processing and exclusions; unchanged human governance; and portable model-independent operation. FR-06 additionally requires refresh to deduplicate pending proposals, clear recovered evidence invalidations and supersede obsolete proposals without changing accepted records, and provide hash-rechecked owner/delegate batch acceptance for citation-only updates. NFR-04 and all its benchmark thresholds are retained in the FRD for follow-up, outside initial release acceptance. The initial release makes no token-savings claim. NFR-05/06 remain Should candidates outside this scope. |
 
 ### 6.16 Risk-based SDLC autonomy
 

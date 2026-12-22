@@ -577,9 +577,27 @@ metadata are indexed; cited source contents are fingerprinted locally, not store
 when available, with deterministic standard-library search as a fallback; `--force-fallback`
 selects the fallback explicitly. Changed citations invalidate records until their reviewed
 knowledge is updated. Refresh creates ignored, worktree-local update proposals for invalidated
-current records. Use `apicm proposal list` and `show` to inspect them. Only the configured owner
-or a delegate can accept or reject; the command requires a typed interactive confirmation, and
-rejection requires a reason. Acceptance marks the record stale and records the reviewer without
+current records. When changed evidence has a resolvable citation anchor, refresh can create a
+`citation-refresh` proposal with updated fingerprint or line metadata and an unchanged claim.
+Inspect proposals with `apicm proposal list` and `show`. Refresh stores no source excerpts and
+never edits accepted records. Citation-refresh proposals require the owner/delegate batch review
+workflow; they cannot be accepted with the individual `proposal accept` command. An authorized
+reviewer can preview the batch and exclude specific items:
+
+```powershell
+python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name" --exclude AP-0123456789ABCDEF0123
+```
+
+The CLI shows included, stale, and excluded proposals before asking for one exact typed
+confirmation: `ACCEPT APICM CITATION BATCH <batch_id>`. The batch identifier binds the reviewer,
+proposal and record identities, hashes, review state, claim, and current/proposed citation
+metadata. Immediately before each write, the CLI rechecks the accepted record and cited evidence.
+Stale and excluded proposals are left unchanged. If a record write succeeds but proposal
+finalization is interrupted, the same reviewer can rerun the batch to resume safely. Other
+invalidation proposals retain individual review: only the configured owner or a delegate can
+accept or reject them, using typed interactive confirmation, and rejection requires a reason.
+Acceptance of an invalidation proposal marks the record stale and records the reviewer without
 rewriting its claim or citations. Rejected proposals leave the accepted record unchanged. Stale
 records are excluded from context retrieval until revised and accepted as a new current record.
 

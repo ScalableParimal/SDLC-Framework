@@ -139,6 +139,14 @@ applyTo: "**"
 - Keep APICM knowledge separate from the requirement register. Reconstructed observations and
   inferences are not approved requirements; publish knowledge updates only after configured
   owner/delegate acceptance, which is not a lifecycle approval. [REQ-071; ADR-021; ADR-022; architecture.md, section 28]
+- On APICM refresh, recalculate evidence invalidations. Clear an invalidation only when evidence
+  again matches the accepted record; supersede obsolete or duplicate proposals in the local
+  cache, keep at most one pending proposal per record, and never modify accepted records
+  automatically. [REQ-071; ADR-021; architecture.md, section 28]
+- Offer citation-only updates for unchanged claims as proposals. Batch review is limited to the
+  configured owner/delegate, permits exclusions, uses one explicit confirmation, rechecks each
+  record and evidence fingerprint, and refuses stale items; proposals must not contain copied
+  source excerpts. [REQ-071; ADR-021, ADR-022; architecture.md, section 28]
 - Keep new change requests in BA triage before human approval; retain rationales for deferred
   or withdrawn requests and preserve the existing human-only approval controls. [REQ-024,
   REQ-062; architecture.md, section 22; ADR-015]
@@ -289,6 +297,9 @@ applyTo: "**"
   follow-up T-211, using its original thresholds only with an authorized local model/tokenizer
   setup; do not claim initial-release token savings. Estimates are not measured token savings.
   [REQ-071; ADR-021; architecture.md, section 28]
+- Cover APICM evidence recovery, per-record proposal deduplication, citation-only review,
+  batch exclusions, owner/delegate authorization, and stale record/evidence hash refusal.
+  [REQ-071; ADR-021, ADR-022; architecture.md, section 28]
 - Cover QA disabled-mode compatibility, on-demand use while disabled, criterion-level partial
   coverage, skip-versus-pass, independent named verification, strict-check boundaries, metric
   denominators and expired quarantine. [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
@@ -296,6 +307,8 @@ applyTo: "**"
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 
 ## Verified commands
+
+- `python -m unittest discover -s sdlc\tools -p test_apicm.py` — 31 tests passed.
 
 ## Do not
 

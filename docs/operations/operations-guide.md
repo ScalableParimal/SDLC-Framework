@@ -87,6 +87,7 @@ python sdlc/tools/sdlc.py apicm validate
 python sdlc/tools/sdlc.py apicm refresh
 python sdlc/tools/sdlc.py apicm context --task "task-specific brief and acceptance criteria"
 python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name"
 python sdlc/tools/sdlc.py apicm disable --by "Owner name" --reason "Reason"
 ```
 
@@ -105,6 +106,13 @@ omitted context, or an empty impact seed as proof of no impact. Continue the nor
 path when APICM is unavailable or insufficient. Context-size figures are approximate UTF-8
 estimates, not model-token measurements. No cache retention or backup schedule is configured
 **[Input needed]**.
+
+The batch command is limited to citation-refresh proposals. Review the displayed records and
+citation metadata, and repeat `--exclude AP-...` to defer specific items. Only the configured
+owner or delegate may type `ACCEPT APICM CITATION BATCH <batch_id>` after reviewing that exact
+preview. Each record and evidence fingerprint is rechecked before its write; stale/excluded items
+remain pending. If a record update succeeds but proposal finalization is interrupted, rerun as the
+same reviewer to resume. Never automate or supply the human confirmation.
 
 ## Deployment and rollback
 

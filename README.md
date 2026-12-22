@@ -408,7 +408,20 @@ python sdlc/tools/sdlc.py apicm impact --task T-123
 python sdlc/tools/sdlc.py apicm proposal list
 python sdlc/tools/sdlc.py apicm proposal show AP-0123456789ABCDEF0123
 python sdlc/tools/sdlc.py apicm proposal accept AP-0123456789ABCDEF0123 --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name"
 ```
+
+Refresh clears obsolete invalidations when cited evidence recovers. When changed evidence still
+has a resolvable citation anchor, it can also create a `citation-refresh` proposal that preserves
+the claim and shows updated citation metadata. Refresh never copies source excerpts or edits
+accepted records; citation changes remain proposals until reviewed by the configured owner or
+delegate. Citation-refresh proposals cannot be accepted through the individual `proposal accept`
+command. Use `proposal review-batch` to preview citation-refresh proposals together; repeat
+`--exclude AP-...` to omit items. The batch requires one typed confirmation,
+`ACCEPT APICM CITATION BATCH <batch_id>`. The confirmation binds the selected proposal and citation
+identity and metadata, and application rechecks each accepted-record and evidence fingerprint.
+Stale and excluded items remain unchanged for later review. The same reviewer can rerun a batch
+after an interrupted write to finish proposal finalization.
 
 Accepted product knowledge uses format version 1 as defined in
 [`record.schema.json`](docs/product-knowledge/record.schema.json). Records require evidence

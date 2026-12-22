@@ -3472,6 +3472,30 @@ def cmd_apicm_proposal(args) -> int:
             result = apicm_index.list_proposals(s.root)
         elif args.action == "show":
             result = apicm_index.show_proposal(s.root, args.id)
+        elif args.action == "review-batch":
+            reviewer = args.by.strip()
+            preview = apicm_index.prepare_citation_batch(
+                s.root,
+                settings,
+                reviewer,
+                args.exclude,
+                settings["excluded_paths"],
+            )
+            print("Citation-refresh batch preview:")
+            print(json.dumps(preview, indent=2))
+            if not preview["included_ids"]:
+                return 0
+            confirm_human(f"ACCEPT APICM CITATION BATCH {preview['batch_id']}")
+            result = apicm_index.apply_citation_batch(
+                s.root,
+                settings,
+                reviewer,
+                preview,
+                settings["excluded_paths"],
+            )
+            print("Citation-refresh batch result:")
+            print(json.dumps(result, indent=2))
+            return 0
         else:
             by = args.by.strip()
             owner = settings.get("owner")
@@ -12883,6 +12907,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_apicm_proposal)
     p = proposal.add_parser("show", help="Show a local APICM proposal")
     p.add_argument("id")
+    p.set_defaults(func=cmd_apicm_proposal)
+    p = proposal.add_parser(
+        "review-batch",
+        help="Preview and accept citation-refresh proposals in one owner-confirmed batch",
+    )
+    p.add_argument("--by", required=True, help="Configured APICM owner or delegate")
+    p.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="Exclude a citation-refresh proposal from this batch",
+    )
     p.set_defaults(func=cmd_apicm_proposal)
     for action in ("accept", "reject"):
         p = proposal.add_parser(action, help="Human only; interactive confirmation required")

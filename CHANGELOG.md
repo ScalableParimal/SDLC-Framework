@@ -2,7 +2,18 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.19.0 - Candidate (unreleased)
+## 1.20.0 - Candidate (unreleased)
+
+- Reconcile recovered APICM evidence and duplicate pending proposals without changing accepted
+  records; changed evidence with a resolvable anchor produces a citation-only proposal
+  (CR-032, T-238–T-239, REQ-071).
+- Add owner/delegate batch review for citation-refresh proposals with a bound preview, typed
+  confirmation, per-item record/evidence rechecks, and resumable finalization after interruption
+  (CR-032, T-240–T-242, REQ-071).
+- Keep APICM refresh from accepting or rejecting proposals, and prevent individual acceptance of
+  citation-refresh proposals (CR-032, T-238–T-243, REQ-071).
+
+## 1.19.0 - Published (2026-12-22)
 
 - Add opt-in QA settings and audited, on-demand skips. Automatic QA integration defaults off;
   inspecting QA or recording a skip does not enable it, and a skip never counts as a pass

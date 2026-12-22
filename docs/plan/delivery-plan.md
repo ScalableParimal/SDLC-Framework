@@ -1984,3 +1984,77 @@ capacity and task effort are supplied.
   and D-002. The latest observed hosted governance run succeeded on `release/R1.0-candidate` at
   [commit 7c7e07e](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50835074668);
   local HEAD is `603ecea`, so that run does not verify this uncommitted G3 package.
+
+## CR-032 G3 plan — APICM reconciliation and batch review
+
+Status: G1 BL-025 and G2 are approved. The owner reviewed the revised
+[product instructions](../../.github/instructions/product.instructions.md) on 2026-12-22; that
+review is recorded in the G3 request summary. No implementation is authorized until G3 is
+approved.
+Scope: REQ-071 FR-06 under [CR-032](../requirements/changes/CR-032.md).
+
+### Summary and milestones
+
+- Six tasks, T-238–T-243, in one milestone, M75.
+- Provisional effort: 7 person-days over two one-week iterations, excluding approval and review
+  wait time. Dates are approval-based and not a commitment.
+- Critical path: T-238 → T-239 → T-240 → T-241 → T-243 (about 6 person-days).
+- Reuse the repository's existing Python test harness, CI and project scaffold. No new runtime
+  dependency or deployable service is planned.
+
+| Milestone | Scope | Iteration | Tasks | Estimate | Exit criteria |
+|---|---|---:|---|---:|---|
+| M75 — CR-032 APICM reconciliation and batch review | REQ-071 | 1–2 | T-238–T-243 | 7d | Recovered evidence clears only cache invalidations; no more than one pending proposal remains per record; citation-only proposals are reviewable; owner/delegate batch review rechecks hashes and refuses stale items; focused regression, docs, and T2 walkthrough evidence are complete. |
+
+### Iterations and effort
+
+| Iteration | Milestone | Estimate | Tasks | Exit |
+|---|---|---:|---|---|
+| 1 | M75 — CR-032 APICM reconciliation and batch review | 3.5d | T-238–T-240 | Refresh reconciliation, per-record deduplication, citation-only proposal generation, and batch-review implementation are complete. |
+| 2 | M75 — CR-032 APICM reconciliation and batch review | 3.5d | T-241–T-243 | Focused tests, documentation, T2 workflow walkthrough, and validation evidence are complete. |
+
+### Team and definition of done
+
+- Product owner and final approver: Parimal Shere.
+- Implementation, testing and documentation support: AI assistant, only after fresh G3 approval
+  and one task at a time. No additional team capacity is assumed.
+- Acceptance criteria are verified with focused tests and a T2 walkthrough. Stale, skipped,
+  unsupported, or unrun checks remain explicit.
+- Existing APICM disabled-mode behavior remains unchanged. Accepted records are not changed by
+  refresh; citation-only updates require configured owner/delegate acceptance.
+- Relevant guides and workflows are updated, and the task evidence records exact verification
+  commands and outcomes. No release or deployment is authorized by this plan.
+
+### CR-032 backlog
+
+| Task | Type | Requirement links | Estimate | Depends on | Milestone |
+|---|---|---|---:|---|---|
+| T-238 — Reconcile APICM evidence invalidations and deduplicate pending proposals | change | REQ-071 | 1d | — | M75 |
+| T-239 — Propose citation-only APICM refreshes with updated evidence references | change | REQ-071 | 1d | T-238 | M75 |
+| T-240 — Add owner and delegate batch review with per-item hash rechecks | change | REQ-071 | 1.5d | T-239 | M75 |
+| T-241 — Test APICM reconciliation, citation refresh and batch review safeguards | test | REQ-071 | 1.5d | T-240 | M75 |
+| T-242 — Update APICM workflows and user, developer and operations guidance | doc | REQ-071 | 1d | T-240 | M75 |
+| T-243 — Run CR-032 T2 walkthrough and assemble verification evidence | test | REQ-071 | 1d | T-241, T-242 | M75 |
+
+### CR-032 risk register
+
+| ID | Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|---|
+| R-032-1 | Refresh clears an invalidation although cited evidence is still changed | Medium | High | Implementer | Recompute every relevant citation snapshot; clear only when the accepted evidence matches; test partial and recovered evidence. |
+| R-032-2 | Deduplication hides a newer actionable change | Medium | High | Implementer | Keep or replace the canonical pending proposal with the latest evidence; test repeated refreshes and changing evidence hashes. |
+| R-032-3 | Evidence changes between batch preview and application | Medium | High | Implementer | Recheck each record and evidence fingerprint immediately before writing; refuse and report stale items without changing their accepted records. |
+| R-032-4 | Batch review weakens owner/delegate authority | Low | High | Product owner + implementer | Reuse configured reviewer authorization and typed confirmation; test unauthorized actors and exclusions. |
+| R-032-5 | Platform differences break the standard-library fallback or indexing behavior | Medium | Medium | Implementer | Run the focused APICM suite on the required Windows/Linux Python matrix and disclose any unrun checks. |
+
+### CR-032 dependencies and review
+
+- G1 BL-025 is approved and G2 is approved for the CR-032 design. G3 is affected and must be
+  freshly requested; previous G3 approval is not reused.
+- The product owner must review `.github/instructions/product.instructions.md` before the G3
+  request. Include the reviewed file as G3 evidence and record the review in the request summary.
+- The GitHub Project remains a one-way projection. The current dry-run proposes 7 creations
+  (M75 and T-238–T-243), 20 issue-body updates, reopening REQ-071, 6 task links, and 40 Project
+  field updates; 360 items are unchanged. No sync was applied; wait for explicit owner
+  confirmation before applying the preview.
+- Implementation, tests against the live review queue, and any release activity wait for fresh
+  G3 approval; G4 and deployment approvals remain separate.

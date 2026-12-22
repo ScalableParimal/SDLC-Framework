@@ -7,6 +7,7 @@
 | 0.3 | Draft for owner review | 2026-12-17 | Mapped the 13 Must criteria to REQ-071, recorded Parimal Shere as owner, and kept NFR-05/06 outside the G1 scope. |
 | 0.4 | Draft for G1 submission | 2026-12-17 | Recorded owner endorsement and the Windows/Linux, Python 3.10+ pilot matrix. |
 | 0.5 | Draft for owner review | 2026-12-19 | [CR-029](changes/CR-029.md): defer NFR-04 from initial release acceptance; retain its thresholds for follow-up. |
+| 0.6 | Draft for G1 submission | 2026-12-22 | [CR-032](changes/CR-032.md): extend FR-06 with cache reconciliation, per-record proposal deduplication, and owner/delegate batch review for citation-only refreshes. |
 
 This is a requirements review draft, not a design or implementation plan. The revised initial
 release scope retains FR-01 through FR-09 and NFR-01 through NFR-03 under Must requirement
@@ -44,9 +45,8 @@ analysis promises, and autonomous execution of product commands.
 
 ## 3. Proposed functional requirements
 
-The nine functional Must criteria for REQ-071 are unchanged. Sources are the
-numbered scope items in the APICM request, as captured in
-[CR-028](changes/CR-028.md).
+The nine functional Must criteria for REQ-071 retain the scope captured in the numbered
+APICM request ([CR-028](changes/CR-028.md)); FR-06 is extended under [CR-032](changes/CR-032.md).
 
 | Key | Priority / source | Requirement | Acceptance criterion and verification |
 |---|---|---|---|
@@ -55,7 +55,7 @@ numbered scope items in the APICM request, as captured in
 | FR-03 | Must / 3 | Persist version-controlled, structured knowledge with stable IDs, relationships, and source provenance. Include technical decisions as links to existing ADRs where available. | **Test:** Commit sample reviewed records and open a fresh checkout with no cache or session history. Rebuild retrieval data locally and recover the same records, evidence references, and review status. |
 | FR-04 | Must / 4 | Retrieve ranked, task-specific knowledge and relevant source/test references by task brief, module, symbol, or requirement link. Show the source revision, freshness, match rationale, and omissions. | **Test:** A task spanning two modules returns the reviewer-labelled relevant records and source locations within the requested budget. An empty, truncated, or stale result is explicit. |
 | FR-05 | Must / 5 | Supply evidence-linked direct and indirect impact candidates for modules, rules, APIs, schema, integrations, and regression areas. | **Test:** A known schema-to-API-to-test relationship yields a cited candidate chain. Unsupported or unresolved relationships are flagged and zero candidates is not reported as zero impact. |
-| FR-06 | Must / 6 | At the existing review checkpoint for approved changes, detect changes in eligible source since the last reviewed revision and propose focused knowledge changes. Only the product owner or their delegate may accept a proposal. | **Test:** Change a linked API and delete a linked test. The next checkpoint flags affected records and shows a reviewable diff. Rejection leaves reviewed knowledge unchanged and stale evidence labelled; acceptance records reviewer and revision. |
+| FR-06 | Must / 6 | At the existing review checkpoint for approved changes, detect changes in eligible source since the last reviewed revision and propose focused knowledge changes. Reconcile recovered evidence and duplicate proposals without changing accepted knowledge. Offer citation-only refreshes for unchanged claims as proposals. Only the product owner or their delegate may accept proposals, individually or in a batch. | **Test:** Change a linked API and delete a linked test. The next checkpoint flags affected records and shows a reviewable diff. Rejection leaves reviewed knowledge unchanged and stale evidence labelled; acceptance records reviewer and revision. Repeated refreshes keep at most one pending proposal per record. When evidence again matches the accepted record, refresh clears the cache invalidation and supersedes obsolete proposals without changing accepted records. Citation-only refreshes show updated fingerprint and line; a single owner/delegate batch confirmation applies included items after rechecking record and evidence hashes, leaves excluded items pending, and refuses changed items with a report. |
 | FR-07 | Must / 7 | Validate missing, stale, conflicting and unsupported evidence and report freshness separately from confidence, verification and human review. | **Test:** Delete one citation, alter another, and introduce conflicting claims. The report distinguishes all three, and retrieval does not present them as current verified knowledge. |
 | FR-08 | Must / 8 | Offer one reusable retrieval interface for relevant SDLC workflows. Fall back to existing repository investigation when disabled, unavailable, or insufficient. | **Demonstration:** Two separate SDLC sessions use the same interface against the same revision. An opted-out legacy project follows its unchanged workflow and creates no knowledge artifacts. |
 | FR-09 | Must / 9 | Update incrementally across additions, modifications, renames, deletions, revision changes, and indexing configuration changes. | **Test:** Instrument a delta refresh: unchanged evidence is not re-extracted, removed results disappear, linked records are invalidated, and retrieval matches a clean rebuild for the same revision and configuration. No cross-worktree cache contamination. |

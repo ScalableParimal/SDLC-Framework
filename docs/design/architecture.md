@@ -1744,13 +1744,13 @@ CR; preservation of other pending-change pauses; baseline reporting and validati
 deployment/release state. The T3 synthetic walkthrough exercises nominal and refusal paths using
 synthetic decisions only; it cannot approve real project gates.
 
-## 28. CR-028: AI Product Intelligence & Context Management
+## 28. CR-028 / CR-032: AI Product Intelligence & Context Management
 
-This proposed design supports the 13 Must acceptance criteria in REQ-071, approved in BL-021.
-It extends existing repository discovery, impact analysis, evidence handling, and shared SDLC
-workflows. It does not create a separate application, change requirement or gate authority, or
-authorize implementation before G3. NFR-05 and NFR-06 are outside the approved requirement
-scope.
+This design supports REQ-071 as baselined in BL-025 (initially established in BL-021), including
+the FR-06 update approved under CR-032. It extends existing repository discovery, impact
+analysis, evidence handling, and shared SDLC workflows. It does not create a separate
+application, change requirement or gate authority, or authorize implementation before G3.
+NFR-05 and NFR-06 are outside the approved requirement scope.
 
 ### Context and workflow
 
@@ -1787,7 +1787,7 @@ citations to read bounded source excerpts only when they are relevant to the req
 | Local retrieval index | Rank accepted records and relationships; index record text and metadata only; rebuild after cache loss or policy/schema changes | Ignored, per-worktree `.sdlc/cache/apicm/` SQLite FTS5 index, with deterministic standard-library fallback | FR-04; FR-09; NFR-03 |
 | Context retrieval | Return ranked relevant records, relevant source/test references or bounded excerpts, match rationale, revision, freshness, coverage gaps, and truncation within the requested budget | Shared Python interface and `sdlc.py apicm` CLI | FR-04; FR-08 |
 | Impact candidates | Traverse recorded relationships to identify direct and indirect candidates; retain unresolved links and state that candidates are not a complete blast-radius claim | APICM impact operation, linked to existing `cr impact` evidence | FR-05 |
-| Knowledge refresh and review | Compare eligible evidence fingerprints, propose additions/edits/invalidations at existing review checkpoints, and publish only after owner/delegate acceptance | Local proposal diff; accepted updates write versioned records and reviewer/revision metadata | FR-06; FR-07; FR-09; NFR-02 |
+| Knowledge refresh and review | Reconcile recovered evidence and duplicate proposals on refresh; keep at most one pending proposal per record; offer citation-only refreshes for unchanged claims and publish only after owner/delegate acceptance | Disposable local proposal cache tracks pending, rejected, and superseded candidates; accepted updates write versioned records and reviewer/revision metadata | FR-06; FR-07; FR-09; NFR-02 |
 | Workflow adapters | Request relevant context in the agreed adoption, change/fix, implementation, and test/review workflows; preserve the current workflow when APICM is disabled or insufficient | Shared workflow files and prompts; no separate orchestrator | FR-08; NFR-02 |
 
 ### Data model and freshness
@@ -1802,6 +1802,14 @@ and evidence type. It does not contain copied source code. The record keeps sepa
 - **verification:** untested, test-referenced, or verified with recorded evidence;
 - **review:** accepted, with reviewer and revision. Proposed and rejected states belong to
   local, disposable update proposals and are not published as reviewed records.
+
+Local proposals also have a `superseded` state and reason. Refresh recalculates evidence status:
+when citations again match the accepted record, it clears the local invalidation and
+supersedes obsolete proposals without changing accepted files. If evidence remains changed,
+refresh retains or updates one pending proposal for that record and supersedes duplicate or
+outdated candidates. For citation-only proposals, the claim text is unchanged and the proposed
+diff is limited to citation metadata such as path, symbol or line, source revision, and
+fingerprint. Proposal storage contains no copied source excerpts.
 
 The repository's requirement register remains authoritative for approved requirements. An
 observed behavior or accepted product-knowledge record cannot create, amend, or approve a
@@ -1820,6 +1828,7 @@ python sdlc/tools/sdlc.py apicm context --task "<brief>" --budget <tokens>
 python sdlc/tools/sdlc.py apicm impact --task T-xxx
 python sdlc/tools/sdlc.py apicm refresh
 python sdlc/tools/sdlc.py apicm proposal list|show|accept|reject ...
+python sdlc/tools/sdlc.py apicm proposal review-batch [--exclude <proposal-id> ...]
 python sdlc/tools/sdlc.py apicm validate
 ```
 
@@ -1827,10 +1836,13 @@ The Python interface is the shared contract; the CLI supports human review and w
 integration. When enabled, relevant workflows request bounded context before change/fix
 impact analysis and implementation, then use citations to choose focused regression areas.
 Discovery or refresh produces proposals; at the existing review checkpoint, only a configured
-owner or delegate may accept a proposal. Acceptance is an explicit named human action, not a
-lifecycle approval. Rejection leaves reviewed records unchanged. When disabled, the workflows
-continue their existing repository-investigation path. Disabling preserves accepted records
-but stops APICM retrieval and refresh; it creates no new index, proposals, or record changes.
+owner or delegate may accept a proposal. The batch command previews citation-only proposals,
+allows exclusions, and uses one typed confirmation. It rechecks each included record hash and
+evidence fingerprint before writing; changed items are refused and reported, and are not
+silently treated as accepted. Acceptance is an explicit named human action, not a lifecycle
+approval. Rejection leaves reviewed records unchanged. When disabled, the workflows continue
+their existing repository-investigation path. Disabling preserves accepted records but stops
+APICM retrieval and refresh; it creates no new index, proposals, or record changes.
 
 ### Incremental processing and cache boundaries
 
@@ -1838,10 +1850,13 @@ The index is bound to the repository/worktree, source revision and dirty-file fi
 eligibility configuration, record schema, and indexing-policy version. Refresh processes only
 changed eligible evidence, invalidates affected citations on modification or rename, removes
 deleted evidence from retrieval, and invalidates the index when policy or schema changes.
-Retrieval must refuse to present cache results as current when these bindings do not match.
-A clean rebuild for the same revision and configuration must produce equivalent records and
-retrieval results. Each worktree has an isolated cache; the cache and proposals are disposable
-and excluded from Git.
+Refresh rechecks prior invalidations against accepted citation fingerprints; only evidence that
+matches again clears its local invalidation. It never writes accepted records during
+reconciliation. Per-record proposal deduplication and `superseded` state are confined to the
+disposable local cache. Retrieval must refuse to present cache results as current when bindings
+do not match. A clean rebuild for the same revision and configuration must produce equivalent
+records and retrieval results. Each worktree has an isolated cache; the cache and proposals are
+disposable and excluded from Git.
 
 ### Security and trust boundaries
 
@@ -1867,7 +1882,7 @@ and excluded from Git.
 | NFR-04 (deferred) | Keep the 10-task same-model context and retrieval benchmark as a follow-up; make no initial release token-savings claim | T-211 measures the fixed corpus against the existing thresholds after an approved local model/tokenizer setup is available; report exact counts, estimates, recall@10, and critical misses without claiming the criterion is met |
 | FR-01 to FR-03 | Read-only inventory and cited reconstruction feed structured reviewed records | Fixtures for inventories, observed/inferred/conflicting claims, provenance, fresh-checkout rebuild, and no product execution |
 | FR-04 to FR-05 | Ranked bounded retrieval and relationship-based impact candidates expose omissions and unresolved links | Multi-module retrieval, budget/truncation behavior, known relationship chains, and zero-candidate warning cases |
-| FR-06 to FR-09 | Fingerprint-based delta refresh, reviewable proposals, separate state indicators, and clean-rebuild equivalence | Add/edit/rename/delete/policy-change cases, accept/reject flows, stale/conflicting evidence, and incremental versus clean rebuild comparison |
+| FR-06 to FR-09 | Fingerprint-based delta refresh, cache-only reconciliation and deduplication, citation-only proposals, hash-rechecked owner/delegate batch review, separate state indicators, and clean-rebuild equivalence | Add/edit/rename/delete/policy-change cases; evidence recovery without accepted-record writes; at-most-one pending proposal per record; citation preview; batch exclusion, authorization and stale-hash refusal; accept/reject flows; and incremental versus clean rebuild comparison |
 
 Use the standard-library `unittest` suite and temporary repository fixtures. The existing
 governance workflow runs on Ubuntu with Python 3.12; it is not sufficient by itself for NFR-03.
@@ -1886,6 +1901,9 @@ results are claimed by this design.
   complete impact proof.
 - Sensitive or stale claims can mislead agents. Exclusion, provenance, explicit state separation,
   bounded output, and human acceptance are mandatory.
+- Batch review can encounter file or record changes between preview and confirmation. Recheck
+  every included item immediately before applying it, refuse stale items with an actionable
+  report, and never write accepted records for a refused item.
 - Owner review and labelled-task evaluation require product-owner/SME time and a representative
   repository corpus; neither is supplied by the framework design itself.
 

@@ -1,6 +1,6 @@
 # ADR-021: Versioned product knowledge and local retrieval
 
-Status: Proposed for CR-028 G2 | Date: 2026-12-17 | Requirements: REQ-071
+Status: Proposed for CR-032 G2 | Date: 2026-12-22 | Requirements: REQ-071
 
 ## Context
 
@@ -23,8 +23,9 @@ append-only audit log; no product knowledge index was identified.
 1. Store accepted product-knowledge records as version-controlled JSON under
    `docs/product-knowledge/records/`. Records contain stable IDs, claims, relationships,
    requirement/ADR links, evidence citations, source revision/fingerprint, and distinct
-   certainty, freshness, verification, and accepted-review metadata. Proposed and rejected
-   updates remain local proposals until accepted.
+   certainty, freshness, verification, and accepted-review metadata. Proposed updates remain
+   local proposals until accepted; rejected and superseded proposal state never enters the
+   accepted record.
 2. Do not copy raw source code, source snippets, or a derived search index into version control.
    At retrieval time, read only bounded excerpts from eligible cited files when they are needed.
 3. Use a disposable per-worktree SQLite FTS5 index under `.sdlc/cache/apicm/`, excluded from Git.
@@ -34,10 +35,22 @@ append-only audit log; no product knowledge index was identified.
    relationship search, disclose the fallback mode, and return explicit errors for unusable or
    stale results rather than an empty success.
 5. Invalidate citations and index entries for modified, renamed, deleted, excluded, or
-   policy-affected evidence. A clean rebuild and incremental refresh for the same revision and
-   configuration must be equivalent.
+   policy-affected evidence. Recompute the invalidation on refresh instead of carrying a prior
+   error forward: when the evidence matches the accepted record again, clear the local cache
+   invalidation and supersede its obsolete pending proposals with a reason. Do not modify the
+   accepted record. If evidence remains changed, keep at most one current pending proposal per
+   record; refresh updates the current candidate or supersedes older duplicates in the local
+   cache. A clean rebuild and incremental refresh for the same revision and configuration must
+   be equivalent.
 6. Keep reconstructed observations and inferences separate from the authoritative requirement
    register. Accepted product knowledge does not alter approved requirements or lifecycle state.
+7. Represent citation-only refresh as a proposal that changes citation metadata (path, symbol or
+   line, source revision, and fingerprint) while leaving the claim unchanged. Do not persist
+   source excerpts in proposals. The configured owner or delegate may review included
+   citation-only proposals together through one batch confirmation; allow exclusions and
+   recheck each record hash and current evidence fingerprint before applying. Refuse and report
+   any item whose record or evidence changed after preview. Other proposal types retain the
+   existing individual review path.
 
 ## Consequences
 
@@ -47,6 +60,9 @@ append-only audit log; no product knowledge index was identified.
   must meet retrieval acceptance criteria rather than silently degrading quality.
 - Cache exclusion, per-worktree isolation, path containment, and sensitive-content filtering
   are required implementation and test concerns.
+- Reconciliation and deduplication affect only disposable cache proposals. Citation-only batch
+  review reduces repeated prompts without granting unattended authority to change accepted
+  records; stale batch items remain visible as refused, not accepted.
 - Hosted semantic search is not part of this design. Any later proposal requires measured
   evidence of a retrieval gap and separate review of privacy, cost, and operational impact.
 

@@ -6855,5 +6855,190 @@
         "docs/pm/traceability.md"
       ]
     }
+  },
+  {
+    "id": "T-238",
+    "title": "Reconcile APICM evidence invalidations and deduplicate pending proposals",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M75",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_apicm.py: 24 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with known GitHub sync and legacy baseline warnings; git diff --check: clean; accepted product-knowledge records unchanged"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:38+00:00",
+    "updated_at": "2026-12-22T08:44:27+00:00",
+    "documentation_outcome": {
+      "reason": "No standalone user/developer/operations documentation for this internal reconciliation implementation; APICM workflow guidance is consolidated in T-242."
+    },
+    "issue": 395
+  },
+  {
+    "id": "T-239",
+    "title": "Propose citation-only APICM refreshes with updated evidence references",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-238"
+    ],
+    "milestone": "M75",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc/tools -p test_apicm.py: 26 tests passed; python sdlc/tools/test_docs.py: 21 tests passed; python sdlc/tools/sdlc.py validate: exit 0 with known sync and legacy-baseline warnings; git diff --check: clean; APICM review refresh created 5 citation-refresh proposals, each inspected with proposal show, and final refresh created 0 new; accepted product-knowledge records unchanged."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:39+00:00",
+    "updated_at": "2026-12-22T09:04:25+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "issue": 396
+  },
+  {
+    "id": "T-240",
+    "title": "Add owner and delegate batch review with per-item hash rechecks",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-239"
+    ],
+    "milestone": "M75",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 30 passed; python sdlc\\tools\\sdlc.py apicm refresh: updated 0, unchanged 20, invalidated 0, created and inspected 5 proposals; accepted records unchanged"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:39+00:00",
+    "updated_at": "2026-12-22T09:26:10+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "issue": 397
+  },
+  {
+    "id": "T-241",
+    "title": "Test APICM reconciliation, citation refresh and batch review safeguards",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-240"
+    ],
+    "milestone": "M75",
+    "estimate": "1.5d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 31 passed; python -m unittest discover -s sdlc\\tools -p test_sdlc.py: 222 passed; python -m unittest discover -s sdlc\\tools -p test_docs.py: 21 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with GitHub issue-mapping and legacy D-001/D-002 warnings; git diff --check: clean; apicm refresh: 0 invalidations, 6 citation-only proposals inspected, accepted records unchanged"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:40+00:00",
+    "updated_at": "2026-12-22T09:40:38+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-plan.md"
+      ]
+    },
+    "issue": 398
+  },
+  {
+    "id": "T-242",
+    "title": "Update APICM workflows and user, developer and operations guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-240"
+    ],
+    "milestone": "M75",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_docs.py: 21 passed; git diff --check: clean; python sdlc\\tools\\sdlc.py docs status: no tasks missing documentation outcomes"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:40+00:00",
+    "updated_at": "2026-12-22T09:42:21+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 399
+  },
+  {
+    "id": "T-243",
+    "title": "Run CR-032 T2 walkthrough and assemble verification evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-032"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-241",
+      "T-242"
+    ],
+    "milestone": "M75",
+    "estimate": "1d",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 31 passed; test_sdlc.py: 222 passed; test_docs.py: 21 passed; validate: exit 0 with issue-mapping and legacy D-001/D-002 warnings; final APICM refresh: 20 unchanged, 0 invalidations, 0 proposals; six prior citation proposals inspected; read-only preview: 6 included, 0 stale, 0 excluded; current queue: 7 pending (6 citation, 1 invalidation); accepted records unchanged; git diff --check clean. Historical 22/2 queue not reproduced; hosted and cross-platform checks unrun."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T08:24:41+00:00",
+    "updated_at": "2026-12-22T09:47:04+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-CR-032.md",
+        "docs/requirements/changes/CR-032.md"
+      ]
+    },
+    "issue": 400
   }
 ]

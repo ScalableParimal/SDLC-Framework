@@ -24,6 +24,11 @@ never enable it on an owner's behalf.
    `python sdlc/tools/sdlc.py apicm proposal list` and `show <proposal-id>`. Do not accept or
    reject proposals for the owner; only the configured owner or delegate can make that decision
    through the CLI's typed interactive confirmation.
+   Citation-refresh proposals can be reviewed together with
+   `apicm proposal review-batch --by "<configured reviewer>"`; repeat `--exclude <proposal-id>`
+   to defer items. This command displays the exact batch before confirmation and rechecks every
+   accepted record and citation. The assistant must not supply, simulate, or bypass the typed
+   confirmation; a preview is not an owner decision.
 
 The context command labels path-only fallback, stale or unavailable records, omissions, and
 insufficient matches. Report those limits and continue the existing repository analysis; an

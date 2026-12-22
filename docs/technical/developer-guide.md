@@ -73,10 +73,15 @@ The impact operation seeds from a tracker task title, traverses current record
 relationships in both directions, and preserves declared edge direction in each cited path.
 Missing or non-current targets remain visible as unresolved edges; results are candidates only.
 Refresh proposals and review state stay in the ignored, worktree-scoped cache. Only the configured
-owner or delegate can accept or reject through the CLI's typed interactive confirmation. An
-accepted invalidation marks the versioned record stale and records the reviewer; it never
-rewrites the claim or evidence. Rejection changes only the disposable proposal. Acceptance is
-resumable after a partial write, and stale records remain unavailable to retrieval.
+owner or delegate can accept or reject through the CLI's typed interactive confirmation.
+Citation-refresh proposals use `apicm proposal review-batch`; the preview binds the reviewer,
+proposal and record identities, record/evidence hashes, review state, claim, and current/proposed
+citation metadata. Application rechecks the accepted record and evidence immediately before each
+write, leaves stale and excluded items pending, and can resume proposal finalization after a
+partial write by the same reviewer. The individual `proposal accept` path refuses these proposals.
+An accepted invalidation marks the versioned record stale and records the reviewer; it never
+rewrites the claim or evidence. Rejection changes only the disposable proposal, and stale records
+remain unavailable to retrieval.
 
 Workflow integrations use the shared [APICM context procedure](../../sdlc/workflows/apicm-context.md)
 only at linked checkpoints. They pass task-specific context, verify cited source and test

@@ -502,3 +502,27 @@ that a skipped test does not pass, that optional evidence can be supplied later,
 synthetic decisions cannot be used as approval of the regular project. Hosted governance CI on
 the reviewed candidate commit remains required before G4. Observed results and limits are in
 [test-report-CR-031.md](test-report-CR-031.md).
+
+## CR-032 APICM maintenance automation verification (T2)
+
+[CR-032](../requirements/changes/CR-032.md) automates reconciliation, citation-only proposal
+generation, and owner/delegate batch review without changing accepted knowledge except after
+explicit owner/delegate confirmation. Mutating scenarios use temporary repositories and synthetic
+records. The real repository refresh and proposal inspection are read-only; do not accept or reject
+items from its live queue during testing.
+
+| Suite or case | Tasks | REQ-071 acceptance coverage |
+|---|---|---|
+| `test_req_071_refresh_supersedes_proposals_when_evidence_recovers` and `test_req_071_refresh_keeps_one_pending_proposal_per_record` | T-238, T-241 | Evidence recovery clears only cache invalidations, supersedes obsolete proposals, and repeated refreshes keep at most one pending proposal per record. |
+| `test_req_071_refresh_proposes_citation_only_update_for_resolved_symbol` and `test_req_071_refresh_proposes_fingerprint_for_unverifiable_revision_citation` | T-239, T-241 | Citation proposals preserve claims and accepted records while exposing resolvable metadata updates. |
+| Citation batch tests for confirmation binding, per-item record/evidence rechecks, exclusions, reviewer authorization, and partial-write recovery | T-240, T-241 | One exact confirmation binds all proposal and citation metadata; stale or excluded items remain unchanged, and an interrupted accepted write can be resumed. |
+| `sdlc/tools/test_sdlc.py` and `sdlc/tools/test_docs.py` | T-241 | Tracker and documentation regression checks for CLI compatibility and updated APICM guidance. |
+| T2 repository walkthrough and evidence report | T-243 | Refresh the real local index, inspect only newly created proposals, record the actual current queue and preview outcome, and keep all acceptance decisions human-only. Use synthetic fixtures for any historical queue scenario that is no longer present. |
+
+Run `python -m unittest discover -s sdlc\tools -p test_apicm.py`,
+`python -m unittest discover -s sdlc\tools -p test_sdlc.py`, and
+`python -m unittest discover -s sdlc\tools -p test_docs.py`, followed by
+`python sdlc\tools\sdlc.py validate` and `git diff --check`. Report each suite's actual counts,
+failures, skips, and unrun checks in
+[test-report-CR-032.md](test-report-CR-032.md). Do not claim the historical 22-obsolete/2-refresh
+queue as reproduced unless the current evidence demonstrates those exact counts.

@@ -19,7 +19,9 @@ MAX_INDEXED_SOURCE_BYTES = 16 * 1024 * 1024
 MAX_IMPACT_CANDIDATES = 100
 MAX_UNRESOLVED_EDGES = 100
 PROPOSAL_ID = re.compile(r"^AP-[A-F0-9]{20}$")
-PROPOSAL_STATUSES = frozenset({"pending", "accepting", "accepted", "rejected"})
+PROPOSAL_STATUSES = frozenset(
+    {"pending", "accepting", "accepted", "rejected", "superseded"}
+)
 QUERY_TOKEN = re.compile(r"[a-z0-9_]+", re.I)
 
 
@@ -75,27 +77,299 @@ def _proposal_reason(reason: str) -> str:
     return "Cited evidence is stale or no longer indexable."
 
 
+def _supersede_proposal(path: Path, proposal: dict, reason: str) -> None:
+    if proposal["status"] != "pending":
+        return
+    proposal["status"] = "superseded"
+    proposal["superseded_at"] = (
+        dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    )
+    proposal["superseded_reason"] = reason
+    _write_json_atomic(path, proposal)
+
+
+def _citation_refresh_candidate(
+    repository: Path,
+    record: dict,
+    excluded_paths: list[str],
+    invalid_reason: str,
+) -> tuple[dict, str] | None:
+    root = repository.resolve()
+    exclusions = apicm._configured_exclusions(excluded_paths)
+    evidence = []
+    changed = False
+
+    for citation in record["evidence"]:
+        relative = citation["path"]
+        if apicm._exclusion_reason(relative, exclusions):
+            return None
+
+        source = root / PurePosixPath(relative)
+        try:
+            if source.is_symlink():
+                return None
+            resolved = source.resolve()
+            if not resolved.is_relative_to(root) or not resolved.is_file():
+                return None
+            if resolved.stat().st_size > MAX_INDEXED_SOURCE_BYTES:
+                return None
+            content = bytearray()
+            with resolved.open("rb") as stream:
+                while True:
+                    chunk = stream.read(64 * 1024)
+                    if not chunk:
+                        break
+                    if len(content) + len(chunk) > MAX_INDEXED_SOURCE_BYTES:
+                        return None
+                    content.extend(chunk)
+        except (OSError, RuntimeError):
+            return None
+
+        content = bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        updated = dict(citation)
+        old_fingerprint = citation.get("fingerprint")
+        if old_fingerprint is None:
+            if not (
+                invalid_reason.endswith(f": {relative}")
+                and (
+                    "evidence differs from cited Git revision" in invalid_reason
+                    or "revision or evidence blob cannot be verified locally" in invalid_reason
+                )
+            ):
+                return None
+        elif old_fingerprint.casefold() == f"sha256:{digest}".casefold():
+            evidence.append(updated)
+            continue
+
+        try:
+            lines = content.decode("utf-8").splitlines()
+        except UnicodeDecodeError:
+            return None
+        symbol = citation.get("symbol")
+        line = citation.get("line")
+        if symbol:
+            symbol_pattern = re.compile(
+                rf"(?<![\w]){re.escape(symbol)}(?![\w])"
+            )
+            symbol_lines = [
+                line_number
+                for line_number, text in enumerate(lines, start=1)
+                if symbol_pattern.search(text)
+            ]
+            if len(symbol_lines) != 1:
+                return None
+            updated["line"] = symbol_lines[0]
+        elif line is None or line > len(lines):
+            return None
+
+        updated["fingerprint"] = f"sha256:{digest}"
+        updated.pop("revision", None)
+        changed = True
+        evidence.append(updated)
+
+    if not changed:
+        return None
+
+    proposed_record = {**record, "evidence": evidence}
+    evidence_hash, invalid_reason = _evidence_snapshot(
+        root,
+        proposed_record,
+        excluded_paths,
+        verify_revisions=True,
+    )
+    if invalid_reason:
+        return None
+    return proposed_record, evidence_hash
+
+
 def _create_invalidation_proposals(
     repository: Path,
     invalidations: list[dict],
     loaded: list[tuple[str, dict, str]],
     excluded_paths: list[str],
+    valid_record_ids: set[str],
+    citation_refreshes: list[dict],
 ) -> list[str]:
-    if not invalidations:
+    if not invalidations and not valid_record_ids and not citation_refreshes:
         return []
     root = repository.resolve()
     directory = _proposal_directory(root)
     directory.mkdir(parents=True, exist_ok=True)
     exclusions = apicm._configured_exclusions(excluded_paths)
     records = {record["id"]: (path, record) for path, record, _ in loaded}
+    proposals = list_proposals(root)
+
+    for proposal in proposals:
+        if proposal["record_id"] in valid_record_ids:
+            proposal_path, _ = _read_proposal(root, proposal["id"])
+            _supersede_proposal(
+                proposal_path,
+                proposal,
+                "Cited evidence again matches the accepted record.",
+            )
+
     created = []
+    citation_record_ids = set()
+    for citation_refresh in citation_refreshes:
+        source = records.get(citation_refresh["id"])
+        if source is None:
+            continue
+        record_path, record = source
+        citation_record_ids.add(record["id"])
+        pending = [
+            proposal for proposal in proposals
+            if proposal["record_id"] == record["id"] and proposal["status"] == "pending"
+        ]
+        accepting = any(
+            proposal["record_id"] == record["id"] and proposal["status"] == "accepting"
+            for proposal in proposals
+        )
+        if accepting:
+            for duplicate in pending:
+                duplicate_path, _ = _read_proposal(root, duplicate["id"])
+                _supersede_proposal(
+                    duplicate_path,
+                    duplicate,
+                    "Another proposal for this record is already being accepted.",
+                )
+            continue
+
+        matching = [
+            proposal for proposal in pending
+            if proposal.get("type") == "citation-refresh"
+            and proposal["record_hash"] == citation_refresh["record_hash"]
+            and proposal["evidence_hash"] == citation_refresh["evidence_hash"]
+        ]
+        if matching:
+            keeper = min(
+                matching,
+                key=lambda proposal: (proposal.get("created_at", ""), proposal["id"]),
+            )
+            for duplicate in pending:
+                if duplicate["id"] != keeper["id"]:
+                    duplicate_path, _ = _read_proposal(root, duplicate["id"])
+                    _supersede_proposal(
+                        duplicate_path,
+                        duplicate,
+                        "Duplicate proposal for the same accepted record.",
+                    )
+            continue
+
+        for obsolete in pending:
+            obsolete_path, _ = _read_proposal(root, obsolete["id"])
+            _supersede_proposal(
+                obsolete_path,
+                obsolete,
+                "Superseded by a proposal for the current citation snapshot.",
+            )
+
+        identity = json.dumps(
+            [
+                "citation-refresh",
+                citation_refresh["id"],
+                citation_refresh["record_hash"],
+                citation_refresh["evidence_hash"],
+            ],
+            ensure_ascii=True,
+            separators=(",", ":"),
+        )
+        proposal_id = "AP-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:20].upper()
+        path = directory / f"{proposal_id}.json"
+        if path.is_symlink():
+            raise ValueError(f"APICM proposal path must not be a symlink: {proposal_id}.")
+        if path.exists():
+            _, existing = _read_proposal(root, proposal_id)
+            if existing.get("record_hash") != citation_refresh["record_hash"]:
+                raise ValueError(f"APICM proposal ID collision: {proposal_id}.")
+            continue
+
+        proposed_record = citation_refresh["proposed_record"]
+        proposal = {
+            "format_version": 1,
+            "id": proposal_id,
+            "type": "citation-refresh",
+            "record_id": record["id"],
+            "record_path": record_path,
+            "record_hash": citation_refresh["record_hash"],
+            "evidence_hash": citation_refresh["evidence_hash"],
+            "reason": "Citation metadata changed; the accepted claim is unchanged and requires owner review.",
+            "evidence_paths": sorted({item["path"] for item in proposed_record["evidence"]}),
+            "current": {
+                "claim": record["claim"],
+                "freshness": record["freshness"],
+                "source_revision": record["review"]["source_revision"],
+                "evidence": record["evidence"],
+            },
+            "proposed": {
+                "claim": record["claim"],
+                "evidence": proposed_record["evidence"],
+            },
+            "status": "pending",
+            "created_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+            "review": None,
+        }
+        _write_json_atomic(path, proposal)
+        created.append(proposal_id)
+        proposals.append(proposal)
+
     for invalidation in invalidations:
         source = records.get(invalidation["id"])
         if source is None:
             continue
         record_path, record = source
+        if record["id"] in citation_record_ids:
+            continue
         if record["freshness"] != "current":
             continue
+        pending = [
+            proposal for proposal in proposals
+            if proposal["record_id"] == record["id"] and proposal["status"] == "pending"
+        ]
+        accepting = any(
+            proposal["record_id"] == record["id"] and proposal["status"] == "accepting"
+            for proposal in proposals
+        )
+        if accepting:
+            for duplicate in pending:
+                duplicate_path, _ = _read_proposal(root, duplicate["id"])
+                _supersede_proposal(
+                    duplicate_path,
+                    duplicate,
+                    "Another proposal for this record is already being accepted.",
+                )
+            continue
+        reason = _proposal_reason(invalidation["reason"])
+        matching = [
+            proposal for proposal in pending
+            if proposal["record_hash"] == invalidation["record_hash"]
+            and proposal["evidence_hash"] == invalidation["evidence_hash"]
+            and proposal["reason"] == reason
+        ]
+        if matching:
+            keeper = min(
+                matching,
+                key=lambda proposal: (proposal.get("created_at", ""), proposal["id"]),
+            )
+            for duplicate in pending:
+                if duplicate["id"] != keeper["id"]:
+                    duplicate_path, _ = _read_proposal(root, duplicate["id"])
+                    _supersede_proposal(
+                        duplicate_path,
+                        duplicate,
+                        "Duplicate proposal for the same accepted record.",
+                    )
+            continue
+
+        for obsolete in pending:
+            obsolete_path, _ = _read_proposal(root, obsolete["id"])
+            _supersede_proposal(
+                obsolete_path,
+                obsolete,
+                "Superseded by a proposal for the current evidence snapshot.",
+            )
+
+        created_at = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
         identity = json.dumps(
             [
                 invalidation["id"],
@@ -127,7 +401,7 @@ def _create_invalidation_proposals(
             "record_path": record_path,
             "record_hash": invalidation["record_hash"],
             "evidence_hash": invalidation["evidence_hash"],
-            "reason": _proposal_reason(invalidation["reason"]),
+            "reason": reason,
             "evidence_paths": evidence_paths,
             "current": {
                 "claim": record["claim"],
@@ -136,11 +410,12 @@ def _create_invalidation_proposals(
             },
             "proposed": {"freshness": "stale"},
             "status": "pending",
-            "created_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+            "created_at": created_at,
             "review": None,
         }
         _write_json_atomic(path, proposal)
         created.append(proposal_id)
+        proposals.append(proposal)
     return created
 
 
@@ -176,6 +451,29 @@ def _read_proposal(repository: Path, proposal_id: str) -> tuple[Path, dict]:
             proposal.get("review") is not None
             and not isinstance(proposal.get("review"), dict)
         )
+        or (
+            proposal.get("status") == "superseded"
+            and (
+                not isinstance(proposal.get("superseded_at"), str)
+                or not proposal["superseded_at"].strip()
+                or not isinstance(proposal.get("superseded_reason"), str)
+                or not proposal["superseded_reason"].strip()
+            )
+        )
+        or (
+            "type" in proposal
+            and proposal.get("type") != "citation-refresh"
+        )
+        or (
+            proposal.get("type") == "citation-refresh"
+            and (
+                not isinstance(proposal.get("current", {}).get("claim"), str)
+                or proposal.get("current", {}).get("claim")
+                != proposal.get("proposed", {}).get("claim")
+                or not isinstance(proposal.get("current", {}).get("evidence"), list)
+                or not isinstance(proposal.get("proposed", {}).get("evidence"), list)
+            )
+        )
     ):
         raise ValueError(f"APICM proposal has an invalid structure: {proposal_id}.")
     return path, proposal
@@ -203,6 +501,60 @@ def show_proposal(repository: Path, proposal_id: str) -> dict:
     return _read_proposal(repository, proposal_id)[1]
 
 
+def _configured_reviewer(settings: dict, reviewer: str) -> str:
+    reviewer = reviewer.strip() if isinstance(reviewer, str) else ""
+    owner = settings.get("owner")
+    delegates = settings.get("delegates", [])
+    if (
+        not isinstance(owner, str)
+        or not owner.strip()
+        or not isinstance(delegates, list)
+        or any(not isinstance(name, str) or not name.strip() for name in delegates)
+    ):
+        raise ValueError("APICM reviewer configuration must include an owner and valid delegates.")
+    if not reviewer or reviewer not in {owner, *delegates}:
+        raise ValueError("APICM proposal review requires the configured owner or a delegate.")
+    return reviewer
+
+
+def _proposal_record_path(repository: Path, proposal: dict) -> Path:
+    relative = proposal["record_path"]
+    record_relative = PurePosixPath(relative)
+    windows_record_path = PureWindowsPath(relative)
+    if (
+        not relative
+        or "\\" in relative
+        or record_relative.is_absolute()
+        or not record_relative.parts
+        or windows_record_path.drive
+        or windows_record_path.is_absolute()
+        or record_relative.as_posix() != relative
+        or ".." in record_relative.parts
+    ):
+        raise ValueError("APICM proposal record path must be a normalized repository-relative path.")
+    path = repository / record_relative
+    if path.is_symlink() or not path.resolve().is_relative_to(repository):
+        raise ValueError("APICM record path must resolve to a regular in-worktree file.")
+    return path
+
+
+def _load_proposal_record(repository: Path, proposal: dict) -> tuple[Path, bytes, dict]:
+    path = _proposal_record_path(repository, proposal)
+    try:
+        data = _record_bytes(path)
+        record = json.loads(data.decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError(
+            f"APICM accepted record is not readable: {proposal['record_id']}."
+        ) from exc
+    if not isinstance(record, dict) or record.get("id") != proposal["record_id"]:
+        raise ValueError("APICM proposal no longer refers to its accepted record.")
+    errors = apicm.validate_record(record, repository, check_evidence=False)
+    if errors:
+        raise ValueError("APICM accepted record is invalid:\n- " + "\n- ".join(errors))
+    return path, data, record
+
+
 def review_proposal(
     repository: Path,
     proposal_id: str,
@@ -215,24 +567,16 @@ def review_proposal(
         raise ValueError("APICM proposal action must be accept or reject.")
     if not isinstance(note, str):
         raise ValueError("APICM proposal review note must be text.")
-    reviewer = reviewer.strip() if isinstance(reviewer, str) else ""
-    owner = settings.get("owner")
-    delegates = settings.get("delegates", [])
-    if (
-        not isinstance(owner, str)
-        or not owner.strip()
-        or not isinstance(delegates, list)
-        or any(not isinstance(name, str) or not name.strip() for name in delegates)
-    ):
-        raise ValueError("APICM reviewer configuration must include an owner and valid delegates.")
-    allowed_reviewers = {owner} | set(delegates)
-    if not reviewer or reviewer not in allowed_reviewers:
-        raise ValueError("APICM proposal review requires the configured owner or a delegate.")
+    reviewer = _configured_reviewer(settings, reviewer)
     if action == "reject" and not note.strip():
         raise ValueError("Provide a non-empty reason when rejecting an APICM proposal.")
 
     root = repository.resolve()
     proposal_path, proposal = _read_proposal(root, proposal_id)
+    if action == "accept" and proposal.get("type") == "citation-refresh":
+        raise ValueError(
+            "Citation-refresh proposals require the configured owner or delegate batch review."
+        )
     if proposal["status"] not in {"pending", "accepting"}:
         raise ValueError(f"APICM proposal {proposal_id} is already {proposal['status']}.")
     if action == "reject" and proposal["status"] != "pending":
@@ -256,32 +600,7 @@ def review_proposal(
             raise ValueError("Only the named reviewer can resume this APICM proposal acceptance.")
         reviewed_at = previous_review["reviewed_at"]
 
-    record_relative = PurePosixPath(proposal["record_path"])
-    windows_record_path = PureWindowsPath(proposal["record_path"])
-    if (
-        not proposal["record_path"]
-        or "\\" in proposal["record_path"]
-        or record_relative.is_absolute()
-        or not record_relative.parts
-        or windows_record_path.drive
-        or windows_record_path.is_absolute()
-        or record_relative.as_posix() != proposal["record_path"]
-        or ".." in record_relative.parts
-    ):
-        raise ValueError("APICM proposal record path must be a normalized repository-relative path.")
-    record_path = root / record_relative
-    if record_path.is_symlink() or not record_path.resolve().is_relative_to(root):
-        raise ValueError("APICM record path must resolve to a regular in-worktree file.")
-    try:
-        record_data = record_path.read_bytes()
-        record = json.loads(record_data.decode("utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ValueError(f"APICM accepted record is not readable: {proposal['record_id']}.") from exc
-    if not isinstance(record, dict) or record.get("id") != proposal["record_id"]:
-        raise ValueError("APICM proposal no longer refers to its accepted record.")
-    record_errors = apicm.validate_record(record, root, check_evidence=False)
-    if record_errors:
-        raise ValueError("APICM accepted record is invalid:\n- " + "\n- ".join(record_errors))
+    record_path, record_data, record = _load_proposal_record(root, proposal)
     current_hash = hashlib.sha256(record_data).hexdigest()
     already_applied = (
         resuming
@@ -320,6 +639,401 @@ def review_proposal(
     }
     _write_json_atomic(proposal_path, proposal)
     return proposal
+
+
+def _citation_metadata_only(current: list, proposed: list) -> bool:
+    if len(current) != len(proposed):
+        return False
+    allowed = {"path", "symbol", "line", "revision", "fingerprint", "evidence_type"}
+    changed = False
+    for old, new in zip(current, proposed):
+        if not isinstance(old, dict) or not isinstance(new, dict):
+            return False
+        if set(old) - allowed or set(new) - allowed:
+            return False
+        if old.get("evidence_type") != new.get("evidence_type"):
+            return False
+        if old != new:
+            changed = True
+    return changed
+
+
+def _citation_proposal_candidate(
+    repository: Path,
+    proposal: dict,
+    reviewer: str,
+    excluded_paths: list[str],
+) -> tuple[dict | None, str | None]:
+    if proposal.get("type") != "citation-refresh":
+        return None, "Proposal is not a citation-refresh item."
+    if proposal.get("status") not in {"pending", "accepting"}:
+        return None, f"Proposal status is {proposal.get('status')}."
+    review = proposal.get("review") or {}
+    if proposal["status"] == "accepting":
+        if (
+            not isinstance(review, dict)
+            or not isinstance(review.get("reviewer"), str)
+            or not review["reviewer"].strip()
+            or not isinstance(review.get("reviewed_at"), str)
+            or not review["reviewed_at"].strip()
+            or not isinstance(review.get("source_revision"), str)
+            or not re.fullmatch(
+                r"(?:[a-f0-9]{40}|[a-f0-9]{64})", review["source_revision"]
+            )
+            or not isinstance(review.get("batch_id"), str)
+            or not re.fullmatch(r"[A-F0-9]{20}", review["batch_id"])
+        ):
+            return None, "Proposal acceptance state is incomplete or invalid."
+        if review["reviewer"] != reviewer:
+            return None, "Another reviewer has already started accepting this proposal."
+
+    try:
+        record_path, record_data, record = _load_proposal_record(repository, proposal)
+    except ValueError as exc:
+        return None, str(exc)
+    record_hash = hashlib.sha256(record_data).hexdigest()
+    proposed_evidence = proposal["proposed"]["evidence"]
+    record_review = record.get("review") or {}
+    already_applied = (
+        proposal["status"] == "accepting"
+        and record.get("freshness") == "current"
+        and record_review.get("reviewer") == reviewer
+        and record_review.get("accepted_at") == review.get("reviewed_at")
+        and record_review.get("source_revision") == review.get("source_revision")
+        and record.get("evidence") == proposed_evidence
+    )
+    if not already_applied:
+        if record_hash != proposal["record_hash"]:
+            return None, "Accepted record changed since the batch preview."
+        if (
+            record.get("freshness") != "current"
+            or record.get("claim") != proposal["current"]["claim"]
+            or record.get("claim") != proposal["proposed"]["claim"]
+            or record.get("evidence") != proposal["current"]["evidence"]
+            or not _citation_metadata_only(record["evidence"], proposed_evidence)
+        ):
+            return None, "Accepted record or citation proposal no longer matches its preview."
+
+    candidate_record = {**record, "evidence": proposed_evidence}
+    errors = apicm.validate_record(candidate_record, repository, check_evidence=True)
+    if errors:
+        return None, "Proposed citation is no longer valid: " + "; ".join(errors)
+    evidence_hash, invalid_reason = _evidence_snapshot(
+        repository,
+        candidate_record,
+        excluded_paths,
+        verify_revisions=True,
+    )
+    if invalid_reason:
+        return None, f"Proposed evidence is stale: {invalid_reason}"
+    if evidence_hash != proposal["evidence_hash"]:
+        return None, "Cited evidence fingerprint changed since the batch preview."
+    return {
+        "record_path": record_path,
+        "record": record,
+        "already_applied": already_applied,
+    }, None
+
+
+def _citation_batch_id(reviewer: str, included: list[dict]) -> str:
+    binding = {
+        "reviewer": reviewer,
+        "items": [
+            {
+                "id": item["id"],
+                "type": item["type"],
+                "record_id": item["record_id"],
+                "record_path": item["record_path"],
+                "record_hash": item["record_hash"],
+                "evidence_hash": item["evidence_hash"],
+                "claim": item["claim"],
+                "current_evidence": item["current_evidence"],
+                "proposed_evidence": item["proposed_evidence"],
+                "status": item["status"],
+                "review": item["review"],
+            }
+            for item in included
+        ],
+    }
+    serialized = json.dumps(binding, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:20].upper()
+
+
+def prepare_citation_batch(
+    repository: Path,
+    settings: dict,
+    reviewer: str,
+    excluded_ids: list[str] | None = None,
+    excluded_paths: list[str] | None = None,
+) -> dict:
+    root = repository.resolve()
+    reviewer = _configured_reviewer(settings, reviewer)
+    if excluded_ids is None:
+        excluded_ids = []
+    if excluded_paths is None:
+        excluded_paths = settings.get("excluded_paths", [])
+    if not isinstance(excluded_ids, list) or any(
+        not isinstance(item, str) or not item for item in excluded_ids
+    ):
+        raise ValueError("Batch exclusions must be proposal IDs.")
+    if len(excluded_ids) != len(set(excluded_ids)):
+        raise ValueError("A proposal ID cannot be excluded more than once.")
+
+    proposals = list_proposals(root)
+    by_id = {proposal["id"]: proposal for proposal in proposals}
+    for proposal_id in excluded_ids:
+        proposal = by_id.get(proposal_id)
+        if (
+            proposal is None
+            or proposal.get("type") != "citation-refresh"
+            or proposal.get("status") not in {"pending", "accepting"}
+        ):
+            raise ValueError(
+                f"Excluded proposal is not a pending citation-refresh item: {proposal_id}."
+            )
+
+    included = []
+    stale = []
+    excluded_set = set(excluded_ids)
+    for proposal in proposals:
+        if (
+            proposal.get("type") != "citation-refresh"
+            or proposal.get("status") not in {"pending", "accepting"}
+        ):
+            continue
+        if proposal["id"] in excluded_set:
+            continue
+        _, stale_reason = _citation_proposal_candidate(
+            root, proposal, reviewer, excluded_paths
+        )
+        if stale_reason:
+            stale.append({
+                "id": proposal["id"],
+                "record_id": proposal["record_id"],
+                "reason": stale_reason,
+            })
+            continue
+        included.append({
+            "id": proposal["id"],
+            "type": proposal["type"],
+            "record_id": proposal["record_id"],
+            "record_path": proposal["record_path"],
+            "record_hash": proposal["record_hash"],
+            "evidence_hash": proposal["evidence_hash"],
+            "claim": proposal["proposed"]["claim"],
+            "current_evidence": proposal["current"]["evidence"],
+            "proposed_evidence": proposal["proposed"]["evidence"],
+            "status": proposal["status"],
+            "review": proposal.get("review"),
+        })
+
+    included.sort(key=lambda item: item["id"])
+    stale.sort(key=lambda item: item["id"])
+    excluded_ids = sorted(excluded_ids)
+    return {
+        "reviewer": reviewer,
+        "batch_id": _citation_batch_id(reviewer, included),
+        "included_ids": [item["id"] for item in included],
+        "included": included,
+        "stale": stale,
+        "excluded_ids": excluded_ids,
+    }
+
+
+def _current_source_revision(repository: Path) -> str:
+    try:
+        revision = git_read(repository, "rev-parse", "HEAD").decode("ascii").strip()
+    except (HandoverError, UnicodeError) as exc:
+        raise ValueError("Current APICM source revision cannot be determined locally.") from exc
+    if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", revision):
+        raise ValueError("Current APICM source revision is not a valid Git commit ID.")
+    return revision
+
+
+def apply_citation_batch(
+    repository: Path,
+    settings: dict,
+    reviewer: str,
+    preview: dict,
+    excluded_paths: list[str] | None = None,
+) -> dict:
+    root = repository.resolve()
+    reviewer = _configured_reviewer(settings, reviewer)
+    if excluded_paths is None:
+        excluded_paths = settings.get("excluded_paths", [])
+    if (
+        not isinstance(preview, dict)
+        or preview.get("reviewer") != reviewer
+        or not isinstance(preview.get("included"), list)
+        or not isinstance(preview.get("included_ids"), list)
+        or not isinstance(preview.get("excluded_ids"), list)
+        or not isinstance(preview.get("stale"), list)
+        or not isinstance(preview.get("batch_id"), str)
+    ):
+        raise ValueError("APICM citation batch preview is invalid.")
+    if any(
+        not isinstance(item, dict)
+        or any(
+            not isinstance(item.get(field), str) or not item[field]
+            for field in (
+                "id", "type", "record_id", "record_path", "record_hash",
+                "evidence_hash", "claim", "status",
+            )
+        )
+        or not isinstance(item.get("current_evidence"), list)
+        or not isinstance(item.get("proposed_evidence"), list)
+        for item in preview["included"]
+    ):
+        raise ValueError("APICM citation batch preview item is invalid.")
+    expected_ids = [item.get("id") for item in preview["included"]]
+    if (
+        expected_ids != preview["included_ids"]
+        or len(expected_ids) != len(set(expected_ids))
+        or any(not isinstance(item, str) or not item for item in expected_ids)
+        or preview.get("batch_id") != _citation_batch_id(reviewer, preview["included"])
+    ):
+        raise ValueError("APICM citation batch preview binding is invalid.")
+
+    accepted = []
+    stale = list(preview.get("stale", []))
+    for expected in preview["included"]:
+        proposal_id = expected["id"]
+        proposal_path, proposal = _read_proposal(root, proposal_id)
+        if (
+            proposal.get("type") != expected.get("type")
+            or proposal.get("record_id") != expected.get("record_id")
+            or proposal.get("record_path") != expected.get("record_path")
+            or proposal.get("record_hash") != expected.get("record_hash")
+            or proposal.get("evidence_hash") != expected.get("evidence_hash")
+            or proposal.get("status") != expected.get("status")
+            or proposal.get("review") != expected.get("review")
+            or proposal.get("current", {}).get("claim") != expected.get("claim")
+            or proposal.get("proposed", {}).get("claim") != expected.get("claim")
+            or proposal.get("current", {}).get("evidence")
+            != expected.get("current_evidence")
+            or proposal.get("proposed", {}).get("evidence")
+            != expected.get("proposed_evidence")
+        ):
+            stale.append({
+                "id": proposal_id,
+                "record_id": proposal.get("record_id"),
+                "reason": "Proposal changed since the batch preview.",
+            })
+            continue
+
+        candidate, stale_reason = _citation_proposal_candidate(
+            root, proposal, reviewer, excluded_paths
+        )
+        if stale_reason:
+            stale.append({
+                "id": proposal_id,
+                "record_id": proposal["record_id"],
+                "reason": stale_reason,
+            })
+            continue
+        if candidate is None:
+            raise ValueError(f"APICM citation candidate is unavailable: {proposal_id}.")
+
+        review = proposal.get("review") or {}
+        if candidate["already_applied"]:
+            proposal["status"] = "accepted"
+            proposal["review"] = {
+                "reviewer": reviewer,
+                "reviewed_at": review["reviewed_at"],
+                "source_revision": review["source_revision"],
+                "batch_id": review.get("batch_id", preview["batch_id"]),
+            }
+            _write_json_atomic(proposal_path, proposal)
+            accepted.append({"id": proposal_id, "record_id": proposal["record_id"]})
+            continue
+
+        if proposal["status"] == "accepting":
+            reviewed_at = review["reviewed_at"]
+            source_revision = review["source_revision"]
+            batch_id = review.get("batch_id", preview["batch_id"])
+        else:
+            reviewed_at = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+            source_revision = _current_source_revision(root)
+            batch_id = preview["batch_id"]
+            proposal["status"] = "accepting"
+            proposal["review"] = {
+                "reviewer": reviewer,
+                "reviewed_at": reviewed_at,
+                "source_revision": source_revision,
+                "batch_id": batch_id,
+            }
+            _write_json_atomic(proposal_path, proposal)
+
+        candidate, stale_reason = _citation_proposal_candidate(
+            root, proposal, reviewer, excluded_paths
+        )
+        if stale_reason:
+            proposal["status"] = "pending"
+            proposal["review"] = None
+            _write_json_atomic(proposal_path, proposal)
+            stale.append({
+                "id": proposal_id,
+                "record_id": proposal["record_id"],
+                "reason": stale_reason,
+            })
+            continue
+        if candidate is None:
+            raise ValueError(f"APICM citation candidate is unavailable: {proposal_id}.")
+
+        record = candidate["record"]
+        record["evidence"] = proposal["proposed"]["evidence"]
+        record["freshness"] = "current"
+        record["review"] = {
+            "status": "accepted",
+            "reviewer": reviewer,
+            "accepted_at": reviewed_at,
+            "source_revision": source_revision,
+        }
+        errors = apicm.validate_record(record, root, check_evidence=True)
+        if errors:
+            proposal["status"] = "pending"
+            proposal["review"] = None
+            _write_json_atomic(proposal_path, proposal)
+            stale.append({
+                "id": proposal_id,
+                "record_id": proposal["record_id"],
+                "reason": "Accepted citation record is invalid: " + "; ".join(errors),
+            })
+            continue
+        if candidate is None:
+            raise ValueError(f"APICM citation candidate is unavailable: {proposal_id}.")
+        try:
+            _write_json_atomic(candidate["record_path"], record)
+        except ValueError as exc:
+            raise ValueError(
+                f"Batch stopped before updating accepted record {proposal_id}; "
+                f"its proposal remains accepting and can be retried by {reviewer}."
+            ) from exc
+
+        proposal["status"] = "accepted"
+        proposal["review"] = {
+            "reviewer": reviewer,
+            "reviewed_at": reviewed_at,
+            "source_revision": source_revision,
+            "batch_id": batch_id,
+        }
+        try:
+            _write_json_atomic(proposal_path, proposal)
+        except ValueError as exc:
+            raise ValueError(
+                f"Accepted record for {proposal_id} was written, but proposal finalization "
+                f"failed; rerun the batch as {reviewer} to resume."
+            ) from exc
+        accepted.append({"id": proposal_id, "record_id": proposal["record_id"]})
+
+    stale.sort(key=lambda item: item["id"])
+    return {
+        "reviewer": reviewer,
+        "batch_id": preview["batch_id"],
+        "accepted": accepted,
+        "stale": stale,
+        "excluded_ids": preview["excluded_ids"],
+    }
 
 
 def fts5_available() -> bool:
@@ -577,6 +1291,8 @@ def refresh_index(
     updated = unchanged = removed = invalidated = 0
     invalidations = []
     proposal_candidates = []
+    citation_refreshes = []
+    valid_record_ids = set()
     connection = sqlite3.connect(cache)
     try:
         _create_schema(connection, use_fts5)
@@ -618,31 +1334,37 @@ def refresh_index(
 
         for source_path, record, record_hash in loaded:
             previous = existing.get(record["id"])
+            verify_revisions = bool(
+                not previous or previous["record_hash"] != record_hash
+            )
             evidence_hash, invalid_reason = _evidence_snapshot(
                 root,
                 record,
                 excluded_paths,
-                verify_revisions=not previous or previous["record_hash"] != record_hash,
+                verify_revisions=verify_revisions,
             )
+            if (
+                previous
+                and previous["record_hash"] == record_hash
+                and not invalid_reason
+                and (
+                    previous["invalid_reason"]
+                    or previous["evidence_hash"] != evidence_hash
+                )
+            ):
+                evidence_hash, invalid_reason = _evidence_snapshot(
+                    root,
+                    record,
+                    excluded_paths,
+                    verify_revisions=True,
+                )
             if record["freshness"] != "current" and not invalid_reason:
                 invalid_reason = f"record freshness is {record['freshness']}"
             if record["id"] in missing_relationships:
                 targets = ", ".join(missing_relationships[record["id"]])
                 invalid_reason = f"relationship target(s) missing: {targets}"
-            if (
-                previous
-                and previous["record_hash"] == record_hash
-                and previous["invalid_reason"]
-                and not invalid_reason
-            ):
-                invalid_reason = previous["invalid_reason"]
-            elif (
-                previous
-                and previous["record_hash"] == record_hash
-                and previous["evidence_hash"] != evidence_hash
-                and not invalid_reason
-            ):
-                invalid_reason = "cited evidence changed since the previous index refresh"
+            if not invalid_reason:
+                valid_record_ids.add(record["id"])
             valid = invalid_reason is None
             search_text = _record_search_text(record)
             payload = json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -658,12 +1380,25 @@ def refresh_index(
             if is_unchanged:
                 unchanged += 1
                 if invalid_reason and propose_invalidations:
-                    proposal_candidates.append({
+                    invalidation = {
                         "id": record["id"],
                         "reason": invalid_reason,
                         "record_hash": record_hash,
                         "evidence_hash": evidence_hash,
-                    })
+                    }
+                    candidate = _citation_refresh_candidate(
+                        root, record, excluded_paths, invalid_reason
+                    )
+                    if candidate:
+                        proposed_record, proposed_evidence_hash = candidate
+                        citation_refreshes.append({
+                            "id": record["id"],
+                            "record_hash": record_hash,
+                            "evidence_hash": proposed_evidence_hash,
+                            "proposed_record": proposed_record,
+                        })
+                    else:
+                        proposal_candidates.append(invalidation)
                 continue
             connection.execute(
                 "INSERT INTO records (id, path, record_hash, evidence_hash, search_text, payload, valid, invalid_reason) "
@@ -692,7 +1427,20 @@ def refresh_index(
                     "evidence_hash": evidence_hash,
                 }
                 invalidations.append(invalidation)
-                proposal_candidates.append(invalidation)
+                if propose_invalidations:
+                    candidate = _citation_refresh_candidate(
+                        root, record, excluded_paths, invalid_reason
+                    )
+                    if candidate:
+                        proposed_record, proposed_evidence_hash = candidate
+                        citation_refreshes.append({
+                            "id": record["id"],
+                            "record_hash": record_hash,
+                            "evidence_hash": proposed_evidence_hash,
+                            "proposed_record": proposed_record,
+                        })
+                    else:
+                        proposal_candidates.append(invalidation)
             else:
                 updated += 1
 
@@ -726,7 +1474,14 @@ def refresh_index(
     finally:
         connection.close()
     proposal_ids = (
-        _create_invalidation_proposals(root, proposal_candidates, loaded, excluded_paths)
+        _create_invalidation_proposals(
+            root,
+            proposal_candidates,
+            loaded,
+            excluded_paths,
+            valid_record_ids,
+            citation_refreshes,
+        )
         if propose_invalidations else []
     )
     return {

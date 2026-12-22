@@ -1,6 +1,6 @@
 # ADR-022: Opt-in shared APICM workflow integration
 
-Status: Proposed for CR-028 G2 | Date: 2026-12-17 | Requirements: REQ-071
+Status: Proposed for CR-032 G2 | Date: 2026-12-22 | Requirements: REQ-071
 
 ## Context
 
@@ -32,16 +32,22 @@ prompts would create inconsistent context and maintenance paths.
    context budget and returns ranked records, relevant source/test references, provenance,
    match rationale, freshness, coverage gaps, and truncation state.
 4. At the existing review checkpoint, detect eligible evidence changes and present a focused
-   knowledge proposal. Only a configured owner or delegate may accept it. Record the named
-   reviewer and source revision; rejection leaves accepted records unchanged. This is a
-   knowledge-review action, not a lifecycle gate.
-5. Continue the existing repository-investigation path when APICM is disabled, unavailable,
+   knowledge proposal. Refresh reconciles evidence that again matches an accepted record and
+   supersedes obsolete or duplicate pending proposals in the disposable local cache, without
+   modifying accepted records. Keep at most one pending proposal per record.
+5. Present citation-only updates for unchanged claims as proposals containing the changed
+   citation metadata, not copied source excerpts. A configured owner or delegate may include
+   multiple citation-only proposals in one batch review, exclude items, and confirm the batch
+   once. Recheck each included record hash and evidence fingerprint before writing; refuse and
+   report stale items. Record reviewer and source revision for each accepted update. Rejection
+   leaves accepted records unchanged. This is a knowledge-review action, not a lifecycle gate.
+6. Continue the existing repository-investigation path when APICM is disabled, unavailable,
    stale, or insufficient. Report the limitation explicitly; do not silently substitute empty
    or stale context.
-6. Reuse the framework's local human-review convention for configured reviewer names and
+7. Reuse the framework's local human-review convention for configured reviewer names and
    explicit CLI acceptance. This records the actor's assertion but does not claim cryptographic
    identity verification.
-7. Do not add a separate orchestrator, hosted service, automatic all-project enablement, or
+8. Do not add a separate orchestrator, hosted service, automatic all-project enablement, or
    product-command execution.
 
 ## Consequences
@@ -52,5 +58,8 @@ prompts would create inconsistent context and maintenance paths.
   integration is insufficient.
 - Owner/delegate configuration and named acceptance provide an auditable decision trail but
   rely on the existing human-controlled terminal, not an identity provider.
+- Repeated refreshes do not grow the pending queue for the same record; evidence recovery can
+  clear only local invalidation/proposal state. Batch review reduces confirmation overhead, but
+  stale included items are refused and do not alter accepted records.
 - The G2 design must be followed by an updated G3 plan before implementation; this ADR does not
   authorize tasks or code.

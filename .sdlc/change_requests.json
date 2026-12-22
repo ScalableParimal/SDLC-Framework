@@ -666,5 +666,27 @@
     "note": "",
     "document_hash": "ca44ef6bf125e05fb16f41f37b7ad07bc64a7498ba097ffb663ca224f3b18388",
     "baseline": "BL-024"
+  },
+  {
+    "id": "CR-032",
+    "title": "Automate APICM reconciliation and batch owner review",
+    "requester": "Parimal Shere",
+    "reason": "26 pending APICM proposals were mostly obsolete duplicates; owner wants knowledge maintenance automated within the SDLC flow with minimal manual intervention",
+    "requirements": [
+      "REQ-071"
+    ],
+    "document": "docs/requirements/changes/CR-032.md",
+    "status": "baselined",
+    "created_at": "2026-12-22T08:02:39+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-22T08:03:43+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-22T08:08:37+00:00",
+    "note": "",
+    "document_hash": "87e1c5c126484a23bd01efd68c4f12d7b94e4c9858ecf4d52688fa22840c4813",
+    "baseline": "BL-025"
   }
 ]
