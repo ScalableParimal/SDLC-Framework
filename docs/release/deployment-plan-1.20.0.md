@@ -1,28 +1,30 @@
 # Deployment plan - v1.20.0 (draft)
 
-Status: Deployment request D-023 recorded; deployment approval remains pending.
+Status: D-023 has a recorded approval. Release execution is on hold pending review of the
+version-corrected candidate and separate authorization to tag or create a draft release.
 Environment: `github-release` | Method: GitHub Release with an annotated tag.
-Deployment ID: D-023 (requested) | Proposed window: None (source-only release) |
+Deployment ID: D-023 | Window: None (source-only release) |
 Owner: Parimal Shere.
 
-Requirements: REQ-071 | Proposed baseline: BL-025 (verify from the deployment record).
-Candidate source commit: `3923cc93226fb8f21cb2a9fe28135d42df236a28` on
-`release/R1.0-candidate`. Hosted checks passed on this exact commit. It is not yet approved for
-release; do not tag or publish before owner plan review and deployment approval.
+Requirements: REQ-071 | Recorded baseline: BL-025.
+The original tested commit `3923cc93226fb8f21cb2a9fe28135d42df236a28` must not be tagged
+as v1.20.0: it contains the v1.19.0 framework version. Use only a version-corrected commit
+identified by its exact SHA in passing hosted runs and reviewed by the owner.
 
 ## Prerequisites
 
 - The owner confirmed version `1.20.0`, target, method, window, and rollback expectations.
   The latest published release and tag are v1.19.0 (published 2026-12-22). The changelog now
-  distinguishes the 1.20.0 candidate from the published 1.19.0 release; keep `sdlc/VERSION` at
-  1.19.0 until 1.20.0 is actually published.
-- The candidate was committed and pushed to `release/R1.0-candidate`. Hosted governance CI
+  distinguishes the 1.20.0 candidate from the published 1.19.0 release. The candidate commit
+  itself must contain `sdlc/VERSION` = `1.20.0` before it can be tagged.
+- On the original candidate, hosted governance CI
   passed in run
   [51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656);
   the APICM matrix passed in run
   [51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483)
-  on the exact candidate commit above. Both runs emitted a Node.js 20 deprecation warning for
-  `actions/checkout@v4` and `actions/setup-python@v5`; no check failed.
+  on that original commit only. Both runs emitted a Node.js 20 deprecation warning for
+  `actions/checkout@v4` and `actions/setup-python@v5`. Rerun both workflows on the corrected
+  candidate; do not reuse these results as evidence for the new SHA.
 - Re-run `python sdlc\tools\sdlc.py validate` and confirm `gate check G4` for the reviewed scope.
 - The previously authorized sync created 7 issues, updated 20 issue bodies, closed 7 completed
   issues, linked 6 tasks, and set 39 Project fields. Recovery linked T-243 under REQ-071 and set
@@ -38,7 +40,7 @@ release; do not tag or publish before owner plan review and deployment approval.
 
 | # | Step / command | Expected result | Who |
 |---|---|---|---|
-| 1 | Keep the published version in `sdlc/VERSION`; ensure the candidate changelog and release notes match v1.20.0. | Version metadata accurately distinguishes the published release from the candidate. | Assistant prepares; owner reviews |
+| 1 | Set `sdlc/VERSION` to `1.20.0` in the candidate and verify its version against the changelog and release notes. | The tagged source will report the same version as the GitHub Release. | Assistant prepares; owner reviews |
 | 2 | Commit and publish the reviewed candidate; run hosted governance CI and the Windows/Linux APICM matrix on that exact revision. | Clean candidate with all required checks passing. | Owner / CI |
 | 3 | Run `python sdlc\tools\sdlc.py validate` and `python sdlc\tools\sdlc.py gate check G4`. | Validation has no unresolved blockers; G4 is approved for the exact reviewed scope. | Assistant prepares evidence; owner reviews |
 | 4 | Before the deployment request, run `python sdlc\tools\sdlc.py issues sync --dry-run` again and show its preview; apply any newly proposed changes only after explicit owner confirmation. | No outstanding projection changes, or any unapplied changes are recorded and reported as pending. | Assistant prepares preview; owner authorizes any writes |

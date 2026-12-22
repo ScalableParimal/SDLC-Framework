@@ -1,6 +1,6 @@
 # Release notes - v1.20.0 (draft)
 
-Requirement baseline: BL-025 (proposed; deployment tracker will be authoritative).
+Requirement baseline: BL-025 (recorded on deployment request D-023).
 
 ## Highlights
 
@@ -31,9 +31,10 @@ No separate fixes are claimed.
 
 ## Known issues
 
-Hosted governance CI and the Windows/Linux APICM matrix passed on candidate commit
-`3923cc93226fb8f21cb2a9fe28135d42df236a28`. This is still a draft release: owner plan review,
-deployment request and approval, and publication have not occurred.
+Hosted governance CI and the Windows/Linux APICM matrix passed on the original candidate
+`3923cc93226fb8f21cb2a9fe28135d42df236a28`, which still reported framework version 1.19.0.
+The corrected candidate needs passing checks on its exact commit and owner review before
+release execution. Nothing has been published under v1.20.0.
 
 ## Upgrade / migration notes
 
