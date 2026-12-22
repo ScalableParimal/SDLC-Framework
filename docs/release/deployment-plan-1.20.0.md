@@ -1,15 +1,16 @@
 # Deployment plan - v1.20.0 (draft)
 
-Status: D-023 has a recorded approval. Release execution is on hold pending review of the
-version-corrected candidate and separate authorization to tag or create a draft release.
+Status: D-023 is approved; the owner authorized an annotated tag and draft release. Publication
+still requires separate explicit authorization.
 Environment: `github-release` | Method: GitHub Release with an annotated tag.
 Deployment ID: D-023 | Window: None (source-only release) |
 Owner: Parimal Shere.
 
 Requirements: REQ-071 | Recorded baseline: BL-025.
-The original tested commit `3923cc93226fb8f21cb2a9fe28135d42df236a28` must not be tagged
-as v1.20.0: it contains the v1.19.0 framework version. Use only a version-corrected commit
-identified by its exact SHA in passing hosted runs and reviewed by the owner.
+Candidate source commit: `dad3de7341f836508ce2bc4caa6681f789f56c71` on
+`release/R1.0-candidate`; `sdlc/VERSION` is `1.20.0`. Tag only this exact, owner-reviewed
+commit. The earlier commit `3923cc9` was not release-eligible because it contained version
+`1.19.0`.
 
 ## Prerequisites
 
@@ -17,14 +18,12 @@ identified by its exact SHA in passing hosted runs and reviewed by the owner.
   The latest published release and tag are v1.19.0 (published 2026-12-22). The changelog now
   distinguishes the 1.20.0 candidate from the published 1.19.0 release. The candidate commit
   itself must contain `sdlc/VERSION` = `1.20.0` before it can be tagged.
-- On the original candidate, hosted governance CI
-  passed in run
-  [51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656);
-  the APICM matrix passed in run
-  [51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483)
-  on that original commit only. Both runs emitted a Node.js 20 deprecation warning for
-  `actions/checkout@v4` and `actions/setup-python@v5`. Rerun both workflows on the corrected
-  candidate; do not reuse these results as evidence for the new SHA.
+- Hosted governance CI passed in run
+  [51036990057](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990057);
+  the APICM Windows/Linux matrix passed in run
+  [51036990090](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990090)
+  on the exact candidate commit above. Both runs emitted a non-failing Node.js 20 deprecation
+  warning for `actions/checkout@v4` and `actions/setup-python@v5`.
 - Re-run `python sdlc\tools\sdlc.py validate` and confirm `gate check G4` for the reviewed scope.
 - The previously authorized sync created 7 issues, updated 20 issue bodies, closed 7 completed
   issues, linked 6 tasks, and set 39 Project fields. Recovery linked T-243 under REQ-071 and set
@@ -46,7 +45,7 @@ identified by its exact SHA in passing hosted runs and reviewed by the owner.
 | 4 | Before the deployment request, run `python sdlc\tools\sdlc.py issues sync --dry-run` again and show its preview; apply any newly proposed changes only after explicit owner confirmation. | No outstanding projection changes, or any unapplied changes are recorded and reported as pending. | Assistant prepares preview; owner authorizes any writes |
 | 5 | Request only after owner review: `python sdlc\tools\sdlc.py deploy request --env github-release --version 1.20.0 --plan docs/release/deployment-plan-1.20.0.md`. | Tracker creates a deployment request linked to the latest approved baseline. | Assistant after owner review |
 | 6 | Owner runs `python sdlc\tools\sdlc.py deploy approve D-00x --by "<name>"`; then check with `python sdlc\tools\sdlc.py deploy check D-00x`. | Typed human approval is recorded and the deployment check exits 0. | Owner |
-| 7 | After separate explicit authorization, create an annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata before publishing. | Draft references the exact approved candidate and notes; do not publish without a separate owner instruction. | Owner / assistant after authorization |
+| 7 | Create the authorized annotated tag and draft GitHub Release from the approved notes. Verify the tag target and draft metadata. | Draft references the exact approved candidate and notes; do not publish without separate owner authorization. | Assistant |
 | 8 | After publication, verify the release body and tag target; record the observed outcome with `python sdlc\tools\sdlc.py deploy record D-00x --result succeeded --evidence "<redacted verification summary>"`. | Tracker records the verified release outcome. | Owner / assistant |
 
 ## Smoke tests and health checks

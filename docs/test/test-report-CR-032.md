@@ -1,8 +1,8 @@
 # Test report - CR-032 APICM maintenance automation (T2)
 
 - Date: 2026-12-22
-- Candidate revision: `3923cc93226fb8f21cb2a9fe28135d42df236a28` (committed and pushed; local
-  regression suites ran against the same source tree before commit)
+- CR-032 implementation test base: `3923cc93226fb8f21cb2a9fe28135d42df236a28` (initial
+  candidate; the release candidate was later corrected to set the framework version to 1.20.0)
 - Environment: Windows, Python 3.14.7; local APICM index using SQLite FTS5
 
 ## Summary
@@ -11,6 +11,7 @@
 |---|---:|---:|---:|---:|---|
 | APICM regression suite | 31 | 31 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_apicm.py` |
 | Tracker regression suite | 222 | 222 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_sdlc.py` |
+| Installer regression suite | 30 | 30 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_install.py` |
 | Documentation regression suite | 21 | 21 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_docs.py` |
 | Tracker validation | – | – | 0 | – | `python sdlc\tools\sdlc.py validate`: exit 0; legacy D-001/D-002 warnings remain |
 | Whitespace check | – | – | 0 | – | `git diff --check`: clean |
@@ -71,20 +72,27 @@ with 387 items unchanged.
 
 ## Hosted CI evidence
 
-Both workflows ran against candidate commit
+The initial workflows ran against commit
 `3923cc93226fb8f21cb2a9fe28135d42df236a28` via `workflow_dispatch`:
 
-- [SDLC governance run 51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656):
+- [SDLC governance run 51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656)
+  and [APICM CI run 51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483)
+  passed, but that commit was not release-eligible because it still reported version 1.19.0.
+
+The version-corrected candidate is
+`dad3de7341f836508ce2bc4caa6681f789f56c71` (`sdlc/VERSION` = `1.20.0`). On that exact commit:
+
+- [SDLC governance run 51036990057](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990057)
   passed tracker self-test, validation, and traceability summary.
-- [APICM CI run 51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483):
+- [APICM CI run 51036990090](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990090)
   passed on Ubuntu and Windows with Python 3.10 and 3.14.
 
-Both runs reported a Node.js 20 deprecation warning for `actions/checkout@v4` and
-`actions/setup-python@v5`; no workflow check failed.
+The corrected-candidate runs emitted non-failing Node.js 20 deprecation warnings for
+`actions/checkout@v4` and `actions/setup-python@v5`.
 
 ## Exit criteria
 
-Local T2 regression, documentation, tracker-validation, refresh, and read-only preview evidence is
-assembled. The historical 22-obsolete/2-citation queue was not reproduced because it is no longer
-the current queue; no live proposal decision was made. This report does not claim hosted
-verification, G4 approval, or release readiness.
+Local T2 regression, installer, documentation, tracker-validation, refresh, and read-only preview
+evidence is assembled. Hosted checks passed on the version-corrected candidate. D-023 approval is
+recorded; no tag or release has been created yet. The historical 22-obsolete/2-citation queue was
+not reproduced because it is no longer the current queue; no live proposal decision was made.

@@ -31,10 +31,10 @@ No separate fixes are claimed.
 
 ## Known issues
 
-Hosted governance CI and the Windows/Linux APICM matrix passed on the original candidate
-`3923cc93226fb8f21cb2a9fe28135d42df236a28`, which still reported framework version 1.19.0.
-The corrected candidate needs passing checks on its exact commit and owner review before
-release execution. Nothing has been published under v1.20.0.
+Hosted governance CI and the Windows/Linux APICM matrix passed on candidate commit
+`dad3de7341f836508ce2bc4caa6681f789f56c71`, which reports framework version 1.20.0.
+The deployment request is approved and a draft release is authorized. Nothing has been
+published under v1.20.0.
 
 ## Upgrade / migration notes
 
