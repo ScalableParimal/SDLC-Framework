@@ -31,9 +31,9 @@ No separate fixes are claimed.
 
 ## Known issues
 
-Hosted governance CI and the Windows/Linux APICM matrix have not yet been run on the current
-uncommitted candidate. Do not publish these notes until the candidate is finalized and the
-required checks and owner review are complete.
+Hosted governance CI and the Windows/Linux APICM matrix passed on candidate commit
+`3923cc93226fb8f21cb2a9fe28135d42df236a28`. This is still a draft release: owner plan review,
+deployment request and approval, and publication have not occurred.
 
 ## Upgrade / migration notes
 

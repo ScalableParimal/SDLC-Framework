@@ -6,8 +6,9 @@ Deployment ID: Not requested | Proposed window: None (source-only release) |
 Owner: Parimal Shere.
 
 Requirements: REQ-071 | Proposed baseline: BL-025 (verify from the deployment record).
-Candidate release commit: Not designated; no revision has passed the required hosted checks and
-owner review. Do not tag or publish a revision before that evidence is complete.
+Candidate source commit: `3923cc93226fb8f21cb2a9fe28135d42df236a28` on
+`release/R1.0-candidate`. Hosted checks passed on this exact commit. It is not yet approved for
+release; do not tag or publish before owner plan review and deployment approval.
 
 ## Prerequisites
 
@@ -15,9 +16,13 @@ owner review. Do not tag or publish a revision before that evidence is complete.
   The latest published release and tag are v1.19.0 (published 2026-12-22). The changelog now
   distinguishes the 1.20.0 candidate from the published 1.19.0 release; keep `sdlc/VERSION` at
   1.19.0 until 1.20.0 is actually published.
-- Commit and publish the reviewed CR-032 candidate. Hosted governance CI and the Windows/Linux
-  APICM matrix (Python 3.10+) have not been run for this candidate; require passing results on the
-  exact candidate revision before release approval.
+- The candidate was committed and pushed to `release/R1.0-candidate`. Hosted governance CI
+  passed in run
+  [51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656);
+  the APICM matrix passed in run
+  [51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483)
+  on the exact candidate commit above. Both runs emitted a Node.js 20 deprecation warning for
+  `actions/checkout@v4` and `actions/setup-python@v5`; no check failed.
 - Re-run `python sdlc\tools\sdlc.py validate` and confirm `gate check G4` for the reviewed scope.
 - The previously authorized sync created 7 issues, updated 20 issue bodies, closed 7 completed
   issues, linked 6 tasks, and set 39 Project fields. Recovery linked T-243 under REQ-071 and set

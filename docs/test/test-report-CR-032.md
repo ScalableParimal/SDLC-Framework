@@ -1,7 +1,8 @@
 # Test report - CR-032 APICM maintenance automation (T2)
 
 - Date: 2026-12-22
-- Candidate revision: `23c02f2ab376897c8d9196a857f1ffd11748eef8` (worktree changes uncommitted)
+- Candidate revision: `3923cc93226fb8f21cb2a9fe28135d42df236a28` (committed and pushed; local
+  regression suites ran against the same source tree before commit)
 - Environment: Windows, Python 3.14.7; local APICM index using SQLite FTS5
 
 ## Summary
@@ -11,7 +12,7 @@
 | APICM regression suite | 31 | 31 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_apicm.py` |
 | Tracker regression suite | 222 | 222 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_sdlc.py` |
 | Documentation regression suite | 21 | 21 | 0 | 0 | `python -m unittest discover -s sdlc\tools -p test_docs.py` |
-| Tracker validation | – | – | 0 | – | `python sdlc\tools\sdlc.py validate`: exit 0 with GitHub issue-mapping and legacy D-001/D-002 warnings |
+| Tracker validation | – | – | 0 | – | `python sdlc\tools\sdlc.py validate`: exit 0; legacy D-001/D-002 warnings remain |
 | Whitespace check | – | – | 0 | – | `git diff --check`: clean |
 
 No test failures or skips were reported.
@@ -67,6 +68,19 @@ showed 5 dependency-reference body updates for T-239–T-243; after a separate e
 confirmation, those updates were applied. The final `python sdlc\tools\sdlc.py issues sync
 --dry-run` reported 0 creates, updates, closes, reopens, links, unlinks, or Project-field changes,
 with 387 items unchanged.
+
+## Hosted CI evidence
+
+Both workflows ran against candidate commit
+`3923cc93226fb8f21cb2a9fe28135d42df236a28` via `workflow_dispatch`:
+
+- [SDLC governance run 51032536656](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536656):
+  passed tracker self-test, validation, and traceability summary.
+- [APICM CI run 51032536483](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51032536483):
+  passed on Ubuntu and Windows with Python 3.10 and 3.14.
+
+Both runs reported a Node.js 20 deprecation warning for `actions/checkout@v4` and
+`actions/setup-python@v5`; no workflow check failed.
 
 ## Exit criteria
 
