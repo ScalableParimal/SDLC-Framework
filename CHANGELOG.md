@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## Unreleased
+## 1.19.0 - Candidate (unreleased)
 
 - Add opt-in QA settings and audited, on-demand skips. Automatic QA integration defaults off;
   inspecting QA or recording a skip does not enable it, and a skip never counts as a pass

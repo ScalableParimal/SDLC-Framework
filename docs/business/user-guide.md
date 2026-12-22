@@ -1,6 +1,6 @@
 # User guide - Agentic SDLC Framework
 
-Release/revision: v1.18.0 candidate (unreleased) | Document owner:
+Release/revision: v1.19.0 candidate (unreleased) | Document owner:
 [Input needed] | Review: candidate pending fresh release review
 
 > **Draft for owner review.** This guide was written from the README, lifecycle rules, workflows,

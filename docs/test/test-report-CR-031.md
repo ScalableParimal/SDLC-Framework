@@ -1,7 +1,7 @@
 # Test report - CR-031 optional tester toolkit
 
 - Date: 2026-12-22
-- Candidate: uncommitted CR-031 changes based on `603ecea`
+- Candidate implementation commit: `cb263c3f33828edb226f661dd1ee6aab01393f39`
 - Environment: Windows, Python 3.14.7. GitHub tests use fake responses; deployment is simulated.
 
 ## Verified local results
@@ -14,6 +14,7 @@
 | Real project trace | `python sdlc\tools\sdlc.py trace` | Exit 0. All 11 CR-031-linked requirements appeared with tracker tasks; this is traceability, not execution evidence. |
 | Opt-in state of the real project | `python sdlc\tools\sdlc.py qa status` | Exit 0. Automatic QA integration remained disabled. |
 | Whitespace | `git --no-pager diff --check` | Exit 0. Also checked new QA tests for whitespace and conflict markers. |
+| Hosted governance CI | [Run 50978145228](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50978145228) | Success on exact candidate commit `cb263c3f33828edb226f661dd1ee6aab01393f39`. Tracker self-test, state validation, and traceability summary passed. GitHub reported a non-blocking Node.js 20 deprecation annotation for existing actions. |
 
 ## Synthetic T3 walkthrough (T-237)
 
@@ -42,9 +43,9 @@ a linked bug task, implementation, testing, review, G4, and simulated release/op
 | Metric formulas, missing inputs, quarantine, and strict boundaries | REQ-073, REQ-076 | T-234–T-235 |
 | Documentation and workflow consistency; full synthetic walkthrough | REQ-036, REQ-069, REQ-073–REQ-076 | T-236–T-237 |
 
-The final local suite recorded no failures or skips. Hosted governance CI on the exact reviewed
-candidate commit is **outstanding**; no previous run is credited to this candidate. These results
-complete the local regression and synthetic walkthrough, not release readiness or a new G4 decision.
+The final local suite recorded no failures or skips. Hosted governance CI also passed on the exact
+candidate implementation commit. These results complete the local regression, hosted governance
+check, and synthetic walkthrough, not release readiness or a new G4 decision.
 
 ## End-of-change GitHub sync
 
