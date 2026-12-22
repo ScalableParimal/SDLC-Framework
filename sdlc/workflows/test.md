@@ -48,3 +48,18 @@
    changes, run `issues sync --dry-run` and show the preview; run `issues sync` only after
    explicit user confirmation. If declined, record the sync as pending.
 7. Say clearly whether the exit criteria are met. That decision feeds G4 through [review.md](review.md).
+
+## Optional QA toolkit
+
+Offer these steps when they help the tester. Run them on demand in any phase, including when
+automatic QA integration is off. To skip a step now, record `qa skip "<step>" --by "<name>"`
+and run it later if needed. A skip is not a pass and does not change approved exit criteria.
+
+| Need | On-demand CLI | Evidence boundary |
+|---|---|---|
+| Design coverage | `qa review`, `qa case`, `qa coverage` | Register criterion IDs explicitly. Full/partial coverage describes case design, not execution. |
+| Targets and test data | `qa plan` | Record targets, build, environment, configuration labels, and synthetic or masked data. Leave missing inputs visible. |
+| Regression selection | `qa regression plan`, `qa regression list` | Choose smoke, sanity, or full and explain the selection against CR or bug impact candidates. Confirm scope; candidate files are not proof of coverage. |
+| Run evidence | `qa run record`, `qa run execute`, `qa run list` | Scope to build, environment, and suites/cases. Manual declarations do not execute tests. Automated runs use existing named verification authorization and are not individual case outcomes. |
+| Manual sessions | `qa uat`, `qa explore` | An accepted UAT script is a business declaration, not G4. A completed charter is not a test pass. Keep skipped and later results in the history. |
+| Follow-up | `qa quarantine`, `qa metrics`, `qa readiness` | Review expiry and ownership. Quarantined results never count as passes. Use actual counts; show unavailable denominators and evidence separately. |

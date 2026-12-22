@@ -583,6 +583,238 @@ rejection requires a reason. Acceptance marks the record stale and records the r
 rewriting its claim or citations. Rejected proposals leave the accepted record unchanged. Stale
 records are excluded from context retrieval until revised and accepted as a new current record.
 
+### 23. Use the optional QA toolkit (unreleased)
+
+QA integration starts disabled. In any lifecycle phase, inspect it and record a skip:
+
+```powershell
+python sdlc/tools/sdlc.py qa status
+python sdlc/tools/sdlc.py qa skip "testability review" --by "Tester name" --reason "Run after the workshop"
+```
+
+The optional reason should be brief and redacted. The record includes the declared name, step,
+and UTC time. It does not execute the step, count as a pass, or stop you from running it later.
+Keep credentials, personal test data, and raw command output out of skip reasons.
+
+A project owner can change integration explicitly:
+
+```powershell
+python sdlc/tools/sdlc.py qa enable --by "Owner name"
+python sdlc/tools/sdlc.py qa disable --by "Owner name"
+```
+
+At the interactive prompt, type `ENABLE QA` or `DISABLE QA` as appropriate. The names are
+self-reported. Disabling preserves skip history and leaves on-demand commands available.
+This setting and the skip records do not approve or block any existing lifecycle gate.
+
+#### Track a defect
+
+```powershell
+python sdlc/tools/sdlc.py qa defect add --title "Incorrect total" --severity high --priority normal --environment staging --found-build rc1 --by "Tester name"
+python sdlc/tools/sdlc.py qa defect update DEF-001 --status triaged --root-cause code --by "Triage lead"
+python sdlc/tools/sdlc.py qa defect update DEF-001 --status in-progress --by "Fixer name"
+python sdlc/tools/sdlc.py qa defect update DEF-001 --status fixed --fixed-build rc2 --by "Fixer name"
+python sdlc/tools/sdlc.py qa defect update DEF-001 --status retest --by "Tester name"
+python sdlc/tools/sdlc.py qa defect verify DEF-001 --result passed --build rc2 --by "Tester name"
+python sdlc/tools/sdlc.py qa defect list DEF-001
+```
+
+Use the ID returned by `add`. Severity describes impact (`critical`, `high`, `medium`, `low`);
+priority describes urgency (`urgent`, `high`, `normal`, `low`). For each type of link, repeat
+`--req`, `--task`, or `--test` with existing requirement, task, or test-task IDs. On update,
+supplied links replace that type's list; omitted link types are unchanged. Root-cause categories
+are `requirements`, `design`, `code`, `environment`, `data`, and `test-gap`; omit the field if it
+isn't known. Moving to `fixed` records the declared fixer and fixed build, not a passed retest.
+Defect records and links do not change the status of existing bug tasks.
+
+`qa defect verify` records a retest; it does not run a test. Use the build actually retested,
+which can differ from the build that first contained the fix. The verifier name must differ
+from the fixer name, ignoring case and whitespace differences. Names are self-reported and
+not authenticated. A pass marks the defect `verified`, after which `defect update --status
+closed` can close it. A failure marks it `reopened` so it can return to `in-progress`.
+
+#### Project defect details to GitHub
+
+When QA integration is enabled, a QA defect linked to a bug task via `--task` can add defect
+severity, priority, and status to that task's existing managed issue. A configured GitHub
+Project receives separate `Defect Severity`, `Defect Priority`, and `Defect Status` fields;
+they do not replace the issue's usual status or priority. Unlinked defects stay local.
+If multiple defects link to the same bug task, the sync warns and leaves its QA details alone.
+
+Preview with `issues sync --dry-run` and review any QA writes before authorizing that run.
+Standing sync grants do not authorize QA writes. To skip QA projection once, use `--skip-qa`
+on both the preview and the confirmed sync. Skipping projection or disabling QA does not
+clear previously projected values.
+
+#### Review testability before G1
+
+```powershell
+python sdlc/tools/sdlc.py qa review --req REQ-001
+python sdlc/tools/sdlc.py qa review --req REQ-001 --register --by "Tester name"
+```
+
+Omit `--req` to review all active requirements, or repeat it to select several. The default
+review writes nothing. It points out vague terms, unclear observable outcomes, and possible
+gaps in positive, negative, and boundary scenarios. These are cues for human review, not
+proof that a scenario is covered or a test has passed. You can skip the review without
+blocking G1 or run it later.
+
+Use `--register` to assign stable IDs such as `REQ-001.AC-01` to criterion text. Reordering
+doesn't renumber IDs. An edited criterion receives a new ID at registration; the superseded
+ID remains in history and is never reused. If a requirement revision is pending G1
+re-baselining, registration leaves its existing IDs alone until that decision.
+
+#### Design test cases and report criterion coverage
+
+```powershell
+python sdlc/tools/sdlc.py qa case add --title "Receipt" --ac REQ-001.AC-01 --level integration --type functional --priority normal --precondition "An order is ready" --step "Submit the order" --expected "Receipt shows the order number" --by "Tester name"
+python sdlc/tools/sdlc.py qa case list TC-001
+python sdlc/tools/sdlc.py qa coverage --req REQ-001
+```
+
+Use the registered acceptance-criterion ID and the case ID shown by the CLI. You can repeat
+`--ac`, `--precondition`, and `--step`. Cases default to `partial` design coverage for their
+links; use `--coverage full` only when the case is designed to exercise each specified
+criterion fully. A criterion with only partial links is `partial`; one with at least one
+full link is `covered`; one with no links is `uncovered`. These labels say nothing about
+execution or pass/fail. A completed tracker task does not change them.
+
+An optional `--verify-command` names an existing configured command, but never runs it.
+`qa defect add|update --test TC-001` can link a QA case to a defect. When QA integration is
+enabled, `trace` also includes the design coverage table; `trace --skip-qa` omits it once.
+
+#### Declare a verification target, environment, and test data
+
+```powershell
+python sdlc/tools/sdlc.py qa plan add --req REQ-001 --method test --target "P95 at most 500 ms" --tool "timing harness" --by "Tester name"
+python sdlc/tools/sdlc.py qa plan update QP-001 --environment staging --build rc2 --configuration perf-profile-v1 --data synthetic --by "Tester name"
+python sdlc/tools/sdlc.py qa plan list QP-001
+```
+
+Use the plan ID returned by `add`. Record observable targets or measurable thresholds for
+non-functional requirements. Omitted fields show `input needed` and can be filled later.
+Environment, build, and configuration are identifiers, not URLs or configuration contents.
+The data declaration can be `synthetic`, `masked`, or `input-needed`; no dataset is imported.
+Do not put credentials, production personal data, or raw command output into plans. A plan
+is not execution evidence and does not run its named tool.
+
+#### Record or execute a scoped test run
+
+```powershell
+python sdlc/tools/sdlc.py qa run record --case TC-001 --build rc2 --environment staging --result skipped --evidence "Retest after data refresh" --by "Tester name"
+python sdlc/tools/sdlc.py qa run execute --suite smoke --build rc2 --environment staging --verify-command smoke-tests --by "Tester name"
+python sdlc/tools/sdlc.py qa run list --build rc2 --environment staging
+```
+
+Provide a suite identifier or one or more registered cases. Manual records are tester
+declarations with a concise redacted evidence reference; they never execute a command.
+Automated runs use only a configured named `verify` command under the existing authorization
+and isolation rules. If you also supply cases, each must be mapped to that command. The recorded
+command result does not prove individual case outcomes. Build and environment are declared by
+the caller, not inferred from the command.
+
+The summary counts stored runs in the selected scope. Skipped, blocked, quarantined, unrun,
+unsupported, and command errors aren't passes. If a command fails, `execute` records the failure
+and returns a nonzero exit code. Raw command output is not retained.
+
+#### Plan optional regression testing
+
+Choose **smoke** for quick build checks on essential flows, **sanity** for focused checks around
+a change or fix, or **full** for broader coverage when the impact is wide or uncertain. Record
+why you chose the tier and suites; a candidate match is not a confirmed impact assessment.
+
+```powershell
+python sdlc/tools/sdlc.py qa regression plan --cr CR-001 --tier sanity --suite checkout --build rc2 --environment staging --rationale "Retest checkout and its affected dependencies" --by "Tester name"
+python sdlc/tools/sdlc.py qa regression list RP-001
+```
+
+Use `--bug T-001` instead of `--cr` for a bug task. Repeat `--suite` for multiple suites,
+`--case` for known planned cases, or `--path` for additional repository-relative impact
+candidates. Reported gaps need review; the plan does not choose scope for the owner, run
+tests, or block progression. Use `qa skip` to record a skipped planning step and plan it later.
+
+The report shows the most recently recorded suite-only result for the exact suite, build
+and environment. A suite with no matching suite-level record is unrun at that scope.
+Matching case-scoped runs are displayed separately and cannot establish a suite pass.
+
+#### Plan and record optional UAT or exploratory testing
+
+Use UAT for a business sign-off script, with a scope, steps and expected business outcome.
+Use exploratory testing for a focused charter with a planned time box. Both start as unrun.
+
+```powershell
+python sdlc/tools/sdlc.py qa uat plan --scope "Order review" --step "Compare the invoice with the order" --expected "The amounts match" --build rc2 --environment staging --by "QA tester"
+python sdlc/tools/sdlc.py qa uat record UAT-001 --result accepted --note "Reviewed sample order" --by "Business reviewer"
+python sdlc/tools/sdlc.py qa explore plan --charter "Explore failed-payment recovery" --minutes 30 --build rc2 --environment staging --by "QA tester"
+python sdlc/tools/sdlc.py qa explore record EXP-001 --result skipped --note "Synthetic data not ready" --by "QA tester"
+python sdlc/tools/sdlc.py qa explore list EXP-001
+```
+
+`record` appends an outcome. If you skip an existing plan, record `skipped`, then use the
+same ID to record a later result for that build and environment. Use `--note` for concise,
+redacted evidence or findings and `--defect DEF-001` to link an existing QA defect.
+`qa uat list` and `qa explore list` show their own session histories, even when automatic QA
+integration is off. Names and outcomes are declarations. UAT acceptance is not G4
+approval; completing a charter does not establish a test pass or affect deployment.
+
+#### Report scoped QA metrics
+
+```powershell
+python sdlc/tools/sdlc.py qa defect update DEF-001 --release v2 --release-phase pre-release --by "QA tester"
+python sdlc/tools/sdlc.py qa metrics --build rc2 --environment staging --from 2030-01-01 --until 2030-02-01 --release v2 --plan RP-001 --loc 2000 --loc-evidence "v2 source measurement"
+```
+
+The report is read-only and advisory. The first UTC date is included and the last is excluded.
+It uses recorded timestamps, not inferred dates of discovery. Repeat `--build` to compare
+rates across builds in the same environment and window.
+
+| Metric | What the report counts |
+|---|---|
+| Defect density | Defects filed for the build per thousand source lines. Provide a positive measured `--loc` and a redacted `--loc-evidence` reference for a single build. The CLI does not measure source lines. |
+| Leakage and removal efficiency | Post-release or pre-release defects, respectively, divided by all classified defects for the selected `--release` in scope. Use `--release` and `--release-phase` together on the defect. Unclassified in-scope defects make these ratios unavailable. |
+| Reopen rate | Reopened fixes divided by verified fixes, counted using the retested build and the environment declared on the defect. The ratio can exceed 100% because reopened fixes are not in the denominator. |
+| Execution progress | Distinct planned cases with a manual passed or failed run record, divided by the explicit cases in `--plan`. Case-only declarations match by case ID; declarations that name a suite must match a planned suite. A command result does not establish individual case execution. |
+| Pass-rate trend | Passed runs divided by passed plus failed runs per build. Manual and command record counts are shown; skipped, blocked, quarantined, unsupported, unrun, and operational errors do not count as passes. |
+
+Missing or zero denominators are `unavailable`, not 0%. Compare only like-for-like scopes.
+
+#### Review readiness and quarantine
+
+```powershell
+python sdlc/tools/sdlc.py qa quarantine add --case TC-001 --owner "QA lead" --until 2030-02-01 --reason "Unstable synthetic data" --by "QA tester"
+python sdlc/tools/sdlc.py qa quarantine list
+python sdlc/tools/sdlc.py qa readiness --qa-build rc2 --qa-environment staging --qa-plan RP-001
+```
+
+An expired quarantine stays unresolved until someone records `qa quarantine resolve QN-001
+--by "QA lead" --reason "Data fixture repaired"`. Runs linked to unresolved cases can still
+execute. They retain their observed result, but their QA outcome is quarantined, not passed.
+Resolving a quarantine does not change previous runs.
+
+The checklist shows must criteria, candidate regression, severe open defects, unverified
+fixes, expired quarantines, and acceptance of deferred defects separately. Must criteria need
+scoped manual evidence for full-coverage cases. Regression uses suite-only evidence from
+the selected plan at its declared tier. The severe-defects and quarantine reviews are
+repository-wide. The other checks use the declared candidate build and QA environment.
+Use `qa deferral propose DEF-001 --build rc2 --by "QA tester" --reason "Cosmetic issue"` to
+record a pending deferral. A named decision maker uses `qa deferral accept` with the same
+defect and build, their name, and a reason, then types the confirmation. This is not G4
+or deployment approval.
+
+Use `qa readiness --check regression --skip regression --by "QA tester"` to audit a skip.
+Omit `--skip` on a later invocation to run that check. No check is strict by default.
+An owner can use `qa strict --boundary g4 --check regression --on --by "Owner name"
+--reason "Require candidate suite results"` and confirm the exact check in their terminal.
+Use `--boundary deployment` for deployment requests and `--off` to disable a selected check.
+Supply `--qa-build`, `--qa-environment`, and `--qa-plan` to the request as required by the
+selected checks. At a boundary without selected strict checks, `--skip-qa --qa-by "Name"`
+omits that request's advisory QA review. A skip never satisfies a selected strict check.
+Turning off automatic QA integration disables enforcement, not the on-demand commands.
+
+For a phase-by-phase checklist of optional QA steps, see the
+[testing workflow](../../sdlc/workflows/test.md#optional-qa-toolkit). Use the plan and report
+templates' optional sections only for the evidence you collect.
+
 ## Workflow and CLI reference
 
 ### Copilot slash commands

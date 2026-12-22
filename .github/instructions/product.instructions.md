@@ -145,6 +145,26 @@ applyTo: "**"
 - Generate business-readable baseline changes only from approved snapshots, linked CRs and
   recorded rationale; do not invent impact, effort or schedule. [REQ-064; architecture.md,
   section 22; ADR-015]
+- Keep automatic QA integration disabled by default; explicit QA commands remain available on
+  demand. Advisory findings and skips do not block lifecycle progression, and skipped evidence
+  is never reported as passed. [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
+- Enable only owner-selected strict checks. They may refuse only configured G4 or
+  deployment-readiness requests; never let an agent enable checks or block tasks, `validate`,
+  G1–G3, or ordinary progression. [REQ-073, REQ-076; ADR-024; architecture.md, section 30]
+- Use `.sdlc/qa.json` only through the SDLC CLI. Preserve legacy state without migration on
+  load; keep QA reports in `docs/test/`. [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
+- Use existing named `verify` commands and their authorization for automated tests; never
+  discover or execute product commands automatically. [REQ-051, REQ-052, REQ-075; ADR-024;
+  architecture.md, section 30]
+- Map test cases to stable `REQ-nnn.AC-nn` criteria. Report partial/uncovered criteria, failures,
+  skips, quarantines and unrun tests distinctly; a completed test task alone is not proof of
+  criterion coverage. [REQ-074, REQ-075, REQ-076; ADR-024; architecture.md, section 30]
+- Record fixer and verifier as different declared actors, but do not describe the names as
+  authenticated identities. Scope metrics to a named build/release and report missing
+  denominators as unavailable. [REQ-073, REQ-076; ADR-024; architecture.md, section 30]
+- Add QA defect fields to GitHub only when QA is enabled; preview project schema/field changes
+  and obtain per-run authorization before applying sync. [REQ-017, REQ-018; ADR-024;
+  architecture.md, section 30]
 
 ## Folder layout
 
@@ -167,6 +187,8 @@ applyTo: "**"
 - Store only accepted, versioned APICM JSON records under `docs/product-knowledge/records/`.
   Keep the rebuildable per-worktree index and proposals in the ignored `.sdlc/cache/apicm/`
   area, never in Git. [REQ-071; ADR-021; architecture.md, section 28]
+- Keep QA state in CLI-managed `.sdlc/qa.json` and generated QA reports under `docs/test/`.
+  [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
 
 ## Coding conventions
 
@@ -235,6 +257,9 @@ applyTo: "**"
   does not itself establish reuse rights. [REQ-041; REQ-056; ADR-014]
 - Do not retain raw command output or environment-variable values by default; record only concise
   redacted execution evidence. [REQ-051–REQ-052; ADR-011]
+- Do not store production personal data, credentials, raw test output or environment-variable
+  values in QA records; use synthetic or masked test data and concise redacted evidence.
+  [REQ-076; ADR-024; architecture.md, section 30]
 
 ## Testing conventions
 
@@ -264,6 +289,9 @@ applyTo: "**"
   follow-up T-211, using its original thresholds only with an authorized local model/tokenizer
   setup; do not claim initial-release token savings. Estimates are not measured token savings.
   [REQ-071; ADR-021; architecture.md, section 28]
+- Cover QA disabled-mode compatibility, on-demand use while disabled, criterion-level partial
+  coverage, skip-versus-pass, independent named verification, strict-check boundaries, metric
+  denominators and expired quarantine. [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 

@@ -24,3 +24,17 @@
 |---|---|---|---|---|
 
 Unmapped requirements or tasks:
+
+## Optional QA planning (omit if unused)
+
+| REQ / criterion ID | Case ID and design coverage | Observable target and method | Build / environment / configuration | Data classification |
+|---|---|---|---|---|
+
+Use synthetic or masked data declarations, or mark inputs needed. Do not copy data or credentials.
+
+| CR or bug task | Regression plan ID and tier | Selected suites / cases | Impact candidates, gaps and selection rationale |
+|---|---|---|---|
+
+Optional UAT script or exploratory charter and planned time box:
+
+Skipped steps and follow-up (skipped is not passed):

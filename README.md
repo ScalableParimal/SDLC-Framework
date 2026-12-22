@@ -352,6 +352,34 @@ python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror
 python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
 
+### Optional QA toolkit (unreleased)
+
+Automatic QA integration is off by default. You can inspect the setting or record a skipped
+QA step in any phase without enabling it:
+
+```bash
+python sdlc/tools/sdlc.py qa status
+python sdlc/tools/sdlc.py qa skip "testability review" --by "Tester name" --reason "Run after the workshop"
+```
+
+The skip is audited, does not count as a pass, and does not prevent running the step later.
+A project owner can use `qa enable --by "Owner name"` or `qa disable --by "Owner name"` in
+an interactive terminal. Neither command changes lifecycle approvals.
+Use `qa defect add|update|list` to track defects without replacing existing bug tasks.
+Use `qa defect verify` for build-specific retest results from a different declared actor.
+Enabled QA can project defect details onto linked bug-task issues; use `issues sync --skip-qa`
+to omit that projection for one run. Use `qa review --req REQ-001` for a read-only testability
+review and add `--register --by "Name"` to record stable criterion IDs.
+Use `qa case add|list` and `qa coverage` to design and inspect criterion coverage. See the
+[user guide](docs/business/user-guide.md#23-use-the-optional-qa-toolkit-unreleased) for these
+commands, `qa plan` for verification targets and data declarations, `qa run` for scoped test
+run records, `qa regression plan|list` for advisory regression planning, `qa uat` or
+`qa explore` for optional manual testing sessions, and `qa metrics` for scoped QA measures.
+Use `qa quarantine` and `qa readiness` on demand. Only explicitly selected strict checks can
+refuse a G4 or deployment request; none are selected by default.
+The [testing workflow](sdlc/workflows/test.md#optional-qa-toolkit) and report templates show
+where to record optional QA evidence without changing the normal lifecycle.
+
 ### Optional product intelligence (unreleased)
 
 APICM is disabled by default. Run `python sdlc/tools/sdlc.py apicm status` to check

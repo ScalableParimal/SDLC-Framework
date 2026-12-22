@@ -222,7 +222,8 @@
       "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
       "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
       "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo.",
-      "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run."
+      "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run.",
+      "Given a project opts into QA and a defect is synced, when issues sync targets its GitHub repository or Project, then defect severity, priority, and status fields are sourced from the QA tracker record; when QA is disabled, current issue and Project fields and sync behavior remain unchanged."
     ],
     "created_at": "2026-12-04T06:04:42+00:00",
     "issue": 20,
@@ -231,10 +232,10 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T08:16:52+00:00"
+        "at": "2026-12-21T17:06:34+00:00"
       }
     ],
-    "revision": 8,
+    "revision": 11,
     "history": [
       {
         "revision": 2,
@@ -382,6 +383,76 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 9,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:07+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+              "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+              "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+              "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo.",
+              "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run."
+            ],
+            "new": [
+              "Given 'issues sync --project <owner>/<number>' (or a 'project' setting recorded by the user), when it runs, then it creates any missing Status, Type, Priority, Milestone, Estimate and Requirement fields, adds every synced issue to the project and sets its fields from the tracker (task status todo, in-progress, review, blocked, done map to Todo, In progress, In review, Blocked, Done), and reports a clear 'gh auth refresh -s project' instruction when the token lacks the project scope.",
+              "Given tracker tasks assigned to a milestone, when issues sync derives Epic delivery status, then it includes all tasks assigned to that milestone regardless of their GitHub sub-issue parents, and uses the result consistently for the Epic issue body, Project Status, and closing or reopening the Epic.",
+              "Given an active tracker requirement linked to tasks, when issues sync derives Feature delivery status, then it includes every task linked to that requirement, including secondary requirement links, regardless of each task's single GitHub parent, and uses the result consistently for the Feature issue body, Project Status, and closing or reopening the Feature.",
+              "Given the tasks applicable to an Epic or Feature, when its delivery status is derived, then no tasks or cancelled-only tasks yields Todo; all terminal tasks with at least one done task yields Done; otherwise status precedence is Blocked, In progress, In review, then Todo.",
+              "A standing grant does not change delivery roll-up or the one-way projection. If a reconciliation needs an issue close, reopen, unlink, or a Project schema change, the preview reports it and applying the plan requires confirmation for that run.",
+              "Given a project opts into QA and a defect is synced, when issues sync targets its GitHub repository or Project, then defect severity, priority, and status fields are sourced from the QA tracker record; when QA is disabled, current issue and Project fields and sync behavior remain unchanged."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:52+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 10,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:34+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:34+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 11,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:35+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "owners": [
@@ -510,10 +581,94 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
     "acceptance": [
-      "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them."
+      "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them.",
+      "Given QA capabilities are enabled, when an optional testability review is run, then it identifies acceptance criteria with ambiguous or unobservable outcomes and missing positive, negative, or boundary cases; it does not block the normal requirements workflow by default and can be skipped or run on demand."
     ],
     "created_at": "2026-12-04T12:19:50+00:00",
-    "issue": 73
+    "issue": 73,
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T17:06:34+00:00"
+      }
+    ],
+    "maturity": "agreed",
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:06+00:00",
+        "changes": {
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:07+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them."
+            ],
+            "new": [
+              "Given a requirement whose title or acceptance contains a vague term, when validate runs, then it warns naming the requirement and term; req add/update accept optional --rationale and --verification (test, inspection, analysis, demonstration) and store them.",
+              "Given QA capabilities are enabled, when an optional testability review is run, then it identifies acceptance criteria with ambiguous or unobservable outcomes and missing positive, negative, or boundary cases; it does not block the normal requirements workflow by default and can be skipped or run on demand."
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:34+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:34+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:35+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "REQ-021",
@@ -2192,13 +2347,14 @@
       "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
       "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
       "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
-      "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them."
+      "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+      "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Enable proportionate, auditable changes and fixes in adopted products without bypassing reviews for affected requirements, design, plans, or releases.",
     "verification": "demonstration",
     "area": "Brownfield lifecycle",
-    "revision": 1,
+    "revision": 5,
     "history": [
       {
         "revision": 1,
@@ -2247,9 +2403,95 @@
             "new": "demonstration"
           }
         }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:06+00:00",
+        "changes": {
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:07+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them."
+            ],
+            "new": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+              "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block."
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:34+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:34+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:36+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
-    "issue": 177
+    "issue": 177,
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T17:06:34+00:00"
+      }
+    ],
+    "maturity": "agreed"
   },
   {
     "id": "REQ-050",
@@ -2333,13 +2575,14 @@
       "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
       "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
       "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
-      "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria."
+      "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria.",
+      "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Allow adopted products to reuse their existing verification suites while preserving requirement traceability and honest evidence.",
     "verification": "test",
     "area": "Brownfield lifecycle",
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 1,
@@ -2467,6 +2710,76 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:04:08+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+              "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria."
+            ],
+            "new": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+              "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria.",
+              "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:55+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:35+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:35+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-031",
+        "at": "2026-12-21T17:06:36+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 179,
@@ -2475,7 +2788,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T08:16:55+00:00"
+        "at": "2026-12-21T17:06:35+00:00"
       }
     ],
     "owners": [
@@ -4878,5 +5191,545 @@
       }
     ],
     "issue": 360
+  },
+  {
+    "id": "REQ-073",
+    "title": "Provide opt-in defect lifecycle and independent fix verification",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T16:57:36+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-031.md#recommendations-1-2-13",
+    "acceptance": [
+      "Given QA is disabled, when existing bug-type tasks are used, then current behavior remains unchanged and no QA check blocks lifecycle commands.",
+      "Given QA is enabled, when a defect is recorded, then severity, priority, environment, found-in/fixed-in build, linked requirements/tasks/tests, status, and a root-cause category can be captured and reported.",
+      "Given a defect is fixed, when it is marked verified, then a different named actor records the result against a named build; a failed retest reopens the defect.",
+      "Given open critical/high defects, when QA advisory mode is active, then reports show warnings; only an owner-enabled strict check can refuse a gate request, and the check can be skipped and later run on demand."
+    ],
+    "created_at": "2026-12-21T16:53:32+00:00",
+    "rationale": "Enable QA teams to record actionable defects and verified fixes without making QA mandatory in every project.",
+    "verification": "test",
+    "area": "testing",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:53:32+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given QA is disabled, when existing bug-type tasks are used, then current behavior remains unchanged and no QA check blocks lifecycle commands.",
+              "Given QA is enabled, when a defect is recorded, then severity, priority, environment, found-in/fixed-in build, linked requirements/tasks/tests, status, and a root-cause category can be captured and reported.",
+              "Given a defect is fixed, when it is marked verified, then a different named actor records the result against a named build; a failed retest reopens the defect.",
+              "Given open critical/high defects, when QA advisory mode is active, then reports show warnings; only an owner-enabled strict check can refuse a gate request, and the check can be skipped and later run on demand."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "testing"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Enable QA teams to record actionable defects and verified fixes without making QA mandatory in every project."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-031.md#recommendations-1-2-13"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide opt-in defect lifecycle and independent fix verification"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:54:52+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:36+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T16:57:36+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:38+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 369
+  },
+  {
+    "id": "REQ-074",
+    "title": "Provide opt-in early QA and acceptance-criterion coverage",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T16:57:36+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-031.md#recommendations-3-4-9",
+    "acceptance": [
+      "Given QA is enabled, when invoked before G1, then an on-demand testability review identifies acceptance criteria that are ambiguous or lack observable outcomes, negative cases, or boundary cases; skipping it does not block G1.",
+      "Given requirements have acceptance criteria, when coverage is reported, then each criterion has a stable identifier and mapped test cases and levels; coverage is reported as covered, partial, or uncovered based on cases, not test-task completion alone.",
+      "Given a non-functional requirement is in scope, when the test plan is prepared, then its verification method, target or threshold, tool, and environment are recorded or explicitly marked as input needed."
+    ],
+    "created_at": "2026-12-21T16:53:32+00:00",
+    "rationale": "Improve testability and coverage by involving testers before implementation and tracing tests to measurable acceptance criteria.",
+    "verification": "test",
+    "area": "testing",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:53:32+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given QA is enabled, when invoked before G1, then an on-demand testability review identifies acceptance criteria that are ambiguous or lack observable outcomes, negative cases, or boundary cases; skipping it does not block G1.",
+              "Given requirements have acceptance criteria, when coverage is reported, then each criterion has a stable identifier and mapped test cases and levels; coverage is reported as covered, partial, or uncovered based on cases, not test-task completion alone.",
+              "Given a non-functional requirement is in scope, when the test plan is prepared, then its verification method, target or threshold, tool, and environment are recorded or explicitly marked as input needed."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "testing"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Improve testability and coverage by involving testers before implementation and tracing tests to measurable acceptance criteria."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-031.md#recommendations-3-4-9"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide opt-in early QA and acceptance-criterion coverage"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:54:53+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:36+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T16:57:36+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:39+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 370
+  },
+  {
+    "id": "REQ-075",
+    "title": "Provide opt-in test case execution, regression, UAT, and exploratory records",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T16:57:37+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-031.md#recommendations-5-8",
+    "acceptance": [
+      "Given QA is enabled, when test cases are registered and executed, then each case records its requirement/criterion links, preconditions, steps, expected result, type, and priority, and each run records build, environment, outcome, and evidence; summaries derive counts from run records.",
+      "Given a change or fix is assessed, when regression selection is prepared, then smoke, sanity, and full-regression choices and their rationale are recorded using impact candidates; recommendations do not block deployment in advisory mode.",
+      "Given UAT or exploratory testing is selected, when it is run, then a business sign-off script or time-boxed charter and its outcome are recorded separately from G4 technical readiness; either activity can be skipped or run later."
+    ],
+    "created_at": "2026-12-21T16:53:33+00:00",
+    "rationale": "Give testers traceable test designs and execution evidence for builds, changes, user acceptance, and exploratory sessions.",
+    "verification": "test",
+    "area": "testing",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:53:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given QA is enabled, when test cases are registered and executed, then each case records its requirement/criterion links, preconditions, steps, expected result, type, and priority, and each run records build, environment, outcome, and evidence; summaries derive counts from run records.",
+              "Given a change or fix is assessed, when regression selection is prepared, then smoke, sanity, and full-regression choices and their rationale are recorded using impact candidates; recommendations do not block deployment in advisory mode.",
+              "Given UAT or exploratory testing is selected, when it is run, then a business sign-off script or time-boxed charter and its outcome are recorded separately from G4 technical readiness; either activity can be skipped or run later."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "testing"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Give testers traceable test designs and execution evidence for builds, changes, user acceptance, and exploratory sessions."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-031.md#recommendations-5-8"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide opt-in test case execution, regression, UAT, and exploratory records"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:54:53+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:37+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T16:57:37+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:39+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 371
+  },
+  {
+    "id": "REQ-076",
+    "title": "Provide opt-in QA metrics, quarantine, and test-readiness reporting",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-21T16:57:38+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-031.md#recommendations-10-12-14",
+    "acceptance": [
+      "Given QA is enabled, when metrics are requested, then available defect density, leakage, removal efficiency, reopen rate, execution progress, and pass-rate trend are reported with definitions, source counts, and time/build scope; metrics with insufficient data are marked unavailable rather than inferred.",
+      "Given a test is quarantined, when QA reports are generated, then its named owner and expiry are shown and its result is never counted as a pass; expired quarantine is flagged.",
+      "Given tests use environments or data, when the QA plan is recorded, then build/configuration and environment are identified and data is synthetic or masked, or explicitly marked as input needed; production personal data is not recorded.",
+      "Given release exit criteria are reviewed, when the QA checklist is run, then must acceptance criteria, release-candidate regression, unverified fixes, quarantine review, and named-human acceptance of deferred defects are shown as separate pass/fail/skipped/unavailable states; findings warn in advisory mode and only explicitly selected owner strict checks can block."
+    ],
+    "created_at": "2026-12-21T16:53:33+00:00",
+    "rationale": "Make test health, flaky coverage, data/environment assumptions, and release-readiness evidence visible without imposing a mandatory QA process.",
+    "verification": "test",
+    "area": "testing",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:53:33+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Given QA is enabled, when metrics are requested, then available defect density, leakage, removal efficiency, reopen rate, execution progress, and pass-rate trend are reported with definitions, source counts, and time/build scope; metrics with insufficient data are marked unavailable rather than inferred.",
+              "Given a test is quarantined, when QA reports are generated, then its named owner and expiry are shown and its result is never counted as a pass; expired quarantine is flagged.",
+              "Given tests use environments or data, when the QA plan is recorded, then build/configuration and environment are identified and data is synthetic or masked, or explicitly marked as input needed; production personal data is not recorded.",
+              "Given release exit criteria are reviewed, when the QA checklist is run, then must acceptance criteria, release-candidate regression, unverified fixes, quarantine review, and named-human acceptance of deferred defects are shown as separate pass/fail/skipped/unavailable states; findings warn in advisory mode and only explicitly selected owner strict checks can block."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "testing"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Make test health, flaky coverage, data/environment assumptions, and release-readiness evidence visible without imposing a mandatory QA process."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-031.md#recommendations-10-12-14"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Provide opt-in QA metrics, quarantine, and test-readiness reporting"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:54:53+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:38+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T16:57:38+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-031",
+        "at": "2026-12-21T16:57:40+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 372
   }
 ]

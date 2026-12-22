@@ -61,6 +61,9 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
    - the approved verification tier is met and its evidence and any owner-accepted risk are
      recorded in the test and review reports.
    - the version and changelog are ready
+   - if the owner wants the optional QA checklist, run `qa readiness --qa-build <build>
+     --qa-environment <test-env> --qa-plan <RP-id>` on demand. Record each pass, fail, skip,
+     or unavailable result separately. UAT and deferral acceptance are not G4 approval.
 3. Write `docs/review/review-<version>.md` with a clear recommendation of **Go** or **No-go**,
    giving the reasons and any accepted risks.
 4. If the recommendation is Go and the user agrees:
@@ -68,6 +71,12 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
    ```
    python sdlc/tools/sdlc.py gate request G4 --artifact docs/review/review-<version>.md --artifact docs/test/test-report-<version>.md --summary "v<version> release readiness: Go"
    ```
+
+   If QA integration is enabled, include the same `--qa-build`, `--qa-environment`, and
+   `--qa-plan` used to review the candidate when applicable. Only explicitly selected strict
+   checks for the `g4` boundary can refuse the request. When none are selected for G4,
+   `--skip-qa --qa-by "<name>"` can omit the advisory QA checks for this request. A skip is
+   not a pass; run `qa readiness` later if needed.
 
    The human approves with `gate approve G4 --by "<name>"`. Then run `phase release` and
    continue with [deploy.md](deploy.md).

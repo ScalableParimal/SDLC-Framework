@@ -480,3 +480,25 @@ release-readiness claim is made.
 - Run only in an owner-authorized local setup. Do not upload repository content, add a runtime
   dependency, or change production behavior or the approved requirement as part of this task.
   Initial v1.17.0 readiness requires its own review against BL-022, without this benchmark.
+
+## CR-031 optional tester toolkit verification (T3)
+
+[CR-031](../requirements/changes/CR-031.md) adds on-demand QA evidence and individually selected
+strict checks at two request boundaries. T3 covers the request/approval boundary without
+changing human gate or deployment authority. Use a temporary project and synthetic or masked
+test data. All decisions in the walkthrough are fixtures, not real project approvals.
+
+| Scope | Tasks | Requirement evidence |
+|---|---|---|
+| QA off, skip and rerun, independent retest, and issue projection using fake GitHub responses | T-221–T-225 | REQ-017, REQ-018, REQ-049, REQ-073 |
+| Testability, criterion links, design coverage, targets and data declarations | T-226–T-229 | REQ-020, REQ-074, REQ-075, REQ-076 |
+| Build/environment run evidence and authorization, impact-based regression, UAT, exploration | T-230–T-233 | REQ-051, REQ-052, REQ-075 |
+| Explicit metric denominators, quarantine, and scoped strict-check boundaries | T-234–T-235 | REQ-073, REQ-076 |
+| User guidance, full framework regression, and isolated intake-to-release walkthrough | T-236–T-237 | REQ-036, REQ-069 and the CR-031 requirement links above |
+
+Use the full framework discovery suite, `validate`, and read-only `trace`. Verify disabled,
+advisory and selected-strict paths and distinguish evidence refusal from actual failure. Confirm
+that a skipped test does not pass, that optional evidence can be supplied later, and that
+synthetic decisions cannot be used as approval of the regular project. Hosted governance CI on
+the reviewed candidate commit remains required before G4. Observed results and limits are in
+[test-report-CR-031.md](test-report-CR-031.md).

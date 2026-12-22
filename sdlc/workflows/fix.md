@@ -46,3 +46,16 @@
    - Update the bug report with the root cause, the fix, and the regression test name.
    - If the fix must ship to an already-deployed version, follow [review.md](review.md) and
      [deploy.md](deploy.md) for a patch release.
+
+## Optional QA defect and retest record
+
+Use `qa defect add` to record severity, priority, build, environment and requirement, task or
+test links. Keep the existing bug task; the QA defect does not replace it. Record the fix
+and fixed build, then move the QA defect to retest. Use `qa defect verify` for the retested
+build with a different declared actor from the fixer. A failed retest reopens the QA defect.
+Actor names are self-reported, not authenticated.
+
+Use `qa regression plan --bug <task-id> ...` for optional impact-based regression selection.
+You can record `qa skip "<defect> retest" --by "<name>"` and retest later. The recorded skip
+is not verification and does not block the ordinary bug workflow. Link QA evidence to the
+bug report without including raw logs or sensitive data.

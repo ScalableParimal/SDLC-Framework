@@ -453,5 +453,33 @@
     "due_date": null,
     "created_at": "2026-12-21T08:43:32+00:00",
     "issue": 359
+  },
+  {
+    "id": "M71",
+    "title": "CR-031 QA configuration and defect lifecycle",
+    "due_date": null,
+    "created_at": "2026-12-21T17:30:59+00:00",
+    "issue": 373
+  },
+  {
+    "id": "M72",
+    "title": "CR-031 testability, criteria and case design",
+    "due_date": null,
+    "created_at": "2026-12-21T17:30:59+00:00",
+    "issue": 374
+  },
+  {
+    "id": "M73",
+    "title": "CR-031 test runs, regression and tester sessions",
+    "due_date": null,
+    "created_at": "2026-12-21T17:31:00+00:00",
+    "issue": 375
+  },
+  {
+    "id": "M74",
+    "title": "CR-031 metrics, readiness, documentation and T3",
+    "due_date": null,
+    "created_at": "2026-12-21T17:31:00+00:00",
+    "issue": 376
   }
 ]

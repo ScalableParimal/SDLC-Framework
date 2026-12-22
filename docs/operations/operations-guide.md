@@ -45,6 +45,34 @@ infrastructure-as-code exists in this repository. This matches the approved depl
 - Branch protection and required reviews on `main` are recommended (README, *Limits of this
   version*). Current settings: [Input needed].
 
+### Optional QA toolkit (unreleased)
+
+Use `python sdlc/tools/sdlc.py qa status` to see the integration setting and recorded skips.
+The CLI manages `.sdlc/qa.json` and appends changes to `.sdlc/history.jsonl`; don't edit either
+file to change QA settings. If a QA write reports a lock, let the other writer finish and
+retry. If a writer was interrupted, verify that no QA write is active before removing only
+the stale `.sdlc/qa.lock.tmp`. If the QA file was saved but the audit append failed, check
+history file permissions and inspect the saved state before retrying to avoid duplicate skips.
+When QA Project fields need separate review, include `--skip-qa` in both the current sync
+preview and the confirmed run. This leaves existing QA values in place without disabling
+the QA toolkit for the repository.
+
+`qa run execute` uses the existing named verification command and its authorization rules.
+If execution is reported but QA recording does not finish, inspect `qa run list` and the
+verification audit evidence before retrying. A retry may execute the command again; the
+command result alone is not an individual case pass.
+
+At G4 and deployment requests, QA is advisory unless the owner explicitly selected a strict
+check for that boundary. Inspect `qa status` for selections and rerun `qa readiness` for the
+same build, QA evidence environment and plan when a request reports a finding. Do not waive a
+strict check by editing tracker files. The owner can disable the individual check with a
+recorded reason and typed confirmation. Request checks do not replace human approval or apply
+to approval or execution commands.
+If settings are unreadable and the audit history identifies selected checks for that request,
+the request reports them as unavailable and refuses to proceed. Have the owner review the
+tracker error and restore valid, reviewed state before retrying; do not treat unreadable
+settings or missing acceptance audit evidence as passing checks.
+
 ### Optional product intelligence (APICM; unreleased)
 
 APICM is disabled by default and has no hosted service or external index. The product owner

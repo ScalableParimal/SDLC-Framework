@@ -12,3 +12,13 @@ Record affected REQ IDs, design/ADRs, tasks, tests, environments, effort and ris
 unknowns and which gates require renewed review, with rationale.
 
 ## Fix and regression test
+
+## Optional QA defect record
+
+QA defect ID: <DEF-id> | Linked cases / requests: | Priority:
+
+| Fixed build | Declared fixer | Retested build / environment | Independent declared verifier | Retest result / redacted evidence |
+|---|---|---|---|---|
+
+Record a skip as skipped, not verified. A failed retest reopens the QA defect. Link to evidence
+without copying credentials, production personal data, or raw command output.

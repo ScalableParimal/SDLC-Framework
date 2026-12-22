@@ -21,7 +21,7 @@ Release/revision: v1.18.0 candidate (unreleased) | Document owner:
 
 Approved design baseline: [docs/design/architecture.md](../design/architecture.md) (sections
 1–29). CR-030 G2 is approved; implementation still requires fresh G3 approval.
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-023). Requirements:
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-024). Requirements:
 [docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-072; latest G1 baseline
 BL-023).
 
@@ -96,6 +96,7 @@ requirements or lifecycle approvals.
 | `requirement_discussions.json` | Questions and decisions |
 | `clarifications.json` | `CL-<n>` addenda registry (created when used) |
 | `verification-commands.json` | Named verification commands (created when used) |
+| `qa.json` | Versioned QA settings, skip records and defect register (created on first QA write; missing means disabled) |
 | `external-evidence.json` | CI/CD evidence references |
 | `security-decisions.json` | Security risk decisions (created when used) |
 | `installation-manifest.json` | Installer receipt in product repositories |
@@ -103,6 +104,39 @@ requirements or lifecycle approvals.
 
 Never edit these files by hand. Legacy records must remain readable without rewriting them on
 load (ADR-015, ADR-017).
+
+QA mutations serialize read-modify-write with a local lock, atomically replace `qa.json`, then
+append an event to `history.jsonl`. QA state errors are reported by explicit QA commands;
+unrelated lifecycle operations do not require this file. See [ADR-024](../adr/ADR-024-opt-in-tester-qa-toolkit.md).
+QA defects have separate `DEF-` IDs, status history, and links to tracker records. Editing a QA
+defect does not edit its linked tracker tasks.
+Retest decisions enter history only through `qa defect verify`; both the fixed and retested
+builds and both declared actors are kept for each result.
+Projection reuses the tracked bug issue and exposes only defect ID, severity, priority and
+status. Optional QA fields are outside standing grants; the standard preview and per-run
+review cover issue-body, Project schema and Project value changes.
+Criterion IDs are allocated in the QA register on explicit registration. They identify
+criterion text within a requirement, retain retired records, and do not change the
+requirements register or replace G1 approval.
+Cases link to current criterion IDs and declare partial or full design coverage. Historical
+case links are preserved when a criterion retires; they cannot cover a replacement ID. The
+optional QA trace section uses the same design report as `qa coverage`, not task completion.
+`qa plan` records verification and test-data declarations against requirement IDs. It stores
+only labels and the data classification, not datasets or executed command results.
+`qa run execute` reuses the `verify run` authorization and executor. The QA record retains the
+named command and fingerprint and keeps its outcome distinct from manual case declarations.
+Regression planning reuses the local `cr impact` candidate scanner for CRs and bug tasks.
+It stores the tester's selected scope and rationale with candidate paths and gaps, never
+executes candidate files, and reports suite-only results separately from case-scoped runs.
+UAT and exploratory results append to their session histories without changing run counters,
+gate state, or deployment evidence. Exploratory completion means the session took place,
+not that the behavior under test passed.
+QA metrics read the existing defect, run and regression-plan records. Use explicit build,
+environment and UTC date bounds; release classification and LOC measurements are caller
+declarations, not inferred from deploy history or source files.
+The readiness evaluator is shared by the explicit QA report and the G4/deployment request
+paths. It never writes approvals. Advisory skips and all strict changes are audited; only
+an active, individually selected strict check can refuse its matching request.
 
 G3 task eligibility is a reviewed repository artifact, not grant state. The optional
 `docs/plan/autonomy-eligibility.json` is hashed with G3 and bound to task/requirement scope and the
@@ -154,6 +188,7 @@ All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/)
 |---|---|
 | `test_sdlc.py` | Tracker commands, gates, CRs, BA workflow, sync planning, reconcile, docs outcomes |
 | `test_apicm.py` | APICM opt-in, record validation, local indexing, fallback, and evidence invalidation |
+| `test_qa.py` | QA defaults, on-demand skips, audit, and write safeguards |
 | `test_install.py` | Install, adopt, receipts, upgrade plans, pruning |
 | `test_docs.py` | README command table and documentation consistency |
 | `test_security_*.py` | Security profile, adapters, normalization, reports, schemas, policy, DAST safety |

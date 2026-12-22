@@ -80,6 +80,10 @@ replace tracker records or count as approval.
 
 - Run `python sdlc/tools/sdlc.py validate`. Fix missing acceptance criteria and review vague-term
   warnings with the stakeholder; the wording check is advisory.
+- Optionally run `python sdlc/tools/sdlc.py qa review --req REQ-001` for a testability review.
+  Treat gaps as discussion inputs, not G1 blockers. Register stable criterion IDs later with
+  `qa review --register --by "<name>"` when needed for case mapping. No automatic QA opt-in
+  is needed for either command, and registration is not requirement approval.
 - Before requesting G1, confirm each non-removed requirement is agreed or explicitly deferred,
   all open blocking questions are answered, and unresolved non-blocking questions remain visible.
   Owner endorsements are stakeholder input; they do not replace the human G1 decision.

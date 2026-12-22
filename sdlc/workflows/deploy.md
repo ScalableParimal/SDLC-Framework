@@ -28,6 +28,13 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
    python sdlc/tools/sdlc.py deploy request --env <env> --version <version> --plan docs/release/deployment-plan-<version>.md
    ```
 
+   Optional QA readiness uses `--qa-build`, `--qa-environment`, and `--qa-plan` for the
+   evidence scope; the QA environment need not be the deployment target. Only owner-selected
+   strict checks for the `deployment` boundary can refuse this request. Where none are
+   selected for deployment, `--skip-qa --qa-by "<name>"` omits advisory QA for this request.
+   Record skips as skips and review evidence later with `qa readiness`. These checks do not
+   approve a deployment or change `deploy check`.
+
    The tracker records the latest approved requirement baseline on the deployment request and
    reports pending requirement changes. Review those warnings and confirm the recorded baseline
    with `deploy list` before execution. Do not infer a baseline for an older, unlinked release.

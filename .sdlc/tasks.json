@@ -6220,5 +6220,625 @@
         "docs/review/review-CR-030-readiness.md"
       ]
     }
+  },
+  {
+    "id": "T-221",
+    "title": "Add CLI-managed QA settings, on-demand commands and skip records",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-073",
+      "REQ-074",
+      "REQ-075",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M71",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k QaSettingsTest -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 8 passed, 0 failures or skips. python sdlc\\tools\\sdlc.py qa status: disabled with 0 skips in this repository. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git --no-pager diff --check: exit 0. CLI, operations, developer, and baseline documentation updated. Hosted CI and synthetic QA walkthrough remain unrun."
+    ],
+    "notes": [
+      "2026-12-21T18:06:03+00:00 GitHub Project sync pending: owner deferred intermediate synchronization until the CR-031 tasks are complete."
+    ],
+    "created_at": "2026-12-21T17:31:01+00:00",
+    "updated_at": "2026-12-21T18:06:53+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/business/client-handover.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 377
+  },
+  {
+    "id": "T-222",
+    "title": "Implement defect records, lifecycle transitions and root-cause categories",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-073"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221"
+    ],
+    "milestone": "M71",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 11 passed, 0 failures or skips. Confirmed no writes from an empty defect list, stable ID allocation, valid links, protected status transitions, recorded fixes and unchanged legacy bug tasks. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git --no-pager diff --check: exit 0. Hosted CI and synthetic QA walkthrough remain unrun."
+    ],
+    "notes": [
+      "2026-12-21T18:14:16+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:01+00:00",
+    "updated_at": "2026-12-21T18:14:49+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 378
+  },
+  {
+    "id": "T-223",
+    "title": "Require independent named fix verification and retest outcomes",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-073"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-222"
+    ],
+    "milestone": "M71",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 13 passed, 0 failures or skips. Verified same declared actor denial (case/space normalization), nonblank build, failed retest reopening, later pass, closure after pass, and historical build/actor audit. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git --no-pager diff --check: exit 0. No hosted CI or synthetic T3 walkthrough run."
+    ],
+    "notes": [
+      "2026-12-21T18:17:17+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:01+00:00",
+    "updated_at": "2026-12-21T18:18:37+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 379
+  },
+  {
+    "id": "T-224",
+    "title": "Project optional defect severity, priority and status fields",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-018",
+      "REQ-073"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-222"
+    ],
+    "milestone": "M71",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k IssuesSyncTest -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 40 passed, 0 failures or skips. Fake GitHub tests covered disabled, enabled, skipped, ambiguous, and repository-only projection, idempotency, and grant refusal. git --no-pager diff --check: exit 0. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings. No live sync or hosted CI ran."
+    ],
+    "notes": [
+      "2026-12-21T18:26:32+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:02+00:00",
+    "updated_at": "2026-12-21T18:27:32+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 380
+  },
+  {
+    "id": "T-225",
+    "title": "Test QA defaults, skip behavior and defect lifecycle compatibility",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-049",
+      "REQ-073"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221",
+      "T-222",
+      "T-223",
+      "T-224"
+    ],
+    "milestone": "M71",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k IssuesSyncTest -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 41 passed, 0 failures or skips. Synthetic project verified legacy bug task completion and a G4 request with QA disabled, a critical defect open, and its retest skipped. The later explicit retest verified the defect without changing the historical skip. git --no-pager diff --check: exit 0. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings. No live sync or real approval executed."
+    ],
+    "notes": [
+      "2026-12-21T18:30:07+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:02+00:00",
+    "updated_at": "2026-12-21T18:31:35+00:00",
+    "ui": false,
+    "issue": 381,
+    "documentation_outcome": {
+      "reason": "Test-only M71 acceptance coverage; the QA CLI and behavior are documented by T-221 through T-224."
+    }
+  },
+  {
+    "id": "T-226",
+    "title": "Add optional testability review and stable criterion identifiers",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-020",
+      "REQ-074"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221"
+    ],
+    "milestone": "M72",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 20 passed, 0 failures or skips. Verified read-only pre-G1 testability review, unchanged IDs after reorder, unique new IDs on corrected text, historical IDs on retirement, and no registration of pending revisions before G1. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; git --no-pager diff --check: exit 0. No hosted CI or live synchronization."
+    ],
+    "notes": [
+      "2026-12-21T18:37:43+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:03+00:00",
+    "updated_at": "2026-12-21T18:38:51+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 382
+  },
+  {
+    "id": "T-227",
+    "title": "Register test cases and report criterion-level coverage",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-074",
+      "REQ-075"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-226"
+    ],
+    "milestone": "M72",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -k trace -v: 23 passed, 0 failures or skips. Verified explicit design levels, completed tracker task not altering coverage, retired case links not covering changed criteria, optional trace output, and a named command reference not executed. git --no-pager diff --check: exit 0; python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings. No live sync or hosted CI ran."
+    ],
+    "notes": [
+      "2026-12-21T18:46:19+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:03+00:00",
+    "updated_at": "2026-12-21T18:47:14+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 383
+  },
+  {
+    "id": "T-228",
+    "title": "Record NFR verification targets, environments and data declarations",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-074",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221"
+    ],
+    "milestone": "M72",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -v: 25 passed, 0 failures or skips. Verified incomplete NFR planning and later update while QA is disabled, explicit build/environment/configuration labels, data classification and rejection of production-personal input and raw configuration. git --no-pager diff --check: exit 0; python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings. No tool execution, live sync, or hosted CI ran."
+    ],
+    "notes": [
+      "2026-12-21T18:49:46+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:03+00:00",
+    "updated_at": "2026-12-21T18:50:20+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 384
+  },
+  {
+    "id": "T-229",
+    "title": "Test testability review, criterion coverage and NFR planning",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-020",
+      "REQ-074",
+      "REQ-075",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-226",
+      "T-227",
+      "T-228"
+    ],
+    "milestone": "M72",
+    "estimate": "",
+    "evidence": [
+      "2026-12-21: python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_069_current_baseline_and_adr_references -k test_req_012_every_prompt_has_readme_row -k trace -v: 26 passed, 0 failures or skips. The isolated M72 fixture kept incomplete planning and an uncovered criterion visible with QA enabled, while G1 followed its ordinary approval path; the defect linked to the registered QA case. git --no-pager diff --check: exit 0. python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 warnings. No live sync or real approval executed."
+    ],
+    "notes": [
+      "2026-12-21T18:52:25+00:00 GitHub Project sync remains pending until CR-031 task completion, as requested by the owner."
+    ],
+    "created_at": "2026-12-21T17:31:04+00:00",
+    "updated_at": "2026-12-21T18:53:15+00:00",
+    "ui": false,
+    "issue": 385,
+    "documentation_outcome": {
+      "reason": "Test-only M72 integration coverage; user and developer documentation was updated by T-226 through T-228."
+    }
+  },
+  {
+    "id": "T-230",
+    "title": "Record per-build test runs through authorized verification commands",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-052",
+      "REQ-075"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221",
+      "T-227"
+    ],
+    "milestone": "M73",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_052 -k test_req_072_verification_grant -v: 40 passed, 0 failures/skips after fixing the synthetic output assertion. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py apicm refresh: 20 unchanged, 0 invalidations, 0 proposals. Docs: README, CHANGELOG and user/developer/operations guidance updated. GitHub sync pending: owner requested a single sync after CR-031 tasks are complete."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:04+00:00",
+    "updated_at": "2026-12-21T18:59:50+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 386
+  },
+  {
+    "id": "T-231",
+    "title": "Plan smoke, sanity and full regression from change impact",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-075"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-226",
+      "T-230"
+    ],
+    "milestone": "M73",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k test_req_053 -k test_req_024_change_request_impact -k test_req_052 -k test_req_072_verification_grant -v: 45 passed, 0 failures/skips after fixing test fixture initialization. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py apicm refresh: 20 unchanged, 0 invalidations, 0 proposals. Docs: README, CHANGELOG and user/developer guidance updated. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:05+00:00",
+    "updated_at": "2026-12-21T19:09:01+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 387
+  },
+  {
+    "id": "T-232",
+    "title": "Record optional UAT sign-off and exploratory test sessions",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-075"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-221"
+    ],
+    "milestone": "M73",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k gate -v: 45 passed, 0 failures/skips. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py apicm refresh: 20 unchanged, 0 invalidations, 0 proposals. Docs: README, CHANGELOG and user/developer guidance updated. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:05+00:00",
+    "updated_at": "2026-12-21T19:14:30+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 388
+  },
+  {
+    "id": "T-233",
+    "title": "Test run evidence, regression selection, UAT and exploratory records",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-051",
+      "REQ-075"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-230",
+      "T-231",
+      "T-232"
+    ],
+    "milestone": "M73",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k gate -k test_req_052 -v: 59 passed, 0 failures/skips. Synthetic QA-enabled fixture: pass/fail/skip/unrun remain separate, UAT and exploration do not change run counts, and G4 requests remain pending for a human decision. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. No user documentation update needed for this test-only task. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:05+00:00",
+    "updated_at": "2026-12-21T19:17:14+00:00",
+    "ui": false,
+    "issue": 389,
+    "documentation_outcome": {
+      "reason": "Tests only; no changes to CLI behavior, user guidance or operating procedures."
+    }
+  },
+  {
+    "id": "T-234",
+    "title": "Calculate scoped QA metrics with explicit unavailable states",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-222",
+      "T-230"
+    ],
+    "milestone": "M74",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k IssuesSyncTest -v: 57 passed, 0 failures/skips (synthetic GitHub responses only). python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py apicm refresh: 20 unchanged, 0 invalidations, 0 proposals. Docs: README, CHANGELOG and user/developer guidance updated. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:06+00:00",
+    "updated_at": "2026-12-21T19:23:42+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 390
+  },
+  {
+    "id": "T-235",
+    "title": "Add quarantine tracking and owner-selected readiness checks",
+    "type": "feature",
+    "status": "done",
+    "requirements": [
+      "REQ-073",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-223",
+      "T-230",
+      "T-234"
+    ],
+    "milestone": "M74",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -k test_qa -k gate -k deploy -v: 56 passed, 0 failures/skips. Synthetic tests distinguish observed from quarantined outcomes, verify must-criteria scope and human deferral acceptance, preserve advisory skips, and isolate selected strict checks to G4/deployment request boundaries. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py apicm refresh: 20 unchanged, 0 invalidations, 0 proposals. Docs: README, CHANGELOG, user and operations guidance updated. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:06+00:00",
+    "updated_at": "2026-12-21T19:33:39+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 391
+  },
+  {
+    "id": "T-236",
+    "title": "Update QA workflows, templates and framework documentation",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-069",
+      "REQ-073",
+      "REQ-074",
+      "REQ-075",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-224",
+      "T-229",
+      "T-233",
+      "T-234",
+      "T-235"
+    ],
+    "milestone": "M74",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 21 passed, 0 failures/skips. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. git --no-pager diff --check: exited 0. python sdlc\\tools\\sdlc.py qa readiness --help, gate request --help, and deploy request --help: exited 0 and matched documented scope/skip options. Updated the intake, testing, fixing, review and deployment workflows; test-plan, test-report and bug templates; README, CHANGELOG and user/developer/operations guidance. No CLI behavior or gate artifacts changed. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:07+00:00",
+    "updated_at": "2026-12-21T19:37:27+00:00",
+    "ui": false,
+    "issue": 392,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-237",
+    "title": "Run CR-031 regression suite and synthetic T3 walkthrough",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-017",
+      "REQ-020",
+      "REQ-036",
+      "REQ-049",
+      "REQ-051",
+      "REQ-073",
+      "REQ-074",
+      "REQ-075",
+      "REQ-076"
+    ],
+    "change_requests": [
+      "CR-031"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-225",
+      "T-229",
+      "T-233",
+      "T-235",
+      "T-236"
+    ],
+    "milestone": "M74",
+    "estimate": "",
+    "evidence": [
+      "2026-12-22 - python -X utf8 -m unittest discover -s sdlc\\tools -v: 410 passed, 0 failures/skips. python -X utf8 -m unittest discover -s sdlc\\tools -k t3_synthetic_qa_intake_to_release -v: 1 passed on an isolated project, included in full suite. python -X utf8 -m unittest discover -s sdlc\\tools -p test_docs.py -v: 21 passed after final report update. python sdlc\\tools\\sdlc.py validate: exited 0 with legacy D-001/D-002 baseline warnings. python sdlc\\tools\\sdlc.py trace: 11 CR-031-linked requirements traced; qa status: integration disabled in real project. git --no-pager diff --check: exited 0. No real gate or deployment approvals. Hosted governance CI on the exact reviewed candidate remains outstanding before G4. GitHub sync pending until all CR-031 tasks are complete, per owner direction."
+    ],
+    "notes": [],
+    "created_at": "2026-12-21T17:31:07+00:00",
+    "updated_at": "2026-12-21T19:46:36+00:00",
+    "ui": false,
+    "issue": 393,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-plan.md",
+        "docs/test/test-report-CR-031.md"
+      ]
+    }
   }
 ]

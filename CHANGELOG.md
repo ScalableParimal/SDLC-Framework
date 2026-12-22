@@ -4,6 +4,36 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 
 ## Unreleased
 
+- Add opt-in QA settings and audited, on-demand skips. Automatic QA integration defaults off;
+  inspecting QA or recording a skip does not enable it, and a skip never counts as a pass
+  (CR-031, T-221, REQ-073–REQ-076).
+- Add on-demand QA defect records with their own severity, priority, root cause, linked work,
+  builds, and status history, without changing existing bug tasks (CR-031, T-222, REQ-073).
+- Record build-specific defect retests by a different declared actor from the fixer. Failed
+  retests reopen the defect; actor names are self-reported (CR-031, T-223, REQ-049, REQ-073).
+- Preview opted-in defect fields for linked GitHub bug issues and their Project items. Use
+  `--skip-qa` to leave projected QA fields untouched for a sync run (CR-031, T-224,
+  REQ-017, REQ-018, REQ-073).
+- Add on-demand advisory testability review and explicit registration of stable acceptance
+  criterion IDs without gating G1 (CR-031, T-226, REQ-020, REQ-074).
+- Add a test case catalogue and criterion-level design coverage reports, distinct from
+  execution outcomes and tracker task completion (CR-031, T-227, REQ-074, REQ-075).
+- Record QA verification targets, environment and build labels, and synthetic or masked test
+  data declarations; missing inputs remain visible (CR-031, T-228, REQ-074, REQ-076).
+- Record build- and environment-scoped QA runs, distinguishing declared manual outcomes from
+  actual results of authorized named commands (CR-031, T-230, REQ-051, REQ-052, REQ-075).
+- Plan advisory smoke, sanity, or full regression from CR or bug impact candidates. Keep unrun
+  suites visible and case-scoped evidence separate (CR-031, T-231, REQ-075).
+- Plan and record optional UAT and time-boxed exploratory sessions independently. Preserve
+  skipped and later outcomes without treating business sign-off as G4 (CR-031, T-232, REQ-075).
+- Report QA metrics by named build, environment, and UTC observation window. Show source
+  counts and unavailable denominators rather than estimating them (CR-031, T-234, REQ-076).
+- Track owned, expiring case quarantines, scoped human acceptance of deferred defects, and
+  optional strict QA checks at G4 and deployment request boundaries only
+  (CR-031, T-235, REQ-073, REQ-076).
+- Document opt-in QA in intake, testing, fixing, review, and deployment workflows and in
+  the test-plan, test-report, and bug templates (CR-031, T-236, REQ-069, REQ-073–REQ-076).
+
 ## 1.18.0 - Candidate (unreleased)
 
 - Add owner-confirmed autonomy profile and grant records, with Assisted as the default,

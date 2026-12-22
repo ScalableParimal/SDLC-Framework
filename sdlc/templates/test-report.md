@@ -21,4 +21,18 @@ copying secrets or raw subprocess output into evidence.
 
 Unverified requirements or tasks:
 
+## Optional QA outcomes (omit if unused)
+
+| Run ID | Suite / case | Build / environment | Provenance (manual / command) | Outcome | Redacted reference |
+|---|---|---|---|---|---|
+
+Report quarantined and blocked outcomes separately. Command results do not prove individual
+case outcomes. Keep UAT acceptance and exploratory findings separate from technical readiness.
+
+| Readiness check | Pass / fail / skipped / unavailable | Scope, evidence and follow-up |
+|---|---|---|
+
+For reported QA metrics, include named builds, environment, UTC window, source counts,
+and denominator or unavailable reason. No QA result approves G4 or deployment.
+
 ## Exit criteria ? met / not met (with reasons)

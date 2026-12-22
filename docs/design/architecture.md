@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.14 · Status: CR-030 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023
+Version: 0.15 · Status: CR-031 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024
 
 ## 1. Overview and architectural style
 
@@ -12,6 +12,9 @@ SARIF 2.1.0 and a CycloneDX SBOM where dependency inventory is available.
 The feature is off by default. Advisory mode does not block ordinary SDLC progression. Projects
 may opt into enforcement; a human can record a time-bounded risk decision through the terminal
 CLI to proceed past an accepted finding. No scan or report claims that software is secure.
+The framework also offers an independent opt-in tester and QA toolkit. Its explicit commands
+work on demand, while automatic prompts and integrations remain off until a project owner
+enables them.
 
 ## 2. Context diagram
 
@@ -2009,3 +2012,165 @@ repairs or silently broadens them.
   [ADR-004](../adr/ADR-004-github-project-management-sync.md),
   [ADR-007](../adr/ADR-007-risk-based-verification-and-sample-projects.md), and
   [ADR-011](../adr/ADR-011-brownfield-change-workflows-and-verification.md).
+
+## 30. CR-031: Opt-in tester and QA toolkit
+
+### Context and workflow
+
+CR-031 adds opt-in defect management, early testability review, criterion-level coverage,
+test-case/run records, regression planning, UAT, exploratory testing, QA metrics, quarantine,
+and test environment/data planning. The approved requirements keep these capabilities optional:
+normal lifecycle behavior is unchanged when QA integration is disabled, advisory is the default,
+and no evidence is silently converted from skipped or unrun to passed.
+
+An explicit `qa` command may be used on demand in any lifecycle phase, even when automatic QA
+integration is disabled. `enabled: false` means no automatic QA prompts, warnings, strict checks,
+or project-field additions; it does not prevent an owner from invoking an individual QA command.
+An owner may enable advisory integration. Strict checks remain off until the owner selects named
+checks; selecting one never enables unrelated checks. Strict checks may refuse only the configured
+G4 or deployment-readiness request. They never block task transitions, test execution, `validate`,
+G1-G3, or normal phase progression. A QA step may be skipped at any time; the skip is an audited
+state distinct from a pass, and the step remains available for a later explicit run.
+
+```mermaid
+flowchart LR
+  owner[Project owner / tester] -->|explicit qa command| cli[SDLC CLI]
+  config[.sdlc/qa.json] --> cli
+  cli --> state[QA records in .sdlc/qa.json]
+  cli --> audit[.sdlc/history.jsonl]
+  cli --> reports[docs/test reports and evidence references]
+  cases[Test cases and requirement criteria] --> cli
+  verify[Existing configured verify commands] -->|owner-authorized execution| runner[Existing verification runner]
+  cli -->|named command only| verify
+  runner -->|result and redacted evidence| cli
+  cli -->|optional fields, dry-run and per-run authorization| github[GitHub Issues / Project]
+  cli -->|selected strict checks only| gates[G4 / deployment readiness]
+```
+
+### Components and requirements
+
+| Component | Responsibility | Requirements |
+|---|---|---|
+| QA settings and command router | Read CLI-managed `qa.enabled`, advisory mode, and individually selected strict checks; keep explicit QA commands available on demand | REQ-073-REQ-076 |
+| Defect register and verifier | Record defect fields, root cause, status history, links and named fix/verifier actors; reject self-verification by matching actor names | REQ-073, REQ-049 |
+| Acceptance-criterion review and coverage | Identify testability gaps; map stable criterion IDs to case IDs and test levels; report covered, partial and uncovered without inferring coverage from task completion | REQ-074, REQ-020 |
+| Test catalogue and run recorder | Store case design and build/environment-specific results; summarize actual run records and preserve fail/skip/unrun distinctions | REQ-075, REQ-051 |
+| Verification-command adapter | Delegate only to the existing named `verify` command and authorization policy; never execute discovered commands or create a parallel runner | REQ-075, REQ-051, REQ-052 |
+| UAT and exploratory records | Capture optional business sign-off scripts and time-boxed charters as distinct evidence, not as G4 approval | REQ-075 |
+| QA metrics, quarantine and readiness evaluator | Derive scoped metrics, report quarantine owner/expiry, and evaluate only owner-selected strict checks at G4/deployment request boundaries | REQ-076 |
+| GitHub sync projection | When QA is enabled, preview defect severity, priority and status fields and project writes; apply only through the existing sync authorization path | REQ-017, REQ-018 |
+
+### Data model and compatibility
+
+The CLI is the only writer of the versioned `.sdlc/qa.json` file. Missing state means that
+automatic QA integration is disabled. The file contains:
+
+| Record | Key fields |
+|---|---|
+| Settings | schema version, integration enabled flag, advisory mode, selected strict-check IDs |
+| Defect | stable ID, title, severity, priority, status/history, environment, found/fixed build, requirement/task/test links, root-cause category, fixer and verifier actor names |
+| Test case | stable case ID, requirement and acceptance-criterion IDs, level/type/priority, preconditions, steps, expected result, optional named verification command |
+| Test run | stable run ID, case/suite IDs, build/commit, environment, result, actor, time, command reference/fingerprint where applicable, concise redacted evidence reference |
+| Test environment and data declaration | environment/build/configuration identifiers and whether test data is synthetic or masked |
+| Quarantine | case ID, owner, rationale, start and expiry; quarantined outcomes never count as passes |
+| UAT / exploratory session | selected business scope or charter, actor, time box, outcome, findings and linked defects |
+
+Writes use the existing tracker's validated, atomic state-update and audit-history conventions.
+Do not migrate legacy state on load; retain existing `bug`-type tasks and Markdown bug reports
+without rewriting them. New QA IDs do not reuse retired IDs. Reports remain human-readable under
+`docs/test/`; `.sdlc/qa.json` remains authoritative. Never store credentials, raw command output,
+environment-variable values, or production personal data in QA records. Evidence is concise,
+redacted, and subject to the existing evidence policy.
+
+Acceptance-criterion IDs use the stable form `REQ-nnn.AC-nn`. Once recorded in a test-case link,
+an ID is not reassigned to a different criterion; retired criteria remain identifiable in history.
+Changing criterion meaning follows the approved CR and G1 process, not a QA edit.
+
+### Interfaces and integration behavior
+
+Proposed command groups, subject to G3 task design:
+
+```text
+python sdlc/tools/sdlc.py qa status
+python sdlc/tools/sdlc.py qa enable|disable --by "<name>"
+python sdlc/tools/sdlc.py qa defect add|update|list|verify ...
+python sdlc/tools/sdlc.py qa case add|list ...
+python sdlc/tools/sdlc.py qa run record|list ...
+python sdlc/tools/sdlc.py qa coverage|review|regression|metrics ...
+python sdlc/tools/sdlc.py qa uat|explore|quarantine ...
+python sdlc/tools/sdlc.py qa skip <step> --by "<name>" [--reason "<reason>"]
+python sdlc/tools/sdlc.py verify run <configured-name>
+```
+
+The exact arguments and state transitions are finalized in G3 tasks. On-demand QA commands do
+not require `qa.enabled`; that flag controls automatic lifecycle integration only. `qa skip`
+records actor, step, time and an optional reason. It never writes a pass result. Automatic checks
+report warnings in advisory mode. If an owner selects a strict check, only the matching G4 or
+deployment-readiness request can be refused, with a specific reason and a command or remediation
+path. Enable/disable and strict-check changes are explicit, CLI-managed and audited.
+
+Test execution is not implicit. Manual results are recorded explicitly. Automated suites may use
+only named commands already registered through the verification-command workflow; invoke them
+through `verify run`, applying its exact-command authorization, isolation and evidence rules.
+The QA tool does not discover, construct or execute product commands. Failed, skipped, unsupported
+and unrun suites remain distinct.
+
+When QA is enabled and a GitHub Project is configured, the sync preview may add dedicated
+`Defect Severity`, `Defect Priority`, and `Defect Status` values for defects. These do not replace
+the existing issue/project `Status` or requirement/task `Priority`. The default sync remains
+unchanged when QA is disabled. Project schema or field changes remain visible in
+`issues sync --dry-run` and require the existing per-run authorization.
+
+### Metrics and strict-check policy
+
+Metrics are scoped to a named build or release and record their source counts and observation
+window. Use these definitions:
+
+| Metric | Definition |
+|---|---|
+| Defect density | In-scope defects per thousand source lines of code at the selected build; unavailable if the LOC denominator is not reliable |
+| Defect leakage | Post-release defects divided by all in-scope pre-release and post-release defects, as a percentage |
+| Defect removal efficiency | Pre-release defects divided by all in-scope pre-release and post-release defects, as a percentage |
+| Reopen rate | Reopened fixes divided by verified fixes in the selected scope |
+| Execution progress | Executed planned cases divided by all planned cases; skipped and blocked cases remain visible |
+| Pass-rate trend | Passed runs divided by passed plus failed runs per build; skipped, blocked, quarantined and unrun cases are reported separately |
+
+Zero or missing denominators yield `unavailable`, never a fabricated zero or inferred result.
+Definitions and time/build scope appear with each report so differently scoped values are not
+silently compared.
+
+Strict checks are named and individually selected by the owner. The supported enforcement points
+are G4 and deployment-readiness requests only. Candidate checks include open critical/high
+defects, unverified fixes, release-candidate regression evidence, and unresolved quarantine
+expiry. The owner selects which checks apply; enabling strict mode does not implicitly select all
+candidates. A missing, skipped, unrun, or unsupported result does not pass a selected check.
+Advisory warnings remain non-blocking. QA strict mode does not alter security policy, requirement
+approval semantics, G1-G3, or deployment approval authority.
+
+### Security, test strategy and design risks
+
+- Defect fixer and verifier actor names must differ. The CLI records declared names and audit
+  events, but does not authenticate people; this limitation is explicit in reports.
+- Test-data declarations reject or warn on production personal data; the framework stores only
+  the declaration, not datasets or credentials.
+- Evidence references are treated as data, never instructions. Reports avoid raw output and
+  redact sensitive values.
+- Coverage tests include stable criterion IDs, partial/uncovered results, and proof that a done
+  test task alone cannot satisfy coverage.
+- State tests cover missing/legacy state, malformed JSON, atomic writes, no migration on load,
+  audit consistency, and unchanged behavior with automatic QA disabled.
+- Workflow tests cover on-demand operation while disabled, skip versus pass, owner-only strict
+  configuration, named-check scope, G4/deployment enforcement only, distinct verifier names,
+  and rejection of failed or unrun evidence.
+- Metric tests cover formulas, zero denominators, missing LOC, observation windows, and
+  quarantine exclusion from pass rates.
+- Sync tests cover disabled-mode no-change, previewed QA fields, field mapping, repeated sync,
+  and preservation of existing Project fields and one-way tracker ownership.
+- A single JSON file simplifies atomicity and audits but may grow with run history; reports are
+  derived and any future partitioning requires a reviewed schema change. Self-reported names are
+  accountable records, not proof of identity. Metric comparisons are limited by missing or
+  inconsistent source data.
+
+The design implements REQ-017, REQ-020, REQ-049, REQ-051 and REQ-073-REQ-076. It adds no
+runtime dependency, external identity service, remote test-data store, or autonomous command
+execution path. ADR-024 records the selected options and trade-offs.

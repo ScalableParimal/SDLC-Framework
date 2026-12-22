@@ -1851,3 +1851,136 @@ not a committed schedule; owner reviews and hosted CI can extend elapsed time.
   no GitHub write was made. Reopens and other out-of-grant operations require per-run review.
 - The traceability matrix, validation result, focused tests and this plan must be reviewed before
   requesting G3. No implementation or test execution for CR-030 is claimed by this plan.
+
+## CR-031 G3 plan - Opt-in tester and QA toolkit
+
+CR-031 is baselined in [BL-024](../requirements/baselines/BL-024/manifest.json), and its
+architecture passed G2 on 2026-12-21. The earlier G3 approval predates CR-031 and does not
+authorize this work. This section and its linked tracker tasks propose a fresh G3 plan;
+implementation remains blocked until human G3 approval.
+
+The scope covers REQ-017, REQ-018, REQ-020, REQ-036, REQ-049, REQ-051, REQ-052, REQ-069, and
+REQ-073-REQ-076. It delivers optional defect and test records, early QA, criterion-level
+coverage, authorized test-run evidence, regression, UAT, exploratory testing, metrics,
+quarantine, and readiness checks. Automatic QA integration stays disabled by default; explicit
+QA commands remain available on demand. Advisory findings and skips do not block normal
+progression. Only owner-selected strict checks may refuse configured G4 or deployment-readiness
+requests.
+
+### Delivery assumptions and schedule
+
+- **Schedule:** no committed target date. Four sequential one-week iterations are planned, with
+  dates unscheduled and dependent on approvals and capacity.
+- **Team:** no implementation or tester capacity is assumed. Parimal Shere is the recorded
+  requirement owner and review contact; delivery staffing is input needed.
+- **Effort:** estimates are intentionally unset pending capacity input. Task scope is decomposed
+  into bounded changes and tests; no effort or calendar promise is made.
+- **Existing foundations:** reuse the Python CLI, `sdlc/tools/test_sdlc.py`, `.github/workflows/ci.yml`,
+  and `.github/workflows/sdlc-governance.yml`. This framework change adds no application scaffold,
+  separate test harness, new CI pipeline, walking-skeleton service, or runtime deployment.
+- **Product instructions:** Parimal reviewed and approved
+  [.github/instructions/product.instructions.md](../../.github/instructions/product.instructions.md)
+  for the G3 handoff. Include that file as a G3 request artifact.
+- **UX:** the optional UX gate is off and the scoped tasks have no UI surface; no UX gate or UI
+  tasks are included.
+- **Definition of done:** use the planning workflow default: reviewed code, passing relevant local
+  and CI tests, verified acceptance criteria, updated documentation (or a reasoned no-update
+  outcome), no new lint/security warnings, and task evidence. Additionally, QA-off compatibility,
+  on-demand execution while disabled, distinct skip/fail/unrun states, and a synthetic T3
+  walkthrough are required.
+- Automated product tests run only through the approved `verify` command path. This plan does
+  not authorize running discovered commands.
+
+### Milestones and iterations
+
+| Milestone | Scope | Iteration | Target | Exit criteria |
+|---|---|---|---|---|
+| M71 - QA configuration and defect lifecycle | T-221-T-225; REQ-017, REQ-018, REQ-049, REQ-073 | 1 | Unscheduled; one week | CLI-managed QA defaults, on-demand/skip behavior, defect lifecycle and optional GitHub projection are implemented with focused compatibility and state tests. |
+| M72 - Testability, criteria and case design | T-226-T-229; REQ-020, REQ-074-REQ-076 | 2 | Unscheduled; one week | Stable criterion identifiers, testability review, case mapping, coverage states, NFR targets, environment/data declarations and focused tests are complete. |
+| M73 - Test runs, regression and tester sessions | T-230-T-233; REQ-051, REQ-052, REQ-075 | 3 | Unscheduled; one week | Per-build run evidence uses existing authorized verification; regression tiers, optional UAT and exploratory records are tested and documented. |
+| M74 - Metrics, readiness, documentation and T3 | T-234-T-237; REQ-017, REQ-020, REQ-036, REQ-049, REQ-051, REQ-069, REQ-073-REQ-076 | 4 | Unscheduled; one week | Metrics and quarantine are honest about missing evidence; owner-selected strict checks stay within scope; documentation, regression, validation and T3 evidence are complete. |
+
+| Iteration | Dates | Milestone | Tasks | Estimate |
+|---|---|---|---|---|
+| 1 | Unscheduled | M71 | T-221-T-225 | Input needed |
+| 2 | Unscheduled | M72 | T-226-T-229 | Input needed |
+| 3 | Unscheduled | M73 | T-230-T-233 | Input needed |
+| 4 | Unscheduled | M74 | T-234-T-237 | Input needed |
+
+### Task sequence and acceptance evidence
+
+| Task | Type | REQ links | Depends on | Milestone | Planned exit evidence |
+|---|---|---|---|---|---|
+| T-221 - Add CLI-managed QA settings, on-demand commands and skip records | feature | REQ-073-REQ-076 | - | M71 | Missing QA state defaults to disabled; explicit commands still work; enabling, disabling and skip records are CLI-managed and audited; skip is never pass. |
+| T-222 - Implement defect records, lifecycle transitions and root-cause categories | feature | REQ-073 | T-221 | M71 | Defect fields, status history, links and root-cause categories are recorded; legacy bug tasks remain readable. |
+| T-223 - Require independent named fix verification and retest outcomes | feature | REQ-049, REQ-073 | T-222 | M71 | Verifier differs from fixer by declared name, result cites a build, and failed retest reopens the defect; self-reported identity limits are visible. |
+| T-224 - Project optional defect severity, priority and status fields | feature | REQ-017, REQ-018, REQ-073 | T-222 | M71 | QA-enabled sync previews dedicated defect fields; QA-disabled sync remains unchanged; every external write follows fresh preview and authorization. |
+| T-225 - Test QA defaults, skip behavior and defect lifecycle compatibility | test | REQ-017, REQ-049, REQ-073 | T-221-T-224 | M71 | Tests cover disabled-mode behavior, legacy state, all defect transitions, actor separation, skip versus pass and project-field preview. |
+| T-226 - Add optional testability review and stable criterion identifiers | feature | REQ-020, REQ-074 | T-221 | M72 | Review is callable on demand and reports vague/unobservable criteria and missing positive, negative or boundary cases; stable AC IDs are not reused. |
+| T-227 - Register test cases and report criterion-level coverage | feature | REQ-074, REQ-075 | T-226 | M72 | Cases map to REQ/AC IDs and test levels; coverage reports covered, partial or uncovered from case evidence, never task completion alone. |
+| T-228 - Record NFR verification targets, environments and data declarations | feature | REQ-074, REQ-076 | T-221 | M72 | Test plans record target/threshold, tool, environment, build/configuration and synthetic/masked data status; unknowns remain input needed. |
+| T-229 - Test testability review, criterion coverage and NFR planning | test | REQ-020, REQ-074-REQ-076 | T-226-T-228 | M72 | Focused tests cover stable IDs, partial/uncovered criteria, non-blocking review, missing NFR inputs and no false coverage. |
+| T-230 - Record per-build test runs through authorized verification commands | feature | REQ-051, REQ-052, REQ-075 | T-221, T-227 | M73 | Runs record build, environment, case/suite mapping, result and redacted evidence; named commands use existing `verify` authorization only. |
+| T-231 - Plan smoke, sanity and full regression from change impact | feature | REQ-075 | T-226, T-230 | M73 | Regression tier and rationale use impact candidates; unrun suites remain visible and recommendations stay non-blocking by default. |
+| T-232 - Record optional UAT sign-off and exploratory test sessions | feature | REQ-075 | T-221 | M73 | UAT scripts and time-boxed exploratory charters/results are optional, independently runnable, and do not replace G4. |
+| T-233 - Test run evidence, regression selection, UAT and exploratory records | test | REQ-051, REQ-075 | T-230-T-232 | M73 | Tests distinguish pass/fail/skip/unrun and verify build-scoped evidence, opt-in manual sessions and regression recommendations. |
+| T-234 - Calculate scoped QA metrics with explicit unavailable states | feature | REQ-076 | T-222, T-230 | M74 | Defined metrics include source counts and build/release scope; zero/missing denominators and unreliable LOC are unavailable, never inferred. |
+| T-235 - Add quarantine tracking and owner-selected readiness checks | feature | REQ-073, REQ-076 | T-223, T-230, T-234 | M74 | Quarantine owner/expiry is visible and never passes; only individually selected G4/deployment checks can refuse requests. |
+| T-236 - Update QA workflows, templates and framework documentation | doc | REQ-069, REQ-073-REQ-076 | T-224, T-229, T-233-T-235 | M74 | Workflows, test-plan/report/bug templates, guides, README and changelog explain the optional behavior, evidence limits and strict-check boundaries. |
+| T-237 - Run CR-031 regression suite and synthetic T3 walkthrough | test | REQ-017, REQ-020, REQ-036, REQ-049, REQ-051, REQ-073-REQ-076 | T-225, T-229, T-233, T-235, T-236 | M74 | Full synthetic workflow covers QA disabled, advisory, selected strict checks, skip-and-run-later, failure paths and existing behavior; no synthetic decision approves a real gate. |
+
+The dependency critical path is T-221 -> T-227 -> T-230 -> T-234 -> T-235 -> T-236 -> T-237,
+with T-223 and T-233 also required before readiness. Elapsed duration is unknown until delivery
+capacity and task effort are supplied.
+
+### Definition of done and risk register
+
+- Preserve backward compatibility: no automatic QA behavior while disabled; explicit QA commands
+  remain available on demand.
+- Advisory mode and skip records never block normal progression or count as passes. Strict mode
+  stays off unless a named owner selects specific G4/deployment checks.
+- Requirement-level coverage is based on stable criterion-to-case links and recorded outcomes.
+  Failures, skips, quarantines and unrun/unsupported tests remain separate.
+- Only configured, owner-authorized verification commands may execute. No discovered commands,
+  raw outputs, credentials or production personal data are retained.
+- Metrics state their formula, source counts, build/release scope and denominator availability.
+- Follow the default definition of done and complete the planned T3 synthetic walkthrough.
+  G4 and deployment approvals remain human-only.
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| QA becomes a blocker when a project has not opted in | Medium | High | Disabled mode has no automatic checks; advisory is default; test disabled-mode compatibility and exact strict-check boundaries. |
+| Self-reported verifier names imply stronger identity assurance than exists | Medium | High | Require distinct names, audit the decision, and explicitly disclose that the CLI does not authenticate actors. |
+| Metrics are misleading because inputs, LOC or release windows are incomplete | Medium | Medium | Show definitions and source counts; mark unavailable denominators as unavailable and scope every comparison. |
+| QA state grows or concurrent updates lose records | Medium | Medium | Use validated atomic CLI writes, audit changes and focused malformed/legacy/concurrency tests; partition only through a reviewed schema change. |
+| GitHub sync reopens requirements and writes many linked issues | Medium | High | Preview the complete plan, identify all reopens/links/field writes, require fresh per-run confirmation and leave sync pending if declined. |
+
+### Dependencies, traceability and synchronization
+
+- G1 BL-024 and G2 are approved. This G3 request is new for CR-031; prior G3 approval does
+  not authorize implementation. No implementation begins before human G3 approval.
+- Product-specific instructions were reviewed and approved by Parimal for this G3 handoff; include
+  the reviewed file as a gate artifact. Its `Verified commands` section remains empty.
+- Documentation is enabled. Each feature task has a planning-stage documentation outcome pointing
+  to this delivery plan; reassess and update the outcome with actual paths or a reasoned
+  no-update decision before task review.
+- Existing Python tests and CI are reused. Exact product-test execution still requires the
+  applicable verification-command authorization.
+- The initial sync preview proposed 21 issue creations (4 milestones and 17 tasks), 12 issue
+  updates, 8 requirement-issue reopens, 21 links, 4 GitHub milestones, 21 Project items and 109
+  Project field assignments; 347 items were unchanged, with no closes or unlinks. The reopens
+  were REQ-017 (#20), REQ-018 (#21), REQ-020 (#73), REQ-036 (#118), REQ-049 (#177), REQ-051
+  (#179), REQ-052 (#180) and REQ-069 (#301). The owner authorized this preview. The first sync
+  partially applied and exited 2 after GitHub failed to return issue IDs for T-235 and REQ-073.
+  A fresh dry-run now shows 3 links and 88 Project field assignments remaining; all issue
+  creations, updates and reopens have been applied. The remaining links are T-235 (#391) under
+  REQ-073 (#369), T-236 (#392) under REQ-069 (#301), and T-237 (#393) under REQ-017 (#20).
+  The owner authorized and the residual sync applied all 3 links and 88 Project field
+  assignments. A subsequent preview proposed 16 follow-up issue-body updates for T-222 through
+  T-237; those were separately authorized and applied. The final dry-run is clean (0 creates,
+  updates, closes, reopens, links, unlinks or field changes).
+- Traceability must show a task for every active must requirement, including changed REQ-017,
+  REQ-049 and REQ-051. Local `validate` exited 0 with only legacy deployment warnings for D-001
+  and D-002. The latest observed hosted governance run succeeded on `release/R1.0-candidate` at
+  [commit 7c7e07e](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/50835074668);
+  local HEAD is `603ecea`, so that run does not verify this uncommitted G3 package.
