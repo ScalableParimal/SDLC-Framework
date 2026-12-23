@@ -61,7 +61,8 @@ candidate verification and G4 decision are required.
 | Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0; legacy D-001/D-002 baseline-link warnings remain. |
 | Hosted governance CI | [Run 51344022912](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51344022912) | Passed on exact version-aligned candidate `430e87ab8243df7fe73d6e0fbbf081c021d215b3`; all steps succeeded. Actions checkout/setup-python emitted a non-failing Node.js 20 deprecation warning. |
 
-The prior G4 approval and packet predate this version alignment; do not use them to authorize
-deployment. No deployment request, publication, or tag change has been made. The APICM NFR-04
+The prior G4 approval and packet predate this version alignment; they do not authorize deployment.
+A fresh G4 packet and request are the next step. No deployment request, publication, or tag change
+has been made. The APICM NFR-04
 benchmark and CR-034 timing comparison remain deferred; no savings or improvement-target claim is
 made. Q-024 remains open and non-blocking.
