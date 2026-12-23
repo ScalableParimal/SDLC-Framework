@@ -322,8 +322,14 @@ class CliSplitRegressionTest(unittest.TestCase):
     def test_req_079_representative_transcript_matches_unsplit_golden(self):
         golden = load_golden("transcript.json")
         current = run_transcript()
+        same_python = f"{sys.version_info.major}.{sys.version_info.minor}" == HELP_GOLDEN_PYTHON
         self.assertEqual([step["argv"] for step in current["steps"]], [step["argv"] for step in golden["steps"]])
         for actual, expected in zip(current["steps"], golden["steps"]):
+            if not same_python and expected["code"] == 2 and expected["stderr"].startswith("usage: "):
+                # argparse wraps usage and quotes choices differently across Python versions.
+                actual, expected = dict(actual), dict(expected)
+                for step in (actual, expected):
+                    step["stderr"] = re.sub(r"\s+", " ", step["stderr"].replace("'", "")).strip()
             self.assertEqual(actual, expected, " ".join(expected["argv"]))
         self.assertEqual(sorted(current["files"]), sorted(golden["files"]))
         for path, content in golden["files"].items():
