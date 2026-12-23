@@ -29,7 +29,11 @@ All durations come from structured timestamps or recorded verification durations
 | T-263 review to completion | 2026-12-23T06:35:49+00:00 | 2026-12-23T06:36:20+00:00 | 31.000 | measured |
 | T-264 review to completion | 2026-12-23T06:43:31+00:00 | 2026-12-23T06:45:36+00:00 | 125.000 | measured |
 | T-265 review to completion | 2026-12-23T06:47:35+00:00 | 2026-12-23T06:49:02+00:00 | 87.000 | measured |
-| T-266 review to completion | 2026-12-23T06:58:49+00:00 | - | - | unavailable |
+| T-266 review to completion | 2026-12-23T06:58:49+00:00 | 2026-12-23T07:42:37+00:00 | 2628.000 | measured |
+| T-266 review to completion | 2026-12-23T07:19:00+00:00 | - | - | unavailable |
+| T-266 review to completion | 2026-12-23T07:32:34+00:00 | - | - | unavailable |
+| T-266 review to completion | 2026-12-23T07:33:51+00:00 | - | - | unavailable |
+| T-266 review to completion | 2026-12-23T07:38:06+00:00 | - | - | unavailable |
 
 ## Implementation
 
@@ -45,6 +49,7 @@ All durations come from structured timestamps or recorded verification durations
 | T-264 implementation | 2026-12-23T06:37:08+00:00 | 2026-12-23T06:43:31+00:00 | 383.000 | measured |
 | T-265 implementation | 2026-12-23T06:46:18+00:00 | 2026-12-23T06:47:35+00:00 | 77.000 | measured |
 | T-266 implementation | 2026-12-23T06:49:46+00:00 | 2026-12-23T06:58:49+00:00 | 543.000 | measured |
+| T-266 implementation | 2026-12-23T07:22:50+00:00 | 2026-12-23T07:32:34+00:00 | 584.000 | measured |
 
 ## Verification
 
@@ -58,7 +63,10 @@ All durations come from structured timestamps or recorded verification durations
 
 ## Hosted CI provenance
 
-No linked hosted CI provenance is recorded.
+| ID | Kind | Provenance | Source result | Recorded at (UTC) | Duration |
+|---|---|---|---|---|---|
+| EV-013 | test | observed | Tracker self-test failed; state validation skipped; APICM freshness advisory and traceability summary succeeded; failing test not identified from run metadata; raw logs not fetched | 2026-12-23T07:18:54+00:00 | unavailable |
+| EV-014 | test | observed | Governance passed: Tracker self-test, Validate SDLC state, APICM freshness advisory, and Traceability summary; Node.js 20 deprecation annotation only | 2026-12-23T07:37:49+00:00 | unavailable |
 
 ## Project sync events
 
@@ -72,7 +80,9 @@ No successful sync event is recorded in the observed CR window.
 
 ## Overlapping intervals
 
-No overlapping measured stage intervals were found.
+| Interval A | Interval B | Overlap start (UTC) | Overlap end (UTC) | Overlap (seconds) |
+|---|---|---|---|---:|
+| T-266 review to completion | T-266 implementation | 2026-12-23T07:22:50+00:00 | 2026-12-23T07:32:34+00:00 | 584.000 |
 
 ## Missing timestamps and evidence gaps
 
@@ -91,4 +101,4 @@ No overlapping measured stage intervals were found.
 - D-002: deployment has no recorded requirement baseline and cannot be linked to CR-033.
 - No task-linked verification-run events are recorded for CR-033.
 - No successful Project sync event is recorded in the observed CR window.
-- No external CI provenance is linked to CR-033 or its tasks/deployment.
+- External CI provenance has no recorded duration; no hosted CI elapsed time is inferred.

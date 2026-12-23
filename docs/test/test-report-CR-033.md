@@ -50,10 +50,12 @@ The first documentation-suite run found four stale client-handover/developer-gui
 
 `python sdlc/tools/sdlc.py cr timing CR-033` generated
 [`cycle-time-CR-033.md`](../pm/cycle-time-CR-033.md). It reports only tracker events, exposes the
-unavailable deployment intervals and missing verification-run evidence, shows no overlapping
-measured stage intervals, and makes no improvement claim. `python sdlc/tools/sdlc.py verify list`
-reported no configured named verification commands, so local test durations were not recorded as
-task-linked verification events.
+unavailable deployment intervals and missing verification-run evidence, and records a 584-second
+overlap between T-266 review-to-completion and implementation intervals during its correction
+cycle. This reflects overlapping tracker timestamps, not independently measured work durations.
+No improvement claim is made. `python sdlc/tools/sdlc.py verify list` reported no configured named
+verification commands, so local test durations were not recorded as task-linked verification
+events.
 
 ## Hosted CI provenance
 
