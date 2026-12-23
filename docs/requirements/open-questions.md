@@ -117,3 +117,13 @@ decisions are proposals for G2 review and take effect only after G2 approval.
 | Tracker question | Topic | Recommended default | Status | Answer / decision |
 |---|---|---|---|---|
 | CR-033/Q-023 | Anchor fingerprinting ADR | Prefer a new ADR if anchor fingerprinting introduces a distinct evidence-identity model; otherwise revise ADR-021 and ADR-022 with the rationale. | Answered | Parimal Shere selected a dedicated ADR-026 because anchor fingerprinting introduces a distinct evidence-identity model; D-017 records stable symbol/section locators plus anchored-text hashing, with line ranges diagnostic and whole-file behavior retained for unanchored citations. (2026-12-23) |
+
+## CR-036 (post-release timing follow-up)
+
+This non-blocking question is recorded in the SDLC discussion register. It does not block the
+initial release under approved CR-036; resolve it before using the CR-033 cohort in a future
+cycle-time comparison.
+
+| Tracker question | Topic | Recommended default | Status | Answer / decision |
+|---|---|---|---|---|
+| CR-036/Q-024 | CR-033 baseline comparability | Do not use the cohort as a comparator unless a post-release review verifies comparable scope, workflow, and sufficient structured timing evidence; show missing intervals and overlaps. | Open | No decision yet; compare only as post-release improvement work, with no savings claim before measurement. |

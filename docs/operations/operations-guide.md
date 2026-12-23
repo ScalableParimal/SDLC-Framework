@@ -162,9 +162,12 @@ a separate human deployment approval.
 3. **A fresh G4 for the change scope** has been approved by a human, and
    `python -X utf8 sdlc\tools\sdlc.py gate check G4` exits 0. Don't reuse an earlier G4 that
    predates the change. The current G4 predates CR-023.
-5. `issues pending list --status pending` has no unresolved sync outcomes. The GitHub sync preview
-   has been reviewed and applied after confirmation, and a fresh dry run reports no outstanding
-   changes.
+5. Run `issues pending verify` for supported pending actions, then confirm
+   `issues pending list --status pending` has no unresolved outcomes. Verification makes no GitHub
+   writes and resolves only actions whose exact intended postconditions are confirmed; action-ID
+   overlap or a clean dry run alone is not proof. Legacy or unverifiable actions remain pending.
+   The GitHub sync preview has been reviewed and applied after confirmation, and a fresh dry run
+   reports no outstanding changes.
 
 Batch completion or stop emits one read-only, complete sync preview when a GitHub target or managed
 issue mappings are configured. Review it and apply only as a separate, explicitly authorized run.
@@ -176,7 +179,7 @@ G4 request and a separate `--checkpoint deployment` preview before `deploy reque
 | # | Step | Verify | Who |
 |---|---|---|---|
 | 1 | Draft `docs/release/deployment-plan-<ver>.md` from the [template](../../sdlc/templates/deployment-plan.md) | Plan reviewed | Operator |
-| 2 | `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run --checkpoint deployment`, then a confirmed `issues sync --checkpoint deployment` | Inspect `issues pending list --status pending`; follow-up dry run shows 0 changes | Operator / Owner |
+| 2 | `python -X utf8 sdlc\tools\sdlc.py issues pending verify`, then `issues sync --dry-run --checkpoint deployment` and, after confirmation, `issues sync --checkpoint deployment` | Inspect `issues pending list --status pending`; follow-up dry run shows 0 changes. Unverifiable pending actions remain unresolved and block deployment. | Operator / Owner |
 | 3 | `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version <ver> --plan docs/release/deployment-plan-<ver>.md` | `deploy list` shows the request and its baseline | Operator |
 | 4 | Owner runs `deploy approve D-<n> --by "Name"` in an interactive terminal | `deploy check D-<n>` exits 0 | Owner, then operator |
 | 5 | Confirm hosted governance CI passed on the exact release commit. Create an annotated tag `v<ver>` on it and a draft release from the release notes. | Tag and draft target the CI-verified commit | Operator |

@@ -1,6 +1,6 @@
 # ADR-025: Bounded SDLC delivery batches and evidence automation
 
-Status: Proposed for G2 review · Date: 2026-12-22 · Requirements: REQ-038, REQ-049, REQ-051, REQ-072
+Status: Proposed for G2 re-review under approved CR-036 · Date: 2026-12-23 · Requirements: REQ-038, REQ-049, REQ-051, REQ-072
 
 ## Context
 
@@ -54,8 +54,10 @@ baseline.
 6. Derive cycle-time reports from structured tracker, verification, sync, deployment, and
    recorded CI-provenance events. Report the interval from CR approval to recorded
    release/deployment, stage intervals, missing timestamps, and overlaps; never invent or
-   double-count durations. Prospectively measure a comparable 7–10-task CR under the current
-   workflow and agree an improvement target only after measuring the baseline.
+   double-count durations. Treat the representative 7–10-task comparison as post-release
+   improvement work, not a prerequisite for the initial release. Before the comparison, measure
+   a comparable baseline; agree any improvement target only after that baseline is measured, and
+   make no savings claim before the comparison is complete.
 
 The owner selected these options for G2 review. This ADR is not accepted until G2 approval.
 It extends, but does not replace, the existing controls in ADR-004, ADR-007, ADR-011, ADR-023,
@@ -66,6 +68,8 @@ and ADR-024.
 - The tracker needs a versioned, CLI-managed batch record and durable pending-sync records.
 - Gate packets and timing reports are generated artifacts; stale or missing inputs remain
   visible rather than being presented as verified.
+- The timing comparison is deferred to post-release improvement work. No cycle-time savings
+  claim or improvement target is supported before a comparable baseline and pilot are measured.
 - No extra runtime dependency, external identity service, raw CI log fetch, or automatic
   product-command execution is introduced.
 - T3 remains required because CR-034 expands owner-authorized batch behavior under REQ-072.
@@ -73,3 +77,25 @@ and ADR-024.
   release synthetic walkthrough that never creates real approvals.
 - G2 approval does not authorize implementation. Affected G3 planning must be approved before
   production code is written.
+
+## BUG-014 proposed design supplement — G2 re-review pending
+
+CR-035 is requirement-neutral and was included in the owner-approved G1 baseline BL-028 on
+2026-12-23. This supplement requests G2 re-review of the pending-sync design; it does not
+authorize implementation.
+
+The owner selected this proposal after BUG-014 reproduced a partial sync that left already-applied
+actions permanently pending. Preserve action-level outcomes (`applied`, `failed`, or `unknown`)
+with minimal non-sensitive action descriptors. A later recovery check may resolve a pending action
+only after a read-only comparison verifies that GitHub currently matches that action's intended
+postcondition. Action-ID overlap or a clean dry-run alone is not sufficient evidence. If the
+remote state or intended postcondition cannot be verified, keep the action pending and report why.
+
+The verification step performs no GitHub writes and does not broaden authorization. Any required
+write still needs a fresh preview and the existing per-run authorization. Legacy pending records
+that lack enough action detail must not be auto-resolved; retain them pending unless their effects
+can be established from available evidence and the approved reconciliation procedure.
+
+This supplement affects the pending-sync data and recovery behavior in ADR-025 and architecture
+section 31. It is a proposal for G2 review, not implementation authorization; add the regression
+test and implementation task to a fresh G3 plan after G2 approval.

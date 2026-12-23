@@ -546,5 +546,21 @@ approve gates or deployments in this project.
 Run the focused T3 walkthrough and the full standard-library suite, then `validate` and
 regenerate `docs/pm/traceability.md`. Hosted governance CI must be observed on the reviewed
 candidate commit; do not dispatch or publish a candidate without separate authorization. The
-prospective current-workflow timing baseline is tracked by T-256. Report unavailable hosted CI
-or timing evidence as gaps, not passes or measured improvement.
+prospective current-workflow timing baseline was assessed in T-256. Under approved CR-036, the
+representative comparison is post-release improvement work, not an initial-release prerequisite.
+Q-024 tracks whether CR-033's ten-task cohort is comparable; its missing verification intervals
+and recorded overlap must remain visible. Report unavailable hosted CI or timing evidence as gaps,
+not passes or measured improvement, and make no savings claim before a comparable pilot is
+measured.
+
+## CR-036 targeted release-readiness walkthrough (T2)
+
+| Scope | Task | Requirement evidence |
+|---|---|---|
+| Demonstrate the revised timing-readiness rule with missing/overlapping timing evidence; preserve the no-claim guard and stop before a real G4 request | T-268 | REQ-049 |
+
+Use a disposable sample project. Confirm that the report exposes missing intervals and overlaps,
+that the review records the timing comparison as post-release work without claiming savings or a
+target, and that human G4 approval remains required. Run the applicable docs tests and `validate`;
+observe hosted governance CI on the reviewed candidate commit. The sample must not create real
+approvals or perform GitHub writes.

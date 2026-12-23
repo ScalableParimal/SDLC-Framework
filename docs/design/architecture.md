@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.16 · Status: CR-034 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025
+Version: 0.17 · Status: CR-036 G2 re-review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025
 
 ## 1. Overview and architectural style
 
@@ -2219,11 +2219,12 @@ execution path. ADR-024 records the selected options and trade-offs.
 
 ## 31. CR-034: Reduce SDLC change delivery cycle time
 
-This G2 design draft covers the owner-endorsed REQ-038, REQ-049, REQ-051 and REQ-072 changes.
-The owner-selected decisions are recorded in the discussion tracker and proposed in
-[ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md). They do not take effect
-until G2 approval. Implementation planning and code changes remain blocked until the affected
-G2 and G3 gates are approved.
+This G2 design revision covers REQ-038, REQ-049, REQ-051 and REQ-072. Approved CR-036 moves the
+representative timing comparison to post-release improvement work while retaining structured
+timing and transparent missing/overlap reporting. The revision is proposed in
+[ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md) and awaits G2 re-review.
+Implementation planning and code changes remain blocked until the affected G2 and G3 gates are
+approved.
 
 ### Context and workflow
 
@@ -2292,6 +2293,22 @@ records the outcome separately. A later successful sync resolves only the pendin
 covers. `status` and gate evidence show unresolved syncs without treating a preview as an applied
 sync.
 
+#### BUG-014 proposed partial-sync reconciliation — G2 re-review pending
+
+CR-035 is requirement-neutral and was included in the owner-approved G1 baseline BL-028 on
+2026-12-23. This proposal is limited to the approved REQ-038 and REQ-072 scope; G2 re-review is
+still required before implementation.
+
+The current action-ID intersection is insufficient when a sync applies some actions and fails
+later: actions already applied disappear from the next preview while remaining pending. The
+proposed design records per-action outcomes (`applied`, `failed`, or `unknown`) and minimal,
+non-sensitive action descriptors. Recovery performs read-only verification of each pending
+action's intended GitHub postcondition; resolve only when that state is confirmed. A clean
+dry-run or identifier overlap alone is not proof. Keep uncertain or unverifiable actions pending
+with a visible reason. Legacy records without enough action detail remain pending until an
+approved reconciliation can establish their outcome. Recovery verification never writes to
+GitHub; any write remains subject to a fresh preview and explicit per-run authorization.
+
 Verification evidence retains the existing command fingerprint, result, exit code, duration, and
 redacted evidence policy, and adds the candidate revision and relevant-input fingerprint needed
 to assess freshness. A changed candidate or trusted input invalidates affected results. Full
@@ -2312,9 +2329,11 @@ The timing report uses existing structured `cr-approve`, `gate-request`, `gate-a
 provenance metadata. It reports elapsed time from CR approval to recorded release/deployment and
 separate human-wait, implementation, verification, sync, and release intervals. Missing
 timestamps and overlaps are shown explicitly; stage durations are not added together when they
-overlap. Legacy events without sufficient timestamps remain unavailable. The pilot prospectively
-measures a comparable 7–10-task CR under the current workflow; an improvement target is agreed
-only after a measured baseline exists.
+overlap. Legacy events without sufficient timestamps remain unavailable. The representative
+7–10-task comparison is post-release improvement work, not an initial-release prerequisite. Before
+that comparison, measure a comparable baseline; agree any improvement target only after the
+baseline is measured, and make no savings claim before the comparison is complete. Resolve the
+non-blocking baseline-eligibility question Q-024 before using the CR-033 cohort as the comparator.
 
 Proposed interfaces, with exact CLI arguments finalized during G3 task design:
 

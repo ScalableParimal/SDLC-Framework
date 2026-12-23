@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "BL-029",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-23T11:03:17+00:00",
+  "change_requests": [
+    {
+      "id": "CR-036",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T10:53:30+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "92b7a4662c670ce53f2b332f799a43007259763f861b6b8f8d2f4d776908335d",
+      "bytes_sha256": "c3a96b269dcd4d764c5f1e0e0eaa8604b449fd37fbf2e49791577e5aaec8d952"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
+      "bytes_sha256": "a33fcf57b14b415c90e70c989a9616ab4cc2b5df709283ea85f1b56ddc47e582"
+    },
+    "docs/requirements/requirements-history.md": {
+      "sha256": "fcbc9b2e8cc29859e1841ef9396f449d2bdd591493ccae0b8a0dd9098cc8d2f2",
+      "bytes_sha256": "0f552fd16ffca70d69da78215f3b7185612c73f63f4c02a5e0a7533547975127"
+    },
+    "docs/requirements/changes/CR-036.md": {
+      "sha256": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
+      "bytes_sha256": "f24a5499e06711440b00ef00a94539ad246822875424672ab1612ffc724b1b94"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "f809721d2c13afc43ba002bfc8bf143c4a3ffce1ab3ae8c35cde67c7f67df5d0",
+      "bytes_sha256": "5ef98290ca12c621f093099ae4ba33c9c8b5466203dbfbe9a5a59be48959c68b"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "28237b742e4627ed8650e08d266e78ef15eaeb6d8661fc7c8c7d7eb603bd7468",
+      "bytes_sha256": "dd2864c00b18f4f92e30127fe9be47afa28bcdcf8958ad9d96c3ca954bf21261"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "d1fb0e0d4d22d500758761902218c8db9a807d6d3bd4d141864d17c12bf0bd20",
+      "bytes_sha256": "cc6dc6ba527e5f9ba4967dfa6513de75fd07ea69597193918c09fb553521bb65"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "ace1e2782212a7269746a82ac1cec4d2b685d6c6681ef22dfc69f181906db7ee",
+      "bytes_sha256": "ce91316b974360def18e213bb6468aac3d30b1f380e1ee2b4c72f44f84460067"
+    }
+  }
+}

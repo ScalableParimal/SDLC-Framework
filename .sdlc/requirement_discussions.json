@@ -376,6 +376,22 @@
       "responder": "Parimal Shere",
       "created_at": "2026-12-23T04:09:31+00:00",
       "answered_at": "2026-12-23T04:59:20+00:00"
+    },
+    {
+      "id": "Q-024",
+      "text": "Can the CR-033 timing cohort serve as a comparable measured baseline for a post-release CR-034 batch pilot?",
+      "blocking": false,
+      "requirements": [
+        "REQ-049"
+      ],
+      "source": "docs/requirements/changes/CR-036.md impact analysis",
+      "recommended_default": "Do not use the cohort as a comparator unless a post-release review verifies comparable scope, workflow, and sufficient structured timing evidence; show missing intervals and overlaps.",
+      "owner": "Parimal Shere",
+      "status": "open",
+      "answer": null,
+      "responder": null,
+      "created_at": "2026-12-23T11:00:44+00:00",
+      "answered_at": null
     }
   ],
   "decisions": [

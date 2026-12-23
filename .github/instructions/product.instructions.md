@@ -37,15 +37,22 @@ applyTo: "**"
   or documentation outcomes. [REQ-072; ADR-025; architecture.md, section 31]
 - At batch completion or stop, produce one fresh complete Project sync preview; apply only after
   explicit per-run confirmation and retain separate previews before G4 and deployment. Keep
-  declined, failed, or unapplied actions pending until a later successful sync covers them.
+  declined, failed, or unapplied actions pending with per-action outcomes and minimal
+  non-sensitive descriptors. Resolve an action only after read-only verification confirms its
+  intended GitHub postcondition; action-ID overlap or a clean dry-run alone is insufficient.
+  Keep uncertain or unverifiable actions pending with a visible reason. Recovery verification
+  performs no writes; any write still requires a fresh preview and per-run authorization. Keep
+  legacy records pending when their intended state cannot be safely reconstructed.
   [REQ-038, REQ-072; ADR-025; architecture.md, section 31]
 - Bind verification freshness to the approved command configuration, candidate revision, and
   relevant inputs. Generate gate evidence as a deterministic, hash-bound, read-only packet;
   distinguish missing, stale, failed, skipped, unsupported, and unrun evidence. [REQ-049,
   REQ-051; ADR-025; architecture.md, section 31]
 - Derive cycle-time reports only from structured events; show missing timestamps and overlapping
-  intervals without inventing or double-counting durations. [REQ-049, REQ-051; ADR-025;
-  architecture.md, section 31]
+  intervals without inventing or double-counting durations. Treat the representative 7–10-task
+  comparison as post-release improvement work, not a first-release prerequisite. Agree a target
+  only after measuring a comparable baseline, and make no savings claim before the comparison.
+  [REQ-049, REQ-051; ADR-025; architecture.md, section 31]
 - In Autonomous, skip individual task review only for tasks preclassified in the approved G3 plan
   under strict task-type and repository-path allowlists. Excluded or uncertain work and scope
   drift require review; completion requires passing checks, complete requirement links,

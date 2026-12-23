@@ -8299,7 +8299,7 @@ class PendingSyncTest(TrackerCase):
         self.assertEqual(json.loads(self.out), [])
         self.assertFalse(state_path.exists())
 
-    def test_req_038_072_declined_preview_resolves_only_actions_covered_by_successful_sync(self):
+    def test_req_038_072_action_id_overlap_does_not_replace_postcondition_verification(self):
         s = sdlc.Store(self.root).load_all()
         action_ids = [
             sdlc.autonomy_digest({"action": "issue-update:T-001:issue:title"}),
@@ -8336,34 +8336,6 @@ class PendingSyncTest(TrackerCase):
         self.assertEqual(entry["status"], "pending")
         self.assertEqual(len(entry["action_ids"]), 2)
 
-        other_repository = "OtherOwner/OtherRepo"
-        other_project = "OtherOwner/8"
-        other_actions = [action_ids[0]]
-        other_records_sha = "f" * 64
-        other_sync_sha = sdlc.pending_sync_fingerprint(
-            other_repository, other_project, other_actions, other_records_sha
-        )
-        s.log(
-            "issues-sync",
-            repo=other_repository,
-            project=other_project,
-            action_ids=other_actions,
-            records_sha256=other_records_sha,
-            sync_sha256=other_sync_sha,
-        )
-        self.assertEqual(sdlc.resolve_pending_syncs(
-            s,
-            repository=other_repository,
-            project=other_project,
-            action_ids=other_actions,
-            sync_sha256=other_sync_sha,
-            at=sdlc.now(),
-        ), [])
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        self.assertEqual(state["entries"][0]["status"], "pending")
-        self.assertEqual(len(state["entries"][0]["action_ids"]), 2)
-
-        at = sdlc.now()
         sync_action_ids = [action_ids[0]]
         sync_records_sha = "d" * 64
         sync_sha = sdlc.pending_sync_fingerprint(
@@ -8380,60 +8352,33 @@ class PendingSyncTest(TrackerCase):
             records_sha256=sync_records_sha,
             sync_sha256=sync_sha,
         )
-        resolved = sdlc.resolve_pending_syncs(
-            s,
-            repository="ScalableParimal/SDLC-Framework",
-            project="ScalableParimal/5",
-            action_ids=sync_action_ids,
-            sync_sha256=sync_sha,
-            at=at,
-        )
-        self.assertEqual(resolved, [])
+        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
+            sdlc, "run_gh"
+        ) as run_gh:
+            self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
+        run_gh.assert_not_called()
+        self.assertIn("No supported postcondition descriptor", self.out)
         state = json.loads(state_path.read_text(encoding="utf-8"))
         entry = state["entries"][0]
         self.assertEqual(entry["status"], "pending")
-        self.assertEqual(entry["action_ids"], [action_ids[1]])
-        self.assertEqual(entry["resolved_action_ids"], [action_ids[0]])
-
-        sync_action_ids = [action_ids[1]]
-        sync_records_sha = "e" * 64
-        sync_sha = sdlc.pending_sync_fingerprint(
-            "ScalableParimal/SDLC-Framework",
-            "ScalableParimal/5",
-            sync_action_ids,
-            sync_records_sha,
-        )
-        s.log(
-            "issues-sync",
-            repo="ScalableParimal/SDLC-Framework",
-            project="ScalableParimal/5",
-            action_ids=sync_action_ids,
-            records_sha256=sync_records_sha,
-            sync_sha256=sync_sha,
-        )
-        resolved = sdlc.resolve_pending_syncs(
-            s,
-            repository="ScalableParimal/SDLC-Framework",
-            project="ScalableParimal/5",
-            action_ids=sync_action_ids,
-            sync_sha256=sync_sha,
-            at=sdlc.now(),
-        )
-        self.assertEqual(resolved, ["PS-001"])
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        entry = state["entries"][0]
-        self.assertEqual(entry["status"], "resolved")
-        self.assertEqual(entry["action_ids"], [])
-        self.assertEqual(set(entry["resolved_action_ids"]), set(action_ids))
-        self.assertEqual(self.run_cli("issues", "pending", "list", "--status", "resolved"), 0, self.err)
-        self.assertEqual(len(json.loads(self.out)), 1)
+        self.assertEqual(entry["action_ids"], sorted(action_ids))
+        self.assertEqual(entry["resolved_action_ids"], [])
         self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_038_072_failed_apply_records_actions_without_resolving_other_targets(self):
         action = "update #7 (T-007): issue:title"
+        postcondition = {
+            "kind": "issue-fields",
+            "number": 7,
+            "fields": {"title_sha256": hashlib.sha256(b"expected").hexdigest()},
+        }
 
         def partial_failure(args):
             args._sync_actions.append(action)
+            args._sync_action_outcomes = []
+            action_outcome = sdlc.sync_action_outcome(action, postcondition)
+            action_outcome["outcome"] = "applied"
+            args._sync_action_outcomes.append(action_outcome)
             raise sdlc.SdlcError("Synthetic partial sync failure")
 
         with mock.patch.object(sdlc, "run_gh", return_value='["project"]'), mock.patch.object(
@@ -8452,10 +8397,189 @@ class PendingSyncTest(TrackerCase):
         self.assertIsNone(entry["records_sha256"])
         self.assertEqual(entry["status"], "pending")
         self.assertEqual(entry["action_ids"], sdlc.sync_action_ids([action]))
+        history = sdlc.Store(self.root).load_all().history()
+        recorded = [
+            event for event in history
+            if event.get("event") == "issues-pending-record"
+        ][-1]
+        self.assertEqual(recorded["action_outcomes"], [{
+            "action_id": entry["action_ids"][0],
+            "outcome": "applied",
+            "postcondition": postcondition,
+        }])
         self.assertEqual(self.run_cli("validate"), 0, self.out)
 
-    def test_req_038_072_unapplied_preview_resolves_only_after_matching_successful_sync(self):
+    def test_req_038_072_verified_issue_postcondition_resolves_without_sync_overlap_or_writes(self):
+        repository = "ScalableParimal/SDLC-Framework"
+        project = "ScalableParimal/5"
+        action = "update #7 (T-007): issue:body"
+        expected_body = "Expected body"
+        outcome = sdlc.sync_action_outcome(action, {
+            "kind": "issue-fields",
+            "number": 7,
+            "fields": {
+                "body_sha256": hashlib.sha256(expected_body.encode("utf-8")).hexdigest(),
+            },
+        })
+        outcome["outcome"] = "applied"
         store = sdlc.Store(self.root).load_all()
+        entry = sdlc.record_pending_sync(
+            store,
+            repository=repository,
+            project=project,
+            checkpoint="manual",
+            decision="failed",
+            action_ids=sdlc.sync_action_ids([action]),
+            records_sha256=None,
+            action_outcomes=[outcome],
+        )
+        self.assertIsNotNone(entry)
+
+        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
+            sdlc, "run_gh", return_value=json.dumps({
+                "id": "ISSUE_NODE_7",
+                "number": 7,
+                "state": "OPEN",
+                "title": "Work",
+                "body": expected_body,
+                "labels": [],
+                "milestone": None,
+                "parent": None,
+            }),
+        ) as run_gh:
+            self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
+
+        self.assertEqual(run_gh.call_count, 1)
+        self.assertEqual(run_gh.call_args.args[0][:3], ["issue", "view", "7"])
+        state = json.loads(
+            (self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME).read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["entries"][0]["status"], "resolved")
+        self.assertEqual(state["entries"][0]["action_ids"], [])
+        self.assertEqual(state["entries"][0]["resolved_action_ids"], [outcome["action_id"]])
+        self.assertIn("verified", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_verified_project_field_uses_only_read_queries(self):
+        repository = "ScalableParimal/SDLC-Framework"
+        project = "ScalableParimal/5"
+        expected_value = "In progress"
+        action = "set #7 (T-007) Project field Status=In progress"
+        outcome = sdlc.sync_action_outcome(action, {
+            "kind": "project-field",
+            "project": project,
+            "issue_number": 7,
+            "field": "Status",
+            "value_type": "SINGLE_SELECT",
+            "value_sha256": hashlib.sha256(expected_value.encode("utf-8")).hexdigest(),
+        })
+        outcome["outcome"] = "unknown"
+        store = sdlc.Store(self.root).load_all()
+        sdlc.record_pending_sync(
+            store,
+            repository=repository,
+            project=project,
+            checkpoint="manual",
+            decision="failed",
+            action_ids=sdlc.sync_action_ids([action]),
+            records_sha256=None,
+            action_outcomes=[outcome],
+        )
+        project_data = {
+            "id": "PROJECT_NODE",
+            "fields": {"nodes": [{
+                "id": "STATUS_FIELD",
+                "name": "Status",
+                "__typename": "ProjectV2SingleSelectField",
+                "options": [{"id": "IN_PROGRESS", "name": expected_value}],
+            }]},
+        }
+        project_items = [{
+            "id": "ITEM_NODE",
+            "content": {"id": "ISSUE_NODE_7"},
+            "fieldValues": {"nodes": [{
+                "field": {"id": "STATUS_FIELD", "name": "Status"},
+                "name": expected_value,
+                "optionId": "IN_PROGRESS",
+            }]},
+        }]
+
+        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
+            sdlc, "run_gh", return_value=json.dumps({
+                "id": "ISSUE_NODE_7",
+                "number": 7,
+                "state": "OPEN",
+                "title": "Work",
+                "body": "Body",
+                "labels": [],
+                "milestone": None,
+                "parent": None,
+            }),
+        ) as run_gh, mock.patch.object(
+            sdlc, "load_github_project", return_value=project_data
+        ) as load_project, mock.patch.object(
+            sdlc, "load_github_project_items", return_value=project_items
+        ) as load_items:
+            self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
+
+        self.assertEqual(run_gh.call_count, 1)
+        self.assertEqual(run_gh.call_args.args[0][:3], ["issue", "view", "7"])
+        load_project.assert_called_once_with(project)
+        load_items.assert_called_once_with("PROJECT_NODE")
+        state = json.loads(
+            (self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME).read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["entries"][0]["status"], "resolved")
+        self.assertIn("verified", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_unconfirmed_postcondition_remains_pending(self):
+        repository = "ScalableParimal/SDLC-Framework"
+        project = "ScalableParimal/5"
+        action = "update #7 (T-007): issue:title"
+        outcome = sdlc.sync_action_outcome(action, {
+            "kind": "issue-fields",
+            "number": 7,
+            "fields": {
+                "title_sha256": hashlib.sha256(b"Expected title").hexdigest(),
+            },
+        })
+        store = sdlc.Store(self.root).load_all()
+        sdlc.record_pending_sync(
+            store,
+            repository=repository,
+            project=project,
+            checkpoint="manual",
+            decision="failed",
+            action_ids=sdlc.sync_action_ids([action]),
+            records_sha256=None,
+            action_outcomes=[outcome],
+        )
+
+        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
+            sdlc, "run_gh", return_value=json.dumps({
+                "id": "ISSUE_NODE_7",
+                "number": 7,
+                "state": "OPEN",
+                "title": "Different title",
+                "body": "Body",
+                "labels": [],
+                "milestone": None,
+                "parent": None,
+            }),
+        ):
+            self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
+
+        state = json.loads(
+            (self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME).read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["entries"][0]["status"], "pending")
+        self.assertEqual(state["entries"][0]["action_ids"], sdlc.sync_action_ids([action]))
+        self.assertEqual(state["entries"][0]["resolved_action_ids"], [])
+        self.assertIn("do not match", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_clean_dry_run_does_not_resolve_unapplied_actions(self):
         repository = "ScalableParimal/SDLC-Framework"
         project = "ScalableParimal/5"
         action_ids = [
@@ -8489,82 +8613,26 @@ class PendingSyncTest(TrackerCase):
         self.assertEqual(entry["status"], "pending")
         self.assertEqual(set(entry["action_ids"]), set(action_ids))
 
-        with self.assertRaisesRegex(
-            sdlc.SdlcError, "matching successful sync history event"
-        ):
-            sdlc.resolve_pending_syncs(
-                store,
-                repository=repository,
-                project=project,
-                action_ids=action_ids,
-                sync_sha256="b" * 64,
-                at=sdlc.now(),
-            )
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        self.assertEqual(state["entries"][0]["status"], "pending")
-        self.assertEqual(set(state["entries"][0]["action_ids"]), set(action_ids))
+        def clean_preview(args):
+            args._sync_plan = {
+                "actions": [],
+                "records_sha256": "b" * 64,
+                "counts": {},
+            }
+            return 0
 
-        sync_action_ids = [action_ids[0]]
-        sync_records_sha256 = "c" * 64
-        sync_sha256 = sdlc.pending_sync_fingerprint(
-            repository, project, sync_action_ids, sync_records_sha256, "batch",
-        )
-        store.log(
-            "issues-sync",
-            repo=repository,
-            project=project,
-            checkpoint="batch",
-            action_ids=sync_action_ids,
-            records_sha256=sync_records_sha256,
-            sync_sha256=sync_sha256,
-        )
-        self.assertEqual(
-            sdlc.resolve_pending_syncs(
-                store,
-                repository=repository,
-                project=project,
-                action_ids=sync_action_ids,
-                sync_sha256=sync_sha256,
-                at=sdlc.now(),
-            ),
-            [],
-        )
+        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
+            sdlc, "_cmd_issues_sync", side_effect=clean_preview
+        ):
+            self.assertEqual(self.run_cli(
+                "issues", "sync", "--dry-run",
+                "--repo", repository, "--project", project,
+            ), 0, self.err)
         state = json.loads(state_path.read_text(encoding="utf-8"))
         entry = state["entries"][0]
         self.assertEqual(entry["status"], "pending")
-        self.assertEqual(entry["action_ids"], [action_ids[1]])
-        self.assertEqual(entry["resolved_action_ids"], [action_ids[0]])
-
-        sync_action_ids = [action_ids[1]]
-        sync_records_sha256 = "d" * 64
-        sync_sha256 = sdlc.pending_sync_fingerprint(
-            repository, project, sync_action_ids, sync_records_sha256, "batch",
-        )
-        store.log(
-            "issues-sync",
-            repo=repository,
-            project=project,
-            checkpoint="batch",
-            action_ids=sync_action_ids,
-            records_sha256=sync_records_sha256,
-            sync_sha256=sync_sha256,
-        )
-        self.assertEqual(
-            sdlc.resolve_pending_syncs(
-                store,
-                repository=repository,
-                project=project,
-                action_ids=sync_action_ids,
-                sync_sha256=sync_sha256,
-                at=sdlc.now(),
-            ),
-            ["PS-001"],
-        )
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        entry = state["entries"][0]
-        self.assertEqual(entry["status"], "resolved")
-        self.assertEqual(entry["action_ids"], [])
-        self.assertEqual(set(entry["resolved_action_ids"]), set(action_ids))
+        self.assertEqual(set(entry["action_ids"]), set(action_ids))
+        self.assertEqual(entry["resolved_action_ids"], [])
         self.assertEqual(self.run_cli("validate"), 0, self.out)
 
 
@@ -9139,6 +9207,63 @@ class IssuesSyncTest(TrackerCase):
             [["issue", "edit"], ["issue", "close"], ["issue", "edit"], ["issue", "close"]],
         )
         self.assertIn("pytest: 3 passed", gh.issues[1]["body"])
+
+    def test_req_038_072_partial_sync_preserves_applied_action_outcomes(self):
+        self.run_cli("req", "add", "--title", "Track work", "--acceptance", "issues stay traceable")
+        self.approve("G1")
+        self.run_cli("task", "add", "--title", "Implement sync tracking", "--req", "REQ-001")
+        gh = FakeGh()
+        gh.project_error = "Synthetic read failure after issue writes"
+
+        self.assertEqual(self.sync(
+            gh, "--repo", "octocat/sample", "--project", "octocat/42",
+        ), 2)
+
+        history = sdlc.Store(self.root).load_all().history()
+        pending_events = [
+            event for event in history
+            if event.get("event") == "issues-pending-record"
+        ]
+        self.assertEqual(len(pending_events), 1)
+        outcomes = pending_events[0]["action_outcomes"]
+        self.assertTrue(outcomes)
+        self.assertTrue(all(item["outcome"] == "applied" for item in outcomes))
+        self.assertTrue(all(item["postcondition"] is not None for item in outcomes))
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_t2_synthetic_failure_and_read_only_recovery(self):
+        self.run_cli("req", "add", "--title", "Track work", "--acceptance", "issues stay traceable")
+        self.approve("G1")
+        self.run_cli("task", "add", "--title", "Implement sync tracking", "--req", "REQ-001")
+        gh = FakeGh()
+        gh.project_error = "Synthetic Project read failure after issue writes"
+
+        self.assertEqual(self.sync(
+            gh, "--repo", "octocat/sample", "--project", "octocat/42",
+        ), 2)
+        history = sdlc.Store(self.root).load_all().history()
+        pending_event = [
+            event for event in history
+            if event.get("event") == "issues-pending-record"
+        ][-1]
+        self.assertTrue(pending_event["action_outcomes"])
+        self.assertTrue(all(
+            outcome["outcome"] == "applied"
+            for outcome in pending_event["action_outcomes"]
+        ))
+
+        gh.project_error = None
+        mutations_before_verify = gh.mutations()
+        with mock.patch.object(sdlc, "run_gh", side_effect=gh):
+            self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
+
+        self.assertEqual(gh.mutations(), mutations_before_verify)
+        state = json.loads(
+            (self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME).read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["entries"][0]["status"], "resolved")
+        self.assertIn("verified", self.out)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
 
     def test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues(self):
         self.run_cli("req", "add", "--title", "Track work", "--acceptance", "milestones are visible")

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "BL-028",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-23T09:08:14+00:00",
+  "change_requests": [
+    {
+      "id": "CR-035",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T08:56:58+00:00",
+      "classification": {
+        "kind": "requirement-neutral",
+        "by": "Parimal Shere",
+        "at": "2026-12-23T09:02:48+00:00",
+        "rationale": "BUG-014 changes only sync outcome tracking and verified recovery; REQ-038 and REQ-072 wording, scope, priority, and acceptance criteria remain unchanged."
+      }
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "7beda237e869ba2fd7f471006fb88dc0948d6f63e947ed2b6964286ca9d1be97",
+      "bytes_sha256": "6a98900a060df3829b2cc632cc9da78915511abb615e64b2c343f52215996c38"
+    },
+    "docs/requirements/requirements-analysis.md": {
+      "sha256": "048143e3ed7b5e20feb9d4837750d36acab98627135e72a695dd502a0add6965",
+      "bytes_sha256": "b82ef5db0d85a01934b6461c38dfd299cc33b9bbb87d958cb1ff59ee6225c4a3"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "a9c063c23a07a04df101c863c4f8ec02d53ddc079ee554d624f150d374b7cf08",
+      "bytes_sha256": "4221ab2410c697ca60a2e940119c61c7702c7044d79bc948e96fc1fd68e264d3"
+    },
+    "docs/requirements/changes/CR-035.md": {
+      "sha256": "075e43193b35592edeb83290480957be3adb224816c374442c8a9c092c670a36",
+      "bytes_sha256": "de4ebf130a5344fc9c02c08763a327567d20252038dfbb4d15367379e1a027ac"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "3479052206fef44ab2aefce3358ff7c28289a9098e03d7ac32d3fd55cbf367ae",
+      "bytes_sha256": "cfb72c9d3a8040eb31363b90d7ceac5652dedba147326a21dd46fd65c30ac5a5"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "bc25aa9ad5cd22314906adf77230f0d16d5ecbf4fa49ef1670203a96e0e3bf51",
+      "bytes_sha256": "6800360d414ccdad7ac1e403c3068c1f293b6aed5a5e43e1912a55e714c6b7d8"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "5b74ce25849f768d1cf5153efb57d7bc47cf04e64e7fa65f1175066659dccd30",
+      "bytes_sha256": "3df092df7001a44b812e8e28bac624cce385d940848f7c3aa847e1a58bff563f"
+    }
+  }
+}

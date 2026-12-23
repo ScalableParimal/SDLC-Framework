@@ -1,28 +1,30 @@
-# CR-034 prospective cycle-time baseline status
+# CR-034 cycle-time baseline and comparison status
 
-Status: Deferred; CR-033 is nominated as a prospective candidate but is not yet qualified.
+Status: Comparison deferred to post-release improvement work under approved CR-036 and baseline
+BL-029. This report does not qualify a baseline or authorize a savings claim.
 
 ## Candidate assessment
 
 The approved CR-034 plan contains 13 tasks (T-244 through T-256) and introduces the batch
-workflow being evaluated. It is not a comparable 7–10-task current-workflow baseline.
-CR-033 is the only current candidate. Its draft estimates 8–10 tasks, and the owner selected it
-for prospective measurement on 2026-12-23. The tracker still marks it triaged, not approved or
-baselined, and it has no approved G3 task count. It is therefore a nominated candidate, not an
-approved baseline.
+workflow being evaluated. It is not a comparable 7–10-task current-workflow baseline. Do not
+treat CR-034 elapsed time as a baseline or infer cycle-time savings from it.
 
-Although the tracker contains structured CR-034 events, they do not form the required
-pre-pilot baseline for a comparable 7–10-task change. Do not treat CR-034 elapsed time as a
-baseline or infer cycle-time savings from it.
+CR-033 is now baselined in BL-027, and its approved G3 plan contains ten tasks (T-257 through
+T-266). Its structured report is available at [cycle-time-CR-033.md](cycle-time-CR-033.md).
+However, that report has no task-linked verification-run intervals, unavailable task-review
+timestamps for T-266, and a recorded 584-second overlap between implementation and review
+intervals. These facts do not establish that the cohort is comparable to a future batch pilot.
+Its use as a comparator remains unresolved under non-blocking question Q-024 in
+[open-questions.md](../requirements/open-questions.md).
 
 ## Required follow-up
 
-Before any live batch pilot, CR-033 must pass its normal owner decision and G1–G3 approvals, and
-its approved G3 plan must contain 7–10 tasks. Capture its current-workflow events prospectively
-while those tasks are delivered, before using the batch workflow for a pilot. If the approved
-plan falls outside that range or proves unsuitable for comparison, keep this baseline deferred
-and identify another candidate. Once eligible, generate its structured report with
-`python sdlc\tools\sdlc.py cr timing CR-033` and review missing or ambiguous timestamps and
-overlaps. This timing command has not yet been run for CR-033.
+Resolve Q-024 before using CR-033 as a comparator. Confirm that the cohort's scope, workflow, and
+recorded evidence support a fair comparison; do not infer missing verification or review time.
+If it is unsuitable, identify and prospectively measure another comparable current-workflow
+baseline before the post-release batch pilot. Generate or refresh the structured report with
+`python sdlc\tools\sdlc.py cr timing CR-033` only when needed, and review missing or ambiguous
+timestamps and overlaps.
 
-No improvement target or savings claim is approved by this status report.
+Agree an improvement target only after a comparable baseline has been measured, and make no
+savings claim before the comparison is complete.

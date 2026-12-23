@@ -27,9 +27,10 @@ Notable changes to the Agentic SDLC Framework are recorded here.
   exact task selections, per-task file scopes, and the approved G3 plan. Advance one task at a
   time through the standard task workflow; failed verification or scope drift stops the batch,
   without bypassing task review (CR-034, T-244–T-245, REQ-049, REQ-072).
-- Persist declined, failed, and unapplied GitHub sync actions with target, checkpoint, and
-  preview fingerprints; resolve only action IDs covered by a later successful sync to that same
-  repository and Project (CR-034, T-246, REQ-038, REQ-072).
+- Persist declined, failed, and unapplied GitHub sync actions with target, checkpoint, preview
+  fingerprints, and per-action outcomes. Resolve actions only after read-only verification of
+  their intended GitHub postconditions; legacy or uncertain actions remain pending
+  (CR-034, CR-035, T-246, T-267, REQ-038, REQ-072).
 - Emit one fresh read-only sync preview when a configured batch completes or stops, while keeping
   separate G4 and deployment previews and per-run application decisions (CR-034, T-247,
   REQ-038, REQ-072).

@@ -351,6 +351,8 @@ python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
 python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --type TYPE --req REQ-001]
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
+python sdlc/tools/sdlc.py issues pending list                         # inspect pending sync actions
+python sdlc/tools/sdlc.py issues pending verify                       # read-only verify pending actions
 python sdlc/tools/sdlc.py state reconcile [--apply]         # preview/apply a safe tracker merge during git merge
 ```
 
@@ -972,9 +974,12 @@ The dry run prints a preview fingerprint, records fingerprint, and one SHA-256 a
 planned action. If you decline or do not apply the preview, record that decision locally with
 `issues pending record`, using those exact values and repeatable `--action-id` options; this
 requires typed confirmation and does not write to GitHub. A failed apply automatically records
-the actions reached before failure. `issues pending list` shows unresolved and resolved outcomes.
-A later successful sync resolves only matching action IDs for the same repository and Project;
-uncovered actions remain pending. Pending records contain fingerprints and identifiers, not raw
+per-action outcomes and minimal, non-sensitive postcondition descriptors. `issues pending list`
+shows unresolved and resolved outcomes. Run `issues pending verify` to compare supported pending
+postconditions against current GitHub state without writing to GitHub; it resolves only exact,
+verified matches. Action-ID overlap or a clean dry-run alone is not proof. Legacy actions without
+enough detail, and any uncertain or unverifiable action, remain pending with a visible reason.
+Pending records contain fingerprints, identifiers, and safe postcondition descriptors, not raw
 issue content or credentials.
 In Balanced or Autonomous, `issues sync --grant AG-001` can apply a fresh plan only when its
 repository, Project, active GitHub identity/scopes, policy and operations match that grant.

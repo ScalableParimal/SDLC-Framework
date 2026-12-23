@@ -735,5 +735,56 @@
     "note": "",
     "document_hash": "232776c9fdf3a81d0da6313ec6df5a0f12bcd0b2e1e6bf2f62b03774cad98641",
     "baseline": "BL-026"
+  },
+  {
+    "id": "CR-035",
+    "title": "Safely reconcile partially applied GitHub Project syncs",
+    "requester": "Parimal Shere",
+    "reason": "Resolve BUG-014: partial sync failures record attempted action IDs without outcomes, leaving already-applied actions pending after later recovery syncs.",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "document": "docs/requirements/changes/CR-035.md",
+    "status": "baselined",
+    "created_at": "2026-12-23T08:49:42+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-23T08:51:53+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-23T08:56:58+00:00",
+    "note": "",
+    "document_hash": "075e43193b35592edeb83290480957be3adb224816c374442c8a9c092c670a36",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-23T09:02:48+00:00",
+      "rationale": "BUG-014 changes only sync outcome tracking and verified recovery; REQ-038 and REQ-072 wording, scope, priority, and acceptance criteria remain unchanged."
+    },
+    "baseline": "BL-028"
+  },
+  {
+    "id": "CR-036",
+    "title": "Make CR-034 timing comparison non-blocking for release",
+    "requester": "Parimal Shere",
+    "reason": "Owner intent: the goal is to improve end-to-end implementation speed, not to make a comparable timing pilot mandatory for any release. Propose retaining structured timing and transparent missing/overlap reporting while moving the pilot comparison to post-release improvement work; make no savings claim unless measured.",
+    "requirements": [
+      "REQ-049"
+    ],
+    "document": "docs/requirements/changes/CR-036.md",
+    "status": "baselined",
+    "created_at": "2026-12-23T10:37:55+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-23T10:39:53+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-23T10:53:30+00:00",
+    "note": "",
+    "document_hash": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
+    "baseline": "BL-029"
   }
 ]

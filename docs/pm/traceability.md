@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-23T07:42:53+00:00 by `sdlc trace`.
+Generated 2026-12-23T11:18:09+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Generated 2026-12-23T07:42:53+00:00 by `sdlc trace`.
 | REQ-035 Organise requirements by subject area | should | baselined | T-062 (done), T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done), T-217 (done), T-218 (done) | T-076 (done), T-219 (done), T-220 (done), T-237 (done) | yes |
 | REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
-| REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done), T-215 (done), T-218 (done), T-246 (done), T-247 (done), T-254 (done) | T-080 (done), T-082 (done), T-219 (done), T-220 (done), T-252 (done), T-255 (done) | yes |
+| REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done), T-215 (done), T-218 (done), T-246 (done), T-247 (done), T-254 (done), T-267 (done) | T-080 (done), T-082 (done), T-219 (done), T-220 (done), T-252 (done), T-255 (done) | yes |
 | REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done), T-136 (done), T-138 (done) | T-090 (done), T-139 (done), T-140 (done) | yes |
 | REQ-040 Enforce the opt-in UX approval gate | must | baselined | T-083 (done), T-084 (done), T-088 (done) | T-089 (done), T-090 (done) | yes |
 | REQ-041 Validate and review approved UX design | should | baselined | T-086 (done), T-088 (done), T-134 (done) | T-089 (done), T-090 (done), T-135 (done), T-139 (done), T-140 (done) | yes |
@@ -50,7 +50,7 @@ Generated 2026-12-23T07:42:53+00:00 by `sdlc trace`.
 | REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | baselined | T-097 (done), T-099 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-047 Discover the existing codebase and draft grounded instructions | must | baselined | T-099 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-048 Install safely into repositories with existing instruction files and folders | must | baselined | T-097 (done), T-098 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
-| REQ-049 Right-size brownfield change and fix workflows | must | baselined | T-106 (done), T-114 (done), T-223 (done), T-245 (done), T-249 (done), T-250 (done), T-254 (done) | T-108 (done), T-115 (done), T-225 (done), T-237 (done), T-251 (done), T-253 (done), T-255 (done), T-256 (done) | yes |
+| REQ-049 Right-size brownfield change and fix workflows | must | baselined | T-106 (done), T-114 (done), T-223 (done), T-245 (done), T-249 (done), T-250 (done), T-254 (done) | T-108 (done), T-115 (done), T-225 (done), T-237 (done), T-251 (done), T-253 (done), T-255 (done), T-256 (done), T-268 (todo) | no |
 | REQ-050 Evolve brownfield requirements incrementally | must | baselined | T-107 (done), T-114 (done) | T-108 (done), T-115 (done) | yes |
 | REQ-051 Use existing product tests as change evidence | must | baselined | T-110 (done), T-111 (done), T-113 (done), T-114 (done), T-216 (done), T-217 (done), T-218 (done), T-230 (done), T-248 (done), T-250 (done), T-254 (done) | T-112 (done), T-115 (done), T-219 (done), T-220 (done), T-233 (done), T-237 (done), T-253 (done), T-255 (done), T-256 (done) | yes |
 | REQ-052 Configure product-specific verification commands | must | baselined | T-109 (done), T-110 (done), T-111 (done), T-114 (done), T-216 (done), T-218 (done), T-230 (done) | T-112 (done), T-115 (done), T-219 (done), T-220 (done) | yes |
@@ -73,7 +73,7 @@ Generated 2026-12-23T07:42:53+00:00 by `sdlc trace`.
 | REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (done), T-193 (done), T-236 (done) | T-178 (done), T-180 (done) | yes |
 | REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (done) | T-183 (done), T-185 (done) | yes |
 | REQ-071 Provide evidence-backed product intelligence and context management | must | baselined | T-194 (done), T-196 (done), T-197 (done), T-198 (done), T-199 (done), T-200 (done), T-201 (done), T-202 (done), T-203 (done), T-204 (done), T-208 (done), T-210 (done), T-212 (done), T-238 (done), T-239 (done), T-240 (done), T-242 (done), T-257 (done), T-258 (done), T-259 (done), T-260 (done), T-261 (done), T-262 (done), T-265 (done) | T-195 (done), T-205 (done), T-206 (done), T-207 (done), T-209 (done), T-211 (cancelled), T-241 (done), T-243 (done), T-263 (done), T-264 (done), T-266 (done) | yes |
-| REQ-072 Reduce routine SDLC confirmations through owner-controlled autonomy | should | baselined | T-213 (done), T-215 (done), T-216 (done), T-217 (done), T-218 (done), T-244 (done), T-245 (done), T-246 (done), T-247 (done), T-254 (done) | T-214 (done), T-219 (done), T-220 (done), T-251 (done), T-252 (done), T-255 (done) | yes |
+| REQ-072 Reduce routine SDLC confirmations through owner-controlled autonomy | should | baselined | T-213 (done), T-215 (done), T-216 (done), T-217 (done), T-218 (done), T-244 (done), T-245 (done), T-246 (done), T-247 (done), T-254 (done), T-267 (done) | T-214 (done), T-219 (done), T-220 (done), T-251 (done), T-252 (done), T-255 (done) | yes |
 | REQ-073 Provide opt-in defect lifecycle and independent fix verification | should | baselined | T-221 (done), T-222 (done), T-223 (done), T-224 (done), T-235 (done), T-236 (done) | T-225 (done), T-237 (done) | yes |
 | REQ-074 Provide opt-in early QA and acceptance-criterion coverage | should | baselined | T-221 (done), T-226 (done), T-227 (done), T-228 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
 | REQ-075 Provide opt-in test case execution, regression, UAT, and exploratory records | should | baselined | T-221 (done), T-227 (done), T-230 (done), T-231 (done), T-232 (done), T-236 (done) | T-229 (done), T-233 (done), T-237 (done) | yes |

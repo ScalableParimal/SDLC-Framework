@@ -20,6 +20,9 @@ All durations come from structured timestamps or recorded verification durations
 | G1 request to approval | 2026-12-23T04:12:11+00:00 | 2026-12-23T04:56:18+00:00 | 2647.000 | measured |
 | G2 request to approval | 2026-12-23T05:03:51+00:00 | 2026-12-23T05:04:36+00:00 | 45.000 | measured |
 | G3 request to approval | 2026-12-23T05:17:15+00:00 | 2026-12-23T05:18:56+00:00 | 101.000 | measured |
+| G1 request to approval | 2026-12-23T09:06:23+00:00 | 2026-12-23T09:08:14+00:00 | 111.000 | measured |
+| G2 request to approval | 2026-12-23T09:09:36+00:00 | 2026-12-23T09:10:25+00:00 | 49.000 | measured |
+| G3 request to approval | 2026-12-23T09:18:24+00:00 | 2026-12-23T09:20:16+00:00 | 112.000 | measured |
 | T-257 review to completion | 2026-12-23T05:28:17+00:00 | 2026-12-23T05:29:48+00:00 | 91.000 | measured |
 | T-258 review to completion | 2026-12-23T05:36:58+00:00 | 2026-12-23T05:37:59+00:00 | 61.000 | measured |
 | T-259 review to completion | 2026-12-23T05:50:20+00:00 | 2026-12-23T05:55:52+00:00 | 332.000 | measured |
@@ -70,7 +73,15 @@ All durations come from structured timestamps or recorded verification durations
 
 ## Project sync events
 
-No successful sync event is recorded in the observed CR window.
+| Checkpoint | Recorded at (UTC) | Actions | Elapsed duration |
+|---|---|---:|---|
+| manual | 2026-12-23T07:54:19+00:00 | 43 | unavailable |
+| manual | 2026-12-23T07:57:45+00:00 | 9 | unavailable |
+| BUG-014 | 2026-12-23T08:41:04+00:00 | 6 | unavailable |
+| BUG-014-G3 | 2026-12-23T09:16:01+00:00 | 3 | unavailable |
+| manual | 2026-12-23T09:22:18+00:00 | 8 | unavailable |
+| manual | 2026-12-23T10:00:42+00:00 | 8 | unavailable |
+| manual | 2026-12-23T10:03:19+00:00 | 8 | unavailable |
 
 ## Release
 
@@ -100,5 +111,5 @@ No successful sync event is recorded in the observed CR window.
 - D-001: deployment has no recorded requirement baseline and cannot be linked to CR-033.
 - D-002: deployment has no recorded requirement baseline and cannot be linked to CR-033.
 - No task-linked verification-run events are recorded for CR-033.
-- No successful Project sync event is recorded in the observed CR window.
+- Sync events record completion timestamps but not start timestamps; sync elapsed durations are unavailable.
 - External CI provenance has no recorded duration; no hosted CI elapsed time is inferred.

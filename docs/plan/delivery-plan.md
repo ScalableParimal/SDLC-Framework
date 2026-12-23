@@ -2093,7 +2093,7 @@ and [ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md).
 | M76 — CR-034 batch authorization and task guards | REQ-049, REQ-072 | 1 | T-244, T-245, T-251 | Batch plans bind to the approved G3 plan and exact task IDs; dependency and stop-condition guards preserve individual evidence and review. |
 | M77 — CR-034 pending Project sync and batch reconciliation | REQ-038, REQ-072 | 2 | T-246, T-247, T-252 | Pending actions are durable and resolve only when a later successful sync covers them; batch previews remain fresh and separately confirmed. |
 | M78 — CR-034 verification binding, gate evidence and timing | REQ-049, REQ-051 | 3 | T-248–T-250, T-253 | Verification freshness is candidate-bound; gate packets are deterministic and hash-bound; timing exposes missing and overlapping intervals. |
-| M79 — CR-034 regression, documentation and T3 readiness | All CR-034 requirements | 4 | T-254–T-256 | Documentation, T3 synthetic walkthrough, hosted governance CI and a prospective current-workflow baseline are evidenced before any live pilot or improvement claim. |
+| M79 — CR-034 regression, documentation and T3 readiness | All CR-034 requirements | 4 | T-254–T-256 | Documentation, T3 synthetic walkthrough and hosted governance CI are evidenced before initial release. The current-workflow baseline and comparative pilot are post-release improvement work; measure a comparable baseline before setting a target, and make no savings claim before comparison. |
 
 | Iteration | Dates | Milestone | Tasks | Estimate |
 |---|---|---|---|---|
@@ -2270,3 +2270,115 @@ Likelihood ratings marked proposed require owner review; they are not verified m
 - GitHub Project synchronization is deferred until the end of CR-033 at the owner's direction.
   The G3 preview may become stale as tracker state changes; produce a fresh complete preview at
   the agreed end checkpoint and apply only after explicit confirmation.
+
+## BUG-014 G3 amendment — partial GitHub sync reconciliation
+
+Status: Draft for fresh G3 review. G1 baseline [BL-028](../requirements/baselines/BL-028/manifest.json)
+and the CR-035 G2 design are approved. The earlier G3 approval predates this defect and does not
+authorize implementation of T-267.
+
+Scope: REQ-038 and REQ-072 under [CR-035](../requirements/changes/CR-035.md), addressing
+[BUG-014](../test/bugs/BUG-014-pending-sync-actions-remain-unresolved.md) using the approved
+partial-sync design in [ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md) and
+[architecture section 31](../design/architecture.md#31-cr-034-reduce-sdlc-change-delivery-cycle-time).
+
+### Planning context and summary
+
+- One bug task, T-267, in one unscheduled milestone, M81. It is linked to REQ-038, REQ-072,
+  CR-034 (origin), and CR-035 (remediation).
+- No target date, additional capacity, or task estimate is committed. Reuse the existing
+  approval-based schedule, one implementation stream, and one-week planning cadence.
+- Reuse the existing Python CLI, `sdlc/tools/test_sdlc.py`, and hosted governance CI; no runtime
+  dependency or deployable service is planned.
+- Verification is T2 because the approved fix updates assistant-facing product instructions.
+  Include focused automated checks, validation, hosted governance CI, and a synthetic walkthrough
+  of the affected failure/recovery flow. The walkthrough must perform no GitHub writes and stop
+  before any real gate approval.
+- G1 BL-028 contains the requirement-neutral classification; no requirement text or acceptance
+  criteria changes are planned.
+
+### Milestone and task
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---|---|
+| M81 — BUG-014 partial GitHub sync reconciliation | T-267; REQ-038, REQ-072 | Unscheduled; target release TBD | Unestimated | Confirmed applied actions are resolved only after read-only verification of their intended GitHub postconditions; failed, uncertain, and unverifiable actions remain pending with reasons. Focused tests, related tests, docs tests, validation, hosted governance CI, and the synthetic T2 walkthrough are reviewed. |
+
+| Task | Type | REQ links | Depends on | Milestone | Estimate | Planned exit evidence |
+|---|---|---|---|---|---|---|
+| T-267 — BUG-014 successful sync leaves failed-sync actions unresolved | bug | REQ-038, REQ-072 | — | M81 | Unestimated | Regression covers partial application, verified remote-state recovery, and unknown outcomes; verification performs no writes; action-ID overlap or a clean dry-run alone does not resolve work. Record focused and related tests, docs tests, `validate`, hosted governance CI, and the synthetic T2 walkthrough. |
+
+### Impact, risks, and synchronization
+
+- **G1:** reviewed in BL-028; unchanged by this implementation plan.
+- **G2:** approved for the CR-035 design. Update the product-specific instructions only from the
+  approved architecture and ADR, and include the reviewed file in the G3 request.
+- **G3:** affected because T-267 was not in the prior approved plan. This amendment requests a
+  fresh human G3 review; do not start T-267 before approval.
+- **G4/release:** unchanged and separate. This task does not authorize merge, release, or deployment.
+- **Risk:** incorrect remote-state matching could falsely resolve pending work. Require exact,
+  read-only postcondition checks; keep unverifiable actions pending. Legacy PS-001, PS-002, and
+  PS-003 remain pending if their intended state cannot be safely reconstructed.
+- Run `trace --out docs/pm/traceability.md`, `validate`, and `docs status` before G3. After tracker
+  milestone/task changes, show a fresh `issues sync --dry-run`; apply only after explicit
+  confirmation. Do not claim PS-001, PS-002, or PS-003 are reconciled unless evidence proves it.
+- The approved G3-planning sync created M81's GitHub milestone/issue (#430), assigned T-267 to
+  that milestone, and set the approved Project fields. The final dry-run has zero ordinary
+  actions; PS-001, PS-002, and PS-003 nevertheless remain pending with 58, 3, and 3 unresolved
+  action IDs respectively. This audit gap remains visible and is not represented as a clean
+  pending-sync ledger.
+
+## CR-036 G3 amendment — post-release timing comparison
+
+Status: Draft for fresh G3 review after approved G1 baseline BL-029 and G2 re-review.
+
+Scope: REQ-049 under [CR-036](../requirements/changes/CR-036.md). The initial release retains
+structured timing, missing-timestamp and overlap reporting, but does not require the representative
+7–10-task comparison. No savings claim or improvement target is permitted before the comparable
+baseline and comparison conditions in REQ-049 are met.
+
+### Planning decision
+
+- T-250 and T-256 are complete; no new implementation task is added to the initial-release G3
+  scope. Adding a post-release pilot task now would make it part of the current task-completion
+  gate, contrary to the approved deferral.
+- Q-024 remains an open, non-blocking owner question. Resolve it before using the CR-033 cohort as
+  a comparator. Its approved G3 plan contains ten tasks, but its timing report has missing
+  verification intervals and a recorded overlap; do not assume it is comparable.
+- If Q-024 or later evidence rules out CR-033, plan a comparable current-workflow baseline and
+  pilot after the initial release, before setting an improvement target or making a savings claim.
+- Existing batch, sync, verification, and human-approval behavior is unchanged by CR-036.
+- The CR-036 T2 walkthrough is planned as T-268 in M82. It verifies the changed release-review
+  guidance with a disposable project and stops before requesting or approving a real G4 gate.
+
+### Gate impact, risks, and synchronization
+
+- **G1:** re-baselined in BL-029; REQ-049 is agreed and CR-036 is included.
+- **G2:** affected and re-reviewed under ADR-025 and architecture section 31.
+- **G3:** affected by this amendment; this request is for a fresh human G3 review. Do not treat
+  the prior G3 approval as covering the revised timing scope.
+- **G4 and deployment:** remain separate human decisions; no release or deployment is authorized
+  by this planning amendment.
+- **Risk:** comparative cycle-time evidence is deferred. Mitigate by preserving structured
+  reporting, resolving Q-024 before using CR-033 as a comparator, and making no improvement claim
+  before a comparable baseline and pilot are measured.
+- **Verification:** T-268 requires the applicable T1 checks, hosted governance CI on the reviewed
+  candidate, and the synthetic T2 release-readiness walkthrough.
+- Review the updated product-specific instructions and record the owner's review with the G3
+  request. Run traceability, validation, and documentation checks before requesting G3.
+- **Project sync:** the confirmed M82/T-268 preview partially failed. M82 milestone/issue #431 and
+  T-268 issue #432 were created, and REQ-049 issue #177 was reopened. A confirmed recovery sync
+  applied the parent link and seven Project-field writes; the fresh dry-run now has zero ordinary
+  actions. PS-004 nevertheless remains pending with three actions whose issue-body postconditions
+  did not verify (the two issue-creation hashes and the REQ-049 issue-fields hash). Do not treat
+  issue IDs or a clean dry-run as resolution; retain PS-004 until a later read-only verification
+  confirms the exact postconditions.
+- The legacy PS-001, PS-002, and PS-003 records remain pending with 58, 3, and 3 unverified action
+  IDs respectively; no live verification established those legacy effects.
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---|---|
+| M82 — CR-036 timing deferral readiness verification | T-268; REQ-049 | Before G4; schedule approval-based | Unestimated | Applicable T1 evidence and hosted governance CI are current; the disposable T2 walkthrough reports missing/overlapping timing without a savings claim or target, and stops before any real G4 request. |
+
+| Task | Type | REQ links | Depends on | Milestone | Estimate | Planned exit evidence |
+|---|---|---|---|---|---|---|
+| T-268 — Run CR-036 T2 release-readiness walkthrough | test | REQ-049; CR-036 | — | M82 | Unestimated | Run applicable docs tests and `validate`, observe hosted governance CI on the reviewed candidate, and demonstrate in a disposable project that missing/overlapping timing remains visible, the comparison is post-release work, no unmeasured claim is made, and human G4 approval is not bypassed. |

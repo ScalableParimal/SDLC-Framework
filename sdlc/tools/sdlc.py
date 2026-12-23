@@ -824,6 +824,7 @@ def sync_github_project(
     dry: bool,
     counts: dict[str, int],
     act,
+    mark_applied,
 ) -> None:
     project = load_github_project(target)
     fields = project.get("fields", {}).get("nodes") or []
@@ -867,6 +868,7 @@ def sync_github_project(
                     f"Cannot sync {record['id']} to GitHub Project: its issue ID is unavailable."
                 )
 
+    field_operation_actions = []
     for operation in field_operations:
         if operation["action"] == "create":
             detail = ""
@@ -874,17 +876,35 @@ def sync_github_project(
                 detail = "; options: " + ", ".join(
                     option["name"] for option in operation["options"]
                 )
-            act(f"create Project field {operation['name']} ({operation['type']}{detail})")
+            field_operation_actions.append(act(
+                f"create Project field {operation['name']} ({operation['type']}{detail})",
+                postcondition={
+                    "kind": "project-field-schema",
+                    "project": target,
+                    "name": operation["name"],
+                    "type": operation["type"],
+                    "options": [item["name"] for item in operation.get("options", [])],
+                },
+            ))
             counts["project_fields_created"] += 1
         else:
-            act(
+            field_operation_actions.append(act(
                 f"add options to Project field {operation['name']}: "
-                + ", ".join(operation["added_options"])
-            )
+                + ", ".join(operation["added_options"]),
+                postcondition={
+                    "kind": "project-field-options",
+                    "project": target,
+                    "name": operation["name"],
+                    "options": sorted(
+                        option["name"] for option in operation["options"]
+                    ),
+                },
+            ))
             counts["project_options_added"] += len(operation["added_options"])
 
     if not dry and field_operations:
         apply_project_field_operations(project["id"], field_operations)
+        mark_applied(field_operation_actions)
         project = load_github_project(target)
         fields = project.get("fields", {}).get("nodes") or []
         remaining = analyze_project_fields(fields, field_names, field_types, field_options)
@@ -909,7 +929,14 @@ def sync_github_project(
                     raise SdlcError(
                         f"Cannot add {record['id']} to GitHub Project: its issue ID is unavailable."
                     )
-                act(f"add {issue_ref} to GitHub Project {target}")
+                action_index = act(
+                    f"add {issue_ref} to GitHub Project {target}",
+                    postcondition={
+                        "kind": "project-item",
+                        "project": target,
+                        "issue_number": issue["number"],
+                    },
+                )
                 add_query = """
                 mutation($projectId: ID!, $contentId: ID!) {
                   addProjectV2ItemById(input: {
@@ -930,6 +957,7 @@ def sync_github_project(
                     raise SdlcError(
                         f"GitHub did not return a Project item ID for {record['id']}."
                     )
+                mark_applied([action_index])
                 counts["project_items_added"] += 1
                 project_item = {"id": project_item_id, "fieldValues": {"nodes": []}}
 
@@ -945,7 +973,17 @@ def sync_github_project(
             if desired is None:
                 if current is None:
                     continue
-                act(f"clear {issue_ref} Project field {field_name}")
+                action_index = act(
+                    f"clear {issue_ref} Project field {field_name}",
+                    postcondition={
+                        "kind": "project-field",
+                        "project": target,
+                        "issue_number": issue["number"],
+                        "field": field_name,
+                        "value_type": kind,
+                        "value_sha256": None,
+                    },
+                )
                 counts["project_fields_cleared"] += 1
                 if not dry:
                     clear_query = """
@@ -962,6 +1000,7 @@ def sync_github_project(
                         "itemId": project_item["id"],
                         "fieldId": field["id"],
                     })
+                    mark_applied([action_index])
                 continue
 
             if field is None:
@@ -987,7 +1026,19 @@ def sync_github_project(
 
             if not should_set:
                 continue
-            act(f"set {issue_ref} Project field {field_name}={desired}")
+            action_index = act(
+                f"set {issue_ref} Project field {field_name}={desired}",
+                postcondition=({
+                    "kind": "project-field",
+                    "project": target,
+                    "issue_number": issue["number"],
+                    "field": field_name,
+                    "value_type": kind,
+                    "value_sha256": hashlib.sha256(
+                        str(desired).encode("utf-8")
+                    ).hexdigest(),
+                } if issue else None),
+            )
             counts["project_fields_set"] += 1
             if dry:
                 continue
@@ -1027,6 +1078,7 @@ def sync_github_project(
                     "text": desired,
                 }
             github_graphql(update_query, variables)
+            mark_applied([action_index])
             current_values[field_name] = (
                 {"optionId": option_id}
                 if kind == "SINGLE_SELECT"
@@ -9665,7 +9717,7 @@ def project_defect_values(defect: dict) -> dict[str, str]:
     }
 
 
-def project_defect_issue_body(record: dict, issue: dict | None, act: Callable[[str], None]) -> str:
+def project_defect_issue_body(record: dict, issue: dict | None, act: Callable[..., int]) -> str:
     body = record["body"]
     task = record["task"]
     if task is None or task["type"] != "bug":
@@ -9684,7 +9736,32 @@ def project_defect_issue_body(record: dict, issue: dict | None, act: Callable[[s
     ])
     if block != existing_block:
         detail = ", ".join(f"{field}={value}" for field, value in values.items())
-        act(f"project QA defect {defect['id']} on {task['id']}: {detail}")
+        result = f"{body}\n\n{block}"
+        if issue:
+            postcondition = {
+                "kind": "issue-fields",
+                "number": issue["number"],
+                "fields": {
+                    "body_sha256": hashlib.sha256(result.encode("utf-8")).hexdigest(),
+                },
+            }
+        else:
+            postcondition = {
+                "kind": "issue-create",
+                "entity_id": record["id"],
+                "title_sha256": hashlib.sha256(record["title"].encode("utf-8")).hexdigest(),
+                "body_sha256": hashlib.sha256(result.encode("utf-8")).hexdigest(),
+                "labels": sorted(record["labels"]),
+                "milestone_title_sha256": (
+                    hashlib.sha256(record["milestone"].encode("utf-8")).hexdigest()
+                    if record["milestone"] else None
+                ),
+            }
+        record["qa_issue_body_action_index"] = act(
+            f"project QA defect {defect['id']} on {task['id']}: {detail}",
+            postcondition=postcondition,
+        )
+        return result
     return f"{body}\n\n{block}"
 
 
@@ -9977,6 +10054,162 @@ def sync_action_ids(actions: list[str]) -> list[str]:
     })
 
 
+def sync_action_outcome(action: str, postcondition: dict | None = None) -> dict:
+    normalized = normalize_sync_action(action)
+    return {
+        "action_id": autonomy_digest({"action": normalized}),
+        "outcome": "unknown",
+        "postcondition": postcondition,
+    }
+
+
+def valid_sync_postcondition(value: object) -> bool:
+    if value is None:
+        return True
+    if not isinstance(value, dict) or not isinstance(value.get("kind"), str):
+        return False
+    kind = value["kind"]
+
+    def digest(item: object) -> bool:
+        return isinstance(item, str) and bool(re.fullmatch(r"[0-9a-f]{64}", item))
+    if kind == "issue-fields":
+        fields = value.get("fields")
+        return (
+            set(value) == {"kind", "number", "fields"}
+            and type(value.get("number")) is int and value["number"] > 0
+            and isinstance(fields, dict) and bool(fields)
+            and all(name in ("title_sha256", "body_sha256") and digest(item)
+                    for name, item in fields.items())
+        )
+    if kind == "issue-label":
+        return (
+            set(value) == {"kind", "number", "name_sha256", "present"}
+            and type(value.get("number")) is int and value["number"] > 0
+            and digest(value.get("name_sha256"))
+            and type(value.get("present")) is bool
+        )
+    if kind == "issue-milestone":
+        return (
+            set(value) == {"kind", "number", "title_sha256"}
+            and type(value.get("number")) is int and value["number"] > 0
+            and (value["title_sha256"] is None or digest(value["title_sha256"]))
+        )
+    if kind == "issue-state":
+        return (
+            set(value) == {"kind", "number", "state"}
+            and type(value.get("number")) is int and value["number"] > 0
+            and value.get("state") in ("OPEN", "CLOSED")
+        )
+    if kind == "issue-parent":
+        return (
+            set(value) == {"kind", "number", "parent_id"}
+            and (value.get("number") is None or (
+                type(value.get("number")) is int and value["number"] > 0
+            ))
+            and (value.get("parent_id") is None or isinstance(value.get("parent_id"), str))
+        )
+    if kind == "project-field":
+        return (
+            set(value) == {
+                "kind", "project", "issue_number", "field", "value_type", "value_sha256",
+            }
+            and isinstance(value.get("project"), str)
+            and bool(GITHUB_PROJECT_REF.fullmatch(value["project"]))
+            and type(value.get("issue_number")) is int and value["issue_number"] > 0
+            and isinstance(value.get("field"), str) and bool(value["field"])
+            and value.get("value_type") in ("SINGLE_SELECT", "TEXT")
+            and (value["value_sha256"] is None or digest(value["value_sha256"]))
+        )
+    if kind == "project-item":
+        return (
+            set(value) == {"kind", "project", "issue_number"}
+            and isinstance(value.get("project"), str)
+            and bool(GITHUB_PROJECT_REF.fullmatch(value["project"]))
+            and type(value.get("issue_number")) is int and value["issue_number"] > 0
+        )
+    if kind == "project-field-schema":
+        return (
+            set(value) == {"kind", "project", "name", "type", "options"}
+            and isinstance(value.get("project"), str)
+            and bool(GITHUB_PROJECT_REF.fullmatch(value["project"]))
+            and isinstance(value.get("name"), str) and bool(value["name"])
+            and isinstance(value.get("type"), str)
+            and isinstance(value.get("options"), list)
+            and all(isinstance(item, str) for item in value["options"])
+        )
+    if kind == "project-field-options":
+        return (
+            set(value) == {"kind", "project", "name", "options"}
+            and isinstance(value.get("project"), str)
+            and bool(GITHUB_PROJECT_REF.fullmatch(value["project"]))
+            and isinstance(value.get("name"), str) and bool(value["name"])
+            and isinstance(value.get("options"), list)
+            and all(isinstance(item, str) for item in value["options"])
+        )
+    if kind == "milestone":
+        return (
+            set(value) == {
+                "kind", "repository", "marker", "title_sha256",
+                "description_sha256", "due_on",
+            }
+            and isinstance(value.get("repository"), str)
+            and bool(re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", value["repository"]))
+            and isinstance(value.get("marker"), str)
+            and bool(re.fullmatch(r"M\d+", value["marker"]))
+            and digest(value.get("title_sha256"))
+            and digest(value.get("description_sha256"))
+            and (value.get("due_on") is None or isinstance(value.get("due_on"), str))
+        )
+    if kind == "label":
+        return (
+            set(value) == {"kind", "repository", "name_sha256"}
+            and isinstance(value.get("repository"), str)
+            and bool(re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", value["repository"]))
+            and digest(value.get("name_sha256"))
+        )
+    if kind == "issue-create":
+        return (
+            set(value) == {
+                "kind", "entity_id", "title_sha256", "body_sha256", "labels",
+                "milestone_title_sha256",
+            }
+            and isinstance(value.get("entity_id"), str)
+            and bool(re.fullmatch(r"(?:M\d+|REQ-\d+|T-\d+)", value["entity_id"]))
+            and digest(value.get("title_sha256"))
+            and digest(value.get("body_sha256"))
+            and isinstance(value.get("labels"), list)
+            and all(isinstance(item, str) for item in value["labels"])
+            and (
+                value["milestone_title_sha256"] is None
+                or digest(value["milestone_title_sha256"])
+            )
+        )
+    return False
+
+
+def valid_sync_action_outcome(value: object, action_ids: set[str]) -> bool:
+    if not isinstance(value, dict) or set(value) != {
+        "action_id", "outcome", "postcondition",
+    }:
+        return False
+    action_id = value.get("action_id")
+    return (
+        isinstance(action_id, str)
+        and action_id in action_ids
+        and value.get("outcome") in ("applied", "failed", "unknown")
+        and valid_sync_postcondition(value.get("postcondition"))
+    )
+
+
+def mark_sync_actions_applied(action_outcomes: list[dict], action_indexes: list[int]) -> None:
+    for action_index in action_indexes:
+        if not 0 <= action_index < len(action_outcomes):
+            continue
+        action_outcome = action_outcomes[action_index]
+        if action_outcome["outcome"] == "unknown":
+            action_outcome["outcome"] = "applied"
+
+
 def pending_sync_fingerprint(
     repository: str,
     project: str,
@@ -10101,6 +10334,7 @@ def record_pending_sync(
     action_ids: list[str],
     records_sha256: str | None,
     preview_sha256: str | None = None,
+    action_outcomes: list[dict] | None = None,
 ) -> dict | None:
     if decision not in ("declined", "failed", "unapplied"):
         raise SdlcError(f"Unknown pending sync decision {decision!r}.")
@@ -10149,71 +10383,482 @@ def record_pending_sync(
     }
     state["entries"].append(entry)
     save_pending_sync_state(s, state)
-    s.log("issues-pending-record", entry=entry)
+    outcomes_by_id = {}
+    for outcome in action_outcomes or []:
+        if not valid_sync_action_outcome(outcome, set(action_ids)):
+            raise SdlcError("Pending sync contains invalid action outcome details.")
+        action_id = outcome.get("action_id")
+        if action_id not in action_ids:
+            continue
+        existing_outcome = outcomes_by_id.get(action_id)
+        if existing_outcome is None:
+            outcomes_by_id[action_id] = outcome
+        elif existing_outcome != outcome:
+            outcomes_by_id[action_id] = {
+                "action_id": action_id,
+                "outcome": "unknown",
+                "postcondition": None,
+            }
+    s.log(
+        "issues-pending-record",
+        entry=entry,
+        action_outcomes=[outcomes_by_id[action_id] for action_id in sorted(outcomes_by_id)],
+    )
     return entry
 
 
-def resolve_pending_syncs(
-    s: Store,
-    *,
+def pending_sync_verification_fingerprint(
+    entry_id: str,
     repository: str,
     project: str,
-    action_ids: list[str],
-    sync_sha256: str,
+    action_results: list[dict],
     at: str,
-) -> list[str]:
-    if not (s.dir / PENDING_SYNC_FILENAME).exists():
-        return []
-    successful_syncs = [
-        event for event in s.history()
-        if event.get("event") == "issues-sync" and event.get("sync_sha256") == sync_sha256
-    ]
-    if (
-        len(successful_syncs) != 1
-        or successful_syncs[0].get("repo", "").casefold() != repository.casefold()
-        or successful_syncs[0].get("project", "").casefold() != project.casefold()
-        or successful_syncs[0].get("action_ids") != sorted(set(action_ids))
-        or pending_sync_fingerprint(
-            repository,
-            project,
-            action_ids,
-            successful_syncs[0].get("records_sha256"),
-            successful_syncs[0].get("checkpoint", "manual"),
-        ) != sync_sha256
-    ):
-        raise SdlcError("Pending sync actions can resolve only from a matching successful sync history event.")
+) -> str:
+    return autonomy_digest({
+        "entry_id": entry_id,
+        "repository": repository.casefold(),
+        "project": project.casefold(),
+        "action_results": action_results,
+        "at": at,
+    })
+
+
+def verify_pending_sync_postcondition(
+    repository: str,
+    descriptor: dict | None,
+    cache: dict,
+) -> tuple[bool, str]:
+    if not isinstance(descriptor, dict):
+        return False, "No supported postcondition descriptor was recorded."
+    kind = descriptor.get("kind")
+
+    def issue(number: int) -> dict:
+        issues = cache.setdefault("issues", {})
+        if number not in issues:
+            response = run_gh([
+                "issue", "view", str(number), "--repo", repository,
+                "--json", "id,number,state,title,body,labels,milestone,parent",
+            ])
+            try:
+                value = json.loads(response)
+            except json.JSONDecodeError as exc:
+                raise SdlcError("GitHub returned invalid issue metadata during pending verification.") from exc
+            if not isinstance(value, dict) or value.get("number") != number:
+                raise SdlcError("GitHub returned mismatched issue metadata during pending verification.")
+            issues[number] = value
+        return issues[number]
+
+    def project(target: str) -> tuple[dict, list[dict]]:
+        projects = cache.setdefault("projects", {})
+        if target not in projects:
+            item = load_github_project(target)
+            projects[target] = (item, load_github_project_items(item["id"]))
+        return projects[target]
+
+    try:
+        if kind == "issue-fields":
+            number = descriptor.get("number")
+            fields = descriptor.get("fields")
+            if type(number) is not int or number < 1 or not isinstance(fields, dict):
+                return False, "Issue-field descriptor is incomplete."
+            actual = issue(number)
+            for name, expected in fields.items():
+                if name == "title_sha256":
+                    value = actual.get("title")
+                elif name == "body_sha256":
+                    value = actual.get("body")
+                else:
+                    return False, "Issue-field descriptor contains an unsupported field."
+                if not isinstance(value, str) or hashlib.sha256(value.encode("utf-8")).hexdigest() != expected:
+                    return False, "GitHub issue fields do not match the recorded postcondition."
+            return True, "Issue fields match the recorded postcondition."
+
+        if kind == "issue-label":
+            number = descriptor.get("number")
+            label_hash = descriptor.get("name_sha256")
+            present = descriptor.get("present")
+            if type(number) is not int or number < 1 or not re.fullmatch(r"[0-9a-f]{64}", str(label_hash)):
+                return False, "Issue-label descriptor is incomplete."
+            if type(present) is not bool:
+                return False, "Issue-label descriptor has an invalid presence value."
+            labels = _label_names(issue(number))
+            found = any(
+                hashlib.sha256(label.encode("utf-8")).hexdigest() == label_hash
+                for label in labels
+            )
+            if found != present:
+                return False, "GitHub issue label state does not match the recorded postcondition."
+            return True, "Issue label state matches the recorded postcondition."
+
+        if kind == "issue-milestone":
+            number = descriptor.get("number")
+            expected = descriptor.get("title_sha256")
+            if type(number) is not int or number < 1 or (
+                expected is not None and not re.fullmatch(r"[0-9a-f]{64}", str(expected))
+            ):
+                return False, "Issue-milestone descriptor is incomplete."
+            milestone = issue(number).get("milestone")
+            actual_hash = (
+                hashlib.sha256(milestone["title"].encode("utf-8")).hexdigest()
+                if isinstance(milestone, dict) and isinstance(milestone.get("title"), str)
+                else None
+            )
+            if actual_hash != expected:
+                return False, "GitHub issue milestone does not match the recorded postcondition."
+            return True, "Issue milestone matches the recorded postcondition."
+
+        if kind == "issue-state":
+            number = descriptor.get("number")
+            expected = descriptor.get("state")
+            if type(number) is not int or number < 1 or expected not in ("OPEN", "CLOSED"):
+                return False, "Issue-state descriptor is incomplete."
+            if str(issue(number).get("state", "")).upper() != expected:
+                return False, "GitHub issue state does not match the recorded postcondition."
+            return True, "Issue state matches the recorded postcondition."
+
+        if kind == "issue-parent":
+            number = descriptor.get("number")
+            expected_parent = descriptor.get("parent_id")
+            if type(number) is not int or number < 1 or (
+                expected_parent is not None and not isinstance(expected_parent, str)
+            ):
+                return False, "Issue-parent descriptor is incomplete."
+            parent = issue(number).get("parent")
+            actual_parent = parent.get("id") if isinstance(parent, dict) else None
+            if actual_parent != expected_parent:
+                return False, "GitHub issue parent does not match the recorded postcondition."
+            return True, "Issue parent matches the recorded postcondition."
+
+        if kind == "project-field":
+            target = descriptor.get("project")
+            number = descriptor.get("issue_number")
+            field_name = descriptor.get("field")
+            value_type = descriptor.get("value_type")
+            expected_hash = descriptor.get("value_sha256")
+            if (
+                not isinstance(target, str) or not GITHUB_PROJECT_REF.fullmatch(target)
+                or type(number) is not int or number < 1
+                or not isinstance(field_name, str) or not field_name
+                or value_type not in ("SINGLE_SELECT", "TEXT")
+                or (
+                    expected_hash is not None
+                    and not re.fullmatch(r"[0-9a-f]{64}", str(expected_hash))
+                )
+            ):
+                return False, "Project-field descriptor is incomplete."
+            project_data, items = project(target)
+            issue_id = issue(number).get("id")
+            if not isinstance(issue_id, str) or not issue_id:
+                return False, "GitHub issue ID is unavailable for Project verification."
+            matching_items = [
+                item for item in items
+                if (item.get("content") or {}).get("id") == issue_id
+            ]
+            if len(matching_items) != 1:
+                return False, "GitHub Project item is missing or ambiguous."
+            fields = (project_data.get("fields") or {}).get("nodes") or []
+            matching_fields = [
+                field for field in fields
+                if field.get("name", "").casefold() == field_name.casefold()
+            ]
+            if len(matching_fields) != 1:
+                return False, "GitHub Project field is missing or ambiguous."
+            if project_field_type(matching_fields[0]) != value_type:
+                return False, "GitHub Project field type differs from the recorded postcondition."
+            value = project_item_field_values(matching_items[0]).get(field_name)
+            if expected_hash is None:
+                if value is not None:
+                    return False, "GitHub Project field is not cleared."
+                return True, "Project field is cleared."
+            actual = (
+                value.get("name") if value_type == "SINGLE_SELECT"
+                else value.get("text") if value else None
+            ) if value else None
+            if not isinstance(actual, str) or hashlib.sha256(actual.encode("utf-8")).hexdigest() != expected_hash:
+                return False, "GitHub Project field does not match the recorded postcondition."
+            return True, "Project field matches the recorded postcondition."
+
+        if kind == "project-item":
+            target = descriptor.get("project")
+            number = descriptor.get("issue_number")
+            if (
+                not isinstance(target, str) or not GITHUB_PROJECT_REF.fullmatch(target)
+                or type(number) is not int or number < 1
+            ):
+                return False, "Project-item descriptor is incomplete."
+            _, items = project(target)
+            issue_id = issue(number).get("id")
+            if not isinstance(issue_id, str) or not issue_id:
+                return False, "GitHub issue ID is unavailable for Project verification."
+            matches = [
+                item for item in items
+                if (item.get("content") or {}).get("id") == issue_id
+            ]
+            if len(matches) != 1:
+                return False, "GitHub Project item is missing or ambiguous."
+            return True, "GitHub Project item exists."
+
+        if kind in ("project-field-schema", "project-field-options"):
+            target = descriptor.get("project")
+            name = descriptor.get("name")
+            if (
+                not isinstance(target, str) or not GITHUB_PROJECT_REF.fullmatch(target)
+                or not isinstance(name, str) or not name
+            ):
+                return False, "Project-schema descriptor is incomplete."
+            project_data, _ = project(target)
+            fields = (project_data.get("fields") or {}).get("nodes") or []
+            matches = [
+                field for field in fields
+                if field.get("name", "").casefold() == name.casefold()
+            ]
+            if len(matches) != 1:
+                return False, "GitHub Project field is missing or ambiguous."
+            field = matches[0]
+            expected_options = descriptor.get("options")
+            actual_options = sorted(
+                option.get("name")
+                for option in field.get("options", [])
+                if isinstance(option.get("name"), str)
+            )
+            if kind == "project-field-schema":
+                expected_type = descriptor.get("type")
+                if project_field_type(field) != expected_type:
+                    return False, "GitHub Project field type differs from the recorded postcondition."
+            if not isinstance(expected_options, list) or not set(expected_options).issubset(actual_options):
+                return False, "GitHub Project field options do not match the recorded postcondition."
+            return True, "Project field schema matches the recorded postcondition."
+
+        if kind == "milestone":
+            milestone_repository = descriptor.get("repository")
+            marker = descriptor.get("marker")
+            if (
+                not isinstance(milestone_repository, str)
+                or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", milestone_repository)
+                or not isinstance(marker, str) or not re.fullmatch(r"M\d+", marker)
+            ):
+                return False, "Milestone descriptor is incomplete."
+            milestones = cache.setdefault("milestones", {})
+            if milestone_repository not in milestones:
+                response = run_gh([
+                    "api", f"repos/{milestone_repository}/milestones?state=all&per_page=100",
+                    "--paginate",
+                ])
+                try:
+                    milestones[milestone_repository] = json.loads(response)
+                except json.JSONDecodeError as exc:
+                    raise SdlcError("GitHub returned invalid milestone metadata during pending verification.") from exc
+            matches = [
+                item for item in milestones[milestone_repository]
+                if re.search(
+                    rf"<!-- sdlc:{re.escape(marker)} -->",
+                    item.get("description") or "",
+                )
+            ]
+            if len(matches) != 1:
+                return False, "GitHub milestone is missing or ambiguous."
+            milestone = matches[0]
+            title_hash = hashlib.sha256(milestone["title"].encode("utf-8")).hexdigest()
+            description_hash = hashlib.sha256(
+                (milestone.get("description") or "").encode("utf-8")
+            ).hexdigest()
+            if (
+                title_hash != descriptor.get("title_sha256")
+                or description_hash != descriptor.get("description_sha256")
+                or milestone.get("due_on") != descriptor.get("due_on")
+            ):
+                return False, "GitHub milestone does not match the recorded postcondition."
+            return True, "Milestone matches the recorded postcondition."
+
+        if kind == "label":
+            name_hash = descriptor.get("name_sha256")
+            if not re.fullmatch(r"[0-9a-f]{64}", str(name_hash)):
+                return False, "Label descriptor is incomplete."
+            labels = cache.setdefault("labels", {})
+            if repository not in labels:
+                response = run_gh([
+                    "label", "list", "--repo", repository, "--limit", "1000", "--json", "name",
+                ])
+                try:
+                    labels[repository] = json.loads(response)
+                except json.JSONDecodeError as exc:
+                    raise SdlcError("GitHub returned invalid label metadata during pending verification.") from exc
+            found = any(
+                hashlib.sha256(label.get("name", "").encode("utf-8")).hexdigest() == name_hash
+                for label in labels[repository]
+                if isinstance(label.get("name"), str)
+            )
+            if not found:
+                return False, "GitHub label is absent."
+            return True, "GitHub label exists."
+
+        if kind == "issue-create":
+            entity_id = descriptor.get("entity_id")
+            if not isinstance(entity_id, str) or not re.fullmatch(r"(?:M\d+|REQ-\d+|T-\d+)", entity_id):
+                return False, "Issue-creation descriptor is incomplete."
+            issue_lists = cache.setdefault("issue_lists", {})
+            if repository not in issue_lists:
+                response = run_gh([
+                    "issue", "list", "--repo", repository, "--label", ISSUE_LABEL,
+                    "--state", "all", "--limit", "1000",
+                    "--json", "id,number,state,title,body,labels,milestone,parent",
+                ])
+                try:
+                    issue_lists[repository] = json.loads(response)
+                except json.JSONDecodeError as exc:
+                    raise SdlcError("GitHub returned invalid issue metadata during pending verification.") from exc
+            matches = [
+                item for item in issue_lists[repository]
+                if re.search(
+                    rf"<!-- sdlc:{re.escape(entity_id)} -->",
+                    item.get("body") or "",
+                )
+            ]
+            if len(matches) != 1:
+                return False, "GitHub issue is missing or ambiguous."
+            created = matches[0]
+            labels = _label_names(created)
+            milestone = created.get("milestone")
+            milestone_hash = (
+                hashlib.sha256(milestone["title"].encode("utf-8")).hexdigest()
+                if isinstance(milestone, dict) and isinstance(milestone.get("title"), str)
+                else None
+            )
+            if (
+                hashlib.sha256((created.get("title") or "").encode("utf-8")).hexdigest()
+                != descriptor.get("title_sha256")
+                or hashlib.sha256((created.get("body") or "").encode("utf-8")).hexdigest()
+                != descriptor.get("body_sha256")
+                or not set(descriptor.get("labels", [])).issubset(labels)
+                or milestone_hash != descriptor.get("milestone_title_sha256")
+            ):
+                return False, "GitHub issue does not match the recorded creation postcondition."
+            return True, "Created issue matches the recorded postcondition."
+    except SdlcError:
+        return False, "Read-only GitHub verification failed; details omitted from the audit."
+
+    return False, "No read-only verifier is available for this action type."
+
+
+def cmd_issues_pending_verify(args: argparse.Namespace) -> int:
+    s = open_store(args)
     state = load_pending_sync_state(s)
-    covered_ids = set(action_ids)
-    resolved_entries = []
+    pending = [entry for entry in state["entries"] if entry["status"] == "pending"]
+    if not pending:
+        print("No pending GitHub sync actions.")
+        return 0
+    events = s.history()
     updated = False
-    for entry in state["entries"]:
+    cache = {}
+    for entry in pending:
+        if entry["project"]:
+            require_github_project_scope(entry["project"])
+        creation_events = [
+            event for event in events
+            if event.get("event") == "issues-pending-record"
+            and (event.get("entry") or {}).get("id") == entry["id"]
+        ]
+        if len(creation_events) != 1:
+            raise SdlcError(f"{entry['id']} has no unique pending-sync creation history.")
+        action_outcomes = creation_events[0].get("action_outcomes", [])
+        original_action_ids = set(entry["action_ids"]).union(entry["resolved_action_ids"])
         if (
-            entry["status"] != "pending"
-            or entry["repository"].casefold() != repository.casefold()
-            or entry["project"].casefold() != project.casefold()
+            not isinstance(action_outcomes, list)
+            or any(
+                not valid_sync_action_outcome(outcome, original_action_ids)
+                for outcome in action_outcomes
+            )
+            or len({
+                outcome["action_id"] for outcome in action_outcomes
+                if isinstance(outcome, dict) and isinstance(outcome.get("action_id"), str)
+            }) != len(action_outcomes)
         ):
+            raise SdlcError(f"{entry['id']} has invalid per-action outcome history.")
+        outcome_by_id = {
+            outcome["action_id"]: outcome
+            for outcome in action_outcomes
+        }
+        verified_ids = []
+        action_results = []
+        for action_id in entry["action_ids"]:
+            action_outcome = outcome_by_id.get(action_id)
+            descriptor = (
+                action_outcome.get("postcondition")
+                if action_outcome else None
+            )
+            if (
+                isinstance(descriptor, dict)
+                and isinstance(descriptor.get("project"), str)
+                and descriptor["project"].casefold() != entry["project"].casefold()
+            ):
+                verified, reason = False, "Action Project differs from the recorded pending target."
+            elif (
+                isinstance(descriptor, dict)
+                and isinstance(descriptor.get("repository"), str)
+                and descriptor["repository"].casefold() != entry["repository"].casefold()
+            ):
+                verified, reason = False, "Action repository differs from the recorded pending target."
+            else:
+                verified, reason = verify_pending_sync_postcondition(
+                    entry["repository"], descriptor, cache,
+                )
+            outcome = action_outcome.get("outcome", "unknown") if action_outcome else "unknown"
+            result = {
+                "action_id": action_id,
+                "outcome": outcome,
+                "verified": verified,
+                "reason": reason,
+            }
+            action_results.append(result)
+            print(
+                f"{entry['id']} {action_id}: {outcome}; "
+                f"{'verified' if verified else 'pending'} - {reason}"
+            )
+            if verified:
+                verified_ids.append(action_id)
+
+        at = now()
+        verification_sha256 = pending_sync_verification_fingerprint(
+            entry["id"],
+            entry["repository"],
+            entry["project"],
+            action_results,
+            at,
+        )
+        s.log(
+            "issues-pending-verify",
+            id=entry["id"],
+            repository=entry["repository"],
+            project=entry["project"],
+            verification_sha256=verification_sha256,
+            verified_action_ids=sorted(verified_ids),
+            action_results=action_results,
+            at=at,
+        )
+        if not verified_ids:
             continue
-        covered = sorted(set(entry["action_ids"]).intersection(covered_ids))
-        if not covered:
-            continue
-        entry["action_ids"] = [action_id for action_id in entry["action_ids"] if action_id not in covered]
-        entry["resolved_action_ids"] = sorted(set(entry["resolved_action_ids"]).union(covered))
-        entry["last_sync_sha256"] = sync_sha256
+        entry["action_ids"] = [
+            action_id for action_id in entry["action_ids"]
+            if action_id not in verified_ids
+        ]
+        entry["resolved_action_ids"] = sorted(
+            set(entry["resolved_action_ids"]).union(verified_ids)
+        )
         if not entry["action_ids"]:
             entry.update(status="resolved", resolved_at=at)
-            resolved_entries.append(entry["id"])
+            print(f"Resolved pending sync entry {entry['id']}.")
         s.log(
             "issues-pending-resolve",
             id=entry["id"],
-            sync_sha256=sync_sha256,
-            covered_action_ids=covered,
+            verification_sha256=verification_sha256,
+            covered_action_ids=sorted(verified_ids),
             remaining_action_ids=entry["action_ids"],
             at=at,
         )
         updated = True
     if updated:
         save_pending_sync_state(s, state)
-    return resolved_entries
+    return 0
 
 
 def cmd_issues_pending_record(args: argparse.Namespace) -> int:
@@ -10501,10 +11146,14 @@ def _cmd_issues_sync(args) -> int:
     }
     actions = []
     args._sync_actions = actions
+    action_outcomes = []
+    args._sync_action_outcomes = action_outcomes
 
-    def act(message: str) -> None:
+    def act(message: str, *, postcondition: dict | None = None) -> int:
         actions.append(message)
         args._sync_actions = actions
+        action_outcomes.append(sync_action_outcome(message, postcondition))
+        action_index = len(action_outcomes) - 1
         expected = getattr(args, "_expected_sync_actions", None)
         if expected is not None:
             index = args._sync_action_index
@@ -10512,12 +11161,21 @@ def _cmd_issues_sync(args) -> int:
                 index >= len(expected)
                 or normalize_sync_action(message) != normalize_sync_action(expected[index])
             ):
+                action_outcomes[action_index]["outcome"] = "failed"
                 raise SdlcError(
                     "GitHub sync plan changed during application; stop and review before continuing."
                 )
-            args._grant_recheck()
+            try:
+                args._grant_recheck()
+            except SdlcError:
+                action_outcomes[action_index]["outcome"] = "failed"
+                raise
             args._sync_action_index = index + 1
         print(("[dry-run] " if dry else "") + message)
+        return action_index
+
+    def mark_applied(action_indexes: list[int]) -> None:
+        mark_sync_actions_applied(action_outcomes, action_indexes)
 
     parents = issue_parent_map(s)
     github_milestones = []
@@ -10549,7 +11207,21 @@ def _cmd_issues_sync(args) -> int:
             existing = milestones_by_marker.get(milestone_id)
             if not existing:
                 due_text = f", due {milestone['due_date']}" if desired_due else ""
-                act(f"create GitHub milestone {milestone_id}: {desired_title}{due_text}")
+                action_index = act(
+                    f"create GitHub milestone {milestone_id}: {desired_title}{due_text}",
+                    postcondition={
+                        "kind": "milestone",
+                        "repository": args._sync_repository,
+                        "marker": milestone_id,
+                        "title_sha256": hashlib.sha256(
+                            desired_title.encode("utf-8")
+                        ).hexdigest(),
+                        "description_sha256": hashlib.sha256(
+                            desired_description.encode("utf-8")
+                        ).hexdigest(),
+                        "due_on": desired_due,
+                    },
+                )
                 counts["milestones_created"] += 1
                 if not dry:
                     command = [
@@ -10560,6 +11232,7 @@ def _cmd_issues_sync(args) -> int:
                     if desired_due:
                         command.extend(["-f", f"due_on={desired_due}"])
                     run_gh(command)
+                    mark_applied([action_index])
                 continue
 
             changes = (
@@ -10568,7 +11241,21 @@ def _cmd_issues_sync(args) -> int:
                 or existing.get("due_on") != desired_due
             )
             if changes:
-                act(f"update GitHub milestone {milestone_id}: {desired_title}")
+                action_index = act(
+                    f"update GitHub milestone {milestone_id}: {desired_title}",
+                    postcondition={
+                        "kind": "milestone",
+                        "repository": args._sync_repository,
+                        "marker": milestone_id,
+                        "title_sha256": hashlib.sha256(
+                            desired_title.encode("utf-8")
+                        ).hexdigest(),
+                        "description_sha256": hashlib.sha256(
+                            desired_description.encode("utf-8")
+                        ).hexdigest(),
+                        "due_on": desired_due,
+                    },
+                )
                 counts["milestones_updated"] += 1
                 if not dry:
                     command = [
@@ -10578,6 +11265,7 @@ def _cmd_issues_sync(args) -> int:
                         "-F", f"due_on={desired_due if desired_due else 'null'}",
                     ]
                     run_gh(command)
+                    mark_applied([action_index])
 
     milestone_by_id = {milestone["id"]: milestone for milestone in s.milestones}
 
@@ -10701,13 +11389,21 @@ def _cmd_issues_sync(args) -> int:
         if label in existing_labels:
             continue
         color, description = label_descriptions[label]
-        act(f"create label {label}")
+        action_index = act(
+            f"create label {label}",
+            postcondition={
+                "kind": "label",
+                "repository": args._sync_repository,
+                "name_sha256": hashlib.sha256(label.encode("utf-8")).hexdigest(),
+            },
+        )
         counts["labels_created"] += 1
         if not dry:
             run_gh([
                 "label", "create", label, *repo, "--color", color,
                 "--description", description,
             ])
+            mark_applied([action_index])
 
     for record in records:
         tracker_record = record["tracker_record"]
@@ -10720,6 +11416,7 @@ def _cmd_issues_sync(args) -> int:
             tracker_record["issue"] = issue["number"]
         record["issue"] = issue
         record["body"] = project_defect_issue_body(record, issue, act)
+        qa_action_index = record.pop("qa_issue_body_action_index", None)
         title, body = record["title"], record["body"]
 
         if not issue:
@@ -10727,9 +11424,20 @@ def _cmd_issues_sync(args) -> int:
             milestone_text = (
                 f", milestone {record['milestone']}" if record["milestone"] else ""
             )
-            act(
+            action_index = act(
                 f"create issue for {record['id']}: {title} "
-                f"(labels: {labels_text}{milestone_text})"
+                f"(labels: {labels_text}{milestone_text})",
+                postcondition={
+                    "kind": "issue-create",
+                    "entity_id": record["id"],
+                    "title_sha256": hashlib.sha256(title.encode("utf-8")).hexdigest(),
+                    "body_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+                    "labels": sorted(record["labels"]),
+                    "milestone_title_sha256": (
+                        hashlib.sha256(record["milestone"].encode("utf-8")).hexdigest()
+                        if record["milestone"] else None
+                    ),
+                },
             )
             counts["created"] += 1
             if dry:
@@ -10749,6 +11457,10 @@ def _cmd_issues_sync(args) -> int:
                 stdin=body,
             )
             number = int(url.strip().rstrip("/").rsplit("/", 1)[-1])
+            applied_indexes = [action_index]
+            if isinstance(qa_action_index, int):
+                applied_indexes.append(qa_action_index)
+            mark_applied(applied_indexes)
             tracker_record["issue"] = number
             issue = {
                 "number": number, "state": "OPEN", "title": title, "body": body,
@@ -10764,8 +11476,25 @@ def _cmd_issues_sync(args) -> int:
         if _norm(issue.get("body")) != _norm(body):
             changed_fields.append("issue:body")
         content_changed = bool(changed_fields)
+        edit_action_indexes = []
         if content_changed:
-            act(f"update #{number} ({record['id']}): {', '.join(changed_fields)}")
+            postcondition_fields = {}
+            if "issue:title" in changed_fields:
+                postcondition_fields["title_sha256"] = hashlib.sha256(
+                    title.encode("utf-8")
+                ).hexdigest()
+            if "issue:body" in changed_fields:
+                postcondition_fields["body_sha256"] = hashlib.sha256(
+                    body.encode("utf-8")
+                ).hexdigest()
+            edit_action_indexes.append(act(
+                f"update #{number} ({record['id']}): {', '.join(changed_fields)}",
+                postcondition={
+                    "kind": "issue-fields",
+                    "number": int(number),
+                    "fields": postcondition_fields,
+                },
+            ))
             counts["updated"] += 1
 
         current_labels = _label_names(issue)
@@ -10776,10 +11505,26 @@ def _cmd_issues_sync(args) -> int:
             if _managed_issue_label(label) and label not in desired_labels
         )
         for label in labels_to_add:
-            act(f"add label {label} to #{number} ({record['id']})")
+            edit_action_indexes.append(act(
+                f"add label {label} to #{number} ({record['id']})",
+                postcondition={
+                    "kind": "issue-label",
+                    "number": int(number),
+                    "name_sha256": hashlib.sha256(label.encode("utf-8")).hexdigest(),
+                    "present": True,
+                },
+            ))
             counts["labels_added"] += 1
         for label in labels_to_remove:
-            act(f"remove label {label} from #{number} ({record['id']})")
+            edit_action_indexes.append(act(
+                f"remove label {label} from #{number} ({record['id']})",
+                postcondition={
+                    "kind": "issue-label",
+                    "number": int(number),
+                    "name_sha256": hashlib.sha256(label.encode("utf-8")).hexdigest(),
+                    "present": False,
+                },
+            ))
             counts["labels_removed"] += 1
 
         current_milestone = issue.get("milestone")
@@ -10790,9 +11535,25 @@ def _cmd_issues_sync(args) -> int:
         milestone_changed = current_milestone_title != record["milestone"]
         if milestone_changed:
             if record["milestone"]:
-                act(f"assign {record['id']} to GitHub milestone {record['milestone']}")
+                edit_action_indexes.append(act(
+                    f"assign {record['id']} to GitHub milestone {record['milestone']}",
+                    postcondition={
+                        "kind": "issue-milestone",
+                        "number": int(number),
+                        "title_sha256": hashlib.sha256(
+                            record["milestone"].encode("utf-8")
+                        ).hexdigest(),
+                    },
+                ))
             else:
-                act(f"remove milestone from #{number} ({record['id']})")
+                edit_action_indexes.append(act(
+                    f"remove milestone from #{number} ({record['id']})",
+                    postcondition={
+                        "kind": "issue-milestone",
+                        "number": int(number),
+                        "title_sha256": None,
+                    },
+                ))
 
         edit_args = ["issue", "edit", number, *repo]
         if content_changed:
@@ -10808,22 +11569,41 @@ def _cmd_issues_sync(args) -> int:
                 edit_args.append("--remove-milestone")
         if (content_changed or labels_to_add or labels_to_remove or milestone_changed) and not dry:
             run_gh(edit_args, stdin=body if content_changed else None)
+            if isinstance(qa_action_index, int):
+                edit_action_indexes.append(qa_action_index)
+            mark_applied(edit_action_indexes)
 
         changed = content_changed or bool(labels_to_add or labels_to_remove) or milestone_changed
         is_closed = issue["state"].upper() == "CLOSED"
         if record["closed"] and not is_closed:
-            act(f"close #{number} ({record['id']} is complete or cancelled)")
+            action_index = act(
+                f"close #{number} ({record['id']} is complete or cancelled)",
+                postcondition={
+                    "kind": "issue-state",
+                    "number": int(number),
+                    "state": "CLOSED",
+                },
+            )
             counts["closed"] += 1
             changed = True
             if not dry:
                 run_gh(["issue", "close", number, *repo,
                         "--comment", f"Closed by `sdlc issues sync`: {record['id']} is closed in the tracker."])
+                mark_applied([action_index])
         elif not record["closed"] and is_closed:
-            act(f"reopen #{number}: {record['id']} is active in the tracker")
+            action_index = act(
+                f"reopen #{number}: {record['id']} is active in the tracker",
+                postcondition={
+                    "kind": "issue-state",
+                    "number": int(number),
+                    "state": "OPEN",
+                },
+            )
             counts["reopened"] += 1
             changed = True
             if not dry:
                 run_gh(["issue", "reopen", number, *repo])
+                mark_applied([action_index])
         if not changed:
             counts["unchanged"] += 1
 
@@ -10853,7 +11633,14 @@ def _cmd_issues_sync(args) -> int:
                 child_ref = f"#{child['number']}" if child else record["id"]
                 parent_ref = f"#{parent['number']}" if parent else desired_parent_id
                 action = "move" if actual_parent_id else "link"
-                act(f"{action} {child_ref} under {parent_ref}")
+                act(
+                    f"{action} {child_ref} under {parent_ref}",
+                    postcondition={
+                        "kind": "issue-parent",
+                        "number": child["number"] if child else None,
+                        "parent_id": parent.get("id") if parent else None,
+                    },
+                )
                 counts["linked"] += 1
                 continue
             if not child or not parent:
@@ -10868,7 +11655,14 @@ def _cmd_issues_sync(args) -> int:
             if actual_parent_id == parent_id:
                 continue
             action = "move" if actual_parent_id else "link"
-            act(f"{action} #{child['number']} ({record['id']}) under #{parent['number']} ({desired_parent_id})")
+            action_index = act(
+                f"{action} #{child['number']} ({record['id']}) under #{parent['number']} ({desired_parent_id})",
+                postcondition={
+                    "kind": "issue-parent",
+                    "number": child["number"],
+                    "parent_id": parent_id,
+                },
+            )
             query = """
                 mutation($parentId: ID!, $subIssueId: ID!, $replaceParent: Boolean!) {
                   addSubIssue(input: {
@@ -10886,17 +11680,32 @@ def _cmd_issues_sync(args) -> int:
                 "-F", f"parentId={parent_id}", "-F", f"subIssueId={child_id}",
                 "-F", f"replaceParent={'true' if actual_parent_id else 'false'}",
             ])
+            mark_applied([action_index])
             counts["linked"] += 1
         elif actual_parent_id:
             if dry:
-                act(f"remove parent from #{child['number']} ({record['id']})")
+                act(
+                    f"remove parent from #{child['number']} ({record['id']})",
+                    postcondition={
+                        "kind": "issue-parent",
+                        "number": child["number"],
+                        "parent_id": None,
+                    },
+                )
                 counts["unlinked"] += 1
                 continue
             parent_id = actual_parent.get("id")
             child_id = child.get("id")
             if not parent_id or not child_id:
                 raise SdlcError(f"GitHub did not return parent/child IDs for {record['id']}.")
-            act(f"remove parent from #{child['number']} ({record['id']})")
+            action_index = act(
+                f"remove parent from #{child['number']} ({record['id']})",
+                postcondition={
+                    "kind": "issue-parent",
+                    "number": child["number"],
+                    "parent_id": None,
+                },
+            )
             query = """
                 mutation($parentId: ID!, $subIssueId: ID!) {
                   removeSubIssue(input: {issueId: $parentId, subIssueId: $subIssueId}) {
@@ -10909,10 +11718,11 @@ def _cmd_issues_sync(args) -> int:
                 "api", "graphql", "-f", f"query={query}",
                 "-F", f"parentId={parent_id}", "-F", f"subIssueId={child_id}",
             ])
+            mark_applied([action_index])
             counts["unlinked"] += 1
 
     if project_ref is not None:
-        sync_github_project(project_ref, records, dry, counts, act)
+        sync_github_project(project_ref, records, dry, counts, act, mark_applied)
 
     record_snapshot = []
     for record in records:
@@ -10990,6 +11800,7 @@ def cmd_issues_sync(args) -> int:
                 decision="failed",
                 action_ids=action_ids,
                 records_sha256=None,
+                action_outcomes=getattr(args, "_sync_action_outcomes", []),
             )
             if entry is not None:
                 print(
@@ -11013,18 +11824,6 @@ def cmd_issues_sync(args) -> int:
             print(f"Pending action ID: {action_id} | {normalize_sync_action(action)}")
         return result
 
-    synced_at = now()
-    sync_sha256 = preview_sha256
-    resolved = resolve_pending_syncs(
-        open_store(args),
-        repository=repository,
-        project=project,
-        action_ids=action_ids,
-        sync_sha256=sync_sha256,
-        at=synced_at,
-    )
-    if resolved:
-        print("Resolved pending sync entries: " + ", ".join(resolved))
     return result
 
 
@@ -11758,6 +12557,7 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         pending_entries = load_pending_sync_state(s)["entries"]
         record_events = {}
         resolution_events = {}
+        verification_events = {}
         successful_syncs = {}
         for event in events:
             if event.get("event") == "issues-pending-record":
@@ -11768,6 +12568,55 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
                 record_id = event.get("id")
                 if isinstance(record_id, str):
                     resolution_events.setdefault(record_id, []).append(event)
+            elif event.get("event") == "issues-pending-verify":
+                entry_id = event.get("id")
+                action_results = event.get("action_results")
+                verified_action_ids = event.get("verified_action_ids")
+                verification_sha256 = event.get("verification_sha256")
+                verification_valid = (
+                    not isinstance(entry_id, str)
+                    or not isinstance(event.get("repository"), str)
+                    or not isinstance(event.get("project"), str)
+                    or not isinstance(event.get("at"), str)
+                    or not isinstance(action_results, list)
+                    or not isinstance(verified_action_ids, list)
+                    or any(
+                        not isinstance(result, dict)
+                        or set(result) != {"action_id", "outcome", "verified", "reason"}
+                        or not isinstance(result.get("action_id"), str)
+                        or not re.fullmatch(r"[0-9a-f]{64}", result["action_id"])
+                        or result.get("outcome") not in ("applied", "failed", "unknown")
+                        or type(result.get("verified")) is not bool
+                        or not isinstance(result.get("reason"), str)
+                        for result in action_results or []
+                    )
+                    or len({
+                        result["action_id"] for result in action_results or []
+                        if isinstance(result, dict) and isinstance(result.get("action_id"), str)
+                    }) != len(action_results or [])
+                    or any(
+                        not isinstance(action_id, str)
+                        or not re.fullmatch(r"[0-9a-f]{64}", action_id)
+                        for action_id in verified_action_ids or []
+                    )
+                    or verified_action_ids != sorted({
+                        result["action_id"] for result in action_results or []
+                        if isinstance(result, dict) and result.get("verified") is True
+                    })
+                    or not isinstance(verification_sha256, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", verification_sha256)
+                    or pending_sync_verification_fingerprint(
+                        entry_id,
+                        event["repository"],
+                        event["project"],
+                        action_results or [],
+                        event["at"],
+                    ) != verification_sha256
+                )
+                if verification_valid:
+                    errors.append("An issues-pending-verify history event is invalid.")
+                elif isinstance(entry_id, str) and isinstance(verification_sha256, str):
+                    verification_events.setdefault((entry_id, verification_sha256), []).append(event)
             elif event.get("event") == "issues-sync" and event.get("sync_sha256"):
                 sync_digest = event.get("sync_sha256")
                 sync_actions = event.get("action_ids")
@@ -11804,11 +12653,12 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             entry_id = entry["id"]
             pending_ids.add(entry_id)
             creates = record_events.pop(entry_id, [])
+            creation_event = creates[0] if len(creates) == 1 else None
             if len(creates) != 1:
                 errors.append(f"{entry_id} has no unique pending-sync creation history.")
                 original = None
             else:
-                original = creates[0].get("entry")
+                original = creation_event.get("entry")
                 if (
                     not isinstance(original, dict)
                     or original.get("preview_sha256") != entry["preview_sha256"]
@@ -11833,6 +12683,23 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             ):
                 errors.append(f"{entry_id} has invalid original action history.")
                 continue
+            action_outcomes = (
+                creation_event.get("action_outcomes", [])
+                if creation_event is not None else []
+            )
+            if (
+                not isinstance(action_outcomes, list)
+                or any(
+                    not valid_sync_action_outcome(outcome, set(original_ids))
+                    for outcome in action_outcomes or []
+                )
+                or len({
+                    outcome["action_id"] for outcome in action_outcomes or []
+                    if isinstance(outcome, dict) and isinstance(outcome.get("action_id"), str)
+                }) != len(action_outcomes or [])
+            ):
+                errors.append(f"{entry_id} has invalid per-action outcome history.")
+                continue
             current_original_ids = sorted(
                 set(entry["action_ids"]).union(entry["resolved_action_ids"])
             )
@@ -11853,22 +12720,54 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             for resolution in resolves:
                 covered = resolution.get("covered_action_ids")
                 sync_sha = resolution.get("sync_sha256")
-                sync_matches = successful_syncs.get(sync_sha, []) if isinstance(sync_sha, str) else []
-                if (
+                verification_sha = resolution.get("verification_sha256")
+                valid_resolution = (
                     not isinstance(covered, list)
                     or not covered
                     or any(not isinstance(action_id, str) for action_id in covered)
                     or len(covered) != len(set(covered))
                     or not set(covered).issubset(remaining)
-                    or len(sync_matches) != 1
-                    or not isinstance(sync_matches[0].get("repo"), str)
-                    or not isinstance(sync_matches[0].get("project"), str)
-                    or sync_matches[0].get("repo", "").casefold() != entry["repository"].casefold()
-                    or sync_matches[0].get("project", "").casefold() != entry["project"].casefold()
-                    or not set(covered).issubset(sync_matches[0].get("action_ids", []))
-                ):
-                    errors.append(f"{entry_id} has a resolution not covered by a successful matching sync.")
+                )
+                if valid_resolution:
+                    errors.append(f"{entry_id} has an invalid pending-sync resolution scope.")
                     continue
+                if isinstance(verification_sha, str):
+                    verification_matches = verification_events.get(
+                        (entry_id, verification_sha), []
+                    )
+                    if (
+                        len(verification_matches) != 1
+                        or verification_matches[0].get("repository", "").casefold()
+                        != entry["repository"].casefold()
+                        or verification_matches[0].get("project", "").casefold()
+                        != entry["project"].casefold()
+                        or not set(covered).issubset(
+                            verification_matches[0].get("verified_action_ids", [])
+                        )
+                    ):
+                        errors.append(
+                            f"{entry_id} has a resolution not covered by read-only verification."
+                        )
+                        continue
+                else:
+                    sync_matches = (
+                        successful_syncs.get(sync_sha, [])
+                        if isinstance(sync_sha, str) else []
+                    )
+                    if (
+                        len(sync_matches) != 1
+                        or not isinstance(sync_matches[0].get("repo"), str)
+                        or not isinstance(sync_matches[0].get("project"), str)
+                        or sync_matches[0].get("repo", "").casefold()
+                        != entry["repository"].casefold()
+                        or sync_matches[0].get("project", "").casefold()
+                        != entry["project"].casefold()
+                        or not set(covered).issubset(sync_matches[0].get("action_ids", []))
+                    ):
+                        errors.append(
+                            f"{entry_id} has a resolution not covered by a successful matching sync."
+                        )
+                        continue
                 remaining.difference_update(covered)
                 resolved.update(covered)
                 if resolution.get("remaining_action_ids") != sorted(remaining):
@@ -11876,8 +12775,19 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
             if sorted(remaining) != entry["action_ids"] or sorted(resolved) != entry["resolved_action_ids"]:
                 errors.append(f"{entry_id} current action state does not match its resolution history.")
             if resolves:
+                last_sync_resolution = next(
+                    (
+                        resolution for resolution in reversed(resolves)
+                        if isinstance(resolution.get("sync_sha256"), str)
+                    ),
+                    None,
+                )
                 if (
-                    entry.get("last_sync_sha256") != resolves[-1].get("sync_sha256")
+                    entry.get("last_sync_sha256")
+                    != (
+                        last_sync_resolution.get("sync_sha256")
+                        if last_sync_resolution else None
+                    )
                     or (
                         entry["status"] == "resolved"
                         and entry.get("resolved_at") != resolves[-1].get("at")
@@ -11891,6 +12801,9 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
         for orphan_id in resolution_events:
             if orphan_id not in pending_ids:
                 errors.append(f"Pending-sync resolution history for {orphan_id} has no registry entry.")
+        for orphan_id, _ in verification_events:
+            if orphan_id not in pending_ids:
+                errors.append(f"Pending-sync verification history for {orphan_id} has no registry entry.")
     except SdlcError as exc:
         errors.append(str(exc))
     if documentation_enabled(s) and (missing := missing_documentation_outcomes(s)):
@@ -16123,6 +17036,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = pending.add_parser("list", help="List pending and resolved sync outcomes")
     p.add_argument("--status", choices=("pending", "resolved"))
     p.set_defaults(func=cmd_issues_pending_list)
+    p = pending.add_parser(
+        "verify",
+        help="Read-only verify pending sync postconditions and resolve only confirmed actions",
+    )
+    p.set_defaults(func=cmd_issues_pending_verify)
 
     state = sub.add_parser("state", help="Manage local tracker state").add_subparsers(
         dest="action", required=True

@@ -402,10 +402,14 @@ python sdlc/tools/sdlc.py issues sync                   # only after you confirm
 - The dry run prints the preview fingerprint, records fingerprint, and action IDs. If you decline
   or leave a preview unapplied, record it locally with `issues pending record`, the same repository,
   Project and checkpoint, the printed fingerprints, and each `--action-id`. This requires typed
-  confirmation and makes no GitHub writes. Failed syncs record reached actions automatically.
-- Run `issues pending list --status pending` to inspect unresolved outcomes. A later successful
-  sync clears only action IDs it demonstrably covers for the same repository and Project; remaining
-  actions stay pending. No manual resolution can mark an external write as successful.
+  confirmation and makes no GitHub writes. Failed syncs record per-action outcomes and minimal,
+  non-sensitive postcondition details.
+- Run `issues pending list --status pending` to inspect unresolved outcomes. Run
+  `issues pending verify` for read-only GitHub checks; it clears only actions whose exact intended
+  postcondition is confirmed. Action-ID overlap or a clean dry-run alone is not proof. Legacy
+  actions without enough detail, and uncertain or unverifiable outcomes, stay pending with a
+  visible reason. Verification never writes to GitHub; any new write still needs a fresh preview
+  and explicit confirmation.
 
 ### 14. Maintain product documentation
 

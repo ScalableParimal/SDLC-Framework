@@ -7509,7 +7509,8 @@
         "docs/product-knowledge/record.schema.json",
         "docs/plan/delivery-plan.md"
       ]
-    }
+    },
+    "issue": 419
   },
   {
     "id": "T-258",
@@ -7544,7 +7545,8 @@
         "docs/operations/operations-guide.md",
         "docs/plan/delivery-plan.md"
       ]
-    }
+    },
+    "issue": 420
   },
   {
     "id": "T-259",
@@ -7578,7 +7580,8 @@
         "docs/technical/developer-guide.md",
         "docs/operations/operations-guide.md"
       ]
-    }
+    },
+    "issue": 421
   },
   {
     "id": "T-260",
@@ -7613,7 +7616,8 @@
         "docs/technical/developer-guide.md",
         "docs/operations/operations-guide.md"
       ]
-    }
+    },
+    "issue": 422
   },
   {
     "id": "T-261",
@@ -7646,7 +7650,8 @@
         "docs/business/user-guide.md",
         "CHANGELOG.md"
       ]
-    }
+    },
+    "issue": 423
   },
   {
     "id": "T-262",
@@ -7678,7 +7683,8 @@
         "CHANGELOG.md",
         "docs/operations/operations-guide.md"
       ]
-    }
+    },
+    "issue": 424
   },
   {
     "id": "T-263",
@@ -7706,7 +7712,8 @@
     "notes": [],
     "created_at": "2026-12-23T05:09:04+00:00",
     "updated_at": "2026-12-23T06:36:20+00:00",
-    "ui": false
+    "ui": false,
+    "issue": 425
   },
   {
     "id": "T-264",
@@ -7735,7 +7742,8 @@
     "ui": false,
     "documentation_outcome": {
       "reason": "Tests-only change; no user, developer, operations, or handover documentation behavior changed."
-    }
+    },
+    "issue": 426
   },
   {
     "id": "T-265",
@@ -7769,7 +7777,8 @@
         "docs/technical/developer-guide.md",
         "docs/operations/operations-guide.md"
       ]
-    }
+    },
+    "issue": 427
   },
   {
     "id": "T-266",
@@ -7812,6 +7821,66 @@
         "docs/pm/cycle-time-CR-033.md",
         "docs/pm/traceability.md"
       ]
-    }
+    },
+    "issue": 428
+  },
+  {
+    "id": "T-267",
+    "title": "BUG-014 Successful sync leaves failed-sync actions unresolved",
+    "type": "bug",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034",
+      "CR-035"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M81",
+    "estimate": "",
+    "evidence": [
+      "test_sdlc.py: 259 passed; synthetic recovery: 1 passed; test_docs.py: 22 passed; py_compile and git diff --check passed; validate exit 0 with legacy D-001/D-002 warnings; PS-001/PS-002/PS-003 remain pending; hosted CI and live verification not run"
+    ],
+    "notes": [
+      "2026-12-23T10:01:51+00:00 Owner reviewed and approved T-267 completion"
+    ],
+    "created_at": "2026-12-23T08:36:47+00:00",
+    "updated_at": "2026-12-23T10:01:51+00:00",
+    "issue": 429,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/business/client-handover.md",
+        "docs/operations/operations-guide.md",
+        "docs/test/test-report-BUG-014.md"
+      ]
+    },
+    "ui": false
+  },
+  {
+    "id": "T-268",
+    "title": "Run CR-036 T2 release-readiness walkthrough",
+    "type": "test",
+    "status": "in-progress",
+    "requirements": [
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-036"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M82",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T11:10:23+00:00",
+    "updated_at": "2026-12-23T11:23:28+00:00",
+    "issue": 432
   }
 ]
