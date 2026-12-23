@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "BL-030",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-23T12:01:23+00:00",
+  "change_requests": [
+    {
+      "id": "CR-037",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T11:51:17+00:00",
+      "classification": {
+        "kind": "requirement-neutral",
+        "by": "Parimal Shere",
+        "at": "2026-12-23T11:58:01+00:00",
+        "rationale": "CR-037 is classified as requirement-neutral because it does not introduce or modify any approved requirement, business scope, priority, acceptance criteria, or expected business behaviour. The change is limited to the approved change scope and its technical implementation. Therefore, requirement re-baselining is not required. The required G1, G2, and G3 impact reviews must still be completed in the prescribed order."
+      }
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "92b7a4662c670ce53f2b332f799a43007259763f861b6b8f8d2f4d776908335d",
+      "bytes_sha256": "c3a96b269dcd4d764c5f1e0e0eaa8604b449fd37fbf2e49791577e5aaec8d952"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
+      "bytes_sha256": "a33fcf57b14b415c90e70c989a9616ab4cc2b5df709283ea85f1b56ddc47e582"
+    },
+    "docs/requirements/requirements-history.md": {
+      "sha256": "fcbc9b2e8cc29859e1841ef9396f449d2bdd591493ccae0b8a0dd9098cc8d2f2",
+      "bytes_sha256": "0f552fd16ffca70d69da78215f3b7185612c73f63f4c02a5e0a7533547975127"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "74e479a5d9e5c40108258560dc186c6a9c38c72800db4a4438cf9b192c288ac4",
+      "bytes_sha256": "fbb753d205575795fe8c4241ddd8eb32c73c5e354b8c984716e6e732d7bd020b"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "4156175e1f587cd2d6f4fab09fa1f476233e95125f3bd05fdbab3dc1ed04a753",
+      "bytes_sha256": "84b1f2c27df01ca0e211159ec3c0bed965604a2795126da9284ce650ec46e1e5"
+    },
+    "docs/requirements/changes/CR-037.md": {
+      "sha256": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
+      "bytes_sha256": "dbbbb9fdd4bf9bd0a7e525606c1a6f6482aac1b8016996b48d0669ec0c3aca51"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "d1fb0e0d4d22d500758761902218c8db9a807d6d3bd4d141864d17c12bf0bd20",
+      "bytes_sha256": "cc6dc6ba527e5f9ba4967dfa6513de75fd07ea69597193918c09fb553521bb65"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "568d140dc4c0951bf8b77cc970c9bd02cf73c0cd5adde19873716cb9e95434a0",
+      "bytes_sha256": "70ed42f9de111251d2367a9db0f68e5de0e81ec5e3da002af0feae03c29ed6eb"
+    }
+  }
+}

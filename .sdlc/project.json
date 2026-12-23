@@ -8,14 +8,14 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "CR-036 REQ-049 rebaseline: move timing comparison to post-release; preserve structured reporting and no-savings-claim safeguards",
+      "summary": "G1 re-baseline: 74 active requirements (58 must, 16 should); 2 removed. Include approved, requirement-neutral CR-037 (REQ-038, REQ-072), with no requirement wording changes. One non-blocking CR-036/Q-024 comparability question remains; no blocking question identified. G1 is affected; G2 and G3 reviews remain required. Validation has only legacy D-001/D-002 warnings; this request does not authorize release or deployment.",
       "artifacts": [
         "docs/requirements/srs.md",
         "docs/requirements/open-questions.md",
         "docs/requirements/requirements-history.md",
-        "docs/requirements/changes/CR-036.md",
         "docs/pm/traceability.md",
         ".sdlc/requirements.json",
+        "docs/requirements/changes/CR-037.md",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
@@ -23,49 +23,51 @@
         "docs/requirements/srs.md": "92b7a4662c670ce53f2b332f799a43007259763f861b6b8f8d2f4d776908335d",
         "docs/requirements/open-questions.md": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
         "docs/requirements/requirements-history.md": "fcbc9b2e8cc29859e1841ef9396f449d2bdd591493ccae0b8a0dd9098cc8d2f2",
-        "docs/requirements/changes/CR-036.md": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
-        "docs/pm/traceability.md": "f809721d2c13afc43ba002bfc8bf143c4a3ffce1ab3ae8c35cde67c7f67df5d0",
-        ".sdlc/requirements.json": "28237b742e4627ed8650e08d266e78ef15eaeb6d8661fc7c8c7d7eb603bd7468",
+        "docs/pm/traceability.md": "74e479a5d9e5c40108258560dc186c6a9c38c72800db4a4438cf9b192c288ac4",
+        ".sdlc/requirements.json": "4156175e1f587cd2d6f4fab09fa1f476233e95125f3bd05fdbab3dc1ed04a753",
+        "docs/requirements/changes/CR-037.md": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
         ".sdlc/requirement_discussions.json": "d1fb0e0d4d22d500758761902218c8db9a807d6d3bd4d141864d17c12bf0bd20",
-        ".sdlc/change_requests.json": "ace1e2782212a7269746a82ac1cec4d2b685d6c6681ef22dfc69f181906db7ee"
+        ".sdlc/change_requests.json": "568d140dc4c0951bf8b77cc970c9bd02cf73c0cd5adde19873716cb9e95434a0"
       },
-      "requested_at": "2026-12-23T11:02:22+00:00",
+      "requested_at": "2026-12-23T12:00:28+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T11:03:17+00:00",
+      "decided_at": "2026-12-23T12:01:23+00:00",
       "note": "",
-      "baseline": "BL-029",
-      "manifest_sha256": "5b7449f7e5dab3d4b25e81803d18796c1a80e2ab032e850278e8aeb96cd8ef1d",
+      "baseline": "BL-030",
+      "manifest_sha256": "c98f35f2ac86ff87d2640c6e8e72f80130b551402d2ea6828254e580aee29dbc",
       "baselined_changes": [
-        "CR-036"
+        "CR-037"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "CR-036 G2 re-review: defer REQ-049 timing comparison until after initial release; preserve structured timing and no-claim safeguards",
+      "summary": "CR-037 G2 re-review: no architecture change is proposed. Reassess the existing architecture and ADR-025 against G1 baseline BL-030 and CR-037; review refreshed traceability; preserve CR-036 post-release timing and no-claim safeguards. G3 re-review remains required.",
       "artifacts": [
         "docs/design/architecture.md",
         "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md",
-        "docs/requirements/baselines/BL-029/manifest.json",
+        "docs/requirements/baselines/BL-030/manifest.json",
         "docs/requirements/changes/CR-036.md",
+        "docs/requirements/changes/CR-037.md",
         "docs/requirements/open-questions.md",
         "docs/pm/traceability.md"
       ],
       "artifact_hashes": {
         "docs/design/architecture.md": "7925f0146221a0fead828cb6707f4df857bae1494255b9c360a8fa6d6efcb0cb",
         "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md": "685213fb1d02575d2ef9c6996c60236b300beed812f62c54314c40f5a0ae72f6",
-        "docs/requirements/baselines/BL-029/manifest.json": "5b7449f7e5dab3d4b25e81803d18796c1a80e2ab032e850278e8aeb96cd8ef1d",
+        "docs/requirements/baselines/BL-030/manifest.json": "c98f35f2ac86ff87d2640c6e8e72f80130b551402d2ea6828254e580aee29dbc",
         "docs/requirements/changes/CR-036.md": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
+        "docs/requirements/changes/CR-037.md": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
         "docs/requirements/open-questions.md": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
-        "docs/pm/traceability.md": "f809721d2c13afc43ba002bfc8bf143c4a3ffce1ab3ae8c35cde67c7f67df5d0"
+        "docs/pm/traceability.md": "74e479a5d9e5c40108258560dc186c6a9c38c72800db4a4438cf9b192c288ac4"
       },
-      "requested_at": "2026-12-23T11:07:10+00:00",
+      "requested_at": "2026-12-23T12:02:51+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T11:08:01+00:00",
+      "decided_at": "2026-12-23T12:05:00+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-036 G3 re-review: add T-268 T2 walkthrough in M82; defer timing comparison post-release; owner reviewed product instructions; PS-004 and legacy sync actions remain pending",
+      "summary": "Fresh CR-037 G3 review for v1.21.0 documentation reconciliation: 269 tracked tasks, with only T-269 open; M83 is unestimated and T-269 depends on completed T-268. Owner-selected release scope is CR-033 through CR-036. Residual sync updates were applied, but four PS-005 postconditions and PS-001\u2013PS-004 remain pending despite a zero-action dry run. Preserve all deferrals and the No-go state; no release or deployment is authorized.",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
@@ -74,25 +76,29 @@
         "docs/pm/cycle-time-baseline.md",
         "docs/requirements/open-questions.md",
         "docs/requirements/changes/CR-036.md",
-        "docs/requirements/baselines/BL-029/manifest.json",
+        "docs/requirements/baselines/BL-030/manifest.json",
         "docs/design/architecture.md",
-        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md"
+        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md",
+        "docs/requirements/changes/CR-037.md",
+        "docs/business/client-handover.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "68fee90141ad63fc53a87fe1356ebab077c2c4f4d1180656318545db2b16d3c7",
-        "docs/pm/traceability.md": "b0b11e44153f959dc15076599c1f23d9198dcdcb3d72c55b99ce0d588fb096b9",
+        "docs/plan/delivery-plan.md": "cfc4c55ff4cc49867f23a1804e32e1660d1820baa56c3131276cdc9f9f258625",
+        "docs/pm/traceability.md": "fc9725d5cae93f21aa07debbb40257890d9f7e2c83fe5494578dff3dbaf2e308",
         ".github/instructions/product.instructions.md": "31a47b0086bf49bb3018d06f6c95e09ae2e336a227aacfb3d0c0f2ab518e42aa",
         "docs/test/test-plan.md": "e87d2cef3e52b18fd1be9c9dc0bc9b55f303b1c967be5f8340059ed7b6a54b5b",
         "docs/pm/cycle-time-baseline.md": "ae174f6c3e2b98a9c4392b0e568cc4169f5bf84f4a0448e70567b67142b48af0",
         "docs/requirements/open-questions.md": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
         "docs/requirements/changes/CR-036.md": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
-        "docs/requirements/baselines/BL-029/manifest.json": "5b7449f7e5dab3d4b25e81803d18796c1a80e2ab032e850278e8aeb96cd8ef1d",
+        "docs/requirements/baselines/BL-030/manifest.json": "c98f35f2ac86ff87d2640c6e8e72f80130b551402d2ea6828254e580aee29dbc",
         "docs/design/architecture.md": "7925f0146221a0fead828cb6707f4df857bae1494255b9c360a8fa6d6efcb0cb",
-        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md": "685213fb1d02575d2ef9c6996c60236b300beed812f62c54314c40f5a0ae72f6"
+        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md": "685213fb1d02575d2ef9c6996c60236b300beed812f62c54314c40f5a0ae72f6",
+        "docs/requirements/changes/CR-037.md": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
+        "docs/business/client-handover.md": "383757c8c0362d29839ac2e06c70c90e2b1c67b200b0981464677917a91754a2"
       },
-      "requested_at": "2026-12-23T11:20:20+00:00",
+      "requested_at": "2026-12-23T12:23:22+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T11:21:43+00:00",
+      "decided_at": "2026-12-23T12:26:09+00:00",
       "note": ""
     },
     "G4": {

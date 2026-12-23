@@ -43,6 +43,9 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Add `cr timing` reports from structured tracker events and local CI provenance, exposing
   missing timestamps and overlaps without inferring durations or combining intervals
   (CR-034, T-250, REQ-049, REQ-051).
+- Keep the CR-034 timing comparison as post-release work while retaining structured timing and
+  missing/overlap reporting; make no savings or target claim before comparable measurements
+  (CR-036, T-268, REQ-049).
 
 ## 1.20.0 - Published (2026-12-22)
 

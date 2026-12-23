@@ -2,7 +2,10 @@
 
 Date: 2026-12-23
 Environment: Windows, Python 3.14.7
-Checked-out HEAD: `26ab3a2139b4a66900e18e42a9283c645f44ca59` (not a reviewed candidate commit; the worktree is dirty)
+Candidate commit: `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098` (pushed to `release/R1.0-candidate`)
+
+The candidate commit above is the revision used for T-268 hosted CI evidence only. T-269
+documentation updates are uncommitted and are not covered by that CI result.
 
 ## T-268 — CR-036 targeted T2 walkthrough
 
@@ -13,14 +16,35 @@ Checked-out HEAD: `26ab3a2139b4a66900e18e42a9283c645f44ca59` (not a reviewed can
 | Disposable T2 walkthrough | `sdlc sample create --phase review` with synthetic in-memory events | Passed. The generated report exposed a missing task interval and overlapping implementation/verification intervals without summing them or claiming savings/a target. The review-phase sample rejected `gate check G4`; no real G4 request or approval was created. |
 | Approved timing review | [CR-034 cycle-time baseline](../pm/cycle-time-baseline.md) | Comparison remains post-release work. It does not qualify a baseline or authorize savings claims; any target waits for comparable measured evidence. |
 | Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0. Legacy D-001/D-002 baseline-link warnings remain. |
-| Hosted governance CI | `gh run list --commit 26ab3a2139b4a66900e18e42a9283c645f44ca59 --json databaseId,headSha,status,conclusion,createdAt,url,workflowName --limit 10` | No runs found for checked-out HEAD. This HEAD does not include the uncommitted candidate changes and is not candidate CI evidence. |
+| Hosted governance CI | [Run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392) | Success on exact candidate commit `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`. Tracker self-test, validation, APICM freshness advisory, and traceability summary all succeeded. |
 
 ## Failures, skips, and limitations
 
-- No failures or skips in the local checks above.
-- Hosted governance CI remains unrun for a reviewed candidate commit. The current worktree changes are not represented by HEAD.
+- No failures or skips in the local checks or hosted governance CI.
+- The existing G4 approval predates this candidate; no real G4 request or approval was made during T-268.
 - This is T-268 evidence only; it is not G4 approval, release approval, or deployment evidence.
 
 ## T-268 exit status
 
-Local walkthrough, focused timing tests, documentation tests, and validation are complete. T-268 remains in progress until hosted governance CI is observed on the reviewed candidate commit.
+Local walkthrough, focused timing tests, documentation tests, validation, and hosted governance CI are complete for the candidate commit. The timing comparison remains post-release work with no savings claim or target; human G4 review and approval remain separate.
+
+## T-269 - CR-037 release-document alignment
+
+T-269 is a documentation-only task. G1 is approved in BL-030 with CR-037 classified
+requirement-neutral; G2 and G3 are approved for the current scope. The existing G4 approval is
+for v1.19.0, so v1.21.0 remains No-go pending a fresh G4 decision.
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| Current release scope | G1 baseline BL-030; approved CR-033 through CR-036; CR-037 tracker state | CR-037 is baselined; CR-035 remains unchanged. No requirement wording changes were made for CR-037. |
+| Documentation tests | `python -X utf8 sdlc/tools/test_docs.py` | 22 passed, 0 failures. The first run after BL-030 found two stale client-handover baseline assertions; the handover was updated and the rerun passed. |
+| Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0. Legacy D-001/D-002 baseline-link warnings remain. |
+| Documentation outcomes | `python sdlc/tools/sdlc.py docs status` | Product documentation enabled; no missing task outcomes. |
+| Task-start sync | Preview `925d1b91172c4b48bebe3eb12686efbd9ca1f582fb020e1cf4cee29fffc1a482` | Applied after explicit confirmation: four issue-body updates and four Project Status fields. The following dry run `b0737f08f148eec32e6c90aabc91ebba7c0663cd56deec8c19d7aacdd80bd51a` reported zero actions, but did not resolve older pending records. |
+| Review sync | Preview `1992384c50789059fcf9b873adb7e26f52c4d8db6f79303a625ea46cd9b7b929` | Applied after explicit confirmation: four issue-body updates and four Project Status fields set to In review. Follow-up dry run `c93a71535b9cd9c6be96e1350f31f8b67f896a826abdf11a40f033f976d1ec7c` reported zero actions. `python sdlc/tools/sdlc.py issues pending verify` still reports older unresolved actions for PS-001–PS-005; zero-action previews do not resolve them. |
+| Completion sync | Preview `207daae4fb9061190c1457b72aa73f7a1aac01e31cd7c262820527bf8a496140` | Applied after explicit confirmation: four issue-body updates and four issue closures (#433, #127, #360, #434). Follow-up dry run `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4` reported zero actions. Older PS-001–PS-005 records remain unresolved; the sync does not resolve them. |
+| Hosted governance CI | [Run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392) | Passed on earlier candidate commit `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`; it does not cover the current uncommitted documentation. |
+No current candidate commit or hosted governance CI covers the T-269 changes. No G4 request,
+publication, tag change, or deployment was made. The APICM NFR-04 benchmark and the CR-034
+timing comparison remain deferred; no savings or improvement-target claim is made. Q-024 remains
+open and non-blocking.

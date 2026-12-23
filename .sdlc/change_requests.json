@@ -786,5 +786,34 @@
     "note": "",
     "document_hash": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
     "baseline": "BL-029"
+  },
+  {
+    "id": "CR-037",
+    "title": "Reconcile approved CR-035 record with current tracker and evidence",
+    "requester": "Parimal Shere",
+    "reason": "The approved CR-035 document still says requirement-neutral classification and verification are pending and that T-267 is absent from G3. Current tracker and approved G1-G3 records show the classification, task completion, and verification evidence. Preserve CR-035 unchanged and create a separately reviewed reconciliation record for accurate release traceability. No requirement wording, scope, priority, or acceptance changes are proposed.",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "document": "docs/requirements/changes/CR-037.md",
+    "status": "baselined",
+    "created_at": "2026-12-23T11:47:09+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-23T11:48:36+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-23T11:51:17+00:00",
+    "note": "",
+    "document_hash": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
+    "classification": {
+      "kind": "requirement-neutral",
+      "by": "Parimal Shere",
+      "at": "2026-12-23T11:58:01+00:00",
+      "rationale": "CR-037 is classified as requirement-neutral because it does not introduce or modify any approved requirement, business scope, priority, acceptance criteria, or expected business behaviour. The change is limited to the approved change scope and its technical implementation. Therefore, requirement re-baselining is not required. The required G1, G2, and G3 impact reviews must still be completed in the prescribed order."
+    },
+    "baseline": "BL-030"
   }
 ]

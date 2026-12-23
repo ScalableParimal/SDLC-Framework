@@ -137,6 +137,30 @@
       "created_at": "2026-12-23T11:12:01+00:00",
       "resolved_at": null,
       "last_sync_sha256": null
+    },
+    {
+      "id": "PS-005",
+      "repository": "ScalableParimal/SDLC-Framework",
+      "project": "ScalableParimal/5",
+      "checkpoint": "manual",
+      "decision": "failed",
+      "preview_sha256": "5af1726415115e69f77ca2cce2c637cc4a229eb418603c346317ec27181eda92",
+      "records_sha256": null,
+      "action_ids": [
+        "3811ec5c72d5c1389f0df9989429e1e5c40be273f57426c2e4e8e43bb2aa6df7",
+        "3c948ea80228e2e756824efec76d102e636d77f8de26f0eb9afd68eb88ee58b5",
+        "ef16a26a628c949980ec8529fb62d752eac50177dec26a8d7711a4df23149424",
+        "f06c5cf16281c8133799ca274a3da972b15e27a435232977719db037175ec916"
+      ],
+      "resolved_action_ids": [
+        "7352e4f445c1a4b1d89dcd774c4e80176fbe90bf79c1fd30b023d43c591cb388",
+        "76537c09e95cb5789f4c9b3e3a0dfc7009139e505dfb2b5d9a1a18540884bff1",
+        "ffa904072d66563b888b846be8c864071f484bda8adaca8085931d2f1d612ad7"
+      ],
+      "status": "pending",
+      "created_at": "2026-12-23T12:09:52+00:00",
+      "resolved_at": null,
+      "last_sync_sha256": null
     }
   ]
 }

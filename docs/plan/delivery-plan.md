@@ -2382,3 +2382,56 @@ baseline and comparison conditions in REQ-049 are met.
 | Task | Type | REQ links | Depends on | Milestone | Estimate | Planned exit evidence |
 |---|---|---|---|---|---|---|
 | T-268 — Run CR-036 T2 release-readiness walkthrough | test | REQ-049; CR-036 | — | M82 | Unestimated | Run applicable docs tests and `validate`, observe hosted governance CI on the reviewed candidate, and demonstrate in a disposable project that missing/overlapping timing remains visible, the comparison is post-release work, no unmeasured claim is made, and human G4 approval is not bypassed. |
+
+## CR-037 G3 amendment — v1.21.0 release-document reconciliation
+
+CR-037 is baselined as requirement-neutral in [BL-030](../requirements/baselines/BL-030/manifest.json).
+G2 was re-reviewed and approved against BL-030. The owner selected CR-033 through CR-036 for
+v1.21.0; this amendment adds one documentation task to align the local release records before a
+fresh G4 review. CR-035 and its approved baseline remain unchanged.
+
+### Scope and safeguards
+
+- T-269 will align the v1.21.0 review, test report, release notes, and delivery plan with the
+  selected CR-033–CR-036 scope and the verified tracker/evidence state.
+- Keep the review No-go until current gate evidence, Project sync, and release-readiness findings
+  are resolved. Do not claim release readiness from the G1/G2 approvals or this G3 plan.
+- Preserve CR-033's deferred NFR-04 benchmark, CR-034's deferred timing comparison, and CR-036's
+  post-release timing comparison. Q-024 remains open and non-blocking; do not use the CR-033
+  cohort as a comparator or claim measured savings.
+- Do not edit CR-035, publish a release, change a tag, or deploy. G4 and each deployment require
+  separate fresh human decisions.
+
+### Milestone and task
+
+| Milestone | Scope | Target | Estimate | Exit criteria |
+|---|---|---|---|---|
+| M83 — CR-037 v1.21.0 documentation reconciliation | T-269; REQ-038, REQ-072 | After fresh G3 approval; before G4 | Unestimated | Versioned local review, test report, and release notes reflect CR-033–CR-036 and current evidence; preserve all deferrals and the No-go recommendation until independently cleared. Documentation checks, validation, and task evidence are recorded. No publication or deployment. |
+
+| Task | Type | REQ links | Depends on | Milestone | Estimate | Planned exit evidence |
+|---|---|---|---|---|---|---|
+| T-269 — Align v1.21.0 release documents with CR-033 through CR-036 | doc | REQ-038, REQ-072; CR-037 | T-268 | M83 | Unestimated | After G3 approval, update the local v1.21.0 review, test report, and release notes to match the owner-selected scope and verified evidence; preserve CR-035, all approved deferrals, open Q-024, and the No-go state until a fresh G4 decision. Run documentation checks and `validate`; record the documentation outcome. Do not publish, tag, or deploy. |
+
+### G3 impact, verification, and Project sync
+
+- **G1:** re-baselined in BL-030; CR-037's classification and register state are included. The
+  client handover index now references BL-030.
+- **G2:** freshly approved against BL-030; no architecture change is proposed by CR-037.
+- **G3:** affected by T-269 and M83. This amendment requests fresh human G3 review; do not start
+  T-269 before that approval.
+- **Verification before G3:** refresh traceability, run `validate`, documentation status/tests,
+  and `git diff --check`; report the legacy D-001/D-002 warnings separately.
+- **Project sync:** the owner approved preview fingerprint
+  `33c7344e7abff4455397f745855745495215f29ca61f7aa71638ce940838dfe4`. Applying it partially
+  failed and created PS-005. Read-only verification confirmed the M83 milestone and reopen
+  postconditions for REQ-038 issue #127 and REQ-072 issue #360; a subsequent preview identified
+  M83 issue #433 and T-269 issue #434. The owner approved residual preview fingerprint
+  `543565fc3754df0c8fdb483a2093f872caaa7bcf2ec9db72b375cb87c5cac6c7`; applying it linked #434
+  under #127 and set eight Project fields. The next fresh dry run had zero actions
+  (`9d8ab5fc2d4950aca74988d793805ed70693183e663dbbfa751ceb32ac44444c`), but read-only
+  verification still reports mismatched issue-creation postconditions for M83/T-269 and issue-body
+  postconditions for #127/#360. Those four PS-005 actions remain pending; a zero-action dry run
+  does not resolve them. PS-001–PS-004 also remain pending. Do not claim the sync fully succeeded
+  or retry writes without a fresh preview and per-run confirmation.
+- **G4 and deployment:** remain separate human decisions; no release or deployment is authorized
+  by this plan amendment.

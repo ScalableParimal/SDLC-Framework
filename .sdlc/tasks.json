@@ -7866,7 +7866,7 @@
     "id": "T-268",
     "title": "Run CR-036 T2 release-readiness walkthrough",
     "type": "test",
-    "status": "in-progress",
+    "status": "done",
     "requirements": [
       "REQ-049"
     ],
@@ -7877,10 +7877,55 @@
     "depends_on": [],
     "milestone": "M82",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "See docs/test/test-report-1.21.0.md; disposable timing/G4 walkthrough passed; REQ-049 tests 2/2, docs tests 22/22, validate exit 0 with D-001/D-002 legacy warnings, hosted governance run 51321736392 succeeded on ef03e1d40c8ada0007e6d1556ff40b93d1ef7098."
+    ],
     "notes": [],
     "created_at": "2026-12-23T11:10:23+00:00",
-    "updated_at": "2026-12-23T11:23:28+00:00",
-    "issue": 432
+    "updated_at": "2026-12-23T11:37:43+00:00",
+    "issue": 432,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-1.21.0.md"
+      ]
+    }
+  },
+  {
+    "id": "T-269",
+    "title": "Align v1.21.0 release documents with CR-033 through CR-036",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-037"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-268"
+    ],
+    "milestone": "M83",
+    "estimate": "",
+    "evidence": [
+      "T-269 documentation alignment: python -X utf8 sdlc/tools/test_docs.py passed 22/22; python sdlc/tools/sdlc.py validate exited 0 with D-001/D-002 warnings; docs status reports no missing outcomes; latest issues sync dry run b0737f08f148eec32e6c90aabc91ebba7c0663cd56deec8c19d7aacdd80bd51a had zero actions; issues pending verify still reports unresolved actions for PS-001-PS-005. Hosted CI run 51321736392 covers the earlier commit only.",
+      "Owner reviewed and accepted T-269. python -X utf8 sdlc/tools/test_docs.py: 22 passed; python sdlc/tools/sdlc.py validate: exit 0 with legacy D-001/D-002 warnings; docs status: enabled, no missing outcomes. Review sync preview 1992384c50789059fcf9b873adb7e26f52c4d8db6f79303a625ea46cd9b7b929 was applied after explicit confirmation (four issue-body updates and four Status fields); follow-up preview c93a71535b9cd9c6be96e1350f31f8b67f896a826abdf11a40f033f976d1ec7c had zero actions. Older PS-001\u2013PS-005 remain unresolved and are documented; hosted CI 51321736392 covers the earlier commit only."
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T12:07:09+00:00",
+    "updated_at": "2026-12-23T12:38:16+00:00",
+    "issue": 434,
+    "documentation_outcome": {
+      "paths": [
+        "docs/release/release-notes-1.21.0.md",
+        "docs/test/test-report-1.21.0.md",
+        "docs/review/review-1.21.0.md",
+        "CHANGELOG.md",
+        "docs/business/client-handover.md",
+        "docs/plan/delivery-plan.md",
+        "docs/pm/traceability.md"
+      ]
+    }
   }
 ]
