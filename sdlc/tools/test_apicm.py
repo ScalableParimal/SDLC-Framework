@@ -13,6 +13,7 @@ import apicm
 import apicm_index
 import sdlc
 from test_sdlc import TrackerCase
+import sdlc_cli.seams  # noqa: E402
 
 
 class ApicmRepositoryTest(TrackerCase):
@@ -1608,7 +1609,7 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertEqual(set(preview["included_ids"]), set(proposal_ids))
         self.assertEqual(len(preview["included"]), 2)
 
-        with mock.patch.object(sdlc, "confirm_human", wraps=sdlc.confirm_human) as confirm:
+        with mock.patch.object(sdlc_cli.seams, "confirm_human", wraps=sdlc.confirm_human) as confirm:
             self.assertEqual(
                 self.human(
                     "apicm",
@@ -1790,7 +1791,7 @@ class ApicmRepositoryTest(TrackerCase):
         )
         self.assertIn("configured owner or a delegate", self.err)
         with mock.patch.object(
-            sdlc,
+            sdlc_cli.seams,
             "confirm_human",
             side_effect=sdlc.SdlcError(
                 "Approvals and rejections must be confirmed by a human."
@@ -1928,7 +1929,7 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertIn("rationale", self.err)
 
         with mock.patch.object(
-            sdlc,
+            sdlc_cli.seams,
             "confirm_human",
             side_effect=sdlc.SdlcError(
                 "Approvals and deferrals must be confirmed by a human."

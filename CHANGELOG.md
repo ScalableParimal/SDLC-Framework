@@ -2,7 +2,23 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## Unreleased
+## 1.22.0 - Candidate (unreleased)
+
+- Split the 17,000-line tracker CLI into the `sdlc/tools/sdlc_cli/` package of standard-library
+  modules, each at most 2,500 lines. `sdlc/tools/sdlc.py` remains the entry point and a
+  compatibility facade, so command names, options, help, output, exit codes and tracker state are
+  unchanged (CR-038, T-271–T-274, REQ-079, ADR-029).
+- Add the `test_cli_split.py` regression harness. It compares parser, help and command transcripts
+  with goldens captured from the unsplit CLI, enforces module size and import rules, and allows
+  only patch-target changes to existing tests (CR-038, T-270, REQ-079).
+- Install, upgrade from v1.21.0, receipts and handover export handle the package files as
+  framework-owned; `__pycache__` is never installed (CR-038, T-275, REQ-079, REQ-026).
+- Governance CI checks out full history so the patch-target check can compare against the split
+  base (CR-038, T-270).
+- Document the package layout, seams, size limit and golden-regeneration rule in the developer
+  guide, and update stale baseline and ADR references (CR-038, T-276).
+
+## 1.21.0 - Published (2026-12-23)
 
 - Add stable Python-symbol and Markdown-section citation anchors. Fingerprint only the anchored
   content so line movement and unrelated file edits do not invalidate citations; missing or

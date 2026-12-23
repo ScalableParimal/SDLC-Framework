@@ -1040,7 +1040,7 @@ security/                 opt-in security profile, schemas and scanner documenta
 sdlc/core/                lifecycle, gates, evidence policy
 sdlc/workflows/           one interactive workflow per SDLC activity
 sdlc/templates/           SRS, ADR, architecture, plan, test, review, deployment, CR, bug, BRD, CI pipelines, ...
-sdlc/tools/               tracker CLI (sdlc.py), installer (install.py), security tools + tests
+sdlc/tools/               tracker CLI (sdlc.py facade + sdlc_cli/ package), installer (install.py), security tools + tests
 requirements/             your input documents
 docs/, .sdlc/             created by `init`: generated artifacts and tracker state
 ```

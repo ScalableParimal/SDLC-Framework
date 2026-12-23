@@ -1,0 +1,755 @@
+{
+ "files": {
+  "project/.sdlc/change_requests.json": "[\n  {\n    \"id\": \"CR-001\",\n    \"title\": \"Add MFA\",\n    \"requester\": \"Owner\",\n    \"reason\": \"Security\",\n    \"requirements\": [\n      \"REQ-001\"\n    ],\n    \"document\": \"docs/requirements/changes/CR-001.md\",\n    \"status\": \"submitted\",\n    \"created_at\": \"<TIME>\",\n    \"verification_tier_required\": true\n  }\n]\n",
+  "project/.sdlc/history.jsonl": "{\"at\": \"<TIME>\", \"event\": \"init\", \"name\": \"Golden\", \"sources\": [\"requirements/spec.md\"]}\n{\"at\": \"<TIME>\", \"event\": \"req-add\", \"id\": \"REQ-001\", \"revision\": 1, \"cr\": null, \"changes\": {\"acceptance\": {\"old\": null, \"new\": [\"Valid credentials sign the user in\"]}, \"endorsements\": {\"old\": null, \"new\": []}, \"maturity\": {\"old\": null, \"new\": \"proposed\"}, \"owners\": {\"old\": null, \"new\": []}, \"priority\": {\"old\": null, \"new\": \"must\"}, \"source\": {\"old\": null, \"new\": \"requirements/spec.md\"}, \"status\": {\"old\": null, \"new\": \"draft\"}, \"title\": {\"old\": null, \"new\": \"Users can sign in\"}, \"type\": {\"old\": null, \"new\": \"functional\"}}}\n{\"at\": \"<TIME>\", \"event\": \"req-add\", \"id\": \"REQ-002\", \"revision\": 1, \"cr\": null, \"changes\": {\"acceptance\": {\"old\": null, \"new\": []}, \"endorsements\": {\"old\": null, \"new\": []}, \"maturity\": {\"old\": null, \"new\": \"proposed\"}, \"owners\": {\"old\": null, \"new\": []}, \"priority\": {\"old\": null, \"new\": \"should\"}, \"source\": {\"old\": null, \"new\": \"\"}, \"status\": {\"old\": null, \"new\": \"draft\"}, \"title\": {\"old\": null, \"new\": \"Search is fast\"}, \"type\": {\"old\": null, \"new\": \"non-functional\"}}}\n{\"at\": \"<TIME>\", \"event\": \"discussion-question-add\", \"record\": {\"id\": \"Q-001\", \"text\": \"Which identity provider?\", \"blocking\": true, \"requirements\": [\"REQ-001\"], \"source\": \"workshop\", \"recommended_default\": \"Entra ID\", \"owner\": \"Owner\", \"status\": \"open\", \"answer\": null, \"responder\": null, \"created_at\": \"<TIME>\", \"answered_at\": null}}\n{\"at\": \"<TIME>\", \"event\": \"cr-add\", \"id\": \"CR-001\", \"title\": \"Add MFA\", \"requester\": \"Owner\", \"reason\": \"Security\", \"requirements\": [\"REQ-001\"], \"document\": \"docs/requirements/changes/CR-001.md\", \"status\": \"submitted\", \"created_at\": \"<TIME>\", \"verification_tier_required\": true}\n",
+  "project/.sdlc/milestones.json": "[]\n",
+  "project/.sdlc/project.json": "{\n  \"paths\": {\n    \"docs\": \"docs\",\n    \"requirements\": \"requirements\"\n  },\n  \"name\": \"Golden\",\n  \"created_at\": \"<TIME>\",\n  \"phase\": \"intake\",\n  \"github_project\": null,\n  \"requirement_sources\": [\n    \"requirements/spec.md\"\n  ],\n  \"gates\": {\n    \"G1\": {\n      \"status\": \"not-requested\"\n    },\n    \"G2\": {\n      \"status\": \"not-requested\"\n    },\n    \"G3\": {\n      \"status\": \"not-requested\"\n    },\n    \"G4\": {\n      \"status\": \"not-requested\"\n    }\n  },\n  \"deployments\": []\n}\n",
+  "project/.sdlc/requirement_discussions.json": "{\n  \"questions\": [\n    {\n      \"id\": \"Q-001\",\n      \"text\": \"Which identity provider?\",\n      \"blocking\": true,\n      \"requirements\": [\n        \"REQ-001\"\n      ],\n      \"source\": \"workshop\",\n      \"recommended_default\": \"Entra ID\",\n      \"owner\": \"Owner\",\n      \"status\": \"open\",\n      \"answer\": null,\n      \"responder\": null,\n      \"created_at\": \"<TIME>\",\n      \"answered_at\": null\n    }\n  ],\n  \"decisions\": []\n}\n",
+  "project/.sdlc/requirements.json": "[\n  {\n    \"id\": \"REQ-001\",\n    \"title\": \"Users can sign in\",\n    \"type\": \"functional\",\n    \"priority\": \"must\",\n    \"status\": \"draft\",\n    \"maturity\": \"proposed\",\n    \"owners\": [],\n    \"endorsements\": [],\n    \"deferral_reason\": null,\n    \"target_release\": null,\n    \"source\": \"requirements/spec.md\",\n    \"acceptance\": [\n      \"Valid credentials sign the user in\"\n    ],\n    \"created_at\": \"<TIME>\",\n    \"revision\": 1,\n    \"history\": [\n      {\n        \"revision\": 1,\n        \"cr\": null,\n        \"at\": \"<TIME>\",\n        \"changes\": {\n          \"acceptance\": {\n            \"old\": null,\n            \"new\": [\n              \"Valid credentials sign the user in\"\n            ]\n          },\n          \"endorsements\": {\n            \"old\": null,\n            \"new\": []\n          },\n          \"maturity\": {\n            \"old\": null,\n            \"new\": \"proposed\"\n          },\n          \"owners\": {\n            \"old\": null,\n            \"new\": []\n          },\n          \"priority\": {\n            \"old\": null,\n            \"new\": \"must\"\n          },\n          \"source\": {\n            \"old\": null,\n            \"new\": \"requirements/spec.md\"\n          },\n          \"status\": {\n            \"old\": null,\n            \"new\": \"draft\"\n          },\n          \"title\": {\n            \"old\": null,\n            \"new\": \"Users can sign in\"\n          },\n          \"type\": {\n            \"old\": null,\n            \"new\": \"functional\"\n          }\n        }\n      }\n    ]\n  },\n  {\n    \"id\": \"REQ-002\",\n    \"title\": \"Search is fast\",\n    \"type\": \"non-functional\",\n    \"priority\": \"should\",\n    \"status\": \"draft\",\n    \"maturity\": \"proposed\",\n    \"owners\": [],\n    \"endorsements\": [],\n    \"deferral_reason\": null,\n    \"target_release\": null,\n    \"source\": \"\",\n    \"acceptance\": [],\n    \"created_at\": \"<TIME>\",\n    \"revision\": 1,\n    \"history\": [\n      {\n        \"revision\": 1,\n        \"cr\": null,\n        \"at\": \"<TIME>\",\n        \"changes\": {\n          \"acceptance\": {\n            \"old\": null,\n            \"new\": []\n          },\n          \"endorsements\": {\n            \"old\": null,\n            \"new\": []\n          },\n          \"maturity\": {\n            \"old\": null,\n            \"new\": \"proposed\"\n          },\n          \"owners\": {\n            \"old\": null,\n            \"new\": []\n          },\n          \"priority\": {\n            \"old\": null,\n            \"new\": \"should\"\n          },\n          \"source\": {\n            \"old\": null,\n            \"new\": \"\"\n          },\n          \"status\": {\n            \"old\": null,\n            \"new\": \"draft\"\n          },\n          \"title\": {\n            \"old\": null,\n            \"new\": \"Search is fast\"\n          },\n          \"type\": {\n            \"old\": null,\n            \"new\": \"non-functional\"\n          }\n        }\n      }\n    ]\n  }\n]\n",
+  "project/.sdlc/tasks.json": "[]\n",
+  "project/docs/pm/traceability.md": "# Traceability matrix - Golden\n\nGenerated <TIME> by `sdlc trace`.\n\n| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |\n|---|---|---|---|---|---|\n| REQ-001 Users can sign in | must | draft | - | - | no |\n| REQ-002 Search is fast | should | draft | - | - | no |\n\n## Deployment baseline traceability\n\n| Deployment | Status | Environment | Version | Requirement baseline |\n|---|---|---|---|---|\n",
+  "project/requirements/spec.md": null,
+  "review/.sdlc/change_requests.json": "[\n  {\n    \"id\": \"CR-001\",\n    \"title\": \"Add export\",\n    \"requester\": \"Owner\",\n    \"reason\": \"Customer request\",\n    \"requirements\": [\n      \"REQ-001\"\n    ],\n    \"document\": \"docs/requirements/changes/CR-001.md\",\n    \"status\": \"submitted\",\n    \"created_at\": \"<TIME>\",\n    \"verification_tier_required\": true\n  }\n]\n",
+  "review/.sdlc/history.jsonl": "{\"at\": \"<TIME>\", \"event\": \"init\", \"name\": \"SDLC Sample Project\", \"sources\": [\"requirements/sample-requirements.md\"]}\n{\"at\": \"<TIME>\", \"event\": \"sample-create\", \"fixture\": \"sdlc-sample-v1\", \"phase\": \"review\"}\n{\"at\": \"<TIME>\", \"event\": \"gate-request\", \"gate\": \"G1\", \"artifact_hashes\": {}, \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\"}\n{\"at\": \"<TIME>\", \"event\": \"gate-approve\", \"gate\": \"G1\", \"by\": \"sample-fixture\", \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\", \"artifact_hashes\": {}}\n{\"at\": \"<TIME>\", \"event\": \"gate-request\", \"gate\": \"G2\", \"artifact_hashes\": {}, \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\"}\n{\"at\": \"<TIME>\", \"event\": \"gate-approve\", \"gate\": \"G2\", \"by\": \"sample-fixture\", \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\", \"artifact_hashes\": {}}\n{\"at\": \"<TIME>\", \"event\": \"gate-request\", \"gate\": \"G3\", \"artifact_hashes\": {}, \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\"}\n{\"at\": \"<TIME>\", \"event\": \"gate-approve\", \"gate\": \"G3\", \"by\": \"sample-fixture\", \"synthetic\": true, \"fixture\": \"sdlc-sample-v1\", \"artifact_hashes\": {}}\n{\"at\": \"<TIME>\", \"event\": \"milestone-add\", \"id\": \"M1\", \"title\": \"MVP\", \"due_date\": null}\n{\"at\": \"<TIME>\", \"event\": \"task-add\", \"id\": \"T-001\", \"title\": \"Tidy build\", \"requirements\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-add\", \"id\": \"T-002\", \"title\": \"Document build\", \"requirements\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-update\", \"id\": \"T-001\", \"status\": \"in-progress\", \"milestone\": \"M1\", \"evidence\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-update\", \"id\": \"T-001\", \"status\": \"review\", \"milestone\": \"M1\", \"evidence\": [\"unit tests: 3 passed\"], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-update\", \"id\": \"T-001\", \"status\": \"done\", \"milestone\": \"M1\", \"evidence\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-update\", \"id\": \"T-002\", \"status\": \"in-progress\", \"milestone\": \"M1\", \"evidence\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"task-update\", \"id\": \"T-002\", \"status\": \"blocked\", \"milestone\": \"M1\", \"evidence\": [], \"change_requests\": []}\n{\"at\": \"<TIME>\", \"event\": \"cr-add\", \"id\": \"CR-001\", \"title\": \"Add export\", \"requester\": \"Owner\", \"reason\": \"Customer request\", \"requirements\": [\"REQ-001\"], \"document\": \"docs/requirements/changes/CR-001.md\", \"status\": \"submitted\", \"created_at\": \"<TIME>\", \"verification_tier_required\": true}\n",
+  "review/.sdlc/milestones.json": "[\n  {\n    \"id\": \"M1\",\n    \"title\": \"MVP\",\n    \"due_date\": null,\n    \"created_at\": \"<TIME>\"\n  }\n]\n",
+  "review/.sdlc/project.json": "{\n  \"name\": \"SDLC Sample Project\",\n  \"created_at\": \"<TIME>\",\n  \"phase\": \"review\",\n  \"synthetic_fixture\": true,\n  \"github_project\": null,\n  \"requirement_sources\": [\n    \"requirements/sample-requirements.md\"\n  ],\n  \"gates\": {\n    \"G1\": {\n      \"status\": \"approved\",\n      \"decided_by\": \"sample-fixture\",\n      \"decided_at\": \"<TIME>\",\n      \"synthetic\": true,\n      \"artifacts\": [],\n      \"artifact_hashes\": {}\n    },\n    \"G2\": {\n      \"status\": \"approved\",\n      \"decided_by\": \"sample-fixture\",\n      \"decided_at\": \"<TIME>\",\n      \"synthetic\": true,\n      \"artifacts\": [],\n      \"artifact_hashes\": {}\n    },\n    \"G3\": {\n      \"status\": \"approved\",\n      \"decided_by\": \"sample-fixture\",\n      \"decided_at\": \"<TIME>\",\n      \"synthetic\": true,\n      \"artifacts\": [],\n      \"artifact_hashes\": {}\n    },\n    \"G4\": {\n      \"status\": \"not-requested\"\n    }\n  },\n  \"deployments\": []\n}\n",
+  "review/.sdlc/requirements.json": "[]\n",
+  "review/.sdlc/tasks.json": "[\n  {\n    \"id\": \"T-001\",\n    \"title\": \"Tidy build\",\n    \"type\": \"chore\",\n    \"status\": \"done\",\n    \"requirements\": [],\n    \"change_requests\": [],\n    \"impact_assessments\": [],\n    \"depends_on\": [],\n    \"milestone\": \"M1\",\n    \"estimate\": \"\",\n    \"evidence\": [\n      \"unit tests: 3 passed\"\n    ],\n    \"notes\": [],\n    \"created_at\": \"<TIME>\",\n    \"updated_at\": \"<TIME>\"\n  },\n  {\n    \"id\": \"T-002\",\n    \"title\": \"Document build\",\n    \"type\": \"doc\",\n    \"status\": \"blocked\",\n    \"requirements\": [],\n    \"change_requests\": [],\n    \"impact_assessments\": [],\n    \"depends_on\": [\n      \"T-001\"\n    ],\n    \"milestone\": \"M1\",\n    \"estimate\": \"\",\n    \"evidence\": [],\n    \"notes\": [],\n    \"created_at\": \"<TIME>\",\n    \"updated_at\": \"<TIME>\"\n  }\n]\n",
+  "review/docs/design/architecture.md": null,
+  "review/docs/plan/delivery-plan.md": null,
+  "review/docs/requirements/srs.md": null,
+  "review/docs/review/evidence/G3-<SHA256>.md": "# Gate evidence packet - G3\n\nInput fingerprint: `<SHA256>`\n\nThis packet is read-only evidence. It does not execute product checks, request or approve a gate, or authorize deployment.\n\n## Current tracker\n\n```json\n{\n  \"change_requests\": [\n    {\n      \"id\": \"CR-001\",\n      \"requirements\": [\n        \"REQ-001\"\n      ],\n      \"status\": \"submitted\"\n    }\n  ],\n  \"deployments\": [],\n  \"gates\": [\n    {\n      \"baseline\": null,\n      \"id\": \"G1\",\n      \"status\": \"approved\"\n    },\n    {\n      \"baseline\": null,\n      \"id\": \"G2\",\n      \"status\": \"approved\"\n    },\n    {\n      \"baseline\": null,\n      \"id\": \"G3\",\n      \"status\": \"approved\"\n    },\n    {\n      \"baseline\": null,\n      \"id\": \"G4\",\n      \"status\": \"not-requested\"\n    }\n  ],\n  \"milestones\": [\n    {\n      \"id\": \"M1\",\n      \"status\": null,\n      \"title\": \"MVP\"\n    }\n  ],\n  \"project\": {\n    \"mode\": null,\n    \"name\": \"SDLC Sample Project\",\n    \"phase\": \"review\"\n  },\n  \"requirements\": [],\n  \"tasks\": [\n    {\n      \"id\": \"T-001\",\n      \"milestone\": \"M1\",\n      \"requirements\": [],\n      \"status\": \"done\",\n      \"title\": \"Tidy build\",\n      \"type\": \"chore\"\n    },\n    {\n      \"id\": \"T-002\",\n      \"milestone\": \"M1\",\n      \"requirements\": [],\n      \"status\": \"blocked\",\n      \"title\": \"Document build\",\n      \"type\": \"doc\"\n    }\n  ]\n}\n```\n\n## Gate artifact hashes\n\n| Gate | Gate status | Source path | Recorded SHA-256 | Current SHA-256 | Freshness |\n|---|---|---|---|---|---|\n| - | - | No gate artifacts recorded | - | - | missing |\n\n## Traceability\n\n# Traceability matrix - SDLC Sample Project\n\n| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |\n|---|---|---|---|---|---|\n\n## Deployment baseline traceability\n\n| Deployment | Status | Environment | Version | Requirement baseline |\n|---|---|---|---|---|\n\n## Local validation\n\nResult: **passed** (exit code 0)\n\nErrors:\n- None\n\nWarnings:\n- Project is a synthetic sample fixture; its artifacts and gate decisions are test data, not real project evidence.\n- G1 is a synthetic sample-fixture decision, not a human approval.\n- G2 is a synthetic sample-fixture decision, not a human approval.\n- G3 is a synthetic sample-fixture decision, not a human approval.\n- CR-001 document is missing a Verification tier section: docs/requirements/changes/CR-001.md.\n- .github/instructions/product.instructions.md is missing after G3 approval or started/completed work; create it from approved sources.\n\n## Verification outcomes\n\n| Command | Stage | Status | Result | Exit code | Duration (ms) | Recorded at | Details |\n|---|---|---|---|---:|---:|---|---|\n| verification commands | release | missing | - | - | - | - | No verification commands are configured. |\n\n## Open questions\n\nNo open questions.\n\n## Pending Project sync\n\nStatus: **clear**\n\nNo pending Project sync actions.\n",
+  "review/docs/review/review-report.md": null,
+  "review/docs/test/test-plan.md": null,
+  "review/requirements/sample-requirements.md": null,
+  "sample/.sdlc/change_requests.json": null,
+  "sample/.sdlc/history.jsonl": null,
+  "sample/.sdlc/milestones.json": null,
+  "sample/.sdlc/project.json": null,
+  "sample/.sdlc/requirements.json": null,
+  "sample/.sdlc/tasks.json": null,
+  "sample/docs/design/architecture.md": null,
+  "sample/docs/requirements/srs.md": null,
+  "sample/requirements/sample-requirements.md": null
+ },
+ "steps": [
+  {
+   "argv": [
+    "init",
+    "--name",
+    "Golden"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Initialized SDLC project 'Golden' in <TMP>/project\nRequirement sources: requirements/spec.md\n"
+  },
+  {
+   "argv": [
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Project : Golden\nPhase   : intake\nMode    : greenfield\nSources : requirements/spec.md\nGitHub Project: not configured\nGates   :\n  G1 Requirements baseline                not-requested\n  G2 Architecture & design                not-requested\n  G3 Delivery plan                        not-requested\n  G4 Release readiness (tests + review)   not-requested\nReqs    : 0 (none)\nTasks   : 0 (none)\nDeploys : 0 (none)\nNext    : Run /sdlc-intake to prepare G1 (Requirements baseline).\n"
+  },
+  {
+   "argv": [
+    "req",
+    "add",
+    "--title",
+    "Users can sign in",
+    "--priority",
+    "must",
+    "--source",
+    "requirements/spec.md",
+    "--acceptance",
+    "Valid credentials sign the user in"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added REQ-001 [draft] Users can sign in\n"
+  },
+  {
+   "argv": [
+    "req",
+    "add",
+    "--title",
+    "Search is fast",
+    "--type",
+    "non-functional",
+    "--priority",
+    "should"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added REQ-002 [draft] Search is fast\n"
+  },
+  {
+   "argv": [
+    "req",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "REQ-001  must   draft          functional     Users can sign in | maturity=proposed; owners=-\nREQ-002  should draft          non-functional Search is fast | maturity=proposed; owners=-\n"
+  },
+  {
+   "argv": [
+    "discussion",
+    "question",
+    "add",
+    "--text",
+    "Which identity provider?",
+    "--req",
+    "REQ-001",
+    "--source",
+    "workshop",
+    "--owner",
+    "Owner",
+    "--blocking",
+    "--default",
+    "Entra ID"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added Q-001 [open] linked to REQ-001.\n"
+  },
+  {
+   "argv": [
+    "discussion",
+    "question",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Q-001 [open, blocking] REQs: REQ-001 - Which identity provider?\n  Owner: Owner; source: workshop\n  Recommended default (not accepted): Entra ID\n"
+  },
+  {
+   "argv": [
+    "milestone",
+    "add",
+    "--id",
+    "M1",
+    "--title",
+    "MVP"
+   ],
+   "code": 2,
+   "stderr": "error: Cannot add a milestone: G1 (requirements baseline) must be approved.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "milestone",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "No milestones defined.\n"
+  },
+  {
+   "argv": [
+    "task",
+    "add",
+    "--title",
+    "Implement sign-in",
+    "--type",
+    "feature",
+    "--req",
+    "REQ-001",
+    "--milestone",
+    "M1",
+    "--no-ui"
+   ],
+   "code": 2,
+   "stderr": "error: Cannot add a task: G1 (requirements baseline) must be approved.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "task",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "task",
+    "update",
+    "T-001",
+    "--status",
+    "in-progress"
+   ],
+   "code": 2,
+   "stderr": "error: Cannot update task planning or work status: G1 (requirements baseline) must be approved.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "task",
+    "update",
+    "T-999",
+    "--status",
+    "done"
+   ],
+   "code": 2,
+   "stderr": "error: Cannot update task planning or work status: G1 (requirements baseline) must be approved.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "cr",
+    "add",
+    "--title",
+    "Add MFA",
+    "--requester",
+    "Owner",
+    "--reason",
+    "Security",
+    "--req",
+    "REQ-001"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added CR-001 [submitted] Add MFA. Document: docs/requirements/changes/CR-001.md\n"
+  },
+  {
+   "argv": [
+    "cr",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "CR-001 [submitted] Add MFA\n  scope=REQ-001; baseline=not baselined\n"
+  },
+  {
+   "argv": [
+    "gate",
+    "check",
+    "G1"
+   ],
+   "code": 1,
+   "stderr": "",
+   "stdout": "G1: not-requested\n"
+  },
+  {
+   "argv": [
+    "gate",
+    "request",
+    "G1",
+    "--artifact",
+    "requirements/spec.md",
+    "--summary",
+    "Golden"
+   ],
+   "code": 2,
+   "stderr": "error: G1 requires every in-scope requirement to be agreed or explicitly deferred: REQ-001, REQ-002\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "gate",
+    "approve",
+    "G1",
+    "--by",
+    "Owner"
+   ],
+   "code": 2,
+   "stderr": "error: G1 is 'not-requested', not pending. Request it first.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "baseline",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "No approved baseline snapshots.\n"
+  },
+  {
+   "argv": [
+    "trace"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "# Traceability matrix - Golden\n\nGenerated <TIME> by `sdlc trace`.\n\n| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |\n|---|---|---|---|---|---|\n| REQ-001 Users can sign in | must | draft | - | - | no |\n| REQ-002 Search is fast | should | draft | - | - | no |\n\n## Deployment baseline traceability\n\n| Deployment | Status | Environment | Version | Requirement baseline |\n|---|---|---|---|---|\n\n"
+  },
+  {
+   "argv": [
+    "trace",
+    "--out",
+    "docs/pm/traceability.md"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Wrote docs/pm/traceability.md\n"
+  },
+  {
+   "argv": [
+    "validate"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "WARNING REQ-002 has no acceptance criteria.\nWARNING REQ-002 uses vague term 'fast' in its title or acceptance criteria.\nWARNING CR-001 document is missing a Verification tier section: docs/requirements/changes/CR-001.md.\n"
+  },
+  {
+   "argv": [
+    "deploy",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "qa",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "QA integration: disabled\nExplicit QA commands remain available on demand.\nRecorded skips: 0\n"
+  },
+  {
+   "argv": [
+    "docs",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Product documentation: disabled\nTasks missing documentation outcomes: none\n"
+  },
+  {
+   "argv": [
+    "apicm",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "APICM: disabled\n"
+  },
+  {
+   "argv": [
+    "autonomy",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Autonomy: Assisted (sync grants require --grant; verification reuse requires a matching --grant and Windows Sandbox)\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "{\n  \"version\": 1,\n  \"commands\": []\n}\n"
+  },
+  {
+   "argv": [
+    "evidence",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "{\n  \"version\": 1,\n  \"entries\": []\n}\n"
+  },
+  {
+   "argv": [
+    "issues",
+    "pending",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "[]\n"
+  },
+  {
+   "argv": [
+    "sample",
+    "create",
+    "--dir",
+    "<TMP>/sample",
+    "--phase",
+    "design"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Created synthetic design sample project at <TMP>/sample\nGate decisions are fixture data attributed to sample-fixture, not human approvals.\n"
+  },
+  {
+   "argv": [
+    "no-such-command"
+   ],
+   "code": 2,
+   "stderr": "usage: sdlc [-h] [--root ROOT]\n            {init,sample,status,ux,docs,qa,apicm,phase,gate,baseline,cr,clarification,req,discussion,milestone,task,project,deploy,issues,state,handover,trace,verify,autonomy,evidence,validate,security} ...\nsdlc: error: argument command: invalid choice: 'no-such-command' (choose from 'init', 'sample', 'status', 'ux', 'docs', 'qa', 'apicm', 'phase', 'gate', 'baseline', 'cr', 'clarification', 'req', 'discussion', 'milestone', 'task', 'project', 'deploy', 'issues', 'state', 'handover', 'trace', 'verify', 'autonomy', 'evidence', 'validate', 'security')\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Project : Golden\nPhase   : intake\nMode    : greenfield\nSources : requirements/spec.md\nGitHub Project: not configured\nGates   :\n  G1 Requirements baseline                not-requested\n  G2 Architecture & design                not-requested\n  G3 Delivery plan                        not-requested\n  G4 Release readiness (tests + review)   not-requested\nReqs    : 2 (draft=2)\nTasks   : 0 (none)\nDeploys : 0 (none)\nNext    : Run /sdlc-intake to prepare G1 (Requirements baseline).\n"
+  },
+  {
+   "argv": [
+    "sample",
+    "create",
+    "--dir",
+    "<TMP>/review",
+    "--phase",
+    "review"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Created synthetic review sample project at <TMP>/review\nGate decisions are fixture data attributed to sample-fixture, not human approvals.\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Project : SDLC Sample Project (synthetic sample fixture)\nPhase   : review\nMode    : greenfield\nSources : requirements/sample-requirements.md\nGitHub Project: not configured\nGates   :\n  G1 Requirements baseline                approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G2 Architecture & design                approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G3 Delivery plan                        approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G4 Release readiness (tests + review)   not-requested\nReqs    : 0 (none)\nTasks   : 0 (none)\nDeploys : 0 (none)\nNext    : Run /sdlc-test then /sdlc-review to prepare G4 (release readiness).\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "req",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "req",
+    "add",
+    "--title",
+    "Users can sign in",
+    "--priority",
+    "must",
+    "--acceptance",
+    "Valid credentials sign the user in"
+   ],
+   "code": 2,
+   "stderr": "error: REQ-001 requires --cr naming an approved change request after the first G1.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "milestone",
+    "add",
+    "--id",
+    "M1",
+    "--title",
+    "MVP"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added M1: MVP\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "add",
+    "--title",
+    "Build login",
+    "--type",
+    "feature",
+    "--req",
+    "REQ-001",
+    "--milestone",
+    "M1",
+    "--no-ui"
+   ],
+   "code": 2,
+   "stderr": "error: Unknown requirement REQ-001\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "add",
+    "--title",
+    "Tidy build",
+    "--type",
+    "chore",
+    "--milestone",
+    "M1"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added T-001 [chore] Tidy build\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "add",
+    "--title",
+    "Document build",
+    "--type",
+    "doc",
+    "--depends",
+    "T-001",
+    "--milestone",
+    "M1"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added T-002 [doc] Document build\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-002",
+    "--status",
+    "in-progress"
+   ],
+   "code": 2,
+   "stderr": "error: T-002 depends on unfinished task(s): T-001\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-001",
+    "--status",
+    "in-progress"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-001 -> in-progress\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-001",
+    "--status",
+    "review",
+    "--evidence",
+    "unit tests: 3 passed"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-001 -> review\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-001",
+    "--status",
+    "done"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-001 -> done\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-002",
+    "--status",
+    "in-progress"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-002 -> in-progress\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "update",
+    "T-002",
+    "--status",
+    "blocked"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-002 -> blocked\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "task",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "T-001  done         chore    -                M1     Tidy build [CRs: -; impact: -]\nT-002  blocked      doc      -                M1     Document build [CRs: -; impact: -]\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "milestone",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "M1     MVP | todo=0 in-progress=0 review=0 done=1 blocked=1 cancelled=0\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "cr",
+    "add",
+    "--title",
+    "Add export",
+    "--requester",
+    "Owner",
+    "--reason",
+    "Customer request",
+    "--req",
+    "REQ-001"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Added CR-001 [submitted] Add export. Document: docs/requirements/changes/CR-001.md\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "cr",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "CR-001 [submitted] Add export\n  scope=REQ-001; baseline=not baselined\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "gate",
+    "check",
+    "G3"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "G3: approved\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "gate",
+    "check",
+    "G4"
+   ],
+   "code": 1,
+   "stderr": "",
+   "stdout": "G4: not-requested\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "gate",
+    "evidence",
+    "G3",
+    "--out",
+    "docs/review/evidence"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Packet: docs/review/evidence/G3-<SHA256>.md\nInput fingerprint: <SHA256>\nPacket SHA-256: <SHA256>\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "deploy",
+    "request",
+    "--env",
+    "staging",
+    "--version",
+    "1.0.0",
+    "--plan",
+    "docs/release/deploy-plan.md"
+   ],
+   "code": 2,
+   "stderr": "error: G4 (release readiness) must be approved before requesting a deployment.\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "deploy",
+    "list"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "trace"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "# Traceability matrix - SDLC Sample Project\n\nGenerated <TIME> by `sdlc trace`.\n\n| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |\n|---|---|---|---|---|---|\n\n## Deployment baseline traceability\n\n| Deployment | Status | Environment | Version | Requirement baseline |\n|---|---|---|---|---|\n\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "validate"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "WARNING Project is a synthetic sample fixture; its artifacts and gate decisions are test data, not real project evidence.\nWARNING G1 is a synthetic sample-fixture decision, not a human approval.\nWARNING G2 is a synthetic sample-fixture decision, not a human approval.\nWARNING G3 is a synthetic sample-fixture decision, not a human approval.\nWARNING CR-001 document is missing a Verification tier section: docs/requirements/changes/CR-001.md.\nWARNING .github/instructions/product.instructions.md is missing after G3 approval or started/completed work; create it from approved sources.\n"
+  },
+  {
+   "argv": [
+    "--root",
+    "<TMP>/review",
+    "status"
+   ],
+   "code": 0,
+   "stderr": "",
+   "stdout": "Project : SDLC Sample Project (synthetic sample fixture)\nPhase   : review\nMode    : greenfield\nSources : requirements/sample-requirements.md\nGitHub Project: not configured\nGates   :\n  G1 Requirements baseline                approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G2 Architecture & design                approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G3 Delivery plan                        approved (synthetic fixture decision, not a human approval; by sample-fixture)\n  G4 Release readiness (tests + review)   not-requested\nReqs    : 0 (none)\nTasks   : 2 (blocked=1, done=1)\nDeploys : 0 (none)\nNext    : Run /sdlc-implement for T-002 (Document build); 1 task(s) open.\n"
+  }
+ ]
+}

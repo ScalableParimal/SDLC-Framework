@@ -1,7 +1,7 @@
 {
   "name": "Agentic SDLC Framework",
   "created_at": "2026-12-03T12:54:55+00:00",
-  "phase": "planning",
+  "phase": "implementation",
   "requirement_sources": [
     "requirements/security-testing.md"
   ],
@@ -64,7 +64,7 @@
       "note": ""
     },
     "G3": {
-      "status": "pending",
+      "status": "approved",
       "summary": "28 tasks over 4 milestones (M84-M87), per-milestone releases v1.22.0-v1.25.0; product instructions owner-reviewed (CR-038)",
       "artifacts": [
         "docs/plan/delivery-plan.md",
@@ -76,7 +76,10 @@
         "docs/pm/traceability.md": "2baf73de55a267a3e715dbc6919b836d1a0b978e62e780653395e5b244d96d8c",
         ".github/instructions/product.instructions.md": "c1fdcac9b84479366f4f219fafea9ddd2f0ce0d30a182d81dea6cc0a631903da"
       },
-      "requested_at": "2026-12-23T17:07:59+00:00"
+      "requested_at": "2026-12-23T17:07:59+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T17:10:17+00:00",
+      "note": ""
     },
     "G4": {
       "status": "approved",

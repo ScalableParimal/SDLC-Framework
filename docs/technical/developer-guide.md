@@ -20,11 +20,11 @@ Release/revision: v1.19.0 candidate (unreleased) | Document owner:
 - GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
 
 Approved design baseline: [docs/design/architecture.md](../design/architecture.md) (sections
-1–31). CR-034 G2 and G3 are approved; T3 and hosted governance CI evidence remain required
+1–31). CR-038 G2 and G3 are approved; T3 and hosted governance CI evidence remain required
 before release readiness.
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-026). Requirements:
-[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-076; latest G1 baseline
-BL-027).
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-030). Requirements:
+[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-081; latest G1 baseline
+BL-031).
 
 ### Components
 
@@ -35,7 +35,7 @@ BL-027).
 | Lifecycle core | [sdlc/core/](../../sdlc/core/) | Phases and gates, evidence policy, verification tiers | ADR-005, ADR-007 |
 | Workflows | [sdlc/workflows/](../../sdlc/workflows/) | One interactive workflow per activity (start, intake, design, ux, plan, implement, test, review, deploy, change, fix, status, docs, adopt, handover) | – |
 | Templates | [sdlc/templates/](../../sdlc/templates/) | SRS, ADR, architecture, plan, tests, review, deployment, CR, bug, BRD, proposal, UX, guides, CI pipelines | ADR-018 |
-| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020, ADR-025–ADR-026 |
+| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) (entry point and compatibility facade), [sdlc/tools/sdlc_cli/](../../sdlc/tools/sdlc_cli/) (implementation package) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020, ADR-025–ADR-026, ADR-029 |
 | Installer / upgrader | [sdlc/tools/install.py](../../sdlc/tools/install.py) | Greenfield install, brownfield adopt, receipt, reviewed upgrades and pruning | ADR-010, ADR-016, ADR-017 |
 | Handover export | [sdlc/tools/handover.py](../../sdlc/tools/handover.py) | Export-first handover planning and verification helpers | ADR-016 |
 | APICM | [sdlc/tools/apicm.py](../../sdlc/tools/apicm.py), [sdlc/tools/apicm_index.py](../../sdlc/tools/apicm_index.py) | Opt-in product inventory and record validation; disposable, worktree-scoped record index | ADR-021, ADR-022 |
@@ -43,6 +43,37 @@ BL-027).
 | Security layer | `sdlc/tools/security_*.py`, [security/](../../security/) | Opt-in scanners, normalization, SARIF/SBOM reports, policy | ADR-001–ADR-003 |
 | CI | [.github/workflows/](../../.github/workflows/) | Governance on push to `main` and on PRs; manual security scan | architecture §8 |
 | Samples | [sdlc/samples/](../../sdlc/samples/) | Synthetic walkthrough fixtures | ADR-007 |
+
+### Tracker CLI package (ADR-029)
+
+`sdlc/tools/sdlc.py` is a thin facade. It keeps the documented command
+(`python sdlc/tools/sdlc.py …`), re-exports the names that callers and tests import, and delegates
+to `sdlc_cli.cli.main`. The implementation lives in `sdlc/tools/sdlc_cli/`:
+
+| Module group | Modules |
+|---|---|
+| Foundations | `core` (errors, constants, shared helpers), `seams` (patchable clock, `gh` and human-confirmation hooks), `state_store` (`Store`, atomic JSON) |
+| Requirements and change | `requirement_register`, `requirement_discussion`, `baseline_records`, `change_control` |
+| Delivery | `lifecycle`, `gates`, `task_tracking`, `task_batches`, `autonomy_policy`, `verification_runner`, `deployment_records`, `documentation` |
+| GitHub projection | `github_project`, `github_sync`, `issue_projection`, `sync_state` |
+| Reporting and checks | `reports`, `tracker_validation`, `reconcile`, `qa`, `ux_workflow`, `security_handover`, `apicm_cli` |
+| Entry point | `cli` (argparse parser and dispatch) |
+
+Rules for changing the package:
+
+- Every module stays **under 2,500 lines** and imports only the standard library, sibling
+  `sdlc_cli` modules, and existing `sdlc/tools` helpers. `test_cli_split.py` enforces both.
+- Patch time, `gh` and confirmation through `sdlc_cli.seams` or the owning module
+  (`mock.patch.object(sdlc_cli.<module>, "name")`). Patching a name re-exported by `sdlc.py`
+  does not change the behavior of the package.
+- Add new public names to the module that owns them; re-export them from `sdlc.py` only when an
+  external caller needs the old import path.
+- The golden files in `sdlc/tools/testdata/cli_split/` were captured from the unsplit CLI.
+  Regenerate them only from that base revision (`python sdlc/tools/test_cli_split.py
+  --write-golden`), never from split code. An intended behavior change needs an approved CR and
+  an updated golden in the same change.
+- The installer, upgrader, and handover export treat `sdlc_cli/*.py` as framework-owned files;
+  `__pycache__` is never installed or exported.
 
 ### Data flow
 
@@ -272,6 +303,7 @@ All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/)
 | `test_apicm.py` | APICM opt-in, record validation, local indexing, fallback, and evidence invalidation |
 | `test_qa.py` | QA defaults, on-demand skips, audit, and write safeguards |
 | `test_install.py` | Install, adopt, receipts, upgrade plans, pruning |
+| `test_cli_split.py` | CLI split compatibility: parser/help/transcript goldens, module size and import rules, patch-target-only test changes, package install, upgrade and export (REQ-079) |
 | `test_docs.py` | README command table and documentation consistency |
 | `test_security_*.py` | Security profile, adapters, normalization, reports, schemas, policy, DAST safety |
 

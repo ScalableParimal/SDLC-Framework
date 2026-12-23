@@ -255,6 +255,8 @@ class InstallTest(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("sdlc.py", "security_policy.py", "security_profile.py"):
             shutil.copyfile(install.SOURCE / "sdlc" / "tools" / name, tools / name)
+        package = install.SOURCE / "sdlc" / "tools" / "sdlc_cli"
+        shutil.copytree(package, tools / "sdlc_cli", ignore=shutil.ignore_patterns("__pycache__"))
         (source / install.VERSION_FILE).write_bytes(b"2.0.0\n")
         command = [sys.executable, str(tools / "sdlc.py"), "--root", str(self.target)]
         subprocess.run([*command, "init", "--name", "Validation fixture"], check=True, capture_output=True)

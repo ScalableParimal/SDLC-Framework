@@ -7932,7 +7932,7 @@
     "id": "T-270",
     "title": "Add CLI split regression harness: golden help/output, module-size, stdlib-import and patch-target diff checks",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079"
     ],
@@ -7943,10 +7943,13 @@
     "depends_on": [],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "python -m unittest test_cli_split (sdlc/tools, unsplit code at 7d3431e): 7 tests OK. Full suite: 481 tests, 4 pre-existing test_docs BL-031/ADR-030 reference failures (to T-276). Goldens deterministic across two captures. sdlc-governance.yml checkout fetch-depth 0.",
+      "Owner accepted T-270 on 2026-12-23 after review."
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:51+00:00",
-    "updated_at": "2026-12-23T16:52:51+00:00",
+    "updated_at": "2026-12-23T17:42:48+00:00",
     "ui": false,
     "issue": 444
   },
@@ -7954,7 +7957,7 @@
     "id": "T-271",
     "title": "Create sdlc_cli package, seams module and sdlc.py facade; retarget seam patch targets",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079"
     ],
@@ -7967,15 +7970,16 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Generated sdlc_cli/__init__.py, seams.py (now, confirm_human, run_gh) and transitional _legacy.py from 7d3431e via AST generator; sdlc.py is a re-export facade (script mode disables bytecode writes). Test edits: patch targets only plus 2 owner-reviewed test_install fixture lines. python -m unittest test_cli_split: 7 OK. Full suite: 481 tests, only the 4 pre-existing test_docs reference failures (T-276).",
+      "Owner accepted T-271 on 2026-12-23 after review."
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:51+00:00",
-    "updated_at": "2026-12-23T16:55:10+00:00",
+    "updated_at": "2026-12-23T17:55:52+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "Internal staged refactor; package layout, seams and size limit are documented once the split completes in T-276."
     },
     "issue": 445
   },
@@ -7983,7 +7987,7 @@
     "id": "T-272",
     "title": "Move store, requirements, discussion and baseline domains into sdlc_cli",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079"
     ],
@@ -7996,15 +8000,16 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Mechanically moved core (constants, SdlcError), state_store, requirement_register, requirement_discussion and baseline_records out of _legacy (generator from 7d3431e; cross-module refs attribute-style). Sizes: baseline_records 745, requirement_discussion 657, requirement_register 564, core 226, state_store 195; _legacy 14857 (transitional). test_cli_split: 7 OK. Full suite: 481 tests, only the 4 pre-existing test_docs reference failures (T-276).",
+      "Owner accepted T-272 on 2026-12-23 after review."
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:52+00:00",
-    "updated_at": "2026-12-23T16:55:11+00:00",
+    "updated_at": "2026-12-23T18:08:32+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "Internal staged refactor; package layout documented in T-276."
     },
     "issue": 446
   },
@@ -8012,7 +8017,7 @@
     "id": "T-273",
     "title": "Move change-request, gate, task, bug, batch and deployment domains into sdlc_cli",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079"
     ],
@@ -8025,15 +8030,16 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Mechanically moved change_control (CRs, clarifications, impact), gates, task_tracking (milestones, tasks incl. bugs, task impact), task_batches and deployment_records out of _legacy. Sizes: gates 982, change_control 807, task_batches 664, task_tracking 488, deployment_records 209; _legacy 11771 (transitional). test_cli_split: 7 OK. Full suite: 481 tests, only the 4 pre-existing test_docs reference failures (T-276).",
+      "Owner accepted T-273 on 2026-12-23 after review."
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:52+00:00",
-    "updated_at": "2026-12-23T16:55:12+00:00",
+    "updated_at": "2026-12-23T18:16:17+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "Internal staged refactor; package layout documented in T-276."
     },
     "issue": 447
   },
@@ -8041,7 +8047,7 @@
     "id": "T-274",
     "title": "Move verification, GitHub sync, autonomy, QA, documentation, report, validation and CLI parser domains",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079"
     ],
@@ -8054,15 +8060,16 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Moved remaining domains: lifecycle, ux_workflow, documentation, qa, apicm_cli, autonomy_policy, reports, github_project, issue_projection, sync_state, github_sync, tracker_validation, verification_runner, reconcile, security_handover, cli. _legacy removed; TRANSITIONAL_MODULES empty. 28 modules, largest qa 1733 lines; sdlc.py facade 217 lines. test_cli_split: 7 OK (size, stdlib-only, goldens, patch targets). Full suite: 481 tests, only the 4 pre-existing test_docs reference failures (T-276). python sdlc/tools/sdlc.py status OK; validate exit 0 (D-001/D-002 warnings only).",
+      "Owner accepted T-274 on 2026-12-23 after review."
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:53+00:00",
-    "updated_at": "2026-12-23T16:55:12+00:00",
+    "updated_at": "2026-12-23T18:24:45+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "Internal refactor; package layout documented in T-276."
     },
     "issue": 448
   },
@@ -8070,7 +8077,7 @@
     "id": "T-275",
     "title": "Verify install, upgrade from v1.21.0 and export with the new module set",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079",
       "REQ-026"
@@ -8084,18 +8091,24 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "python -m unittest test_cli_split: 9 OK (incl. upgrade-from-v1.21.0 and handover export plan tests); full suite discover -s sdlc/tools: 483 OK",
+      "Owner accepted T-275 (incl. export interpretation). test_cli_split 9 OK; full suite 483 OK"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:53+00:00",
-    "updated_at": "2026-12-23T16:52:53+00:00",
+    "updated_at": "2026-12-23T18:36:22+00:00",
     "ui": false,
-    "issue": 449
+    "issue": 449,
+    "documentation_outcome": {
+      "reason": "Test-only task; documentation of the package install/export behaviour is covered by T-276"
+    }
   },
   {
     "id": "T-276",
     "title": "Update developer guide and framework docs for the sdlc_cli package",
     "type": "doc",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-079",
       "REQ-026"
@@ -8109,18 +8122,29 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "test_docs: 22 OK; full suite 483 OK; validate exit 0 (D-001/D-002 legacy warnings); git diff --check exit 0",
+      "test_docs 22 OK; full suite 483 OK; validate exit 0 (D-001/D-002 legacy warnings); git diff --check exit 0",
+      "Owner accepted T-276. test_docs 22 OK; full suite 483 OK; validate exit 0"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:54+00:00",
-    "updated_at": "2026-12-23T16:52:54+00:00",
+    "updated_at": "2026-12-23T18:37:35+00:00",
     "ui": false,
-    "issue": 450
+    "issue": 450,
+    "documentation_outcome": {
+      "paths": [
+        "docs/technical/developer-guide.md",
+        "docs/business/client-handover.md",
+        "README.md"
+      ]
+    }
   },
   {
     "id": "T-277",
     "title": "Run CR-038 M1 T3 walkthrough and assemble v1.22.0 readiness evidence",
     "type": "test",
-    "status": "todo",
+    "status": "review",
     "requirements": [
       "REQ-079",
       "REQ-026"
@@ -8135,10 +8159,12 @@
     ],
     "milestone": "M84",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Local: full suite 483 OK; test_cli_split 9 OK; T3Walkthrough 1 OK; split-vs-unsplit sample walkthrough identical (48 cmds); validate exit 0. Hosted CI pending (owner-authorized push+dispatch)"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:54+00:00",
-    "updated_at": "2026-12-23T16:52:54+00:00",
+    "updated_at": "2026-12-23T18:48:58+00:00",
     "ui": false,
     "issue": 451
   },

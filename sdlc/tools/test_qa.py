@@ -6,6 +6,9 @@ from contextlib import redirect_stderr
 from unittest import mock
 
 from test_sdlc import FakeGh, TrackerCase, sdlc
+import sdlc_cli.qa  # noqa: E402
+import sdlc_cli.seams  # noqa: E402
+import sdlc_cli.verification_runner  # noqa: E402
 
 
 class QaSettingsTest(TrackerCase):
@@ -228,7 +231,7 @@ class QaProjectionTest(TrackerCase):
         ), 0, self.err)
 
     def sync(self, *args):
-        with mock.patch.object(sdlc, "run_gh", self.gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", self.gh):
             return self.run_cli("issues", "sync", *args)
 
     def test_req_017_018_073_opt_in_projection_is_previewed_and_skippable(self):
@@ -568,7 +571,7 @@ class QaMilestoneTwoCompatibilityTest(TrackerCase):
 class QaRunEvidenceTest(TrackerCase):
     def test_req_051_075_manual_run_counts_are_scoped_and_do_not_execute_commands(self):
         run = ("qa", "run", "record", "--by", "QA")
-        with mock.patch.object(sdlc, "run_named_verification") as runner:
+        with mock.patch.object(sdlc_cli.verification_runner, "run_named_verification") as runner:
             self.assertEqual(self.run_cli(
                 *run, "--build", "rc1", "--environment", "staging", "--result", "passed", "--evidence", "QA note"
             ), 2)
@@ -669,7 +672,7 @@ class QaRegressionTest(TrackerCase):
             "def test_req_001_unit(): pass\nraise AssertionError('Do not execute candidate files')\n", encoding="utf-8"
         )
         (self.root / "timing.py").write_text("# REQ-001\n", encoding="utf-8")
-        with mock.patch.object(sdlc, "run_named_verification") as runner:
+        with mock.patch.object(sdlc_cli.verification_runner, "run_named_verification") as runner:
             self.assertEqual(self.run_cli(
                 "qa", "regression", "plan", "--cr", "CR-001", "--tier", "sanity", "--suite", "timing",
                 "--suite", "reporting", "--case", "TC-001", "--build", "rc2", "--environment", "staging",
@@ -854,7 +857,7 @@ class QaMetricsTest(TrackerCase):
             "qa", "metrics", "--build", "rc2", "--environment", "staging", "--from", "2030-01-01",
             "--until", "2030-01-03", "--release", "v2",
         )
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"):
             for number, (build, phase) in enumerate((
                 ("rc2", "pre-release"), ("rc2", "post-release"), ("rc2", None), ("rc1", "post-release"),
             ), 1):
@@ -915,7 +918,7 @@ class QaMetricsTest(TrackerCase):
                 "--step", "Open the summary", "--expected", "Correct totals", "--by", "QA", "--verify-command", "fixture",
             ), 0, self.err)
         record = ("qa", "run", "record", "--evidence", "Synthetic evidence", "--by", "QA")
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T06:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T06:00:00+00:00"):
             case_flags = [flag for case in range(1, 5) for flag in ("--case", f"TC-{case:03d}")]
             self.assertEqual(self.run_cli(
                 "qa", "regression", "plan", "--bug", "T-001", "--tier", "smoke", "--suite", "orders",
@@ -937,7 +940,7 @@ class QaMetricsTest(TrackerCase):
                 "--environment", "staging", "--by", "QA", "--verify-command", "fixture",
                 typed=f"RUN fixture {fingerprint}",
             ), 0, self.err)
-        with mock.patch.object(sdlc, "now", return_value="2030-01-02T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-02T00:00:00+00:00"):
             self.assertEqual(self.run_cli(
                 *record, "--case", "TC-004", "--build", "rc2", "--environment", "staging", "--result", "passed",
             ), 0, self.err)
@@ -969,12 +972,12 @@ class QaReadinessTest(TrackerCase):
             "--type", "functional", "--priority", "normal", "--step", "Open the receipt",
             "--expected", "Correct total", "--by", "QA", "--verify-command", "fixture",
         ), 0, self.err)
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T10:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T10:00:00+00:00"):
             self.assertEqual(self.run_cli(
                 "qa", "quarantine", "add", "--case", "TC-001", "--owner", "Tester", "--until", "2030-01-02",
                 "--by", "QA", "--reason", "Unstable synthetic data",
             ), 0, self.err)
-        with mock.patch.object(sdlc, "now", return_value="2030-01-02T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-02T00:00:00+00:00"):
             self.assertEqual(self.run_cli("qa", "quarantine", "list"), 0, self.err)
             self.assertIn("QN-001 TC-001 [expired] owner='Tester'", self.out)
             self.assertEqual(self.run_cli("qa", "readiness", "--check", "quarantine-review"), 0, self.err)
@@ -1031,7 +1034,7 @@ class QaReadinessTest(TrackerCase):
         artifact = self.root / "docs" / "G4.md"
         artifact.write_text("Synthetic review\n", encoding="utf-8")
         request = ("gate", "request", "G4", "--artifact", str(artifact), "--summary", "Synthetic strict checks")
-        with mock.patch.object(sdlc, "read_qa_state", side_effect=sdlc.SdlcError("Unreadable QA settings")):
+        with mock.patch.object(sdlc_cli.qa, "read_qa_state", side_effect=sdlc.SdlcError("Unreadable QA settings")):
             self.assertEqual(self.run_cli(*request), 2)
             self.assertIn("Selected strict QA checks for g4 cannot be evaluated", self.err)
         self.assertEqual(self.run_cli(*request, "--skip-qa", "--qa-by", "QA"), 2)

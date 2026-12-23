@@ -14,6 +14,12 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sdlc  # noqa: E402
+import sdlc_cli.baseline_records  # noqa: E402
+import sdlc_cli.core  # noqa: E402
+import sdlc_cli.github_project  # noqa: E402
+import sdlc_cli.github_sync  # noqa: E402
+import sdlc_cli.seams  # noqa: E402
+import sdlc_cli.verification_runner  # noqa: E402
 from security_policy import confirmation_phrase  # noqa: E402
 from ux_check import check_ux  # noqa: E402
 
@@ -462,13 +468,13 @@ class AutonomyFoundationTest(TrackerCase):
             "autonomy", "grant-sync", "--repository", "owner/repo", "--project", "owner/1",
             "--authorization-fingerprint", "a" * 64, "--by", "Pat",
         )
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
-                mock.patch.object(sdlc, "github_authorization_fingerprint", return_value="a" * 64):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc_cli.github_project, "github_authorization_fingerprint", return_value="a" * 64):
             self.assertNotEqual(self.human(*grant_args, "--field", "issue:state",
                                           typed="AUTONOMY GRANT-SYNC AG-001"), 0)
             self.assertEqual(self.human(*grant_args, "--field", "project:Status",
                                        typed="AUTONOMY GRANT-SYNC AG-001"), 0, self.err)
-        with mock.patch.object(sdlc, "now", return_value="2030-01-31T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-31T00:00:00+00:00"):
             self.assertEqual(self.run_cli("validate"), 1)
             self.assertIn("AG-001 is expired", self.out)
             self.assertEqual(self.human("autonomy", "revoke", "AG-001", "--reason", "Expired",
@@ -484,7 +490,7 @@ class AutonomyFoundationTest(TrackerCase):
             "autonomy", "grant-sync", "--repository", "octocat/sample", "--project", "octocat/42",
             "--create-issues", "--field", "project:Status", "--by", "Pat",
         )
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             expected_fingerprint = sdlc.github_authorization_fingerprint()
             self.assertEqual(self.human(
                 *grant_args, typed="AUTONOMY GRANT-SYNC AG-001"
@@ -554,10 +560,10 @@ class AutonomyFoundationTest(TrackerCase):
             "--command-fingerprint", command["fingerprint"], "--input-fingerprint", "c" * 64,
             "--session", "work-1", "--expires-at", "2030-01-01T02:00:00Z",
         )
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value="c" * 64) as fingerprint:
-            with mock.patch.object(sdlc, "confirm_human") as consent:
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value="c" * 64) as fingerprint:
+            with mock.patch.object(sdlc_cli.seams, "confirm_human") as consent:
                 self.assertNotEqual(self.run_cli(
                     *grant_args[:6], "--input-fingerprint", "d" * 64, *grant_args[8:]
                 ), 0)
@@ -708,7 +714,7 @@ class AutonomyT3WalkthroughTest(TrackerCase):
             "project:Milestone", "project:Estimate", "project:Requirement",
         ):
             grant_args.extend(("--field", field))
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.human(
                 *grant_args, typed="AUTONOMY GRANT-SYNC AG-001"
             ), 0, self.err)
@@ -749,7 +755,7 @@ class AutonomyT3WalkthroughTest(TrackerCase):
             "--evidence", "Synthetic batch documentation reviewed",
             "--docs-updated", "docs/batch-guide.md",
         ), 0, self.err)
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.run_cli("task", "batch", "run", batch["id"]), 0, self.err)
         batch_state = sdlc.load_batch_state(sdlc.Store(self.root).load_all())
         self.assertEqual(batch_state["batches"][0]["status"], "completed")
@@ -781,7 +787,7 @@ class AutonomyT3WalkthroughTest(TrackerCase):
         self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
         packet_path = self.out.split("Packet: ", 1)[1].splitlines()[0]
         self.assertTrue((self.root / packet_path).is_file())
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.run_cli(
                 "issues", "sync", "--dry-run", "--checkpoint", "G4"
             ), 0, self.err)
@@ -793,7 +799,7 @@ class AutonomyT3WalkthroughTest(TrackerCase):
             "gate", "approve", "G4", "--by", "Pat", typed="APPROVE G4"
         ), 0, self.err)
         self.assertEqual(self.run_cli("phase", "release"), 0, self.err)
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.run_cli(
                 "issues", "sync", "--dry-run", "--checkpoint", "deployment"
             ), 0, self.err)
@@ -807,7 +813,7 @@ class AutonomyT3WalkthroughTest(TrackerCase):
             "deploy", "approve", "D-001", "--by", "Pat", typed="DEPLOY D-001 TO test"
         ), 0, self.err)
 
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.run_cli("issues", "sync", "--dry-run"), 0, self.out + self.err)
         self.assertIn("Dry run:", self.out)
         self.assertEqual(gh.mutations(), [])
@@ -2726,7 +2732,7 @@ class SdlcCliTest(TrackerCase):
 
         self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
         with mock.patch.object(
-            sdlc, "run_gh", side_effect=AssertionError("validate must stay offline")
+            sdlc_cli.seams, "run_gh", side_effect=AssertionError("validate must stay offline")
         ):
             self.assertEqual(self.run_cli("validate"), 0, self.err)
         for record_id in ("M6", "REQ-001", "T-001"):
@@ -2867,7 +2873,7 @@ class SdlcCliTest(TrackerCase):
         artifact.write_text("original", encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "request", "G1", "--artifact", str(artifact), "--summary", "s"), 0)
         artifact.write_text("changed", encoding="utf-8")
-        with mock.patch("sdlc.confirm_human") as prompt:
+        with mock.patch("sdlc_cli.seams.confirm_human") as prompt:
             self.assertEqual(self.run_cli("gate", "approve", "G1", "--by", "Pat"), 2)
             self.assertIn("artifact changed: docs/srs.md", self.err)
             artifact.unlink()
@@ -3796,7 +3802,7 @@ class SdlcCliTest(TrackerCase):
         plan.write_text("plan", encoding="utf-8")
         self.assertEqual(self.run_cli("deploy", "request", "--env", "test", "--version", "1.0", "--plan", str(plan)), 0)
         for command in (("deploy", "approve", "D-001"), ("gate", "approve", "G4"), ("gate", "reject", "G4", "--note", "No")):
-            with mock.patch("sdlc.confirm_human") as prompt:
+            with mock.patch("sdlc_cli.seams.confirm_human") as prompt:
                 self.assertEqual(self.run_cli(*command, "--by", " \t "), 2)
                 self.assertIn("requires a non-blank approver", self.err)
                 prompt.assert_not_called()
@@ -5008,12 +5014,12 @@ class SdlcCliTest(TrackerCase):
 
         with (
             mock.patch.object(
-                sdlc, "load_verification_commands",
+                sdlc_cli.verification_runner, "load_verification_commands",
                 return_value=[{"name": name} for name in (*results, "unrun")],
             ),
-            mock.patch.object(sdlc, "select_verification_command", return_value={}),
+            mock.patch.object(sdlc_cli.verification_runner, "select_verification_command", return_value={}),
             mock.patch.object(store, "history", return_value=events),
-            mock.patch.object(sdlc, "verification_result_freshness", side_effect=freshness),
+            mock.patch.object(sdlc_cli.verification_runner, "verification_result_freshness", side_effect=freshness),
         ):
             rows = sdlc.gate_evidence_verification(store)
 
@@ -5084,10 +5090,10 @@ class SdlcCliTest(TrackerCase):
         with (
             mock.patch.object(store, "history", return_value=events),
             mock.patch.object(
-                sdlc, "load_baseline",
+                sdlc_cli.baseline_records, "load_baseline",
                 return_value=({"change_requests": [{"id": "CR-001"}]}, []),
             ),
-            mock.patch.object(sdlc, "load_external_evidence", return_value=[ci_record]),
+            mock.patch.object(sdlc_cli.verification_runner, "load_external_evidence", return_value=[ci_record]),
         ):
             report = sdlc.cycle_time_report_data(store, "CR-001")
 
@@ -5324,7 +5330,7 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli(*base, "--no-effects"), 0, self.err)
         store = sdlc.Store(self.root).load_all()
         authorized: set[str] = set()
-        with mock.patch.object(sdlc, "confirm_human") as consent, redirect_stdout(io.StringIO()):
+        with mock.patch.object(sdlc_cli.seams, "confirm_human") as consent, redirect_stdout(io.StringIO()):
             first = sdlc.authorize_verification_command(store, "unit-tests", authorized)
             consent.assert_called_once_with(f"RUN unit-tests {first['fingerprint']}")
             sdlc.authorize_verification_command(store, "unit-tests", authorized)
@@ -5349,7 +5355,7 @@ class SdlcCliTest(TrackerCase):
             self.assertEqual(self.run_cli("verify", "remove", "unit-tests"), 0, self.err)
             self.assertEqual(self.run_cli(*base, "--timeout", "1"), 0, self.err)
 
-        with mock.patch.object(sdlc, "confirm_human", side_effect=change_config), redirect_stdout(io.StringIO()):
+        with mock.patch.object(sdlc_cli.seams, "confirm_human", side_effect=change_config), redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(sdlc.SdlcError, "changed during authorization"):
                 sdlc.authorize_verification_command(store, "unit-tests", authorized)
         self.assertEqual(authorized, set())
@@ -5382,7 +5388,7 @@ class SdlcCliTest(TrackerCase):
         command = sdlc.select_verification_command(store, "focused-check")
         input_fingerprint = "b" * 64
         with mock.patch.object(
-            sdlc, "verification_candidate_binding", return_value=(None, input_fingerprint)
+            sdlc_cli.verification_runner, "verification_candidate_binding", return_value=(None, input_fingerprint)
         ):
             self.assertEqual(self.human(
                 "verify", "run", "focused-check",
@@ -5398,7 +5404,7 @@ class SdlcCliTest(TrackerCase):
         )
 
         with mock.patch.object(
-            sdlc, "verification_candidate_binding", return_value=(None, input_fingerprint)
+            sdlc_cli.verification_runner, "verification_candidate_binding", return_value=(None, input_fingerprint)
         ):
             self.assertEqual(self.human(
                 "verify", "run", "focused-check", "--stage", "release",
@@ -5422,7 +5428,7 @@ class SdlcCliTest(TrackerCase):
         revision = "a" * 40
         input_fingerprint = "b" * 64
         binding = (revision, input_fingerprint)
-        with mock.patch.object(sdlc, "verification_candidate_binding", return_value=binding):
+        with mock.patch.object(sdlc_cli.verification_runner, "verification_candidate_binding", return_value=binding):
             self.assertEqual(self.human(
                 "verify", "run", "release-check", "--stage", "release",
                 typed=f"RUN release-check {command['fingerprint']}",
@@ -5439,26 +5445,26 @@ class SdlcCliTest(TrackerCase):
             ),
             ("passed", "release", "current", revision, input_fingerprint, command["fingerprint"]),
         )
-        with mock.patch.object(sdlc, "verification_candidate_binding", return_value=binding):
+        with mock.patch.object(sdlc_cli.verification_runner, "verification_candidate_binding", return_value=binding):
             self.assertEqual(sdlc.verification_result_freshness(store, result), "current")
         with mock.patch.object(
-            sdlc, "verification_candidate_binding",
+            sdlc_cli.verification_runner, "verification_candidate_binding",
             return_value=("c" * 40, input_fingerprint),
         ):
             self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
         with mock.patch.object(
-            sdlc, "verification_candidate_binding",
+            sdlc_cli.verification_runner, "verification_candidate_binding",
             return_value=(revision, "d" * 64),
         ):
             self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
         with mock.patch.object(
-            sdlc, "select_verification_command",
+            sdlc_cli.verification_runner, "select_verification_command",
             return_value={**command, "fingerprint": "e" * 64},
         ):
             self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
 
         with mock.patch.object(
-            sdlc, "verification_candidate_binding",
+            sdlc_cli.verification_runner, "verification_candidate_binding",
             side_effect=[binding, (revision, "f" * 64)],
         ):
             self.assertEqual(self.human(
@@ -5516,9 +5522,9 @@ class SdlcCliTest(TrackerCase):
         ), 0, self.err)
         command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
         input_fingerprint = "c" * 64
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint):
             self.assertEqual(self.human(
                 "autonomy", "grant-verify", "--by", "Pat",
                 "--command-fingerprint", command["fingerprint"],
@@ -5527,12 +5533,12 @@ class SdlcCliTest(TrackerCase):
                 typed="AUTONOMY GRANT-VERIFY AG-001",
             ), 0, self.err)
 
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint), \
                 mock.patch.object(
-                    sdlc, "run_windows_sandbox", return_value=("passed", 0, 17)
-                ) as sandbox, mock.patch.object(sdlc, "confirm_human") as consent:
+                    sdlc_cli.verification_runner, "run_windows_sandbox", return_value=("passed", 0, 17)
+                ) as sandbox, mock.patch.object(sdlc_cli.seams, "confirm_human") as consent:
             self.assertEqual(self.run_cli(
                 "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1"
             ), 0, self.err)
@@ -5556,8 +5562,8 @@ class SdlcCliTest(TrackerCase):
         ), 0, self.err)
         command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
         input_fingerprint = "c" * 64
-        with mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+        with mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint):
             self.assertEqual(self.run_cli("verify", "fingerprint", "unit-tests"), 0, self.err)
             self.assertEqual(json.loads(self.out), {
                 "name": "unit-tests",
@@ -5566,7 +5572,7 @@ class SdlcCliTest(TrackerCase):
                 "runner": "windows-sandbox",
             })
         with mock.patch.object(
-            sdlc, "windows_sandbox_reason", return_value="Windows Sandbox is unavailable."
+            sdlc_cli.verification_runner, "windows_sandbox_reason", return_value="Windows Sandbox is unavailable."
         ):
             self.assertEqual(self.run_cli("verify", "fingerprint", "unit-tests"), 2)
             self.assertIn("Continue with per-run consent", self.err)
@@ -5599,7 +5605,7 @@ class SdlcCliTest(TrackerCase):
         ), 0, self.err)
         with mock.patch.object(sdlc.sys, "platform", "win32"), \
                 mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
-                mock.patch.object(sdlc, "confirm_human") as consent:
+                mock.patch.object(sdlc_cli.seams, "confirm_human") as consent:
             command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "network-tests")
             self.assertNotEqual(self.run_cli(
                 "autonomy", "grant-verify", "--by", "Pat",
@@ -5630,7 +5636,7 @@ class SdlcCliTest(TrackerCase):
                         "USERPROFILE": str(profile),
                     }, clear=True), \
                     mock.patch.object(sdlc.shutil, "which", return_value=str(windows / "WindowsSandbox.exe")), \
-                    mock.patch.object(sdlc, "verification_executable", return_value=executable):
+                    mock.patch.object(sdlc_cli.verification_runner, "verification_executable", return_value=executable):
                 reason = sdlc.windows_sandbox_reason(sdlc.Store(self.root), command)
         self.assertIn("Python runtime", reason)
 
@@ -5686,12 +5692,12 @@ class SdlcCliTest(TrackerCase):
             }), encoding="utf-8")
             return FakeProcess()
 
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
-                mock.patch.object(sdlc, "_windows_sandbox_executable_mapping", return_value=(r"C:\Python\python.exe", None)), \
-                mock.patch.object(sdlc, "select_verification_command", return_value=command), \
-                mock.patch.object(sdlc, "verification_grant_reason", return_value=None), \
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint), \
+                mock.patch.object(sdlc_cli.verification_runner, "_windows_sandbox_executable_mapping", return_value=(r"C:\Python\python.exe", None)), \
+                mock.patch.object(sdlc_cli.verification_runner, "select_verification_command", return_value=command), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_grant_reason", return_value=None), \
                 mock.patch.object(sdlc.shutil, "which", return_value=r"C:\Windows\WindowsSandbox.exe"), \
                 mock.patch.object(sdlc.subprocess, "Popen", side_effect=start_sandbox):
             result, exit_code, _duration = sdlc.run_windows_sandbox(
@@ -5710,9 +5716,9 @@ class SdlcCliTest(TrackerCase):
         ), 0, self.err)
         command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
         input_fingerprint = "c" * 64
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint):
             self.assertEqual(self.human(
                 "autonomy", "grant-verify", "--by", "Pat",
                 "--command-fingerprint", command["fingerprint"],
@@ -5721,15 +5727,15 @@ class SdlcCliTest(TrackerCase):
                 typed="AUTONOMY GRANT-VERIFY AG-001",
             ), 0, self.err)
 
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint), \
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint), \
                 mock.patch.object(
-                    sdlc, "run_windows_sandbox",
+                    sdlc_cli.verification_runner, "run_windows_sandbox",
                     side_effect=sdlc.VerificationIsolationUnavailable("Sandbox failed closed"),
                 ) as sandbox, \
                 mock.patch.object(
-                    sdlc, "verification_candidate_binding", return_value=(None, "d" * 64)
+                    sdlc_cli.verification_runner, "verification_candidate_binding", return_value=(None, "d" * 64)
                 ), mock.patch.object(
                     sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)
                 ) as run:
@@ -5757,9 +5763,9 @@ class SdlcCliTest(TrackerCase):
         ), 0, self.err)
         command = sdlc.select_verification_command(sdlc.Store(self.root).load_all(), "unit-tests")
         input_fingerprint = "c" * 64
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:00:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value=input_fingerprint):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:00:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value=input_fingerprint):
             self.assertEqual(self.human(
                 "autonomy", "grant-verify", "--by", "Pat",
                 "--command-fingerprint", command["fingerprint"],
@@ -5768,12 +5774,12 @@ class SdlcCliTest(TrackerCase):
                 typed="AUTONOMY GRANT-VERIFY AG-001",
             ), 0, self.err)
 
-        with mock.patch.object(sdlc, "now", return_value="2030-01-01T00:30:00+00:00"), \
-                mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
-                mock.patch.object(sdlc, "verification_input_fingerprint", return_value="d" * 64), \
-                mock.patch.object(sdlc, "run_windows_sandbox") as sandbox, \
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2030-01-01T00:30:00+00:00"), \
+                mock.patch.object(sdlc_cli.verification_runner, "windows_sandbox_reason", return_value=None), \
+                mock.patch.object(sdlc_cli.verification_runner, "verification_input_fingerprint", return_value="d" * 64), \
+                mock.patch.object(sdlc_cli.verification_runner, "run_windows_sandbox") as sandbox, \
                 mock.patch.object(
-                    sdlc, "verification_candidate_binding", return_value=(None, "d" * 64)
+                    sdlc_cli.verification_runner, "verification_candidate_binding", return_value=(None, "d" * 64)
                 ), \
                 mock.patch.object(sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
             self.assertEqual(self.human(
@@ -5808,7 +5814,7 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("verify", "add", "unsupported", "--kind", "test", "--argv", other,
                                       json.dumps([sys.executable])), 0, self.err)
         before = store.history()
-        with mock.patch.object(sdlc, "confirm_human") as consent:
+        with mock.patch.object(sdlc_cli.seams, "confirm_human") as consent:
             self.assertEqual(self.run_cli("verify", "run", "unsupported"), 2)
             consent.assert_not_called()
         self.assertIn(f"no verification command configured for {platform}", self.err)
@@ -6308,7 +6314,7 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(self.run_cli("deploy", "check", "D-001"), 0)
 
     def test_req_070_supersede_preserves_request_approval_and_replacement(self):
-        with mock.patch.object(sdlc, "now", return_value="2026-12-16T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2026-12-16T00:00:00+00:00"):
             self.prepare_supersession()
         before = sdlc.Store(self.root).load_all()
         source, replacement = before.project["deployments"]
@@ -6396,7 +6402,7 @@ class SdlcCliTest(TrackerCase):
                 ), 0, self.err)
         paths = [self.root / ".sdlc" / name for name in ("project.json", "history.jsonl")]
         before = [path.read_bytes() for path in paths]
-        with mock.patch.object(sdlc, "confirm_human") as confirm:
+        with mock.patch.object(sdlc_cli.seams, "confirm_human") as confirm:
             for source, replacement, expected in (
                 ("D-001", "D-001", "cannot supersede itself"),
                 ("D-001", "D-003", "match D-001's version and environment"),
@@ -6429,7 +6435,7 @@ class SdlcCliTest(TrackerCase):
             ([e for e in events if e is not result], "deploy-record event in history.jsonl; found 0"),
             ([*events, {**result, "id": "D-001"}], "already has a recorded deployment outcome"),
         )
-        with mock.patch.object(sdlc, "confirm_human") as confirm:
+        with mock.patch.object(sdlc_cli.seams, "confirm_human") as confirm:
             for modified, expected in cases:
                 with self.subTest(expected=expected, events=len(modified)):
                     history = "".join(json.dumps(event) + "\n" for event in modified)
@@ -6454,7 +6460,7 @@ class SdlcCliTest(TrackerCase):
         history_path = store.dir / "history.jsonl"
         original_history = history_path.read_bytes()
         *earlier, decision = store.history()
-        with mock.patch.object(sdlc, "confirm_human") as confirm:
+        with mock.patch.object(sdlc_cli.seams, "confirm_human") as confirm:
             self.assertEqual(self.run_cli(*command), 2)
             self.assertIn("only unused approvals", self.err)
             confirm.assert_not_called()
@@ -8231,7 +8237,7 @@ class TaskBatchAuthorizationTest(TrackerCase):
         plan = self.plan_batch(*task_ids)
         self.authorize_batch(plan)
 
-        with mock.patch.object(sdlc, "run_sync_checkpoint_preview") as preview:
+        with mock.patch.object(sdlc_cli.github_sync, "run_sync_checkpoint_preview") as preview:
             self.assertEqual(self.run_cli(
                 "task", "batch", "stop", plan["id"], "--reason", "Owner stopped the batch"
             ), 0, self.err)
@@ -8257,7 +8263,7 @@ class TaskBatchAuthorizationTest(TrackerCase):
             "--evidence", "Synthetic verification passed",
         ), 0, self.err)
 
-        with mock.patch.object(sdlc, "run_sync_checkpoint_preview") as preview:
+        with mock.patch.object(sdlc_cli.github_sync, "run_sync_checkpoint_preview") as preview:
             self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
 
         preview.assert_called_once()
@@ -8271,7 +8277,7 @@ class PendingSyncTest(TrackerCase):
         self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
         s = sdlc.Store(self.root).load_all()
 
-        with mock.patch.object(sdlc, "cmd_issues_sync") as sync:
+        with mock.patch.object(sdlc_cli.github_sync, "cmd_issues_sync") as sync:
             sync.return_value = 0
             sdlc.run_sync_checkpoint_preview(s, "batch")
 
@@ -8286,7 +8292,7 @@ class PendingSyncTest(TrackerCase):
     def test_req_038_072_checkpoint_preview_skips_when_sync_is_not_configured(self):
         s = sdlc.Store(self.root).load_all()
 
-        with mock.patch.object(sdlc, "cmd_issues_sync") as sync:
+        with mock.patch.object(sdlc_cli.github_sync, "cmd_issues_sync") as sync:
             sdlc.run_sync_checkpoint_preview(s, "batch")
 
         sync.assert_not_called()
@@ -8352,8 +8358,8 @@ class PendingSyncTest(TrackerCase):
             records_sha256=sync_records_sha,
             sync_sha256=sync_sha,
         )
-        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
-            sdlc, "run_gh"
+        with mock.patch.object(sdlc_cli.github_project, "require_github_project_scope"), mock.patch.object(
+            sdlc_cli.seams, "run_gh"
         ) as run_gh:
             self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
         run_gh.assert_not_called()
@@ -8381,8 +8387,8 @@ class PendingSyncTest(TrackerCase):
             args._sync_action_outcomes.append(action_outcome)
             raise sdlc.SdlcError("Synthetic partial sync failure")
 
-        with mock.patch.object(sdlc, "run_gh", return_value='["project"]'), mock.patch.object(
-            sdlc, "_cmd_issues_sync", side_effect=partial_failure
+        with mock.patch.object(sdlc_cli.seams, "run_gh", return_value='["project"]'), mock.patch.object(
+            sdlc_cli.github_sync, "_cmd_issues_sync", side_effect=partial_failure
         ):
             self.assertEqual(self.run_cli(
                 "issues", "sync", "--repo", "ScalableParimal/SDLC-Framework",
@@ -8435,8 +8441,8 @@ class PendingSyncTest(TrackerCase):
         )
         self.assertIsNotNone(entry)
 
-        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
-            sdlc, "run_gh", return_value=json.dumps({
+        with mock.patch.object(sdlc_cli.github_project, "require_github_project_scope"), mock.patch.object(
+            sdlc_cli.seams, "run_gh", return_value=json.dumps({
                 "id": "ISSUE_NODE_7",
                 "number": 7,
                 "state": "OPEN",
@@ -8504,8 +8510,8 @@ class PendingSyncTest(TrackerCase):
             }]},
         }]
 
-        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
-            sdlc, "run_gh", return_value=json.dumps({
+        with mock.patch.object(sdlc_cli.github_project, "require_github_project_scope"), mock.patch.object(
+            sdlc_cli.seams, "run_gh", return_value=json.dumps({
                 "id": "ISSUE_NODE_7",
                 "number": 7,
                 "state": "OPEN",
@@ -8516,9 +8522,9 @@ class PendingSyncTest(TrackerCase):
                 "parent": None,
             }),
         ) as run_gh, mock.patch.object(
-            sdlc, "load_github_project", return_value=project_data
+            sdlc_cli.github_project, "load_github_project", return_value=project_data
         ) as load_project, mock.patch.object(
-            sdlc, "load_github_project_items", return_value=project_items
+            sdlc_cli.github_project, "load_github_project_items", return_value=project_items
         ) as load_items:
             self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
 
@@ -8556,8 +8562,8 @@ class PendingSyncTest(TrackerCase):
             action_outcomes=[outcome],
         )
 
-        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
-            sdlc, "run_gh", return_value=json.dumps({
+        with mock.patch.object(sdlc_cli.github_project, "require_github_project_scope"), mock.patch.object(
+            sdlc_cli.seams, "run_gh", return_value=json.dumps({
                 "id": "ISSUE_NODE_7",
                 "number": 7,
                 "state": "OPEN",
@@ -8621,8 +8627,8 @@ class PendingSyncTest(TrackerCase):
             }
             return 0
 
-        with mock.patch.object(sdlc, "require_github_project_scope"), mock.patch.object(
-            sdlc, "_cmd_issues_sync", side_effect=clean_preview
+        with mock.patch.object(sdlc_cli.github_project, "require_github_project_scope"), mock.patch.object(
+            sdlc_cli.github_sync, "_cmd_issues_sync", side_effect=clean_preview
         ):
             self.assertEqual(self.run_cli(
                 "issues", "sync", "--dry-run",
@@ -8824,7 +8830,7 @@ class IssuesImportTest(TrackerCase):
         }
 
     def import_issue(self, gh, *extra):
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             return self.run_cli(
                 "issues", "import", "--repo", "OctoCat/Sample",
                 "--number", "42", *extra,
@@ -8897,7 +8903,7 @@ class IssuesImportTest(TrackerCase):
                 return "[]"
             return gh(args, stdin)
 
-        with mock.patch.object(sdlc, "run_gh", gh_without_managed_issues):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh_without_managed_issues):
             self.assertEqual(
                 self.run_cli("issues", "sync", "--repo", "octocat/sample", "--dry-run"),
                 0,
@@ -8921,7 +8927,7 @@ class IssuesImportTest(TrackerCase):
         )
         gh_calls = list(gh.calls)
 
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(
                 self.run_cli(
                     "issues", "import", "--repo", "octocat/sample", "--number", "42",
@@ -8942,7 +8948,7 @@ class IssuesImportTest(TrackerCase):
     def test_req_054_issue_identity_includes_repository_not_only_number(self):
         gh = FakeGh([self.issue])
 
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(
                 self.run_cli(
                     "issues", "import", "--repo", "octocat/sample", "--number", "42",
@@ -8989,7 +8995,7 @@ class IssuesImportTest(TrackerCase):
 
 class IssuesSyncTest(TrackerCase):
     def sync(self, gh, *extra):
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             return self.run_cli("issues", "sync", *extra)
 
     def prepare_github_sync_grant(self, gh, create_issues=True, fields=None):
@@ -9006,7 +9012,7 @@ class IssuesSyncTest(TrackerCase):
             args.append("--create-issues")
         for field in fields or []:
             args.extend(["--field", field])
-        with mock.patch.object(sdlc, "run_gh", gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", gh):
             self.assertEqual(self.human(
                 *args, typed="AUTONOMY GRANT-SYNC AG-001",
             ), 0, self.err)
@@ -9094,7 +9100,7 @@ class IssuesSyncTest(TrackerCase):
 
         self.assertEqual(self.sync(gh, "--grant", "AG-001", "--project", "octocat/43"), 2)
         self.assertIn("Project does not match", self.err)
-        with mock.patch.object(sdlc, "AUTONOMY_POLICY_VERSION", 2):
+        with mock.patch.object(sdlc_cli.core, "AUTONOMY_POLICY_VERSION", 2):
             self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
         self.assertIn("stale-policy", self.err)
         self.assertEqual(gh.mutations(), [])
@@ -9109,7 +9115,7 @@ class IssuesSyncTest(TrackerCase):
             "counts": {},
         }
         changed = dict(first, sha256="b" * 64)
-        with mock.patch.object(sdlc, "capture_github_sync_plan", side_effect=[first, changed]):
+        with mock.patch.object(sdlc_cli.github_sync, "capture_github_sync_plan", side_effect=[first, changed]):
             self.assertEqual(self.sync(gh, "--grant", "AG-001"), 2)
 
         self.assertIn("plan changed after preview", self.err)
@@ -9254,7 +9260,7 @@ class IssuesSyncTest(TrackerCase):
 
         gh.project_error = None
         mutations_before_verify = gh.mutations()
-        with mock.patch.object(sdlc, "run_gh", side_effect=gh):
+        with mock.patch.object(sdlc_cli.seams, "run_gh", side_effect=gh):
             self.assertEqual(self.run_cli("issues", "pending", "verify"), 0, self.err)
 
         self.assertEqual(gh.mutations(), mutations_before_verify)
@@ -10060,7 +10066,7 @@ class SampleProjectCliTest(unittest.TestCase):
 
     def test_req_037_repeated_phase_generation_is_deterministic(self):
         first, second = self.root / "first", self.root / "second"
-        with mock.patch.object(sdlc, "now", return_value="2026-12-07T00:00:00+00:00"):
+        with mock.patch.object(sdlc_cli.seams, "now", return_value="2026-12-07T00:00:00+00:00"):
             self.assertEqual(self.create_sample(first, "review"), 0, self.err)
             self.assertEqual(self.create_sample(second, "review"), 0, self.err)
         self.assertEqual(self.snapshot(first), self.snapshot(second))
