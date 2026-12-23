@@ -526,3 +526,25 @@ Run `python -m unittest discover -s sdlc\tools -p test_apicm.py`,
 failures, skips, and unrun checks in
 [test-report-CR-032.md](test-report-CR-032.md). Do not claim the historical 22-obsolete/2-refresh
 queue as reproduced unless the current evidence demonstrates those exact counts.
+
+## CR-034 bounded delivery and evidence verification (T3)
+
+[CR-034](../requirements/changes/CR-034.md) requires T3 because the owner-opt-in batch policy
+changes the scope of authorization under REQ-072. Use an isolated temporary project and synthetic
+decisions only. The walkthrough must exercise a successful batch task through individual review
+and documentation evidence, a fail-closed missing-check path, read-only batch/G4/deployment sync
+previews, the deterministic G4 evidence packet, and the synthetic release/deployment path. Assert
+that the fake GitHub adapter records no writes. Synthetic approvals are test data and never
+approve gates or deployments in this project.
+
+| Scope | Tasks | Requirement evidence |
+|---|---|---|
+| Single-use batch and individual task evidence/review | T-251, T-255 | REQ-049, REQ-072 |
+| Pending sync, separate checkpoints, staged verification and gate packet | T-252, T-253, T-255 | REQ-038, REQ-049, REQ-051, REQ-072 |
+| Documentation outcomes, timing limits and readiness gaps | T-250, T-254–T-256 | REQ-038, REQ-049, REQ-051, REQ-072 |
+
+Run the focused T3 walkthrough and the full standard-library suite, then `validate` and
+regenerate `docs/pm/traceability.md`. Hosted governance CI must be observed on the reviewed
+candidate commit; do not dispatch or publish a candidate without separate authorization. The
+prospective current-workflow timing baseline is tracked by T-256. Report unavailable hosted CI
+or timing evidence as gaps, not passes or measured improvement.

@@ -7040,5 +7040,769 @@
       ]
     },
     "issue": 400
+  },
+  {
+    "id": "T-244",
+    "title": "Add CLI-managed single-use batch plans and authorization",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M76",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k TaskBatchAuthorizationTest -k StateReconcileUnitTest -k AutonomyEligibilityTest: 21 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with legacy D-001/D-002 baseline warnings; git diff --check: exit 0"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:46+00:00",
+    "updated_at": "2026-12-22T15:22:07+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 405
+  },
+  {
+    "id": "T-245",
+    "title": "Enforce batch task scope, dependencies, stop conditions, and evidence",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-244"
+    ],
+    "milestone": "M76",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k TaskBatchAuthorizationTest: 10 passed; python sdlc\\tools\\sdlc.py validate: exit 0 with two pre-existing legacy deployment-baseline warnings; git diff --check: exit 0; APICM refresh: 12 citation-only proposals reviewed and left pending"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:46+00:00",
+    "updated_at": "2026-12-22T15:34:30+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md"
+      ]
+    },
+    "issue": 406
+  },
+  {
+    "id": "T-246",
+    "title": "Persist pending Project sync actions and resolve only covered outcomes",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M77",
+    "estimate": "",
+    "evidence": [
+      "python -c \"import sys, unittest; sys.path.insert(0, r'sdlc\\tools'); import test_sdlc; loader=unittest.TestLoader(); suite=unittest.TestSuite(loader.loadTestsFromTestCase(c) for c in (test_sdlc.PendingSyncTest, test_sdlc.IssuesSyncTest, test_sdlc.StateReconcileUnitTest)); result=unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())\": 35 tests passed, 0 failed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: exit 0; python sdlc\\tools\\sdlc.py apicm refresh: 12 citation-refresh proposals created, inspected and left pending for owner review."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:47+00:00",
+    "updated_at": "2026-12-22T15:49:26+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 407
+  },
+  {
+    "id": "T-247",
+    "title": "Group batch sync previews and preserve G4 and deployment checkpoints",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-245",
+      "T-246"
+    ],
+    "milestone": "M77",
+    "estimate": "",
+    "evidence": [
+      "python -c \"import sys, unittest; sys.path.insert(0, r'sdlc\\tools'); import test_sdlc; loader=unittest.TestLoader(); suite=unittest.TestSuite(loader.loadTestsFromTestCase(c) for c in (test_sdlc.TaskBatchAuthorizationTest, test_sdlc.PendingSyncTest, test_sdlc.IssuesSyncTest, test_sdlc.StateReconcileUnitTest)); result=unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())\": 49 tests passed, 0 failed; python sdlc\\tools\\sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: exit 0; python sdlc\\tools\\sdlc.py apicm refresh: 12 citation-refresh proposals inspected and left pending for owner review."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:47+00:00",
+    "updated_at": "2026-12-22T16:00:13+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    },
+    "issue": 408
+  },
+  {
+    "id": "T-248",
+    "title": "Bind staged verification to candidate and relevant-input fingerprints",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-051"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M78",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_051: 5 passed; python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_052: 13 passed; python sdlc/tools/sdlc.py validate: exit 0 with D-001/D-002 legacy warnings; git diff --check: clean",
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_051: 5 passed; python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_052: 13 passed; python sdlc/tools/sdlc.py validate: exit 0 with D-001/D-002 legacy warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:48+00:00",
+    "updated_at": "2026-12-22T16:13:29+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 409
+  },
+  {
+    "id": "T-249",
+    "title": "Generate deterministic hash-bound gate evidence packets",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-246",
+      "T-248"
+    ],
+    "milestone": "M78",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_049_gate_evidence: 3 passed; python sdlc/tools/sdlc.py validate: exit 0 with D-001/D-002 legacy warnings; git diff --check: clean; syntax parse and CLI help: OK",
+      "Owner reviewed and accepted T-249; focused REQ-049 tests: 3 passed; validate: exit 0 with D-001/D-002 legacy warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:49+00:00",
+    "updated_at": "2026-12-22T16:26:08+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 410
+  },
+  {
+    "id": "T-250",
+    "title": "Report cycle time from structured events with missing and overlapping intervals",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-051"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M78",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_049_cycle_time: 2 passed; python -m py_compile sdlc\\tools\\sdlc.py sdlc\\tools\\test_sdlc.py: passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:49+00:00",
+    "updated_at": "2026-12-22T16:36:43+00:00",
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md"
+      ]
+    },
+    "issue": 411
+  },
+  {
+    "id": "T-251",
+    "title": "Test batch authorization, plan binding, dependencies, and evidence-preserving stops",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-244",
+      "T-245"
+    ],
+    "milestone": "M76",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k TaskBatchAuthorizationTest: 13 passed; python -m py_compile sdlc\\tools\\test_sdlc.py: passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean; APICM refresh: 12 citation-only proposals left pending"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:50+00:00",
+    "updated_at": "2026-12-22T16:40:33+00:00",
+    "issue": 412,
+    "documentation_outcome": {
+      "reason": "Test-only task: no user-facing behavior or documentation changed."
+    }
+  },
+  {
+    "id": "T-252",
+    "title": "Test pending sync lifecycle, coverage resolution, and batch checkpoints",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-246",
+      "T-247"
+    ],
+    "milestone": "M77",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k PendingSyncTest: 6 passed; python -m py_compile sdlc\\tools\\test_sdlc.py: passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean; APICM refresh: 12 citation-only proposals left pending"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:50+00:00",
+    "updated_at": "2026-12-22T16:44:27+00:00",
+    "issue": 413,
+    "documentation_outcome": {
+      "reason": "Test-only task: no user-facing behavior or documentation changed."
+    }
+  },
+  {
+    "id": "T-253",
+    "title": "Test verification freshness, gate-packet determinism, and timing edge cases",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-051"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-248",
+      "T-249",
+      "T-250"
+    ],
+    "milestone": "M78",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k req_051 -k req_049_gate_evidence -k req_049_cycle_time -k req_049_051_timing: 11 passed; python -m py_compile sdlc\\tools\\test_sdlc.py: passed; python sdlc/tools/sdlc.py validate: exit 0 (legacy D-001/D-002 warnings); git diff --check: clean; APICM refresh: 12 citation-only proposals left pending"
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:51+00:00",
+    "updated_at": "2026-12-22T16:46:59+00:00",
+    "issue": 414,
+    "documentation_outcome": {
+      "reason": "Test-only task: no user-facing behavior or documentation changed."
+    }
+  },
+  {
+    "id": "T-254",
+    "title": "Update CR-034 workflows, templates, and user and developer guidance",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-049",
+      "REQ-051",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-247",
+      "T-248",
+      "T-249",
+      "T-250"
+    ],
+    "milestone": "M79",
+    "estimate": "",
+    "evidence": [
+      "Updated workflows/templates: sdlc/workflows/implement.md, sdlc/workflows/test.md, sdlc/workflows/review.md, sdlc/templates/delivery-plan.md, sdlc/templates/test-plan.md, sdlc/templates/test-report.md; developer guidance: docs/technical/developer-guide.md. python sdlc/tools/sdlc.py validate: exit 0 with existing D-001/D-002 legacy-baseline warnings; git diff --check: clean; no product tests required for documentation-only changes.",
+      "Owner reviewed and accepted T-254. Updated six workflow/template files and docs/technical/developer-guide.md; python sdlc/tools/sdlc.py validate: exit 0 with existing D-001/D-002 legacy-baseline warnings; git diff --check: clean; docs status: enabled, no missing outcomes."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:52+00:00",
+    "updated_at": "2026-12-22T16:57:25+00:00",
+    "issue": 415,
+    "documentation_outcome": {
+      "paths": [
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-255",
+    "title": "Run CR-034 synthetic T3 walkthrough and assemble readiness evidence",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-038",
+      "REQ-049",
+      "REQ-051",
+      "REQ-072"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-251",
+      "T-252",
+      "T-253",
+      "T-254"
+    ],
+    "milestone": "M79",
+    "estimate": "",
+    "evidence": [
+      "Synthetic T3 passed: focused walkthrough 1/1; full framework suite 449/449; validate exit 0 with existing D-001/D-002 legacy-baseline warnings; git diff --check clean. Report records hosted CI and T-256 timing baseline as outstanding; no real approvals, GitHub writes, deployments, or sync were performed.",
+      "Owner reviewed and accepted T-255. Synthetic walkthrough 1/1 and full suite 449/449 passed; validate exit 0 with existing D-001/D-002 warnings; hosted governance CI and T-256 timing baseline remain reported gaps."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:53+00:00",
+    "updated_at": "2026-12-23T02:31:18+00:00",
+    "issue": 416,
+    "documentation_outcome": {
+      "paths": [
+        "docs/requirements/changes/CR-034.md",
+        "docs/test/test-plan.md",
+        "docs/test/test-report-CR-034.md",
+        "docs/pm/traceability.md",
+        "docs/business/client-handover.md",
+        "docs/technical/developer-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-256",
+    "title": "Capture current-workflow baseline for the next comparable 7-10-task CR before live pilot",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-049",
+      "REQ-051"
+    ],
+    "change_requests": [
+      "CR-034"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-250"
+    ],
+    "milestone": "M79",
+    "estimate": "",
+    "evidence": [
+      "No qualifying prospective 7-10-task CR is approved: CR-034 spans 13 planned tasks and CR-033 remains triaged without a G3 task count. No baseline or savings claim was generated; the gap is documented. validate exited 0 with existing D-001/D-002 warnings; git diff --check clean.",
+      "Owner reviewed and accepted T-256's deferred-baseline finding. The gap, candidate qualification, and no-savings conclusion are recorded in docs/pm/cycle-time-baseline.md; no baseline was fabricated."
+    ],
+    "notes": [],
+    "created_at": "2026-12-22T14:19:54+00:00",
+    "updated_at": "2026-12-23T02:36:28+00:00",
+    "issue": 417,
+    "documentation_outcome": {
+      "paths": [
+        "docs/pm/cycle-time-baseline.md",
+        "docs/requirements/changes/CR-034.md",
+        "docs/test/test-report-CR-034.md",
+        "docs/pm/traceability.md"
+      ]
+    }
+  },
+  {
+    "id": "T-257",
+    "title": "Add stable anchored-citation resolution and content fingerprints",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 36 passed; python sdlc/tools/sdlc.py validate: exit 0 with unsynced GitHub-ID and legacy D-001/D-002 warnings; record schema JSON parse: valid; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:08:48+00:00",
+    "updated_at": "2026-12-23T05:29:48+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/product-knowledge/record.schema.json",
+        "docs/plan/delivery-plan.md"
+      ]
+    }
+  },
+  {
+    "id": "T-258",
+    "title": "Add APICM freshness and coverage report",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-257"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 40 passed; python sdlc/tools/sdlc.py apicm report: exit 0, 20 accepted records (2 current, 18 invalid), 13 pending proposals (12 citation-refresh, 1 invalidation); python sdlc/tools/sdlc.py validate: exit 0 with unsynced GitHub-ID and legacy D-001/D-002 warnings; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:00+00:00",
+    "updated_at": "2026-12-23T05:37:59+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "docs/plan/delivery-plan.md"
+      ]
+    }
+  },
+  {
+    "id": "T-259",
+    "title": "Detect uncovered evidence and manage pending-proposal summaries and deferrals",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-258"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 43 passed; python sdlc/tools/sdlc.py apicm refresh: exit 0, 1 changed uncited path, 0 uncovered requirements, 5 local proposals created; python sdlc/tools/sdlc.py apicm proposal list --status pending: 18 pending (17 citation-refresh, 1 invalidation); python sdlc/tools/sdlc.py validate: exit 0 with unsynced-ID and legacy-baseline warnings; docs status: no missing outcomes; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:01+00:00",
+    "updated_at": "2026-12-23T05:55:52+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-260",
+    "title": "Create validated new-record and repair proposals with owner/delegate acceptance",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-257",
+      "T-259"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 48 passed; python sdlc/tools/sdlc.py validate: exit 0 with known warnings; docs status: no missing outcomes; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:01+00:00",
+    "updated_at": "2026-12-23T06:15:45+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-261",
+    "title": "Integrate informational refresh and summaries at review, status, and G4",
+    "type": "change",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-258",
+      "T-259"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "PYTHONPATH=sdlc\\tools python -m unittest test_sdlc.SdlcCliTest.test_req_071_apicm_summary_matches_in_status_and_g4_evidence test_sdlc.SdlcCliTest.test_req_071_apicm_review_refresh_failure_does_not_block_transition: 2 passed; python sdlc/tools/sdlc.py validate: exit 0 with known warnings; docs status: no missing outcomes; git diff --check: clean"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:02+00:00",
+    "updated_at": "2026-12-23T06:30:51+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "CHANGELOG.md"
+      ]
+    }
+  },
+  {
+    "id": "T-262",
+    "title": "Run the APICM freshness report as a non-failing hosted CI advisory",
+    "type": "chore",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-258"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python sdlc/tools/sdlc.py apicm report: exit 0 (2 current, 18 invalid, 18 pending); python sdlc/tools/sdlc.py validate: exit 0 with known warnings; docs status: no missing outcomes; git diff --check: clean; hosted workflow test coverage is in T-264"
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:03+00:00",
+    "updated_at": "2026-12-23T06:34:02+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-263",
+    "title": "Test anchors, freshness, coverage, and proposal authoring behaviors",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-257",
+      "T-258",
+      "T-259",
+      "T-260"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 48 passed; python sdlc/tools/sdlc.py validate: exit 0 with known warnings; docs status: no missing outcomes; git diff --check: clean. Existing REQ-071 tests cover anchors, fallback, freshness/coverage, uncovered inventories, proposal ownership/deferral/repair, and source-text exclusion."
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:04+00:00",
+    "updated_at": "2026-12-23T06:36:20+00:00",
+    "ui": false
+  },
+  {
+    "id": "T-264",
+    "title": "Test non-blocking task review, status/G4 summaries, and advisory CI",
+    "type": "test",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-261",
+      "T-262"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest test_sdlc.SdlcCliTest.test_req_071_apicm_summary_matches_in_status_and_g4_evidence test_sdlc.SdlcCliTest.test_req_071_apicm_review_refresh_failure_does_not_block_transition test_docs.ApicmWorkflowIntegrationTests.test_req_071_hosted_freshness_report_is_opt_in_and_non_failing: 3 passed. python -m unittest test_sdlc test_docs: 276 tests, 4 failures in pre-existing REQ-069 client-handover references (expected BL-027/ADR-026, actual BL-026/ADR-025). validate: exit 0 with legacy deployment and GitHub mapping warnings; docs status: no missing outcomes; git diff --check: clean."
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:04+00:00",
+    "updated_at": "2026-12-23T06:45:36+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "reason": "Tests-only change; no user, developer, operations, or handover documentation behavior changed."
+    }
+  },
+  {
+    "id": "T-265",
+    "title": "Update APICM workflows and user, developer, and operations guides",
+    "type": "doc",
+    "status": "done",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-260",
+      "T-261",
+      "T-262"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest test_docs.ApicmWorkflowIntegrationTests.test_req_071_workflows_share_opt_in_context_and_fallback_guidance test_docs.ApicmWorkflowIntegrationTests.test_req_071_hosted_freshness_report_is_opt_in_and_non_failing: 2 passed. python sdlc/tools/sdlc.py validate: exit 0 with GitHub mapping and legacy deployment warnings; docs status: no missing outcomes; git diff --check: clean. Updated shared workflow sdlc/workflows/apicm-context.md and the user, developer, and operations guides. Prior broader test_sdlc/test_docs run: 276 tests, 4 existing stale client-handover reference failures (BL-026/ADR-025 vs expected BL-027/ADR-026)."
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:05+00:00",
+    "updated_at": "2026-12-23T06:49:02+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
+  },
+  {
+    "id": "T-266",
+    "title": "Run CR-033 T2 verification and capture structured timing evidence",
+    "type": "test",
+    "status": "review",
+    "requirements": [
+      "REQ-071"
+    ],
+    "change_requests": [
+      "CR-033"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-263",
+      "T-264",
+      "T-265"
+    ],
+    "milestone": "M80",
+    "estimate": "",
+    "evidence": [
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 48 passed; test_sdlc.py: 254 passed; test_docs.py: 22 passed after correcting stale baseline/ADR references; anchored-citation movement test: 1 passed. python sdlc/tools/sdlc.py validate: exit 0 with GitHub mapping and legacy deployment warnings. apicm report: 2 current, 18 invalid, 19 pending (17 citation-refresh, 1 invalidation, 1 repair); 55 active requirements lack accepted knowledge. Repair preview AP-BDE050BCA6C54C1D2334 remains pending; accepted record unchanged. cr timing reports missing deployment and task-linked verification events, no overlapping measured intervals, and no improvement claim. verify list is empty. No hosted run exists for current candidate e567a0f; latest successful run 51036990057 is older and lacks the APICM advisory step. T2 exit criteria not met pending hosted CI on the candidate."
+    ],
+    "notes": [],
+    "created_at": "2026-12-23T05:09:06+00:00",
+    "updated_at": "2026-12-23T06:58:48+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-CR-033.md",
+        "docs/pm/cycle-time-CR-033.md",
+        "docs/pm/traceability.md"
+      ]
+    }
   }
 ]

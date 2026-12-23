@@ -1,6 +1,6 @@
 # ADR-022: Opt-in shared APICM workflow integration
 
-Status: Proposed for CR-032 G2 | Date: 2026-12-22 | Requirements: REQ-071
+Status: Proposed for CR-033 G2 | Date: 2026-12-23 | Requirements: REQ-071
 
 ## Context
 
@@ -8,7 +8,8 @@ REQ-071 requires one reusable retrieval interface for brownfield adoption, chang
 implementation, and test/review workflows, while preserving existing behavior when APICM is
 disabled, unavailable, or insufficient. The framework already routes agent work through shared
 workflow documents and an argparse CLI. Duplicating retrieval logic inside individual agent
-prompts would create inconsistent context and maintenance paths.
+prompts would create inconsistent context and maintenance paths. CR-033's anchored-citation
+identity rules are defined in [ADR-026](./ADR-026-anchored-citation-fingerprints.md).
 
 ## Options considered
 
@@ -49,6 +50,10 @@ prompts would create inconsistent context and maintenance paths.
    identity verification.
 8. Do not add a separate orchestrator, hosted service, automatic all-project enablement, or
    product-command execution.
+9. At the review checkpoint, expose the freshness and pending-proposal summary required by
+   CR-033 when APICM is enabled. Show the same informational summary in `status` and G4
+   release-readiness evidence; it never blocks task transitions, gate requests, or deployments.
+   Resolve citations using the anchor identity rules in ADR-026.
 
 ## Consequences
 

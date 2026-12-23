@@ -3,8 +3,8 @@
 Date: ? Commit/build: ? Environment:
 
 ## Summary
-| Suite | Total | Passed | Failed | Skipped | Command |
-|---|---|---|---|---|---|
+| Suite | Stage | Total | Passed | Failed | Skipped | Command |
+|---|---|---|---|---|---|---|
 
 ## Failures and skips (all of them)
 ## Defects
@@ -18,6 +18,14 @@ Date: ? Commit/build: ? Environment:
 Record unrun and unsupported suites separately from skipped, failed or timed-out runs.
 Include the exact selected command or a reference to its configuration fingerprint without
 copying secrets or raw subprocess output into evidence.
+
+## Verification freshness
+| Stage | Command/configuration fingerprint | Candidate revision | Relevant-input fingerprint | Current / stale | Mapped REQ/task IDs |
+|---|---|---|---|---|---|
+
+Keep missing, stale, failed, skipped, unsupported, and unrun evidence distinct. Focused checks
+are implementation feedback and do not substitute for the release regression. A gate-evidence
+packet is an index of evidence, not a pass result or approval.
 
 Unverified requirements or tasks:
 

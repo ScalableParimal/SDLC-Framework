@@ -332,12 +332,14 @@ python sdlc/tools/sdlc.py milestone add|list ...            # delivery milestone
 python sdlc/tools/sdlc.py task add|update|list ...          # backlog; "done" requires --evidence
 python sdlc/tools/sdlc.py task impact T-001 --cr CR-001 --decision unrelated --by NAME --rationale "..."
 python sdlc/tools/sdlc.py gate request|check G1..G4         # AI prepares, humans decide
+python sdlc/tools/sdlc.py gate evidence G1..G4              # deterministic review packet; no gate decision
 python sdlc/tools/sdlc.py gate approve|reject G1 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py cr list
 python sdlc/tools/sdlc.py cr triage CR-001 --by NAME --priority high --urgency immediate
 python sdlc/tools/sdlc.py cr defer CR-001 --by NAME --rationale "Awaiting stakeholder input"
 python sdlc/tools/sdlc.py cr withdraw CR-001 --by NAME --rationale "No longer needed"
 python sdlc/tools/sdlc.py cr impact CR-001
+python sdlc/tools/sdlc.py cr timing CR-001 [--out docs/pm/cycle-time-CR-001.md]
 python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py cr classify CR-001 --classification requirement-neutral --by NAME --rationale "..."  # replace with an active approved CR ID; HUMAN ONLY
@@ -403,13 +405,24 @@ explicitly excluded at opt-in. For example:
 python sdlc/tools/sdlc.py apicm discover
 python sdlc/tools/sdlc.py apicm enable --by "Owner name" --exclude private --exclude docs/drafts
 python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm report
 python sdlc/tools/sdlc.py apicm context --task "billing invoice workflow" --budget 2000
 python sdlc/tools/sdlc.py apicm impact --task T-123
 python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal list --status pending
 python sdlc/tools/sdlc.py apicm proposal show AP-0123456789ABCDEF0123
+python sdlc/tools/sdlc.py apicm proposal defer AP-0123456789ABCDEF0123 --by "Owner name" --reason "Revisit after review"
+python sdlc/tools/sdlc.py apicm proposal create --record docs/drafts/new-record.json --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal repair AP-0123456789ABCDEF0123 --record docs/drafts/repair.json --by "Owner name"
 python sdlc/tools/sdlc.py apicm proposal accept AP-0123456789ABCDEF0123 --by "Owner name"
 python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name"
 ```
+
+`apicm refresh` also compares a worktree-local fingerprint inventory of eligible source and test
+paths, plus active requirement fingerprints, with the previous refresh. It reports first-seen,
+added, or changed paths and requirements that lack accepted citations or requirement links. The
+first refresh lists all currently eligible uncited paths and unlinked active requirements.
+Inventory data contains only repository-relative paths and fingerprints, never source text.
 
 Refresh clears obsolete invalidations when cited evidence recovers. When changed evidence still
 has a resolvable citation anchor, it can also create a `citation-refresh` proposal that preserves
@@ -422,6 +435,19 @@ command. Use `proposal review-batch` to preview citation-refresh proposals toget
 identity and metadata, and application rechecks each accepted-record and evidence fingerprint.
 Stale and excluded items remain unchanged for later review. The same reviewer can rerun a batch
 after an interrupted write to finish proposal finalization.
+Use `proposal list --status pending` for pending proposals with a count-by-kind summary. A
+configured owner or delegate can defer a pending proposal with `proposal defer <id> --by <name>
+--reason <rationale>` after typing `DEFER APICM PROPOSAL <id>`. Deferral records the reviewer,
+time, and rationale in the disposable cache; it does not edit accepted records.
+An owner or delegate can create a pending new-record proposal from a repository-relative JSON
+draft with `proposal create --record <path> --by <name>`, or propose a correction to a pending
+invalidation with `proposal repair <invalidation-id> --record <path> --by <name>`. Drafts contain
+no accepted-review metadata and are validated against current local citations; proposal files
+store record metadata and fingerprints, not source excerpts. Repair preserves the accepted
+record's ID and path. Only typed-confirmed owner/delegate acceptance writes the accepted record
+and refreshes the index; repair acceptance also supersedes its invalidation. Rejections and drafts
+leave accepted records unchanged. If acceptance is interrupted after the record write, the same
+reviewer can rerun it to finish proposal finalization.
 
 Accepted product knowledge uses format version 1 as defined in
 [`record.schema.json`](docs/product-knowledge/record.schema.json). Records require evidence
@@ -436,6 +462,22 @@ Validation checks record structure, citation paths, provenance, and relationship
 does not create or accept records. `apicm refresh` incrementally indexes accepted records in an
 ignored, per-worktree SQLite cache under `.sdlc/cache/apicm/`; it indexes record text and metadata,
 not source contents. Cited source files are fingerprinted locally to invalidate stale records.
+New citations may add an `anchor` with kind `symbol` and a Python qualified locator, or kind
+`section` and a Markdown heading path such as `Billing > Refunds`. Anchored fingerprints cover
+only the resolved definition or section, so line movement and unrelated edits in the same file do
+not invalidate them. Missing or ambiguous explicit anchors remain invalid and report source-free
+anchor/range diagnostics. Existing citations without anchor metadata, including legacy
+`symbol`/`line` citations, keep whole-file fingerprint behavior; index version 4 rebuilds older
+caches.
+`apicm report` refreshes the local index and lists each accepted record's freshness and reason,
+pending proposal counts by kind, and active requirements without accepted knowledge. Active
+requirements are baselined, agreed, and not deferred. The report is informational, creates no
+proposals, and exits zero when it completes. An invalid accepted record still counts toward
+knowledge coverage; its freshness is reported separately.
+When APICM is enabled, moving a code task to review refreshes this report and prints an
+informational summary. `status` and G4 evidence include the same summary. A report failure is
+shown as unavailable but never blocks task review or lifecycle progression; disabled APICM adds no
+output.
 SQLite FTS5 is used when available, with deterministic standard-library search as a fallback.
 Use `--force-fallback` with `apicm refresh` to select the fallback explicitly. The context budget
 uses a deterministic UTF-8-size estimate, not a model tokenizer; the response labels this estimate
@@ -564,6 +606,13 @@ status, recorder, timestamp, and related CR/task/deployment IDs. Use HTTPS links
 credentials. `observed` means a person recorded what the source reports; it is not framework-
 verified evidence and does not replace local verification.
 
+Generate a cycle-time report with `cr timing CR-001`. It uses recorded tracker, verification,
+sync, deployment, and local CI-provenance metadata only. The default output is
+`docs/pm/cycle-time-CR-001.md`; `--out` accepts another project-relative path. Missing timestamps
+and overlapping intervals are shown explicitly. Sync and hosted CI durations remain unavailable
+unless their start/end durations were recorded; the report never fetches logs, invents durations,
+or adds overlapping intervals together.
+
 Use `verify add`, `verify list`, and `verify remove` to manage named build, test,
 and lint commands. Each `--argv PLATFORM JSON` specifies a platform-specific JSON
 array, with one element per argument. Configuration does not run commands. Use
@@ -586,15 +635,53 @@ host environment variables, unavailable isolation, or changed inputs require ord
 per-run authorization; this does not relax scope approval for side effects.
 The staged inputs omit `.git`, `.sdlc/cache`, autonomy state, and volatile verification
 history; commands that depend on those inputs should use per-run authorization.
+`verify run NAME` is a focused implementation check by default. After the candidate is
+complete, use `verify run NAME --stage release` for release regression evidence. Release
+runs require a Git commit and bind its revision, the command fingerprint, and relevant
+repository inputs (including uncommitted changes); changed bindings make the result stale
+and require a rerun. Focused results remain distinct and do not substitute for release
+regression evidence.
 The runner does not use a shell;
 on Windows select an `.exe` or `.com`, not a batch file. For per-run execution it passes
 `PATH`, `SYSTEMROOT` when present, and only explicitly listed extra environment variables.
-The result records a fingerprint, platform, directory, duration and exit code;
-subprocess output is discarded. A failure or timeout does not count as a pass.
+The result records the command fingerprint, result, stage, candidate binding, platform,
+directory, duration and exit code; subprocess output is discarded. A failure or timeout
+does not count as a pass.
+Before a gate request, use `gate evidence GATE` to create a deterministic, read-only Markdown
+packet under `docs/review/gate-evidence/`. It includes the current tracker, artifact hashes,
+traceability, local validation, verification freshness, open questions, and pending Project sync
+status. The command prints the packet hash; attach the generated file with `gate request GATE
+--artifact <path>`. Generation does not run checks or request or approve a gate.
 For changes and fixes, map existing suites to the requirement and task IDs they
 verify in the [test plan template](sdlc/templates/test-plan.md), without moving
 product test files. Report partial coverage, skipped, unsupported and unrun cases
 separately in the [test report template](sdlc/templates/test-report.md).
+
+### Plan and authorize a task batch
+
+After G3 approval, select the exact task IDs from the approved delivery plan. Repeat `--task`
+for each task and `--scope TASK=PATH` for each exact repository-relative file each task may
+change. The preview binds the paths, selected tasks, and dependency order without starting work:
+
+```powershell
+python sdlc/tools/sdlc.py task batch plan --task T-042 --task T-043 --scope T-042=src/model.py --scope T-043=tests/test_model.py
+python sdlc/tools/sdlc.py task batch authorize B-001 --by "Owner Name"
+python sdlc/tools/sdlc.py task batch run B-001
+python sdlc/tools/sdlc.py task batch status B-001
+```
+
+Use the batch ID returned by the first command. The owner runs `authorize` in an interactive
+terminal and types the displayed confirmation. The authorization is for that plan only; it does
+not complete tasks or replace their evidence, documentation, or human review. `run` starts at
+most one next task, then waits for that task's ordinary implementation, verification, and review
+workflow before advancing. During a batch, link named verification runs with `verify run NAME
+--task T-042`; failed, timed-out, or otherwise unsuccessful results stop the batch. Worktree
+changes outside completed-task and active-task path scopes also stop it. A stopped batch cannot
+be replayed; review its status and create a fresh plan and authorization for remaining work. When
+GitHub sync is configured, batch completion or stop emits one fresh, complete, read-only
+`issues sync --dry-run --checkpoint batch` preview. Applying it remains a separate per-run action;
+record declined or unapplied actions with `issues pending record`. This batch preview does not
+replace the separate previews before G4 or deployment requests.
 
 ### Autonomous task completion
 
@@ -880,6 +967,15 @@ the `project` authorization scope and reports `gh auth refresh -s project` if it
 For ordinary interactive writes, run `issues sync --dry-run` first to preview Project field
 creation, missing select options, issue additions and field updates. Show the preview and obtain
 explicit confirmation before running `issues sync` to apply writes.
+Use `--checkpoint batch`, `--checkpoint G4`, or `--checkpoint deployment` to label the preview.
+The dry run prints a preview fingerprint, records fingerprint, and one SHA-256 action ID per
+planned action. If you decline or do not apply the preview, record that decision locally with
+`issues pending record`, using those exact values and repeatable `--action-id` options; this
+requires typed confirmation and does not write to GitHub. A failed apply automatically records
+the actions reached before failure. `issues pending list` shows unresolved and resolved outcomes.
+A later successful sync resolves only matching action IDs for the same repository and Project;
+uncovered actions remain pending. Pending records contain fingerprints and identifiers, not raw
+issue content or credentials.
 In Balanced or Autonomous, `issues sync --grant AG-001` can apply a fresh plan only when its
 repository, Project, active GitHub identity/scopes, policy and operations match that grant.
 The command runs and compares two read-only previews before writing. It permits granted issue
@@ -889,10 +985,12 @@ other operations stop before GitHub writes and require per-run review. Use
 `issues sync --dry-run --grant AG-001` to check eligibility without applying. Sync-grant creation
 captures the current GitHub identity/scope fingerprint; changing the account or scopes invalidates
 the grant. Every application or review-required attempt is recorded without credentials.
-When sync is in use, the plan, implement, change, fix, test, review and deploy workflows require
-this preview after tracker changes. If you decline the write, record the sync as pending. Before
-requesting G4 or running `deploy request`, include any nonzero create, update, close, reopen or
-link counts as outstanding work.
+When sync is in use, batch completion or stop emits one complete batch preview. The plan,
+implement, change, fix, test, review and deploy workflows also require previews after tracker
+changes. Before requesting G4 or running `deploy request`, run separate fresh previews using
+`--checkpoint G4` and `--checkpoint deployment`; do not reuse the batch preview. If you decline
+the write, record the sync as pending. Include any nonzero create, update, close, reopen or link
+counts as outstanding work.
 Sync adds each milestone, active requirement and task issue to the selected Project and
 populates Status, Tracker Type, Priority, Milestone, Estimate and Requirement. Missing fields are
 created; required single-select options are appended without removing existing options.
@@ -906,7 +1004,8 @@ the board reflects tracker status and evidence, but is not a replacement for the
 
 - **Governance workflow.** [.github/workflows/sdlc-governance.yml](.github/workflows/sdlc-governance.yml)
   runs on every push and pull request. It runs the tracker self-tests and `sdlc validate`, and adds
-  status and traceability to the run summary. `validate` fails if:
+  status and traceability to the run summary. When APICM is enabled, it also runs the freshness
+  report as a non-failing advisory; disabled repositories skip the report. `validate` fails if:
   - a gate or deployment was approved by editing `.sdlc/*.json` instead of a recorded human decision
   - a task is marked done without evidence
   - a must-have requirement has no task

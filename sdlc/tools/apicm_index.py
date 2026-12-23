@@ -1,5 +1,6 @@
 """Disposable local index for accepted APICM records."""
 
+import ast
 import hashlib
 import datetime as dt
 import json
@@ -14,15 +15,24 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import apicm
 from handover import HandoverError, git_read
 
-INDEX_VERSION = 2
+INDEX_VERSION = 4
 MAX_INDEXED_SOURCE_BYTES = 16 * 1024 * 1024
 MAX_IMPACT_CANDIDATES = 100
 MAX_UNRESOLVED_EDGES = 100
 PROPOSAL_ID = re.compile(r"^AP-[A-F0-9]{20}$")
 PROPOSAL_STATUSES = frozenset(
-    {"pending", "accepting", "accepted", "rejected", "superseded"}
+    {"pending", "accepting", "accepted", "rejected", "deferred", "superseded"}
 )
+PROPOSAL_TYPES = frozenset({"citation-refresh", "new-record", "repair"})
+EMPTY_RECORD_HASH = hashlib.sha256(b"").hexdigest()
+REPAIR_SUPERSEDED_REASON = "Superseded by an accepted repair proposal."
 QUERY_TOKEN = re.compile(r"[a-z0-9_]+", re.I)
+SOURCE_SUFFIXES = frozenset({
+    ".c", ".cc", ".cpp", ".cs", ".css", ".go", ".h", ".hpp", ".java", ".js",
+    ".jsx", ".kt", ".kts", ".php", ".py", ".rb", ".rs", ".scala", ".sql",
+    ".swift", ".ts", ".tsx", ".vue",
+})
+TEST_PATH_PARTS = frozenset({"test", "tests", "spec", "specs"})
 
 
 def cache_path(repository: Path) -> Path:
@@ -40,6 +50,83 @@ def _proposal_directory(repository: Path) -> Path:
     if directory.is_symlink() or not directory.resolve().is_relative_to(root):
         raise ValueError("APICM proposal path must resolve inside this worktree.")
     return directory
+
+
+def _is_source_or_test_path(relative: str) -> bool:
+    path = PurePosixPath(relative)
+    parts = [part.casefold() for part in path.parts]
+    name = path.name.casefold()
+    if parts and parts[0] in {"docs", "requirements"}:
+        return False
+    if path.suffix.casefold() in {".md", ".mdx", ".rst", ".txt"}:
+        return False
+    is_test = (
+        any(part in TEST_PATH_PARTS for part in parts[:-1])
+        or name.startswith("test_")
+        or "_test." in name
+        or ".test." in name
+        or ".spec." in name
+    )
+    return is_test or path.suffix.casefold() in SOURCE_SUFFIXES
+
+
+def _inventory_path_key(relative: str) -> str:
+    return os.path.normcase(PurePosixPath(relative).as_posix())
+
+
+def _inventory_fingerprint(path: Path, repository: Path, relative: str) -> str:
+    if path.is_symlink():
+        raise ValueError(f"APICM inventory path is a symlink: {relative}.")
+    try:
+        resolved = path.resolve()
+        if not resolved.is_relative_to(repository):
+            raise ValueError(f"APICM inventory path resolves outside the worktree: {relative}.")
+        if not resolved.is_file():
+            raise ValueError(f"APICM inventory path is not a regular file: {relative}.")
+        digest = hashlib.sha256()
+        with resolved.open("rb") as stream:
+            for block in iter(lambda: stream.read(64 * 1024), b""):
+                digest.update(block)
+    except OSError as exc:
+        raise ValueError(f"APICM inventory path could not be read: {relative}.") from exc
+    return "sha256:" + digest.hexdigest()
+
+
+def _requirement_fingerprint(requirement: dict) -> str:
+    content = {
+        key: requirement.get(key)
+        for key in ("id", "title", "type", "priority", "source", "acceptance")
+    }
+    serialized = json.dumps(content, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def _uncovered_inventory(
+    repository: Path,
+    excluded_paths: list[str],
+    active_requirements: list[dict],
+) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    discovery = apicm.discover(repository, ".", excluded_paths)
+    if discovery["truncated"]:
+        raise ValueError(
+            "APICM uncovered-evidence inventory exceeded the discovery file limit; "
+            "no complete snapshot was recorded."
+        )
+    paths = {}
+    for relative in discovery["files"]:
+        if not _is_source_or_test_path(relative):
+            continue
+        paths[relative] = _inventory_fingerprint(
+            repository / PurePosixPath(relative), repository, relative
+        )
+    requirements = {
+        requirement["id"]: (
+            requirement["title"],
+            _requirement_fingerprint(requirement),
+        )
+        for requirement in active_requirements
+    }
+    return paths, requirements
 
 
 def _write_json_atomic(path: Path, value: dict) -> None:
@@ -126,9 +213,16 @@ def _citation_refresh_candidate(
             return None
 
         content = bytes(content)
-        digest = hashlib.sha256(content).hexdigest()
         updated = dict(citation)
         old_fingerprint = citation.get("fingerprint")
+        anchor = citation.get("anchor")
+        if anchor:
+            resolution = _resolve_anchor(relative, content, anchor)
+            if resolution["status"] != "resolved":
+                return None
+            digest = _content_fingerprint(resolution["content"])
+        else:
+            digest = hashlib.sha256(content).hexdigest()
         if old_fingerprint is None:
             if not (
                 invalid_reason.endswith(f": {relative}")
@@ -142,26 +236,29 @@ def _citation_refresh_candidate(
             evidence.append(updated)
             continue
 
-        try:
-            lines = content.decode("utf-8").splitlines()
-        except UnicodeDecodeError:
-            return None
-        symbol = citation.get("symbol")
-        line = citation.get("line")
-        if symbol:
-            symbol_pattern = re.compile(
-                rf"(?<![\w]){re.escape(symbol)}(?![\w])"
-            )
-            symbol_lines = [
-                line_number
-                for line_number, text in enumerate(lines, start=1)
-                if symbol_pattern.search(text)
-            ]
-            if len(symbol_lines) != 1:
+        if anchor:
+            updated["line"] = resolution["line_range"][0]
+        else:
+            try:
+                lines = content.decode("utf-8").splitlines()
+            except UnicodeDecodeError:
                 return None
-            updated["line"] = symbol_lines[0]
-        elif line is None or line > len(lines):
-            return None
+            symbol = citation.get("symbol")
+            line = citation.get("line")
+            if symbol:
+                symbol_pattern = re.compile(
+                    rf"(?<![\w]){re.escape(symbol)}(?![\w])"
+                )
+                symbol_lines = [
+                    line_number
+                    for line_number, text in enumerate(lines, start=1)
+                    if symbol_pattern.search(text)
+                ]
+                if len(symbol_lines) != 1:
+                    return None
+                updated["line"] = symbol_lines[0]
+            elif line is None or line > len(lines):
+                return None
 
         updated["fingerprint"] = f"sha256:{digest}"
         updated.pop("revision", None)
@@ -217,6 +314,16 @@ def _create_invalidation_proposals(
             continue
         record_path, record = source
         citation_record_ids.add(record["id"])
+        deferred_match = any(
+            proposal["record_id"] == record["id"]
+            and proposal["status"] == "deferred"
+            and proposal.get("type") == "citation-refresh"
+            and proposal["record_hash"] == citation_refresh["record_hash"]
+            and proposal["evidence_hash"] == citation_refresh["evidence_hash"]
+            for proposal in proposals
+        )
+        if deferred_match:
+            continue
         pending = [
             proposal for proposal in proposals
             if proposal["record_id"] == record["id"] and proposal["status"] == "pending"
@@ -305,6 +412,7 @@ def _create_invalidation_proposals(
                 "claim": record["claim"],
                 "evidence": proposed_record["evidence"],
             },
+            "invalidation_diagnostics": citation_refresh.get("diagnostics", []),
             "status": "pending",
             "created_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
             "review": None,
@@ -321,6 +429,18 @@ def _create_invalidation_proposals(
         if record["id"] in citation_record_ids:
             continue
         if record["freshness"] != "current":
+            continue
+        reason = _proposal_reason(invalidation["reason"])
+        deferred_match = any(
+            proposal["record_id"] == record["id"]
+            and proposal["status"] == "deferred"
+            and proposal.get("type") != "citation-refresh"
+            and proposal["record_hash"] == invalidation["record_hash"]
+            and proposal["evidence_hash"] == invalidation["evidence_hash"]
+            and proposal["reason"] == reason
+            for proposal in proposals
+        )
+        if deferred_match:
             continue
         pending = [
             proposal for proposal in proposals
@@ -339,7 +459,6 @@ def _create_invalidation_proposals(
                     "Another proposal for this record is already being accepted.",
                 )
             continue
-        reason = _proposal_reason(invalidation["reason"])
         matching = [
             proposal for proposal in pending
             if proposal["record_hash"] == invalidation["record_hash"]
@@ -409,6 +528,7 @@ def _create_invalidation_proposals(
                 "source_revision": record["review"]["source_revision"],
             },
             "proposed": {"freshness": "stale"},
+            "invalidation_diagnostics": invalidation.get("diagnostics", []),
             "status": "pending",
             "created_at": created_at,
             "review": None,
@@ -448,6 +568,10 @@ def _read_proposal(repository: Path, proposal_id: str) -> tuple[Path, dict]:
         or not isinstance(proposal.get("current"), dict)
         or not isinstance(proposal.get("proposed"), dict)
         or (
+            "invalidation_diagnostics" in proposal
+            and not isinstance(proposal["invalidation_diagnostics"], list)
+        )
+        or (
             proposal.get("review") is not None
             and not isinstance(proposal.get("review"), dict)
         )
@@ -461,8 +585,19 @@ def _read_proposal(repository: Path, proposal_id: str) -> tuple[Path, dict]:
             )
         )
         or (
+            proposal.get("status") == "deferred"
+            and (
+                not isinstance(proposal.get("deferred_at"), str)
+                or not proposal["deferred_at"].strip()
+                or not isinstance(proposal.get("deferred_by"), str)
+                or not proposal["deferred_by"].strip()
+                or not isinstance(proposal.get("deferral_reason"), str)
+                or not proposal["deferral_reason"].strip()
+            )
+        )
+        or (
             "type" in proposal
-            and proposal.get("type") != "citation-refresh"
+            and proposal.get("type") not in PROPOSAL_TYPES
         )
         or (
             proposal.get("type") == "citation-refresh"
@@ -476,10 +611,85 @@ def _read_proposal(repository: Path, proposal_id: str) -> tuple[Path, dict]:
         )
     ):
         raise ValueError(f"APICM proposal has an invalid structure: {proposal_id}.")
+    if proposal.get("type") in {"new-record", "repair"}:
+        proposed_record = proposal["proposed"]
+        errors = _draft_record_errors(proposed_record, root)
+        evidence = proposed_record.get("evidence")
+        expected_paths = sorted({
+            citation["path"]
+            for citation in evidence
+            if isinstance(citation, dict) and isinstance(citation.get("path"), str)
+        }) if isinstance(evidence, list) else []
+        if (
+            proposed_record.get("id") != proposal["record_id"]
+            or proposed_record.get("freshness") != "current"
+            or "review" in proposed_record
+            or not re.fullmatch(r"[a-f0-9]{64}", proposal["record_hash"])
+            or not re.fullmatch(r"[a-f0-9]{64}", proposal["evidence_hash"])
+            or proposal["evidence_paths"] != expected_paths
+            or errors
+        ):
+            details = "\n- ".join(errors)
+            suffix = f"\n- {details}" if details else ""
+            raise ValueError(
+                f"APICM proposal has an invalid {proposal['type']} record{suffix}."
+            )
+        if proposal["type"] == "new-record":
+            expected_path = f"docs/product-knowledge/records/{proposal['record_id']}.json"
+            if (
+                proposal["record_path"] != expected_path
+                or proposal["record_hash"] != EMPTY_RECORD_HASH
+                or not isinstance(proposal.get("created_by"), str)
+                or not proposal["created_by"].strip()
+            ):
+                raise ValueError("APICM new-record proposal has invalid path or author metadata.")
+        elif (
+            not isinstance(proposal.get("source_proposal_id"), str)
+            or not PROPOSAL_ID.fullmatch(proposal["source_proposal_id"])
+            or not isinstance(proposal.get("created_by"), str)
+            or not proposal["created_by"].strip()
+            or not proposal["record_path"].startswith("docs/product-knowledge/records/")
+            or "\\" in proposal["record_path"]
+            or PurePosixPath(proposal["record_path"]).as_posix() != proposal["record_path"]
+            or PurePosixPath(proposal["record_path"]).parent
+            != PurePosixPath("docs/product-knowledge/records")
+        ):
+            raise ValueError("APICM repair proposal has invalid source or author metadata.")
+        if proposal["status"] in {"accepting", "accepted"}:
+            review = proposal.get("review")
+            if (
+                not isinstance(review, dict)
+                or not isinstance(review.get("reviewer"), str)
+                or not review["reviewer"].strip()
+                or not isinstance(review.get("reviewed_at"), str)
+                or not review["reviewed_at"].strip()
+                or not re.fullmatch(
+                    r"(?:[a-f0-9]{40}|[a-f0-9]{64})",
+                    str(review.get("source_revision", "")),
+                )
+            ):
+                raise ValueError("APICM accepted-record proposal has invalid review metadata.")
     return path, proposal
 
 
-def list_proposals(repository: Path) -> list[dict]:
+def _draft_record_errors(draft: dict, repository: Path) -> list[str]:
+    if not isinstance(draft, dict) or "review" in draft:
+        return ["draft must be a record object without accepted-review metadata"]
+    candidate = {
+        **draft,
+        "review": {
+            "status": "accepted",
+            "reviewer": "draft-validation",
+            "accepted_at": "2000-01-01T00:00:00Z",
+            "source_revision": "draft-validation",
+        },
+    }
+    return apicm.validate_record(candidate, repository, check_evidence=False)
+
+
+def list_proposals(repository: Path, status: str | None = None) -> list[dict]:
+    if status is not None and status not in PROPOSAL_STATUSES:
+        raise ValueError(f"Unsupported APICM proposal status: {status}.")
     directory = _proposal_directory(repository)
     if not directory.exists() and not directory.is_symlink():
         return []
@@ -493,8 +703,17 @@ def list_proposals(repository: Path) -> list[dict]:
             raise ValueError(f"APICM proposal must be a regular file: {path.name}.")
         proposal_id = path.stem
         _, proposal = _read_proposal(repository, proposal_id)
-        proposals.append(proposal)
+        if status is None or proposal["status"] == status:
+            proposals.append(proposal)
     return proposals
+
+
+def proposal_summary(proposals: list[dict]) -> dict:
+    by_kind = {}
+    for proposal in proposals:
+        kind = proposal.get("type") or "invalidation"
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+    return {"total": len(proposals), "by_kind": dict(sorted(by_kind.items()))}
 
 
 def show_proposal(repository: Path, proposal_id: str) -> dict:
@@ -515,6 +734,237 @@ def _configured_reviewer(settings: dict, reviewer: str) -> str:
     if not reviewer or reviewer not in {owner, *delegates}:
         raise ValueError("APICM proposal review requires the configured owner or a delegate.")
     return reviewer
+
+
+def defer_proposal(
+    repository: Path,
+    proposal_id: str,
+    reviewer: str,
+    reason: str,
+    settings: dict,
+) -> dict:
+    reviewer = _configured_reviewer(settings, reviewer)
+    if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 2000:
+        raise ValueError("APICM proposal deferral requires a rationale of 1 to 2000 characters.")
+    path, proposal = _read_proposal(repository, proposal_id)
+    if proposal["status"] != "pending":
+        raise ValueError(f"Only pending APICM proposals can be deferred; found {proposal['status']}.")
+    proposal["status"] = "deferred"
+    proposal["deferred_at"] = (
+        dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    )
+    proposal["deferred_by"] = reviewer
+    proposal["deferral_reason"] = reason.strip()
+    _write_json_atomic(path, proposal)
+    return proposal
+
+
+def _read_record_draft(repository: Path, relative_path: str) -> dict:
+    if not isinstance(relative_path, str) or not relative_path.strip() or "\\" in relative_path:
+        raise ValueError("APICM draft path must be a repository-relative JSON file.")
+    relative = PurePosixPath(relative_path)
+    if (
+        relative.is_absolute()
+        or PureWindowsPath(relative_path).drive
+        or any(part in {"", ".", ".."} for part in relative.parts)
+        or relative.as_posix() != relative_path
+    ):
+        raise ValueError("APICM draft path must be normalized and repository-relative.")
+    root = repository.resolve()
+    path = root / relative
+    if path.is_symlink() or not path.resolve().is_relative_to(root) or not path.is_file():
+        raise ValueError("APICM draft must be a regular in-worktree file.")
+    try:
+        draft = json.loads(_record_bytes(path).decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError("APICM draft must be valid UTF-8 JSON.") from exc
+    if not isinstance(draft, dict):
+        raise ValueError("APICM draft must be a JSON object.")
+    return draft
+
+
+def _accepted_records_directory(repository: Path, *, create: bool = False) -> Path:
+    root = repository.resolve()
+    relative = Path("docs/product-knowledge/records")
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("APICM accepted records directory must not contain symlinks.")
+    if create:
+        current.mkdir(parents=True, exist_ok=True)
+    resolved = current.resolve()
+    if not resolved.is_relative_to(root) or (resolved.exists() and not resolved.is_dir()):
+        raise ValueError("APICM accepted records directory must be an in-worktree directory.")
+    return resolved
+
+
+def _validate_record_draft(
+    repository: Path, draft: dict, excluded_paths: list[str]
+) -> str:
+    errors = _draft_record_errors(draft, repository)
+    if errors:
+        raise ValueError("APICM draft record is invalid:\n- " + "\n- ".join(errors))
+    if draft.get("freshness") != "current":
+        raise ValueError("APICM draft record freshness must be current.")
+    evidence_hash, invalid_reason = _evidence_snapshot(
+        repository,
+        draft,
+        excluded_paths,
+        verify_revisions=True,
+    )
+    if invalid_reason:
+        raise ValueError(f"APICM draft citations are not current: {invalid_reason}")
+    return evidence_hash
+
+
+def _record_proposal_id(kind: str, identity: list[str]) -> str:
+    serialized = json.dumps([kind, *identity], ensure_ascii=True, separators=(",", ":"))
+    return "AP-" + hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:20].upper()
+
+
+def _write_record_proposal(repository: Path, proposal: dict) -> dict:
+    root = repository.resolve()
+    directory = _proposal_directory(root)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{proposal['id']}.json"
+    if path.is_symlink():
+        raise ValueError(f"APICM proposal path must not be a symlink: {proposal['id']}.")
+    if path.exists():
+        _, existing = _read_proposal(root, proposal["id"])
+        if (
+            existing.get("type") != proposal["type"]
+            or existing.get("record_hash") != proposal["record_hash"]
+            or existing.get("proposed") != proposal["proposed"]
+        ):
+            raise ValueError(f"APICM proposal ID collision: {proposal['id']}.")
+        return existing
+    _write_json_atomic(path, proposal)
+    return proposal
+
+
+def create_record_proposal(
+    repository: Path,
+    draft_path: str,
+    reviewer: str,
+    settings: dict,
+    excluded_paths: list[str] | None = None,
+) -> dict:
+    root = repository.resolve()
+    reviewer = _configured_reviewer(settings, reviewer)
+    excluded_paths = excluded_paths or []
+    draft = _read_record_draft(root, draft_path)
+    evidence_hash = _validate_record_draft(root, draft, excluded_paths)
+    records_dir = Path("docs/product-knowledge/records")
+    records_directory = _accepted_records_directory(root)
+    loaded, _ = _load_records(root, records_dir)
+    if any(record["id"] == draft["id"] for _, record, _ in loaded):
+        raise ValueError(f"APICM record ID already exists: {draft['id']}.")
+    record_path = f"{records_dir.as_posix()}/{draft['id']}.json"
+    target_path = records_directory / f"{draft['id']}.json"
+    if target_path.is_symlink() or target_path.exists():
+        raise ValueError(f"APICM accepted record path already exists: {record_path}.")
+    source_revision = _current_source_revision(root)
+    draft_hash = hashlib.sha256(
+        json.dumps(draft, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    proposal_id = _record_proposal_id("new-record", [draft["id"], draft_hash])
+    created_at = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    proposal = {
+        "format_version": 1,
+        "id": proposal_id,
+        "type": "new-record",
+        "record_id": draft["id"],
+        "record_path": record_path,
+        "record_hash": EMPTY_RECORD_HASH,
+        "evidence_hash": evidence_hash,
+        "reason": "Draft new knowledge record; owner or delegate review is required.",
+        "evidence_paths": sorted({citation["path"] for citation in draft["evidence"]}),
+        "current": {"source_revision": source_revision},
+        "proposed": draft,
+        "status": "pending",
+        "created_at": created_at,
+        "created_by": reviewer,
+        "review": None,
+    }
+    return _write_record_proposal(root, proposal)
+
+
+def create_repair_proposal(
+    repository: Path,
+    source_proposal_id: str,
+    draft_path: str,
+    reviewer: str,
+    settings: dict,
+    excluded_paths: list[str] | None = None,
+) -> dict:
+    root = repository.resolve()
+    reviewer = _configured_reviewer(settings, reviewer)
+    excluded_paths = excluded_paths or []
+    _, source_proposal = _read_proposal(root, source_proposal_id)
+    if source_proposal["status"] != "pending" or source_proposal.get("type") is not None:
+        raise ValueError("APICM repair requires a pending invalidation proposal.")
+    record_path, record_data, current = _load_proposal_record(root, source_proposal)
+    current_hash = hashlib.sha256(record_data).hexdigest()
+    if current_hash != source_proposal["record_hash"]:
+        raise ValueError("Accepted record changed since invalidation; refresh before creating a repair.")
+    _, invalid_reason = _evidence_snapshot(
+        root, current, excluded_paths, verify_revisions=True
+    )
+    if not invalid_reason:
+        raise ValueError("Accepted evidence is current; refresh before creating a repair.")
+
+    draft = _read_record_draft(root, draft_path)
+    evidence_hash = _validate_record_draft(root, draft, excluded_paths)
+    if draft["id"] != current["id"]:
+        raise ValueError("APICM repair draft must preserve the accepted record ID.")
+    mutable_fields = {"claim", "evidence", "freshness"}
+    for field in set(current) | set(draft):
+        if field in mutable_fields or field == "review":
+            continue
+        if current.get(field) != draft.get(field):
+            raise ValueError(f"APICM repair draft cannot change record field {field!r}.")
+    if draft["claim"] == current["claim"] and draft["evidence"] == current["evidence"]:
+        raise ValueError("APICM repair draft must correct the claim or citations.")
+
+    relative_record_path = record_path.relative_to(root).as_posix()
+    records_prefix = "docs/product-knowledge/records/"
+    if (
+        not relative_record_path.startswith(records_prefix)
+        or not record_path.is_relative_to(_accepted_records_directory(root))
+    ):
+        raise ValueError("APICM repair target must be an accepted record under the records directory.")
+    draft_hash = hashlib.sha256(
+        json.dumps(draft, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    proposal_id = _record_proposal_id(
+        "repair",
+        [source_proposal_id, current["id"], current_hash, draft_hash],
+    )
+    created_at = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    proposal = {
+        "format_version": 1,
+        "id": proposal_id,
+        "type": "repair",
+        "record_id": current["id"],
+        "record_path": relative_record_path,
+        "record_hash": current_hash,
+        "evidence_hash": evidence_hash,
+        "reason": "Draft corrected claim or citations for an invalidated record.",
+        "evidence_paths": sorted({citation["path"] for citation in draft["evidence"]}),
+        "current": {
+            "claim": current["claim"],
+            "freshness": current["freshness"],
+            "source_revision": current["review"]["source_revision"],
+        },
+        "proposed": draft,
+        "source_proposal_id": source_proposal_id,
+        "status": "pending",
+        "created_at": created_at,
+        "created_by": reviewer,
+        "review": None,
+    }
+    return _write_record_proposal(root, proposal)
 
 
 def _proposal_record_path(repository: Path, proposal: dict) -> Path:
@@ -553,6 +1003,132 @@ def _load_proposal_record(repository: Path, proposal: dict) -> tuple[Path, bytes
     if errors:
         raise ValueError("APICM accepted record is invalid:\n- " + "\n- ".join(errors))
     return path, data, record
+
+
+def _accept_record_proposal(
+    repository: Path,
+    proposal_path: Path,
+    proposal: dict,
+    reviewer: str,
+    reviewed_at: str,
+    resuming: bool,
+    settings: dict,
+) -> dict:
+    root = repository.resolve()
+    previous_review = proposal.get("review") or {}
+    source_revision = (
+        previous_review.get("source_revision")
+        if resuming else _current_source_revision(root)
+    )
+    if not isinstance(source_revision, str) or not re.fullmatch(
+        r"(?:[a-f0-9]{40}|[a-f0-9]{64})", source_revision
+    ):
+        raise ValueError("APICM proposal acceptance has no valid source revision.")
+    proposed = dict(proposal["proposed"])
+    accepted_record = {
+        **proposed,
+        "review": {
+            "status": "accepted",
+            "reviewer": reviewer,
+            "accepted_at": reviewed_at,
+            "source_revision": source_revision,
+        },
+    }
+    evidence_hash = _validate_record_draft(
+        root, proposed, settings.get("excluded_paths", [])
+    )
+    if evidence_hash != proposal["evidence_hash"]:
+        raise ValueError("APICM draft evidence changed since proposal creation.")
+    errors = apicm.validate_record(accepted_record, root, check_evidence=True)
+    if errors:
+        raise ValueError("APICM proposed record is invalid:\n- " + "\n- ".join(errors))
+
+    record_path = _proposal_record_path(root, proposal)
+    already_applied = False
+    if proposal["type"] == "new-record":
+        if record_path.exists():
+            try:
+                record_data = _record_bytes(record_path)
+                existing = json.loads(record_data.decode("utf-8"))
+            except (UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                raise ValueError("APICM new-record target is not readable valid JSON.") from exc
+            already_applied = bool(
+                resuming
+                and isinstance(existing, dict)
+                and existing == accepted_record
+                and existing.get("review", {}).get("reviewer") == reviewer
+                and existing.get("review", {}).get("accepted_at") == reviewed_at
+                and existing.get("review", {}).get("source_revision") == source_revision
+            )
+            if not already_applied:
+                raise ValueError(
+                    f"APICM accepted record path already exists: {proposal['record_path']}."
+                )
+        else:
+            loaded, _ = _load_records(root, Path("docs/product-knowledge/records"))
+            if any(record["id"] == proposal["record_id"] for _, record, _ in loaded):
+                raise ValueError(f"APICM record ID already exists: {proposal['record_id']}.")
+    else:
+        record_path, record_data, current = _load_proposal_record(root, proposal)
+        already_applied = bool(
+            resuming
+            and current == accepted_record
+            and current.get("review", {}).get("reviewer") == reviewer
+            and current.get("review", {}).get("accepted_at") == reviewed_at
+            and current.get("review", {}).get("source_revision") == source_revision
+        )
+        if not already_applied and hashlib.sha256(record_data).hexdigest() != proposal["record_hash"]:
+            raise ValueError("Accepted record changed since repair proposal creation.")
+        source_id = proposal["source_proposal_id"]
+        _, source_proposal = _read_proposal(root, source_id)
+        source_is_pending = (
+            source_proposal["status"] == "pending"
+            and source_proposal.get("type") is None
+        )
+        source_was_superseded = (
+            already_applied
+            and source_proposal["status"] == "superseded"
+            and source_proposal.get("superseded_reason") == REPAIR_SUPERSEDED_REASON
+        )
+        if not source_is_pending and not source_was_superseded:
+            raise ValueError("Source invalidation proposal is no longer pending.")
+
+    if not resuming:
+        proposal["status"] = "accepting"
+        proposal["review"] = {
+            "reviewer": reviewer,
+            "reviewed_at": reviewed_at,
+            "source_revision": source_revision,
+        }
+        _write_json_atomic(proposal_path, proposal)
+    if not already_applied:
+        if proposal["type"] == "new-record":
+            records_directory = _accepted_records_directory(root, create=True)
+            if not record_path.is_relative_to(records_directory):
+                raise ValueError("APICM new-record target is outside the accepted records directory.")
+        _write_json_atomic(record_path, accepted_record)
+
+    refresh_index(
+        root,
+        Path("docs/product-knowledge/records"),
+        settings.get("excluded_paths", []),
+        propose_invalidations=False,
+    )
+    if proposal["type"] == "repair":
+        source_path, source_proposal = _read_proposal(root, proposal["source_proposal_id"])
+        _supersede_proposal(
+            source_path,
+            source_proposal,
+            REPAIR_SUPERSEDED_REASON,
+        )
+    proposal["status"] = "accepted"
+    proposal["review"] = {
+        "reviewer": reviewer,
+        "reviewed_at": reviewed_at,
+        "source_revision": source_revision,
+    }
+    _write_json_atomic(proposal_path, proposal)
+    return proposal
 
 
 def review_proposal(
@@ -600,6 +1176,17 @@ def review_proposal(
             raise ValueError("Only the named reviewer can resume this APICM proposal acceptance.")
         reviewed_at = previous_review["reviewed_at"]
 
+    if proposal.get("type") in {"new-record", "repair"}:
+        return _accept_record_proposal(
+            root,
+            proposal_path,
+            proposal,
+            reviewer,
+            reviewed_at,
+            resuming,
+            settings,
+        )
+
     record_path, record_data, record = _load_proposal_record(root, proposal)
     current_hash = hashlib.sha256(record_data).hexdigest()
     already_applied = (
@@ -644,7 +1231,10 @@ def review_proposal(
 def _citation_metadata_only(current: list, proposed: list) -> bool:
     if len(current) != len(proposed):
         return False
-    allowed = {"path", "symbol", "line", "revision", "fingerprint", "evidence_type"}
+    allowed = {
+        "path", "symbol", "line", "revision", "fingerprint",
+        "evidence_type", "anchor",
+    }
     changed = False
     for old, new in zip(current, proposed):
         if not isinstance(old, dict) or not isinstance(new, dict):
@@ -1062,7 +1652,9 @@ def _record_search_text(record: dict) -> str:
             for item in record["relationships"]
         ),
         " ".join(
-            f"{item['path']} {item.get('symbol', '')} {item['evidence_type']}"
+            f"{item['path']} {item.get('symbol', '')} "
+            f"{(item.get('anchor') or {}).get('locator', '')} "
+            f"{item['evidence_type']}"
             for item in record["evidence"]
         ),
     ]
@@ -1082,6 +1674,179 @@ def _content_fingerprint(content: bytes) -> str:
     if b"\0" not in content:
         content = content.replace(b"\r\n", b"\n")
     return hashlib.sha256(content).hexdigest()
+
+
+def _resolve_anchor(relative: str, content: bytes, anchor: dict) -> dict:
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        return {
+            "status": "unsupported",
+            "exists": None,
+            "resolves_uniquely": None,
+            "line_range": None,
+        }
+
+    kind = anchor["kind"]
+    locator = anchor["locator"]
+    if kind == "symbol":
+        if Path(relative).suffix.casefold() != ".py":
+            return {
+                "status": "unsupported",
+                "exists": None,
+                "resolves_uniquely": None,
+                "line_range": None,
+            }
+        try:
+            tree = ast.parse(text, filename=relative)
+        except SyntaxError:
+            return {
+                "status": "unsupported",
+                "exists": None,
+                "resolves_uniquely": None,
+                "line_range": None,
+            }
+        lines = text.splitlines(keepends=True)
+        matches = []
+
+        class SymbolVisitor(ast.NodeVisitor):
+            def __init__(self):
+                self.scope = []
+
+            def _visit_definition(self, node):
+                name = self.scope + [node.name]
+                if ".".join(name) == locator:
+                    decorators = [
+                        decorator.lineno for decorator in node.decorator_list
+                    ]
+                    start_line = min([node.lineno, *decorators])
+                    end_line = getattr(node, "end_lineno", None)
+                    if end_line is not None:
+                        matches.append((start_line, end_line))
+                self.scope.append(node.name)
+                self.generic_visit(node)
+                self.scope.pop()
+
+            def visit_FunctionDef(self, node):
+                self._visit_definition(node)
+
+            def visit_AsyncFunctionDef(self, node):
+                self._visit_definition(node)
+
+            def visit_ClassDef(self, node):
+                self._visit_definition(node)
+
+        visitor = SymbolVisitor()
+        visitor.visit(tree)
+        if not matches:
+            return {
+                "status": "missing",
+                "exists": False,
+                "resolves_uniquely": False,
+                "line_range": None,
+            }
+        if len(matches) != 1:
+            return {
+                "status": "ambiguous",
+                "exists": True,
+                "resolves_uniquely": False,
+                "line_range": None,
+            }
+        start_line, end_line = matches[0]
+        selected = "".join(lines[start_line - 1:end_line]).encode("utf-8")
+        return {
+            "status": "resolved",
+            "exists": True,
+            "resolves_uniquely": True,
+            "line_range": [start_line, end_line],
+            "content": selected,
+        }
+
+    if kind == "section":
+        if Path(relative).suffix.casefold() != ".md":
+            return {
+                "status": "unsupported",
+                "exists": None,
+                "resolves_uniquely": None,
+                "line_range": None,
+            }
+        lines = text.splitlines(keepends=True)
+        headings = []
+        fence_character = None
+        fence_length = 0
+        for index, line in enumerate(lines):
+            fence = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
+            if fence_character is not None:
+                if (
+                    fence
+                    and fence.group(1)[0] == fence_character
+                    and len(fence.group(1)) >= fence_length
+                ):
+                    fence_character = None
+                    fence_length = 0
+                continue
+            if fence:
+                fence_character = fence.group(1)[0]
+                fence_length = len(fence.group(1))
+                continue
+            heading = re.match(r"^\s{0,3}(#{1,6})[ \t]+(.+?)\s*#*\s*$", line)
+            if heading:
+                headings.append({
+                    "index": index,
+                    "level": len(heading.group(1)),
+                    "title": heading.group(2).strip(),
+                })
+
+        paths = []
+        stack = []
+        for heading in headings:
+            while stack and stack[-1]["level"] >= heading["level"]:
+                stack.pop()
+            paths.append((" > ".join(
+                [item["title"] for item in stack] + [heading["title"]]
+            ), heading))
+            stack.append(heading)
+        matches = [heading for path, heading in paths if path == locator]
+        if not matches:
+            return {
+                "status": "missing",
+                "exists": False,
+                "resolves_uniquely": False,
+                "line_range": None,
+            }
+        if len(matches) != 1:
+            return {
+                "status": "ambiguous",
+                "exists": True,
+                "resolves_uniquely": False,
+                "line_range": None,
+            }
+        heading = matches[0]
+        end_index = len(lines)
+        for following in headings:
+            if (
+                following["index"] > heading["index"]
+                and following["level"] <= heading["level"]
+            ):
+                end_index = following["index"]
+                break
+        start_line = heading["index"] + 1
+        end_line = end_index
+        selected = "".join(lines[heading["index"]:end_index]).encode("utf-8")
+        return {
+            "status": "resolved",
+            "exists": True,
+            "resolves_uniquely": True,
+            "line_range": [start_line, end_line],
+            "content": selected,
+        }
+
+    return {
+        "status": "unsupported",
+        "exists": None,
+        "resolves_uniquely": None,
+        "line_range": None,
+    }
 
 
 def _records_directory(repository: Path, records_dir: Path) -> Path:
@@ -1152,33 +1917,105 @@ def _load_records(
     return loaded, missing_relationships
 
 
+def _anchor_diagnostic(
+    index: int,
+    relative: str,
+    anchor: dict,
+    *,
+    status: str,
+    exists: bool | None,
+    resolves_uniquely: bool | None,
+    line_range: list[int] | None = None,
+) -> dict:
+    return {
+        "citation_index": index,
+        "path": relative,
+        "anchor": dict(anchor),
+        "status": status,
+        "exists": exists,
+        "resolves_uniquely": resolves_uniquely,
+        "line_range": line_range,
+    }
+
+
 def _evidence_snapshot(
     repository: Path,
     record: dict,
     excluded_paths: list[str],
     *,
     verify_revisions: bool = True,
+    diagnostics: list[dict] | None = None,
 ) -> tuple[str, str | None]:
     root = repository.resolve()
     exclusions = apicm._configured_exclusions(excluded_paths)
     evidence_fingerprints = []
-    for citation in record["evidence"]:
+    for index, citation in enumerate(record["evidence"]):
         relative = citation["path"]
+        anchor = citation.get("anchor")
         reason = apicm._exclusion_reason(relative, exclusions)
         if reason:
+            if anchor and diagnostics is not None:
+                diagnostics.append(_anchor_diagnostic(
+                    index,
+                    relative,
+                    anchor,
+                    status="excluded",
+                    exists=None,
+                    resolves_uniquely=None,
+                ))
             return "", f"evidence path is excluded ({reason}): {relative}"
         source = root / PurePosixPath(relative)
         declared = citation.get("fingerprint", "")
-        current_content = bytearray() if verify_revisions and not declared else None
+        current_content = (
+            bytearray()
+            if anchor or (verify_revisions and not declared)
+            else None
+        )
         try:
             if source.is_symlink():
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="unavailable",
+                        exists=None,
+                        resolves_uniquely=None,
+                    ))
                 return "", f"evidence path is a symlink: {relative}"
             resolved = source.resolve()
             if not resolved.is_relative_to(root):
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="unavailable",
+                        exists=None,
+                        resolves_uniquely=None,
+                    ))
                 return "", f"evidence path resolves outside the worktree: {relative}"
             if not resolved.is_file():
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="missing",
+                        exists=False,
+                        resolves_uniquely=False,
+                    ))
                 return "", f"evidence file is missing: {relative}"
             if resolved.stat().st_size > MAX_INDEXED_SOURCE_BYTES:
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="unsupported",
+                        exists=None,
+                        resolves_uniquely=None,
+                    ))
                 return "", f"evidence file exceeds the fingerprint limit: {relative}"
             digest = hashlib.sha256()
             total = 0
@@ -1189,17 +2026,81 @@ def _evidence_snapshot(
                         break
                     total += len(chunk)
                     if total > MAX_INDEXED_SOURCE_BYTES:
+                        if anchor and diagnostics is not None:
+                            diagnostics.append(_anchor_diagnostic(
+                                index,
+                                relative,
+                                anchor,
+                                status="unsupported",
+                                exists=None,
+                                resolves_uniquely=None,
+                            ))
                         return "", f"evidence file exceeds the fingerprint limit: {relative}"
                     digest.update(chunk)
                     if current_content is not None:
                         current_content.extend(chunk)
         except (OSError, RuntimeError):
+            if anchor and diagnostics is not None:
+                        diagnostics.append(_anchor_diagnostic(
+                            index,
+                            relative,
+                            anchor,
+                            status="unavailable",
+                            exists=None,
+                            resolves_uniquely=None,
+                        ))
             return "", f"evidence file cannot be fingerprinted safely: {relative}"
-        fingerprint = digest.hexdigest()
+        source_bytes = bytes(current_content) if current_content is not None else None
+        resolution = (
+            _resolve_anchor(relative, source_bytes, anchor)
+            if anchor and source_bytes is not None
+            else None
+        )
+        if anchor and resolution["status"] != "resolved":
+            if diagnostics is not None:
+                        diagnostics.append(_anchor_diagnostic(
+                            index,
+                            relative,
+                            anchor,
+                            status=resolution["status"],
+                            exists=resolution["exists"],
+                            resolves_uniquely=resolution["resolves_uniquely"],
+                            line_range=resolution["line_range"],
+                        ))
+            return (
+                        "",
+                        f"anchored evidence {resolution['status']}: "
+                        f"{relative}#{anchor['locator']}",
+            )
+        fingerprint = (
+            _content_fingerprint(resolution["content"])
+            if resolution is not None
+            else digest.hexdigest()
+        )
         match = re.fullmatch(r"sha256:([a-fA-F0-9]{64})", declared)
         if declared and not match:
+            if anchor and diagnostics is not None:
+                        diagnostics.append(_anchor_diagnostic(
+                            index,
+                            relative,
+                            anchor,
+                            status="invalid-fingerprint",
+                            exists=True,
+                            resolves_uniquely=True,
+                            line_range=resolution["line_range"],
+                        ))
             return "", f"invalid SHA-256 citation fingerprint: {relative}"
         if match and match.group(1).casefold() != fingerprint:
+            if anchor and diagnostics is not None:
+                        diagnostics.append(_anchor_diagnostic(
+                            index,
+                            relative,
+                            anchor,
+                            status="changed",
+                            exists=True,
+                            resolves_uniquely=True,
+                            line_range=resolution["line_range"],
+                        ))
             return "", f"citation fingerprint mismatch: {relative}"
         if not match and verify_revisions:
             revision = citation.get("revision", "")
@@ -1220,17 +2121,92 @@ def _evidence_snapshot(
                     git_read(root, "cat-file", "-s", blob_spec).decode("ascii").strip()
                 )
                 if blob_size > MAX_INDEXED_SOURCE_BYTES:
+                    if anchor and diagnostics is not None:
+                        diagnostics.append(_anchor_diagnostic(
+                            index,
+                            relative,
+                            anchor,
+                            status="unsupported",
+                            exists=None,
+                            resolves_uniquely=None,
+                        ))
                     return "", f"cited Git evidence exceeds the fingerprint limit: {relative}"
                 committed_content = git_read(root, "cat-file", "blob", blob_spec)
             except (HandoverError, UnicodeError, ValueError):
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="unavailable",
+                        exists=None,
+                        resolves_uniquely=None,
+                    ))
                 return "", f"cited Git revision or evidence blob cannot be verified locally: {relative}"
-            if current_content is None:
+            if source_bytes is None:
                 return "", f"current evidence could not be verified against Git: {relative}"
-            if _content_fingerprint(committed_content) != _content_fingerprint(
-                bytes(current_content)
-            ):
+            committed_resolution = (
+                _resolve_anchor(relative, committed_content, anchor)
+                if anchor
+                else None
+            )
+            if anchor and committed_resolution["status"] != "resolved":
+                if diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status=committed_resolution["status"],
+                        exists=committed_resolution["exists"],
+                        resolves_uniquely=committed_resolution["resolves_uniquely"],
+                        line_range=resolution["line_range"],
+                    ))
+                return (
+                    "",
+                    f"cited Git anchor {committed_resolution['status']}: "
+                    f"{relative}#{anchor['locator']}",
+                )
+            current_fingerprint = (
+                _content_fingerprint(resolution["content"])
+                if resolution is not None
+                else _content_fingerprint(source_bytes)
+            )
+            committed_fingerprint = (
+                _content_fingerprint(committed_resolution["content"])
+                if committed_resolution is not None
+                else _content_fingerprint(committed_content)
+            )
+            if committed_fingerprint != current_fingerprint:
+                if anchor and diagnostics is not None:
+                    diagnostics.append(_anchor_diagnostic(
+                        index,
+                        relative,
+                        anchor,
+                        status="changed",
+                        exists=True,
+                        resolves_uniquely=True,
+                        line_range=resolution["line_range"],
+                    ))
                 return "", f"current evidence differs from cited Git revision: {relative}"
-        evidence_fingerprints.append((relative, fingerprint))
+        if anchor:
+            if diagnostics is not None:
+                diagnostics.append(_anchor_diagnostic(
+                    index,
+                    relative,
+                    anchor,
+                    status="current",
+                    exists=True,
+                    resolves_uniquely=True,
+                    line_range=resolution["line_range"],
+                ))
+            evidence_fingerprints.append((
+                relative,
+                anchor["kind"],
+                anchor["locator"],
+                fingerprint,
+            ))
+        else:
+            evidence_fingerprints.append((relative, fingerprint))
     serialized = json.dumps(evidence_fingerprints, ensure_ascii=True, separators=(",", ":"))
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest(), None
 
@@ -1244,6 +2220,14 @@ def _create_schema(connection: sqlite3.Connection, use_fts5: bool) -> None:
         "id TEXT PRIMARY KEY, path TEXT NOT NULL, record_hash TEXT NOT NULL, "
         "evidence_hash TEXT NOT NULL, search_text TEXT NOT NULL, payload TEXT NOT NULL, "
         "valid INTEGER NOT NULL, invalid_reason TEXT NOT NULL)"
+    )
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS evidence_inventory ("
+        "path TEXT PRIMARY KEY, fingerprint TEXT NOT NULL)"
+    )
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS requirement_inventory ("
+        "id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL)"
     )
     if use_fts5:
         connection.execute(
@@ -1261,6 +2245,8 @@ def refresh_index(
     *,
     force_fallback: bool = False,
     propose_invalidations: bool = False,
+    track_uncovered: bool = False,
+    active_requirements: list[dict] | None = None,
 ) -> dict:
     root = repository.resolve()
     records_path = _records_directory(root, records_dir)
@@ -1284,12 +2270,23 @@ def refresh_index(
     policy_hash = hashlib.sha256(policy.encode("utf-8")).hexdigest()
     use_fts5 = not force_fallback and fts5_available()
     mode = "fts5" if use_fts5 else "standard-library"
+    current_inventory = {}
+    current_requirements = {}
+    if track_uncovered:
+        if active_requirements is None:
+            raise ValueError(
+                "APICM uncovered-evidence inventory requires the active requirement set."
+            )
+        current_inventory, current_requirements = _uncovered_inventory(
+            root, excluded_paths, active_requirements
+        )
     cache.parent.mkdir(parents=True, exist_ok=True)
     if not cache.resolve().is_relative_to(root):
         raise ValueError("APICM cache path must resolve inside this worktree.")
 
     updated = unchanged = removed = invalidated = 0
     invalidations = []
+    anchor_diagnostics = []
     proposal_candidates = []
     citation_refreshes = []
     valid_record_ids = set()
@@ -1303,6 +2300,9 @@ def refresh_index(
         row_count = connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
         if old_meta.get("index_version") != str(INDEX_VERSION):
             connection.execute("DELETE FROM records")
+            connection.execute("DELETE FROM evidence_inventory")
+            connection.execute("DELETE FROM requirement_inventory")
+            connection.execute("DELETE FROM meta")
             if use_fts5:
                 connection.execute("DELETE FROM records_fts")
             old_meta = {}
@@ -1326,6 +2326,73 @@ def refresh_index(
                 "SELECT id, path, record_hash, evidence_hash, valid, invalid_reason FROM records"
             )
         }
+        uncovered_candidates = None
+        if track_uncovered:
+            previous_inventory = dict(
+                connection.execute("SELECT path, fingerprint FROM evidence_inventory")
+            )
+            previous_requirements = dict(
+                connection.execute("SELECT id, fingerprint FROM requirement_inventory")
+            )
+            first_inventory = old_meta.get("inventory_initialized") != "1"
+            cited_paths = {
+                _inventory_path_key(citation["path"])
+                for _, record, _ in loaded
+                for citation in record["evidence"]
+            }
+            covered_requirements = {
+                requirement_id
+                for _, record, _ in loaded
+                for requirement_id in record["requirement_ids"]
+            }
+            uncovered_paths = []
+            for path, fingerprint in sorted(current_inventory.items()):
+                previous = previous_inventory.get(path)
+                change = (
+                    "first-seen" if first_inventory
+                    else "added" if previous is None
+                    else "changed" if previous != fingerprint
+                    else None
+                )
+                if change and _inventory_path_key(path) not in cited_paths:
+                    uncovered_paths.append({"path": path, "change": change})
+            uncovered_requirements = []
+            for requirement_id, (title, fingerprint) in sorted(current_requirements.items()):
+                previous = previous_requirements.get(requirement_id)
+                change = (
+                    "first-seen" if first_inventory
+                    else "added" if previous is None
+                    else "changed" if previous != fingerprint
+                    else None
+                )
+                if change and requirement_id not in covered_requirements:
+                    uncovered_requirements.append({
+                        "id": requirement_id,
+                        "title": title,
+                        "change": change,
+                    })
+            uncovered_candidates = {
+                "paths": uncovered_paths,
+                "requirements": uncovered_requirements,
+                "first_inventory": first_inventory,
+            }
+            connection.execute("DELETE FROM evidence_inventory")
+            connection.executemany(
+                "INSERT INTO evidence_inventory (path, fingerprint) VALUES (?, ?)",
+                sorted(current_inventory.items()),
+            )
+            connection.execute("DELETE FROM requirement_inventory")
+            connection.executemany(
+                "INSERT INTO requirement_inventory (id, fingerprint) VALUES (?, ?)",
+                sorted(
+                    (requirement_id, values[1])
+                    for requirement_id, values in current_requirements.items()
+                ),
+            )
+            connection.execute(
+                "INSERT INTO meta (key, value) VALUES ('inventory_initialized', '1') "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value"
+            )
         for stale_id in sorted(set(existing) - current_ids):
             connection.execute("DELETE FROM records WHERE id = ?", (stale_id,))
             if use_fts5:
@@ -1337,11 +2404,13 @@ def refresh_index(
             verify_revisions = bool(
                 not previous or previous["record_hash"] != record_hash
             )
+            citation_diagnostics = []
             evidence_hash, invalid_reason = _evidence_snapshot(
                 root,
                 record,
                 excluded_paths,
                 verify_revisions=verify_revisions,
+                diagnostics=citation_diagnostics,
             )
             if (
                 previous
@@ -1352,12 +2421,17 @@ def refresh_index(
                     or previous["evidence_hash"] != evidence_hash
                 )
             ):
+                citation_diagnostics = []
                 evidence_hash, invalid_reason = _evidence_snapshot(
                     root,
                     record,
                     excluded_paths,
                     verify_revisions=True,
+                    diagnostics=citation_diagnostics,
                 )
+            for diagnostic in citation_diagnostics:
+                diagnostic["record_id"] = record["id"]
+                anchor_diagnostics.append(diagnostic)
             if record["freshness"] != "current" and not invalid_reason:
                 invalid_reason = f"record freshness is {record['freshness']}"
             if record["id"] in missing_relationships:
@@ -1385,6 +2459,7 @@ def refresh_index(
                         "reason": invalid_reason,
                         "record_hash": record_hash,
                         "evidence_hash": evidence_hash,
+                        "diagnostics": citation_diagnostics,
                     }
                     candidate = _citation_refresh_candidate(
                         root, record, excluded_paths, invalid_reason
@@ -1396,6 +2471,7 @@ def refresh_index(
                             "record_hash": record_hash,
                             "evidence_hash": proposed_evidence_hash,
                             "proposed_record": proposed_record,
+                            "diagnostics": citation_diagnostics,
                         })
                     else:
                         proposal_candidates.append(invalidation)
@@ -1425,6 +2501,7 @@ def refresh_index(
                     "reason": invalid_reason,
                     "record_hash": record_hash,
                     "evidence_hash": evidence_hash,
+                    "diagnostics": citation_diagnostics,
                 }
                 invalidations.append(invalidation)
                 if propose_invalidations:
@@ -1438,6 +2515,7 @@ def refresh_index(
                             "record_hash": record_hash,
                             "evidence_hash": proposed_evidence_hash,
                             "proposed_record": proposed_record,
+                            "diagnostics": citation_diagnostics,
                         })
                     else:
                         proposal_candidates.append(invalidation)
@@ -1484,7 +2562,7 @@ def refresh_index(
         )
         if propose_invalidations else []
     )
-    return {
+    result = {
         "cache": cache.relative_to(root).as_posix(),
         "mode": mode,
         "policy_changed": policy_changed,
@@ -1493,8 +2571,100 @@ def refresh_index(
         "removed": removed,
         "invalidated": invalidated,
         "invalidations": invalidations,
+        "anchor_diagnostics": anchor_diagnostics,
         "proposals_created": len(proposal_ids),
         "proposal_ids": proposal_ids,
+    }
+    if uncovered_candidates is not None:
+        result["uncovered_candidates"] = uncovered_candidates
+    return result
+
+
+def freshness_report(
+    repository: Path,
+    records_dir: Path,
+    excluded_paths: list[str],
+    active_requirements: list[dict],
+) -> dict:
+    root = repository.resolve()
+    records_path = _records_directory(root, records_dir)
+    cache = cache_path(root)
+    loaded = []
+    rows = []
+    if records_path.exists() or cache.is_file():
+        refresh_index(
+            root,
+            records_dir,
+            excluded_paths,
+            propose_invalidations=False,
+        )
+        loaded, _ = _load_records(root, records_dir)
+        connection = None
+        try:
+            connection = sqlite3.connect(cache)
+            rows = connection.execute(
+                "SELECT id, path, valid, invalid_reason FROM records ORDER BY id"
+            ).fetchall()
+        except sqlite3.DatabaseError as exc:
+            raise ValueError(
+                f"APICM freshness report could not read the local index: {exc}"
+            ) from exc
+        finally:
+            if connection is not None:
+                connection.close()
+
+    records_by_id = {record["id"]: record for _, record, _ in loaded}
+    records = []
+    current_count = invalid_count = 0
+    for record_id, record_path, valid, invalid_reason in rows:
+        record = records_by_id.get(record_id, {})
+        evidence_paths = sorted({
+            citation["path"] for citation in record.get("evidence", [])
+        })
+        status = "current" if valid else "invalid"
+        if valid:
+            current_count += 1
+        else:
+            invalid_count += 1
+        records.append({
+            "id": record_id,
+            "record_path": record_path,
+            "evidence_paths": evidence_paths,
+            "status": status,
+            "reason": invalid_reason or None,
+        })
+
+    pending_by_kind = {}
+    for proposal in list_proposals(root):
+        if proposal["status"] != "pending":
+            continue
+        kind = proposal.get("type") or "invalidation"
+        pending_by_kind[kind] = pending_by_kind.get(kind, 0) + 1
+
+    covered_requirement_ids = {
+        requirement_id
+        for _, record, _ in loaded
+        for requirement_id in record["requirement_ids"]
+    }
+    uncovered_requirements = sorted(
+        (
+            {"id": item["id"], "title": item["title"]}
+            for item in active_requirements
+            if item["id"] not in covered_requirement_ids
+        ),
+        key=lambda item: item["id"],
+    )
+    return {
+        "records": records,
+        "record_counts": {
+            "current": current_count,
+            "invalid": invalid_count,
+        },
+        "pending_proposals": {
+            "total": sum(pending_by_kind.values()),
+            "by_kind": dict(sorted(pending_by_kind.items())),
+        },
+        "active_requirements_without_accepted_knowledge": uncovered_requirements,
     }
 
 
@@ -1592,7 +2762,7 @@ def _record_citations(record: dict) -> list[dict]:
             "path": evidence["path"],
             "evidence_type": evidence["evidence_type"],
         }
-        for field in ("symbol", "line", "revision", "fingerprint"):
+        for field in ("symbol", "line", "revision", "fingerprint", "anchor"):
             if field in evidence:
                 citation[field] = evidence[field]
         citations.append(citation)

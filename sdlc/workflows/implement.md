@@ -29,7 +29,8 @@ principles as guidance for UI work, not as a start gate.
 2. Mark it started with `python sdlc/tools/sdlc.py task update T-00x --status in-progress`.
    If sync is configured or tracker issue mappings exist, run the required sync checkpoint after
    this status change: preview with `issues sync --dry-run`, show the result, and write only
-   after explicit user confirmation. If declined, record the sync as pending.
+   after explicit user confirmation. If declined, record the sync as pending. During an active
+   authorized batch, use the batch completion/stop checkpoint below instead of a per-task preview.
    In Autonomous, the task-start snapshot is captured only when the current G3 eligibility
    artifact includes the task and the product worktree is clean. Otherwise use the human-review
    path. Required checks are never run by `--autonomous`; they must have current recorded results.
@@ -81,3 +82,22 @@ principles as guidance for UI work, not as a start gate.
 
 If the user wants a different approach mid-task, update the plan and continue. Do not discard
 work without asking.
+
+## Optional batch execution (CR-034)
+
+Batching is opt-in for each run. Use it only when the owner explicitly requests it, and select
+exact task IDs already present in the approved G3 plan. Check dependencies and propose the exact
+repository-relative path scopes before asking the owner to authorize the plan in the interactive
+CLI. Never issue or simulate the authorization on the owner's behalf.
+
+`task batch run` starts at most one next task; it does not implement, verify, review, or complete
+tasks. Complete each task through its normal evidence, documentation-outcome, and review steps.
+During the batch, associate a named verification command with the active task using
+`verify run NAME --task T-00x`. Stop on dependency or scope drift, missing evidence, or failed
+required checks. A stopped batch cannot be replayed; review its status and create a fresh plan
+and authorization for remaining work.
+
+At batch completion or stop, run one fresh complete `issues sync --dry-run --checkpoint batch`
+preview when sync is configured or issue mappings exist. Show it and apply only after explicit
+per-run confirmation; record declined, failed, or unapplied actions as pending. Keep separate
+fresh previews for G4 and deployment. The batch preview does not replace those checkpoints.

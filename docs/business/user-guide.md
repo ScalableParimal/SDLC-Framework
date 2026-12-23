@@ -224,6 +224,29 @@ UI, infrastructure, network, credentials, production, or multiple components are
 **Recovery:** `done` is refused without `--evidence`. Work linked to a pending requirement
 change stays paused until G1 re-baselines it.
 
+To plan a batch, repeat `--task` for the exact `todo` task IDs listed in your approved G3 delivery
+plan, and repeat `--scope TASK=PATH` for each exact repository-relative file a task may change:
+
+```powershell
+python sdlc/tools/sdlc.py task batch plan --task T-001 --task T-002 --scope T-001=src/model.py --scope T-002=tests/test_model.py
+python sdlc/tools/sdlc.py task batch authorize B-001 --by "Owner Name"
+python sdlc/tools/sdlc.py task batch run B-001
+python sdlc/tools/sdlc.py task batch status B-001
+```
+
+The preview shows the dependency order and task path scopes. Include unfinished prerequisites or
+complete them first. An owner must authorize the plan in an interactive terminal and type the
+displayed confirmation. `run` starts at most one next task; it does not implement, verify, review,
+or complete work on your behalf. Complete each task through its normal evidence, documentation,
+and human-review steps before running the batch command again. During a batch, associate named
+verification with its active task using `verify run NAME --task T-001`. Failed checks and changes
+outside the active or completed task path scopes stop the batch. A stopped batch cannot be replayed;
+review its status and create a new plan and authorization for remaining work. When GitHub sync is
+configured, completion or stop displays one fresh, complete, read-only batch sync preview. Review
+it before choosing whether to apply; declining or leaving it unapplied can be recorded with
+`issues pending record`. Run separate fresh previews with `--checkpoint G4` and
+`--checkpoint deployment` before those later checkpoints; the batch preview does not replace them.
+
 ### 6. Test and review for release (G4)
 
 **Start:** `/sdlc-test`, then `/sdlc-review`.
@@ -231,7 +254,18 @@ change stays paused until G1 re-baselines it.
 1. The AI writes `docs/test/test-plan.md`, closes gaps, runs the tests, and writes
    `docs/test/test-report-<ver>.md`. Failures, skips, and unrun tests are reported separately.
 2. The release-readiness review is written to `docs/review/review-<ver>.md`.
-3. The AI runs `gate request G4`. Review and run `gate approve G4 --by "Your Name"`.
+3. Before requesting G4, generate and inspect the evidence packet:
+
+   ```powershell
+   python sdlc/tools/sdlc.py gate evidence G4
+   ```
+
+   The command writes a deterministic, read-only packet under
+   `docs/review/gate-evidence/`, prints its SHA-256, and does not run checks or change gate state.
+   Attach it to the request with `gate request G4 --artifact <packet-path>` along with the other
+   review artifacts.
+4. The AI runs `gate request G4`. Review the listed artifacts and run
+   `gate approve G4 --by "Your Name"` in your own terminal.
 
 **Recovery:** G4 is refused while any task is not `done` or `cancelled`, or, when documentation
 tracking is enabled, while a code task is missing its outcome.
@@ -298,6 +332,12 @@ CR-001 is a historical record and cannot be approved or classified.
   classification audit evidence and G1 snapshot agree; inconsistent evidence fails validation.
 - `cr impact CR-001 --gate-impact G1 affected ...` recommends which gates to re-request. Unknown
   impact is treated as affected.
+- `cr timing CR-001` writes `docs/pm/cycle-time-CR-001.md`; use `--out` for another
+  project-relative path. The report derives durations from recorded tracker timestamps and
+  verification durations, and shows missing timestamps and overlaps instead of filling gaps.
+  Project sync and hosted CI durations are unavailable when their start/end times are not
+  recorded. It uses only local CI provenance metadata and does not fetch logs or combine
+  overlapping intervals.
 - `cr defer` and `cr withdraw` require a rationale. Deferred requests can return to triage;
   withdrawn requests cannot.
 - An owner can confirm that an unknown-impact task is unrelated with `task impact`.
@@ -352,13 +392,20 @@ Defer an item with `req maturity REQ-002 --value proposed --defer-reason "..." -
 ```powershell
 gh auth login
 python sdlc/tools/sdlc.py project set OWNER/NUMBER      # optional Project v2 target
-python sdlc/tools/sdlc.py issues sync --dry-run
+python sdlc/tools/sdlc.py issues sync --dry-run --checkpoint batch
 python sdlc/tools/sdlc.py issues sync                   # only after you confirm the preview
 ```
 
 - The tracker is authoritative. Edits on GitHub never flow back.
 - If the preview reports a missing `project` scope, run `gh auth refresh -s project`.
 - To import one GitHub issue as a local task (read-only preview first), use `issues import`.
+- The dry run prints the preview fingerprint, records fingerprint, and action IDs. If you decline
+  or leave a preview unapplied, record it locally with `issues pending record`, the same repository,
+  Project and checkpoint, the printed fingerprints, and each `--action-id`. This requires typed
+  confirmation and makes no GitHub writes. Failed syncs record reached actions automatically.
+- Run `issues pending list --status pending` to inspect unresolved outcomes. A later successful
+  sync clears only action IDs it demonstrably covers for the same repository and Project; remaining
+  actions stay pending. No manual resolution can mark an external write as successful.
 
 ### 14. Maintain product documentation
 
@@ -416,10 +463,19 @@ Run DAST only against an explicitly authorized non-production target. See
 python sdlc/tools/sdlc.py verify add --help
 python sdlc/tools/sdlc.py verify list
 python sdlc/tools/sdlc.py verify run unit-tests      # interactive confirmation unless a valid grant applies
+python sdlc/tools/sdlc.py verify run unit-tests --stage release
 ```
 
 Configuring a command doesn't run it. The runner uses no shell (on Windows choose an `.exe` or
-`.com`), discards output, and records only a fingerprint, platform, directory, duration, and exit code.
+`.com`), discards output, and records the command fingerprint, result, stage, candidate binding,
+platform, directory, duration, and exit code.
+Runs default to the `focused` stage for implementation feedback. Use `--stage release` only for
+the approved regression on a completed candidate, outside a task batch and without `--task`.
+The result binds the configured command fingerprint, Git candidate revision, and relevant
+repository inputs. If the command configuration, candidate revision, or inputs change, the
+release result is stale and must be rerun. Focused checks remain available during implementation
+but are not release regression evidence. A release-stage run requires an existing Git commit;
+its input fingerprint also binds current uncommitted repository changes.
 Normally each invocation needs interactive authorization. Reuse is optional and available only
 when Windows Sandbox is installed and the command has no declared/unknown effects or configured
 host environment variables:
@@ -535,10 +591,15 @@ python sdlc/tools/sdlc.py apicm disable --by "Owner name" --reason "End pilot"
 python sdlc/tools/sdlc.py apicm discover
 python sdlc/tools/sdlc.py apicm validate
 python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm report
 python sdlc/tools/sdlc.py apicm context --task "billing invoice workflow" --budget 2000
 python sdlc/tools/sdlc.py apicm impact --task T-123
 python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal list --status pending
 python sdlc/tools/sdlc.py apicm proposal show AP-0123456789ABCDEF0123
+python sdlc/tools/sdlc.py apicm proposal defer AP-0123456789ABCDEF0123 --by "Owner name" --reason "Revisit after review"
+python sdlc/tools/sdlc.py apicm proposal create --record docs/drafts/new-record.json --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal repair AP-0123456789ABCDEF0123 --record docs/drafts/repair.json --by "Owner name"
 python sdlc/tools/sdlc.py apicm proposal accept AP-0123456789ABCDEF0123 --by "Owner name"
 python sdlc/tools/sdlc.py apicm proposal reject AP-0123456789ABCDEF0123 --by "Reviewer name" --note "Needs review"
 ```
@@ -579,6 +640,27 @@ selects the fallback explicitly. Changed citations invalidate records until thei
 knowledge is updated. Refresh creates ignored, worktree-local update proposals for invalidated
 current records. When changed evidence has a resolvable citation anchor, refresh can create a
 `citation-refresh` proposal with updated fingerprint or line metadata and an unchanged claim.
+New evidence citations may include an `anchor` object with kind `symbol` and a Python qualified
+symbol locator, or kind `section` and a Markdown heading path such as `Billing > Refunds`.
+Anchored fingerprints cover only the resolved definition or section, so line movement and
+unrelated edits in the same file remain current. Missing or ambiguous explicit anchors remain
+invalid and diagnostics report the anchor, current range when available, and resolution status
+without source text. Existing citations without this object—including legacy `symbol`/`line`
+citations—retain whole-file fingerprint behavior; index version 4 rebuilds older caches. Refresh
+also compares a local fingerprint
+inventory of eligible source/test paths and active requirements with the previous refresh. It
+reports first-seen, added, or changed paths and requirements that lack accepted citations or
+requirement links. The first refresh lists all currently eligible uncited paths and unlinked
+active requirements; inventory stores paths and fingerprints only, never source text.
+`apicm report` refreshes the local index and shows current/invalid records with reasons and cited
+paths, counts pending proposals by kind, and lists active requirements without any accepted record.
+Active requirements are baselined, agreed, and not deferred; an invalid record still counts as
+accepted knowledge for coverage, while its freshness is reported separately. Reporting creates no
+proposals and exits zero when it completes.
+When APICM is enabled, moving a code task to review refreshes the report and prints an informational
+summary. `status` and G4 evidence show the same summary. If reporting is unavailable, the
+limitation is displayed without blocking the task transition, gate requests, or deployment requests.
+APICM disabled mode retains its prior output.
 Inspect proposals with `apicm proposal list` and `show`. Refresh stores no source excerpts and
 never edits accepted records. Citation-refresh proposals require the owner/delegate batch review
 workflow; they cannot be accepted with the individual `proposal accept` command. An authorized
@@ -597,6 +679,17 @@ Stale and excluded proposals are left unchanged. If a record write succeeds but 
 finalization is interrupted, the same reviewer can rerun the batch to resume safely. Other
 invalidation proposals retain individual review: only the configured owner or a delegate can
 accept or reject them, using typed interactive confirmation, and rejection requires a reason.
+Use `proposal list --status pending` to show only pending proposals with a count-by-kind summary.
+A configured owner or delegate can defer a pending proposal with a nonblank rationale; the CLI
+requires typing `DEFER APICM PROPOSAL <id>` and records the name, time, and rationale locally.
+Deferral changes no accepted record and removes the proposal from pending summaries.
+An owner or delegate can create a new-record proposal from a repository-relative JSON draft, or
+propose a repair linked to a pending invalidation. Drafts omit accepted-review metadata and are
+validated against current citations; proposal metadata contains no copied source excerpts. A
+repair must preserve the accepted record ID and path. Only typed-confirmed acceptance writes the
+accepted record and refreshes the index; accepting a repair also supersedes its invalidation.
+Drafting or rejecting a proposal does not change accepted records. If acceptance is interrupted
+after writing the record, the same reviewer can rerun the command to finish proposal finalization.
 Acceptance of an invalidation proposal marks the record stale and records the reviewer without
 rewriting its claim or citations. Rejected proposals leave the accepted record unchanged. Stale
 records are excluded from context retrieval until revised and accepted as a new current record.
@@ -865,7 +958,7 @@ Run `python sdlc/tools/sdlc.py <group> --help` for full options.
 | `sample` | `create` | Create a synthetic sample project |
 | `status` | – | Show phase, gates, counts, and the next step |
 | `phase` | `intake` … `operations` | Move to a phase (gate-checked) |
-| `gate` | `request`, `check`, `approve`*, `reject`* | Human approval gates |
+| `gate` | `request`, `check`, `evidence`, `approve`*, `reject`* | Evidence packets and human approval gates |
 | `baseline` | `list`, `show`, `edition`, `diff` | Approved G1 snapshots |
 | `req` | `add`, `update`, `maturity`, `owner`, `endorse`, `list`, `history`, `report`, `round` | Requirements register |
 | `discussion` | `question`, `decision` | BA questions and decisions |

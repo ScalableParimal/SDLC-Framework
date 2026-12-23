@@ -293,6 +293,89 @@
       "responder": "Parimal Shere",
       "created_at": "2026-12-21T08:29:35+00:00",
       "answered_at": "2026-12-21T08:29:36+00:00"
+    },
+    {
+      "id": "Q-019",
+      "text": "What eligibility limits and maximum size, if any, should apply to owner-selected CR-034 batches after G3?",
+      "blocking": false,
+      "requirements": [
+        "REQ-072"
+      ],
+      "source": "CR-034 post-approval G2 design clarification",
+      "recommended_default": "Only owner-named task IDs already included in the approved G3 plan; that finite list bounds the batch. Do not start tasks with unmet dependencies or continue after the CR-034 stop conditions.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Only task IDs in the approved G3 plan may be selected; the finite named set bounds the batch with no additional numeric cap. Do not start tasks with unmet dependencies or continue after the CR-034 stop conditions.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-22T13:16:21+00:00",
+      "answered_at": "2026-12-22T13:36:12+00:00"
+    },
+    {
+      "id": "Q-020",
+      "text": "Which lifecycle checkpoints should group eligible tracker transitions into one CR-034 Project sync batch?",
+      "blocking": false,
+      "requirements": [
+        "REQ-038",
+        "REQ-072"
+      ],
+      "source": "CR-034 post-approval G2 design clarification",
+      "recommended_default": "Use one fresh complete preview after each bounded owner-authorized batch of tracker transitions, while retaining separate previews before G4 and deployment requests.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Use one complete fresh preview per bounded batch at completion; retain separate previews before G4 and deployment.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-22T13:16:22+00:00",
+      "answered_at": "2026-12-22T13:36:13+00:00"
+    },
+    {
+      "id": "Q-021",
+      "text": "What comparison baseline and improvement target should define the representative CR-034 timing pilot?",
+      "blocking": false,
+      "requirements": [
+        "REQ-049",
+        "REQ-051"
+      ],
+      "source": "CR-034 post-approval G2 design clarification",
+      "recommended_default": "Compare a representative 7\u201310-task pilot with a comparable measured baseline; agree any target only after baseline measurement and make no savings claim before comparison.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Prospectively time a comparable 7-10-task CR under the current workflow before the pilot; agree the improvement target only after measuring the baseline.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-22T13:16:22+00:00",
+      "answered_at": "2026-12-22T13:36:13+00:00"
+    },
+    {
+      "id": "Q-022",
+      "text": "How should declined or failed CR-034 Project sync previews be retained and resolved?",
+      "blocking": false,
+      "requirements": [
+        "REQ-038",
+        "REQ-072"
+      ],
+      "source": "CR-034 G2 design review",
+      "recommended_default": "Persist the pending preview fingerprint, checkpoint and outcome in CLI-managed tracker state, show it in status and gate evidence, and resolve it only when a later successful sync covers the same pending plan.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Persist pending preview status in CLI-managed tracker state and resolve it on a later successful sync that covers the pending plan.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-22T13:45:21+00:00",
+      "answered_at": "2026-12-22T13:45:22+00:00"
+    },
+    {
+      "id": "Q-023",
+      "text": "For CR-033, should anchor fingerprinting be documented in a new ADR, or should ADR-021 and ADR-022 be revised?",
+      "blocking": false,
+      "requirements": [
+        "REQ-071"
+      ],
+      "source": "CR-033 impact review",
+      "recommended_default": "Prefer a new ADR if anchor fingerprinting introduces a distinct evidence-identity model; otherwise revise ADR-021 and ADR-022 with the rationale. Resolve at G2.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Create a dedicated ADR for anchored-citation fingerprinting because it introduces a distinct evidence-identity model. ADR-021 and ADR-022 will reference that decision, and architecture section 28 will describe its integration. This design decision does not authorize implementation before G3 approval.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T04:09:31+00:00",
+      "answered_at": "2026-12-23T04:59:20+00:00"
     }
   ],
   "decisions": [
@@ -462,6 +545,97 @@
       "created_at": "2026-12-21T08:29:36+00:00",
       "updated_by": "Parimal Shere",
       "updated_at": "2026-12-21T08:29:36+00:00"
+    },
+    {
+      "id": "D-012",
+      "outcome": "Use a CLI-managed, single-use batch authorization record bound to the approved G3 plan and exact owner-named task IDs; keep the finite task list as the batch bound with no additional numeric cap.",
+      "rationale": "Selected by the owner for G2 design. This provides auditable scope and fail-closed recovery while preserving dependency checks, stop conditions, per-task evidence and human task completion review; it does not extend standing grants.",
+      "requirements": [
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-019"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-22T13:41:38+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-22T13:41:38+00:00"
+    },
+    {
+      "id": "D-013",
+      "outcome": "At completion or stop of each bounded batch, produce one fresh complete Project sync preview; apply only after explicit per-run confirmation and retain separate previews before G4 and deployment requests.",
+      "rationale": "Selected by the owner for G2 design. Grouping eligible transitions reduces repeated previews while preserving per-transition prerequisites, audit history, the one-way tracker projection and existing confirmation/grant boundaries.",
+      "requirements": [
+        "REQ-038",
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-020"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-22T13:41:38+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-22T13:41:38+00:00"
+    },
+    {
+      "id": "D-014",
+      "outcome": "Prospectively time a comparable 7-10-task CR under the current workflow before the pilot, using structured event timestamps; set an improvement target only after measuring the baseline.",
+      "rationale": "Selected by the owner for G2 design. This avoids treating the uninstrumented 4-5-hour observation as a baseline and keeps missing or overlapping stage durations explicit.",
+      "requirements": [
+        "REQ-049",
+        "REQ-051"
+      ],
+      "questions": [
+        "Q-021"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-22T13:41:39+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-22T13:41:39+00:00"
+    },
+    {
+      "id": "D-015",
+      "outcome": "Generate a deterministic Markdown gate-evidence packet under docs/review and include its hash in the gate request; generation reads current tracker/artifact/traceability/validation/verification records and does not request or approve a gate or modify its source artifacts.",
+      "rationale": "Selected by the owner for G2 design. A durable, hash-bound packet supports review and reproducibility while keeping generation distinct from verified evidence and human gate decisions.",
+      "requirements": [
+        "REQ-049"
+      ],
+      "questions": [],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-22T13:41:39+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-22T13:41:39+00:00"
+    },
+    {
+      "id": "D-016",
+      "outcome": "Persist declined, failed, or unapplied sync status in CLI-managed tracker state, display it in status and gate evidence, and resolve it only when a later successful sync covers the same pending preview plan.",
+      "rationale": "Selected by the owner for G2 design. Durable pending records prevent declined or failed reconciliation from disappearing across sessions while keeping GitHub writes gated by a separate per-run confirmation.",
+      "requirements": [
+        "REQ-038",
+        "REQ-072"
+      ],
+      "questions": [
+        "Q-022"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-22T13:45:22+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-22T13:45:22+00:00"
+    },
+    {
+      "id": "D-017",
+      "outcome": "For CR-033, create a dedicated ADR-026 for anchored-citation fingerprinting. Use stable symbol/section locators plus anchored-text hashing; line ranges are diagnostic, and unanchored citations retain whole-file behavior.",
+      "rationale": "The owner selected a new ADR because anchor fingerprinting is a distinct evidence-identity model, then selected stable locator plus anchored-text hash so movement alone does not invalidate content. This is a proposed G2 design choice; implementation remains subject to G3 approval.",
+      "requirements": [
+        "REQ-071"
+      ],
+      "questions": [
+        "Q-023"
+      ],
+      "created_by": "Parimal Shere",
+      "created_at": "2026-12-23T05:02:01+00:00",
+      "updated_by": "Parimal Shere",
+      "updated_at": "2026-12-23T05:02:01+00:00"
     }
   ]
 }

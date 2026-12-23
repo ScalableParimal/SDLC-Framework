@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.15 · Status: CR-031 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024
+Version: 0.16 · Status: CR-034 G2 design draft · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025
 
 ## 1. Overview and architectural style
 
@@ -1744,13 +1744,14 @@ CR; preservation of other pending-change pauses; baseline reporting and validati
 deployment/release state. The T3 synthetic walkthrough exercises nominal and refusal paths using
 synthetic decisions only; it cannot approve real project gates.
 
-## 28. CR-028 / CR-032: AI Product Intelligence & Context Management
+## 28. CR-028 / CR-032 / CR-033: AI Product Intelligence & Context Management
 
-This design supports REQ-071 as baselined in BL-025 (initially established in BL-021), including
-the FR-06 update approved under CR-032. It extends existing repository discovery, impact
-analysis, evidence handling, and shared SDLC workflows. It does not create a separate
-application, change requirement or gate authority, or authorize implementation before G3.
-NFR-05 and NFR-06 are outside the approved requirement scope.
+This design supports REQ-071 as baselined in BL-027, extending the initial scope in BL-021 and
+the revisions in BL-025. It includes the CR-032 FR-06 update and the CR-033 additions to FR-06,
+FR-07, and FR-08. It extends existing repository discovery, impact analysis, evidence handling,
+and shared SDLC workflows. It does not create a separate application, change requirement or
+gate authority, or authorize implementation before G3. NFR-05 and NFR-06 are outside the
+approved requirement scope.
 
 ### Context and workflow
 
@@ -1787,7 +1788,8 @@ citations to read bounded source excerpts only when they are relevant to the req
 | Local retrieval index | Rank accepted records and relationships; index record text and metadata only; rebuild after cache loss or policy/schema changes | Ignored, per-worktree `.sdlc/cache/apicm/` SQLite FTS5 index, with deterministic standard-library fallback | FR-04; FR-09; NFR-03 |
 | Context retrieval | Return ranked relevant records, relevant source/test references or bounded excerpts, match rationale, revision, freshness, coverage gaps, and truncation within the requested budget | Shared Python interface and `sdlc.py apicm` CLI | FR-04; FR-08 |
 | Impact candidates | Traverse recorded relationships to identify direct and indirect candidates; retain unresolved links and state that candidates are not a complete blast-radius claim | APICM impact operation, linked to existing `cr impact` evidence | FR-05 |
-| Knowledge refresh and review | Reconcile recovered evidence and duplicate proposals on refresh; keep at most one pending proposal per record; offer citation-only refreshes for unchanged claims and publish only after owner/delegate acceptance | Disposable local proposal cache tracks pending, rejected, and superseded candidates; accepted updates write versioned records and reviewer/revision metadata | FR-06; FR-07; FR-09; NFR-02 |
+| Knowledge refresh and review | Reconcile recovered evidence and duplicate proposals on refresh; keep at most one pending proposal per record; offer citation-only refreshes for unchanged claims; create draft and repair proposals; defer with a named owner and rationale; publish only after owner/delegate acceptance | Disposable local proposal cache tracks pending, rejected, deferred, and superseded candidates; accepted updates write versioned records and reviewer/revision metadata | FR-06; FR-07; FR-09; NFR-02 |
+| Freshness and coverage | Report accepted records as current or invalid with reasons, proposal counts by kind, and active requirements without accepted knowledge; expose the same informational summary at code-task review, `status`, and G4 evidence | Shared APICM report used locally and as a non-failing hosted CI advisory | FR-07; FR-08 |
 | Workflow adapters | Request relevant context in the agreed adoption, change/fix, implementation, and test/review workflows; preserve the current workflow when APICM is disabled or insufficient | Shared workflow files and prompts; no separate orchestrator | FR-08; NFR-02 |
 
 ### Data model and freshness
@@ -1811,6 +1813,14 @@ outdated candidates. For citation-only proposals, the claim text is unchanged an
 diff is limited to citation metadata such as path, symbol or line, source revision, and
 fingerprint. Proposal storage contains no copied source excerpts.
 
+For anchored citations, a stable symbol or section locator identifies the evidence, and a
+fingerprint covers the anchored content rather than the containing file. Line ranges are
+diagnostic, not part of identity, so movement alone does not invalidate unchanged content.
+Missing or ambiguous anchors are explicitly invalidated; they do not silently fall back to
+whole-file matching. Citations without anchors retain whole-file behavior. See
+[ADR-026](../adr/ADR-026-anchored-citation-fingerprints.md) and owner-selected proposed
+decision D-017.
+
 The repository's requirement register remains authoritative for approved requirements. An
 observed behavior or accepted product-knowledge record cannot create, amend, or approve a
 requirement. Unresolved, conflicting, or stale evidence remains visible and is not returned as
@@ -1827,7 +1837,8 @@ python sdlc/tools/sdlc.py apicm discover [--path <repository-relative-path>]
 python sdlc/tools/sdlc.py apicm context --task "<brief>" --budget <tokens>
 python sdlc/tools/sdlc.py apicm impact --task T-xxx
 python sdlc/tools/sdlc.py apicm refresh
-python sdlc/tools/sdlc.py apicm proposal list|show|accept|reject ...
+python sdlc/tools/sdlc.py apicm freshness
+python sdlc/tools/sdlc.py apicm proposal list|show|create|defer|accept|reject ...
 python sdlc/tools/sdlc.py apicm proposal review-batch [--exclude <proposal-id> ...]
 python sdlc/tools/sdlc.py apicm validate
 ```
@@ -1840,9 +1851,14 @@ owner or delegate may accept a proposal. The batch command previews citation-onl
 allows exclusions, and uses one typed confirmation. It rechecks each included record hash and
 evidence fingerprint before writing; changed items are refused and reported, and are not
 silently treated as accepted. Acceptance is an explicit named human action, not a lifecycle
-approval. Rejection leaves reviewed records unchanged. When disabled, the workflows continue
-their existing repository-investigation path. Disabling preserves accepted records but stops
-APICM retrieval and refresh; it creates no new index, proposals, or record changes.
+approval. Rejection leaves reviewed records unchanged. When APICM is enabled, moving a code
+task to review runs refresh or reminds the user to run it and reports freshness and pending
+proposal counts. `status` and G4 release-readiness evidence show the same informational summary;
+it never blocks task transitions, gate requests, or deployments. The freshness report exits
+zero when completed and hosted CI runs it as a non-failing advisory. When disabled, the
+workflows continue their existing repository-investigation path. Disabling preserves accepted
+records but stops APICM retrieval and refresh; it creates no new index, proposals, or record
+changes.
 
 ### Incremental processing and cache boundaries
 
@@ -1850,6 +1866,9 @@ The index is bound to the repository/worktree, source revision and dirty-file fi
 eligibility configuration, record schema, and indexing-policy version. Refresh processes only
 changed eligible evidence, invalidates affected citations on modification or rename, removes
 deleted evidence from retrieval, and invalidates the index when policy or schema changes.
+For anchored citations, invalidation is based on the resolved anchor content; line movement
+alone updates diagnostic ranges without invalidating unchanged content. Missing or ambiguous
+anchors are reported as invalid. Unanchored citations continue to use whole-file fingerprints.
 Refresh rechecks prior invalidations against accepted citation fingerprints; only evidence that
 matches again clears its local invalidation. It never writes accepted records during
 reconciliation. Per-record proposal deduplication and `superseded` state are confined to the
@@ -1882,7 +1901,7 @@ disposable and excluded from Git.
 | NFR-04 (deferred) | Keep the 10-task same-model context and retrieval benchmark as a follow-up; make no initial release token-savings claim | T-211 measures the fixed corpus against the existing thresholds after an approved local model/tokenizer setup is available; report exact counts, estimates, recall@10, and critical misses without claiming the criterion is met |
 | FR-01 to FR-03 | Read-only inventory and cited reconstruction feed structured reviewed records | Fixtures for inventories, observed/inferred/conflicting claims, provenance, fresh-checkout rebuild, and no product execution |
 | FR-04 to FR-05 | Ranked bounded retrieval and relationship-based impact candidates expose omissions and unresolved links | Multi-module retrieval, budget/truncation behavior, known relationship chains, and zero-candidate warning cases |
-| FR-06 to FR-09 | Fingerprint-based delta refresh, cache-only reconciliation and deduplication, citation-only proposals, hash-rechecked owner/delegate batch review, separate state indicators, and clean-rebuild equivalence | Add/edit/rename/delete/policy-change cases; evidence recovery without accepted-record writes; at-most-one pending proposal per record; citation preview; batch exclusion, authorization and stale-hash refusal; accept/reject flows; and incremental versus clean rebuild comparison |
+| FR-06 to FR-09 | Fingerprint-based delta refresh, anchor-level invalidation with whole-file fallback, cache-only reconciliation and deduplication, citation-only and repair proposals, hash-rechecked owner/delegate batch review, informational freshness/coverage reporting and lifecycle visibility, and clean-rebuild equivalence | Add/edit/rename/delete/policy-change cases; anchor movement versus content change and missing/ambiguous anchors; evidence recovery without accepted-record writes; at-most-one pending proposal per record; citation preview; batch exclusion, authorization and stale-hash refusal; proposal deferral and repair; report exit-zero/advisory behavior; non-blocking lifecycle summaries; and incremental versus clean rebuild comparison |
 
 Use the standard-library `unittest` suite and temporary repository fixtures. The existing
 governance workflow runs on Ubuntu with Python 3.12; it is not sufficient by itself for NFR-03.
@@ -1904,12 +1923,17 @@ results are claimed by this design.
 - Batch review can encounter file or record changes between preview and confirmation. Recheck
   every included item immediately before applying it, refuse stale items with an actionable
   report, and never write accepted records for a refused item.
+- Anchor extraction can be unsupported or ambiguous for a file type. Use whole-file behavior
+  only for unanchored citations; report unsupported or unresolved anchored citations as invalid
+  rather than claiming precise freshness.
 - Owner review and labelled-task evaluation require product-owner/SME time and a representative
   repository corpus; neither is supplied by the framework design itself.
 
 Storage/index choices are recorded in [ADR-021](../adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md);
 workflow integration and opt-in behavior are recorded in
-[ADR-022](../adr/ADR-022-opt-in-shared-apicm-workflow-integration.md).
+[ADR-022](../adr/ADR-022-opt-in-shared-apicm-workflow-integration.md); anchored citation identity
+and invalidation are recorded in
+[ADR-026](../adr/ADR-026-anchored-citation-fingerprints.md).
 
 ## 29. CR-030: Risk-based SDLC autonomy and scoped authorization
 
@@ -2192,3 +2216,135 @@ approval semantics, G1-G3, or deployment approval authority.
 The design implements REQ-017, REQ-020, REQ-049, REQ-051 and REQ-073-REQ-076. It adds no
 runtime dependency, external identity service, remote test-data store, or autonomous command
 execution path. ADR-024 records the selected options and trade-offs.
+
+## 31. CR-034: Reduce SDLC change delivery cycle time
+
+This G2 design draft covers the owner-endorsed REQ-038, REQ-049, REQ-051 and REQ-072 changes.
+The owner-selected decisions are recorded in the discussion tracker and proposed in
+[ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md). They do not take effect
+until G2 approval. Implementation planning and code changes remain blocked until the affected
+G2 and G3 gates are approved.
+
+### Context and workflow
+
+```mermaid
+flowchart LR
+  owner[Owner] -->|single-use opt-in| planner[Batch planner]
+  g3[Approved G3 plan] --> planner
+  planner --> batch[Bounded batch coordinator]
+  batch -->|individual task transitions and evidence| tracker[CLI-managed tracker and audit]
+  batch -->|named authorized checks| verify[Existing verification runner]
+  batch -->|one fresh preview at completion or stop| sync[GitHub sync]
+  sync -->|explicit per-run confirmation| github[GitHub Project]
+  tracker --> packet[Gate evidence generator]
+  verify --> packet
+  validate[Current local validation] --> packet
+  packet -->|hash-bound artifact| human[Human gate review and approval]
+  tracker --> timing[Cycle-time report]
+  verify --> timing
+  sync --> timing
+  deploy[Recorded deployment events] --> timing
+```
+
+The owner selects exact task IDs already present in the approved G3 plan. The CLI prepares one
+finite batch plan showing the approved scope, dependency order, stop conditions, and review
+checkpoints. A one-use authorization binds to that plan and G3 artifact hash; no extra numeric
+task limit is needed because the named task set is the boundary. The coordinator works in the
+approved dependency order and uses the existing task, documentation, and verification workflows.
+It refuses unmet dependencies and stops on scope drift, an out-of-scope change, missing evidence,
+or a failed required check. It then displays completed and outstanding tasks.
+
+Batch authorization permits starting the named work only. It does not broaden standing grants,
+run discovered product commands, mark tasks done, skip evidence requirements, or bypass a human
+review checkpoint. Each task retains its own requirement links, tracker transitions, evidence,
+and documentation outcome. An interrupted or stopped batch cannot be replayed under the same
+one-use authorization; remaining tasks require a new reviewed plan and owner opt-in.
+
+At batch completion or stop, the workflow produces one fresh, complete Project sync preview for
+the resulting tracker transitions. Applying it still requires explicit per-run confirmation and
+the current authorization scope. A declined, failed, or unapplied preview is recorded as pending.
+The separate previews before G4 and deployment requests remain required. Successful reconciliation
+resolves pending items only when it covers their recorded target and planned actions.
+
+### Components and requirements
+
+| Component | Responsibility | Data / interface | Requirements |
+|---|---|---|---|
+| Batch planner and authorizer | Select only exact G3-approved task IDs, bind the owner opt-in to the current plan hash, and record a single-use authorization | Proposed `task batch` CLI; `.sdlc/batches.json` | REQ-072 |
+| Batch coordinator | Check dependencies and scope before each task; stop on failures or drift; retain per-task evidence and human review semantics | Existing task and documentation workflows plus batch state | REQ-049, REQ-072 |
+| Sync batch reconciler | Group eligible tracker transitions, generate one fresh preview per batch, and track unapplied work without broadening grants | `issues sync --dry-run`; CLI-managed pending sync records | REQ-017, REQ-018, REQ-038, REQ-072 |
+| Staged verification binder | Run only approved focused checks during implementation and the approved regression set on a stable candidate; bind results to command and candidate inputs | Existing named `verify` commands and structured verification events | REQ-051, REQ-052 |
+| Gate evidence generator | Assemble a deterministic, hash-bound Markdown packet from tracker state, approved artifacts, traceability, local validation, and recorded verification results | Proposed `gate evidence`; `docs/review/gate-evidence/` | REQ-023, REQ-028, REQ-049 |
+| Cycle-time reporter | Derive elapsed and stage timing from structured audit and verification events; expose missing or overlapping intervals | Proposed `cr timing`; `docs/pm/cycle-time-<CR-ID>.md` | REQ-049, REQ-051 |
+
+### Data model and interfaces
+
+The CLI is the only writer of the new versioned `.sdlc/batches.json` data. A batch record contains
+its stable ID, named owner, exact task IDs, approved G3 plan fingerprint, dependency order,
+review checkpoints, status, and non-sensitive timestamps and outcomes. It does not store source
+snippets, credentials, raw command output, or an authorization that can be reused for another
+batch.
+
+CLI-managed Project state records pending sync actions using the exact Project target, a preview
+fingerprint, local entity/action identifiers, checkpoint, decision, and timestamps. The dry-run
+itself remains read-only; after the owner accepts or declines the displayed preview, the workflow
+records the outcome separately. A later successful sync resolves only the pending actions it
+covers. `status` and gate evidence show unresolved syncs without treating a preview as an applied
+sync.
+
+Verification evidence retains the existing command fingerprint, result, exit code, duration, and
+redacted evidence policy, and adds the candidate revision and relevant-input fingerprint needed
+to assess freshness. A changed candidate or trusted input invalidates affected results. Full
+regression runs once for a completed candidate while the evidence remains current; it is rerun
+when the candidate or relevant inputs change. Focused checks during implementation remain
+separate evidence, and hosted CI remains required where the approved criteria require it.
+
+The gate evidence generator writes a deterministic Markdown packet under
+`docs/review/gate-evidence/`, named from the gate and input fingerprint. It includes source paths
+and hashes, traceability, current local `validate` results, recorded verification outcomes,
+unresolved questions, and pending sync status. Missing, stale, failed, skipped, unsupported, or
+unrun evidence remains visibly distinct. The packet is added to a gate request by its artifact
+path and hash. Generation does not modify source artifacts, execute product tests, fetch CI logs,
+request or approve a gate, or authorize a deployment.
+
+The timing report uses existing structured `cr-approve`, `gate-request`, `gate-approve`,
+`task-update`, `verification-run`, `issues-sync`, and deployment events, plus recorded CI
+provenance metadata. It reports elapsed time from CR approval to recorded release/deployment and
+separate human-wait, implementation, verification, sync, and release intervals. Missing
+timestamps and overlaps are shown explicitly; stage durations are not added together when they
+overlap. Legacy events without sufficient timestamps remain unavailable. The pilot prospectively
+measures a comparable 7–10-task CR under the current workflow; an improvement target is agreed
+only after a measured baseline exists.
+
+Proposed interfaces, with exact CLI arguments finalized during G3 task design:
+
+```text
+python sdlc/tools/sdlc.py task batch plan|authorize|run|status ...
+python sdlc/tools/sdlc.py issues sync --dry-run
+python sdlc/tools/sdlc.py issues pending record|list|resolve ...
+python sdlc/tools/sdlc.py verify run <configured-name>
+python sdlc/tools/sdlc.py gate evidence <G1|G2|G3|G4> --out <docs/review/path>
+python sdlc/tools/sdlc.py cr timing <CR-ID> --out <docs/pm/path>
+```
+
+### Security, verification, and design risks
+
+- The batch record is a one-run authorization, not a standing grant or profile change. It must
+  fail closed if the approved G3 plan, task IDs, dependencies, repository scope, or policy
+  fingerprint changes.
+- Task execution continues through existing CLI checks. Batch orchestration cannot substitute
+  commands, skip configured-command authorization, mark tasks done, or suppress required human
+  review.
+- GitHub remains a one-way projection. Every batch preview is fresh, every application is
+  separately confirmed, pending actions are durable, and standing grant scopes are unchanged.
+- Gate packets are generated views, not proof of success. They preserve provenance and
+  freshness, do not contain raw test output or secrets, and cannot change gate decisions.
+- Timing data is limited to non-sensitive IDs, timestamps, durations, command fingerprints,
+  outcomes, and CI provenance. It does not fetch external logs or infer missing durations.
+- Focused tests cover G3 binding, exact task selection, unmet dependencies, stop conditions,
+  one-use authorization, no completion bypass, pending sync resolution, stale evidence,
+  deterministic packet generation, and missing/overlapping timing. T3 verification includes the
+  synthetic intake-to-release walkthrough and hosted governance CI on the reviewed candidate.
+- Main risks are stale authorization/evidence, lost pending syncs, false precision in timing, and
+  reviewers treating generated packets as approval. Plan/input fingerprints, durable pending
+  state, explicit unavailable/overlap reporting, and preserved human-only decisions mitigate them.

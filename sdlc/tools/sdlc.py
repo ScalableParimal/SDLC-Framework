@@ -41,6 +41,10 @@ REQUIREMENTS_ARTIFACT = f"{STATE_DIR}/requirements.json"
 SRS_ARTIFACT = "docs/requirements/srs.md"
 CR_FILENAME = "change_requests.json"
 CR_ARTIFACT = f"{STATE_DIR}/{CR_FILENAME}"
+BATCHES_FILENAME = "batches.json"
+BATCHES_VERSION = 1
+PENDING_SYNC_FILENAME = "pending_sync.json"
+PENDING_SYNC_VERSION = 1
 DISCUSSION_FILENAME = "requirement_discussions.json"
 DISCUSSION_ARTIFACT = f"{STATE_DIR}/{DISCUSSION_FILENAME}"
 CLARIFICATION_FILENAME = "clarifications.json"
@@ -131,6 +135,8 @@ RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/tasks.json": "records",
     f"{STATE_DIR}/milestones.json": "records",
     f"{STATE_DIR}/{CR_FILENAME}": "records",
+    f"{STATE_DIR}/{BATCHES_FILENAME}": "batches",
+    f"{STATE_DIR}/{PENDING_SYNC_FILENAME}": "sync",
     f"{STATE_DIR}/{DISCUSSION_FILENAME}": "discussions",
     CLARIFICATION_ARTIFACT: "records",
     f"{STATE_DIR}/{VERIFICATION_FILENAME}": "verification",
@@ -222,6 +228,10 @@ REQ_STATUSES = ["draft", "baselined", "change-pending", "removed"]
 TASK_TYPES = ["feature", "change", "bug", "test", "doc", "chore", "deploy"]
 TASK_STATUSES = ["todo", "in-progress", "review", "done", "blocked", "cancelled"]
 TASK_IMPACT_DECISIONS = ("affected", "unrelated")
+BATCH_STATUSES = ("planned", "authorized", "running", "completed", "stopped")
+TASK_SCOPE_FIELDS = (
+    "id", "title", "type", "requirements", "change_requests", "depends_on", "milestone", "ui",
+)
 CODE_TASK_TYPES = {"feature", "change", "bug"}
 DEPLOY_RESULTS = ["succeeded", "failed", "rolled-back"]
 GITHUB_PROJECT_REF = re.compile(r"[A-Za-z0-9-]+/[1-9]\d*")
@@ -3347,8 +3357,59 @@ def _require_apicm_enabled(
     except ValueError as exc:
         raise SdlcError(str(exc)) from exc
     if not settings["enabled"]:
-        raise SdlcError("APICM is disabled. A product owner must enable it before discovery or context retrieval.")
+        raise SdlcError(
+            "APICM is disabled. A product owner must enable it before discovery, "
+            "context retrieval, reporting, or refresh."
+        )
     return settings, apicm, apicm_index
+
+
+def apicm_lifecycle_summary(s: Store) -> dict | None:
+    configuration = s.project.get("apicm")
+    if not isinstance(configuration, dict) or configuration.get("enabled") is not True:
+        return None
+    try:
+        settings, _, apicm_index = _require_apicm_enabled(s)
+        records_path = validate_repo_relative_path(
+            s.root, "docs/product-knowledge/records", "APICM records path"
+        )
+        report = apicm_index.freshness_report(
+            s.root,
+            Path(records_path),
+            settings["excluded_paths"],
+            active_apicm_requirements(s.requirements),
+        )
+    except (SdlcError, ValueError, OSError) as exc:
+        return {"status": "unavailable", "detail": str(exc)}
+    return {
+        "status": "available",
+        "record_counts": report["record_counts"],
+        "pending_proposals": report["pending_proposals"],
+        "requirements_without_accepted_knowledge": len(
+            report["active_requirements_without_accepted_knowledge"]
+        ),
+    }
+
+
+def format_apicm_lifecycle_summary(summary: dict) -> str:
+    if summary["status"] != "available":
+        return (
+            "APICM (informational): summary unavailable; "
+            f"{summary.get('detail', 'local report did not complete')}. "
+            "Run `python sdlc/tools/sdlc.py apicm report` to retry."
+        )
+    counts = summary["record_counts"]
+    proposals = summary["pending_proposals"]
+    kinds = ", ".join(
+        f"{kind}={count}" for kind, count in proposals["by_kind"].items()
+    ) or "none"
+    return (
+        "APICM (informational): "
+        f"current={counts['current']}, invalid={counts['invalid']}; "
+        f"pending={proposals['total']} ({kinds}); "
+        "requirements without accepted knowledge="
+        f"{summary['requirements_without_accepted_knowledge']}."
+    )
 
 
 def cmd_apicm_discover(args) -> int:
@@ -3442,6 +3503,47 @@ def cmd_apicm_refresh(args) -> int:
             s.root, Path(relative), settings["excluded_paths"],
             force_fallback=args.force_fallback,
             propose_invalidations=True,
+            track_uncovered=True,
+            active_requirements=active_apicm_requirement_records(s.requirements),
+        )
+    except ValueError as exc:
+        raise SdlcError(str(exc)) from exc
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def active_apicm_requirement_records(requirements: list[dict]) -> list[dict]:
+    return [
+        requirement
+        for requirement in requirements
+        if requirement.get("status") == "baselined"
+        and effective_requirement_maturity(requirement) == "agreed"
+        and not (
+            requirement.get("deferral_reason")
+            and requirement.get("target_release")
+        )
+    ]
+
+
+def active_apicm_requirements(requirements: list[dict]) -> list[dict]:
+    return [
+        {"id": requirement["id"], "title": requirement["title"]}
+        for requirement in active_apicm_requirement_records(requirements)
+    ]
+
+
+def cmd_apicm_report(args) -> int:
+    s = open_store(args)
+    settings, _, apicm_index = _require_apicm_enabled(s)
+    try:
+        relative = validate_repo_relative_path(
+            s.root, "docs/product-knowledge/records", "APICM records path"
+        )
+        result = apicm_index.freshness_report(
+            s.root,
+            Path(relative),
+            settings["excluded_paths"],
+            active_apicm_requirements(s.requirements),
         )
     except ValueError as exc:
         raise SdlcError(str(exc)) from exc
@@ -3469,7 +3571,14 @@ def cmd_apicm_proposal(args) -> int:
     settings, _, apicm_index = _require_apicm_enabled(s)
     try:
         if args.action == "list":
-            result = apicm_index.list_proposals(s.root)
+            proposals = apicm_index.list_proposals(s.root, args.status)
+            result = (
+                {
+                    "proposals": proposals,
+                    "summary": apicm_index.proposal_summary(proposals),
+                }
+                if args.status == "pending" else proposals
+            )
         elif args.action == "show":
             result = apicm_index.show_proposal(s.root, args.id)
         elif args.action == "review-batch":
@@ -3496,6 +3605,63 @@ def cmd_apicm_proposal(args) -> int:
             print("Citation-refresh batch result:")
             print(json.dumps(result, indent=2))
             return 0
+        elif args.action == "defer":
+            by = args.by.strip()
+            owner = settings.get("owner")
+            delegates = settings.get("delegates", [])
+            if (
+                not by
+                or not isinstance(owner, str)
+                or not owner.strip()
+                or not isinstance(delegates, list)
+                or any(not isinstance(name, str) or not name.strip() for name in delegates)
+                or by not in [owner, *delegates]
+            ):
+                raise SdlcError("APICM proposal deferral requires the configured owner or a delegate.")
+            proposal = apicm_index.show_proposal(s.root, args.id)
+            if proposal["status"] != "pending":
+                raise ValueError(
+                    f"Only pending APICM proposals can be deferred; found {proposal['status']}."
+                )
+            reason = args.reason.strip()
+            if not reason or len(reason) > 2000:
+                raise SdlcError(
+                    "APICM proposal deferral requires a rationale of 1 to 2000 characters."
+                )
+            confirm_human(f"DEFER APICM PROPOSAL {args.id}")
+            result = apicm_index.defer_proposal(
+                s.root, args.id, by, reason, settings
+            )
+        elif args.action in {"create", "repair"}:
+            by = args.by.strip()
+            owner = settings.get("owner")
+            delegates = settings.get("delegates", [])
+            if (
+                not by
+                or not isinstance(owner, str)
+                or not owner.strip()
+                or not isinstance(delegates, list)
+                or any(not isinstance(name, str) or not name.strip() for name in delegates)
+                or by not in [owner, *delegates]
+            ):
+                raise SdlcError("APICM proposal authoring requires the configured owner or a delegate.")
+            if args.action == "create":
+                result = apicm_index.create_record_proposal(
+                    s.root,
+                    args.record,
+                    by,
+                    settings,
+                    settings["excluded_paths"],
+                )
+            else:
+                result = apicm_index.create_repair_proposal(
+                    s.root,
+                    args.id,
+                    args.record,
+                    by,
+                    settings,
+                    settings["excluded_paths"],
+                )
         else:
             by = args.by.strip()
             owner = settings.get("owner")
@@ -3573,6 +3739,9 @@ def cmd_status(args) -> int:
     print(f"Tasks   : {len(s.tasks)} ({counts(s.tasks, 'status')})")
     print(f"Deploys : {len(p['deployments'])} ({counts(p['deployments'], 'status')})")
     print(f"Next    : {next_step(s)}")
+    apicm_summary = apicm_lifecycle_summary(s)
+    if apicm_summary is not None:
+        print(format_apicm_lifecycle_summary(apicm_summary))
     return 0
 
 
@@ -3777,9 +3946,8 @@ def validate_autonomy_eligibility(
 def autonomy_g3_binding(
     s: Store, artifact_hashes: dict[str, str], policy: dict
 ) -> dict:
-    task_fields = ("id", "title", "type", "requirements", "change_requests", "depends_on", "milestone", "ui")
     task_scope = [
-        {key: task.get(key) for key in task_fields}
+        task_scope_projection(task)
         for task in sorted(s.tasks, key=lambda item: item["id"])
     ]
     snapshot = {
@@ -4330,6 +4498,445 @@ def cmd_gate_check(args) -> int:
                 print(f"G3 autonomy eligibility: {exc}")
     print(f"{gate_id}: {status}")
     return 0 if status == "approved" else 1
+
+
+def gate_evidence_tracker_snapshot(s: Store) -> dict:
+    gate_ids = [*GATE_ORDER]
+    if "ux" in s.project:
+        gate_ids.append("UX")
+    return {
+        "project": {
+            "name": s.project.get("name"),
+            "mode": s.project.get("mode"),
+            "phase": s.project.get("phase"),
+        },
+        "requirements": [
+            {
+                "id": item.get("id"),
+                "title": item.get("title"),
+                "priority": item.get("priority"),
+                "status": item.get("status"),
+                "maturity": item.get("maturity"),
+            }
+            for item in sorted(s.requirements, key=lambda record: record.get("id", ""))
+        ],
+        "tasks": [
+            {
+                "id": item.get("id"),
+                "title": item.get("title"),
+                "type": item.get("type"),
+                "status": item.get("status"),
+                "requirements": sorted(item.get("requirements", [])),
+                "milestone": item.get("milestone"),
+            }
+            for item in sorted(s.tasks, key=lambda record: record.get("id", ""))
+        ],
+        "change_requests": [
+            {
+                "id": item.get("id"),
+                "status": item.get("status"),
+                "requirements": sorted(item.get("requirements", [])),
+            }
+            for item in sorted(s.change_requests, key=lambda record: record.get("id", ""))
+        ],
+        "milestones": [
+            {
+                "id": item.get("id"),
+                "title": item.get("title", item.get("name")),
+                "status": item.get("status"),
+            }
+            for item in sorted(s.milestones, key=lambda record: record.get("id", ""))
+        ],
+        "gates": [
+            {
+                "id": gate_id,
+                "status": s.gate(gate_id).get("status"),
+                "baseline": s.gate(gate_id).get("baseline"),
+            }
+            for gate_id in gate_ids
+        ],
+        "deployments": [
+            {
+                "id": item.get("id"),
+                "status": deployment_status_label(item),
+                "environment": item.get("env"),
+                "version": item.get("version"),
+                "baseline": item.get("baseline_id"),
+            }
+            for item in sorted(
+                s.project.get("deployments", []), key=lambda record: record.get("id", "")
+            )
+        ],
+    }
+
+
+def gate_evidence_artifacts(s: Store) -> list[dict]:
+    records = []
+    gate_ids = [*GATE_ORDER]
+    if "ux" in s.project:
+        gate_ids.append("UX")
+    for gate_id in gate_ids:
+        gate = s.gate(gate_id)
+        paths = gate.get("artifacts", [])
+        hashes = gate.get("artifact_hashes", {})
+        paths = paths if isinstance(paths, list) else []
+        hashes = hashes if isinstance(hashes, dict) else {}
+        artifacts = {
+            artifact for artifact in paths + list(hashes)
+            if isinstance(artifact, str)
+        }
+        for artifact in sorted(artifacts):
+            expected = hashes.get(artifact)
+            current = None
+            status = "unsupported"
+            try:
+                path = s.project_path(artifact)
+                refuse_symlink_components(s.root, path, "Gate evidence artifact")
+                content = artifact_bytes(s, artifact)
+            except SdlcError:
+                try:
+                    path = s.project_path(artifact)
+                except SdlcError:
+                    status = "unsupported"
+                else:
+                    status = "missing" if not path.exists() else "unsupported"
+            else:
+                try:
+                    current = artifact_digest(content, artifact)
+                except SdlcError:
+                    status = "unsupported"
+                else:
+                    if expected is None:
+                        status = "missing"
+                    elif not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+                        status = "unsupported"
+                    else:
+                        status = "current" if expected == current else "stale"
+            records.append({
+                "gate": gate_id,
+                "gate_status": gate.get("status", "unknown"),
+                "path": artifact,
+                "expected_sha256": expected,
+                "current_sha256": current,
+                "status": status,
+            })
+    return records
+
+
+def gate_evidence_verification_status(s: Store, evidence: dict) -> str:
+    if evidence.get("result") == "skipped":
+        return "skipped"
+    if evidence.get("result") == "unsupported":
+        return "unsupported"
+    return verification_result_freshness(s, evidence)
+
+
+def gate_evidence_verification(s: Store) -> list[dict]:
+    try:
+        commands = load_verification_commands(s)
+    except SdlcError as exc:
+        return [{
+            "name": "verification registry",
+            "stage": "release",
+            "status": "unsupported",
+            "detail": str(exc),
+        }]
+
+    events = [
+        event for event in s.history()
+        if event.get("event") == "verification-run" and isinstance(event.get("name"), str)
+    ]
+    configured_names = {command["name"] for command in commands}
+    event_names = {event["name"] for event in events}
+    names = sorted(configured_names | event_names)
+    if not names:
+        return [{
+            "name": "verification commands",
+            "stage": "release",
+            "status": "missing",
+            "detail": "No verification commands are configured.",
+        }]
+
+    rows = []
+    for name in names:
+        command_error = None
+        if name in configured_names:
+            try:
+                select_verification_command(s, name)
+            except SdlcError as exc:
+                command_error = str(exc)
+        matching = [event for event in events if event["name"] == name]
+        stages = {"focused", "release"} if name in configured_names else set()
+        stages.update(
+            event.get("stage", "focused")
+            for event in matching
+            if isinstance(event.get("stage", "focused"), str)
+        )
+        for stage in sorted(stages, key=lambda value: (value != "focused", value)):
+            stage_events = [
+                event for event in matching
+                if event.get("stage", "focused") == stage
+            ]
+            evidence = stage_events[-1] if stage_events else None
+            if evidence is not None:
+                status = gate_evidence_verification_status(s, evidence)
+            elif command_error:
+                status = "unsupported"
+            else:
+                status = "unrun"
+            row = {
+                "name": name,
+                "stage": stage,
+                "status": status,
+            }
+            if command_error and evidence is None:
+                row["detail"] = command_error
+            if evidence is not None:
+                row.update({
+                    "result": evidence.get("result"),
+                    "exit_code": evidence.get("exit_code"),
+                    "duration_ms": evidence.get("duration_ms"),
+                    "at": evidence.get("at"),
+                })
+            rows.append(row)
+    return rows
+
+
+def gate_evidence_open_questions(s: Store) -> dict:
+    try:
+        questions, _ = discussion_records(s)
+    except SdlcError as exc:
+        return {"status": "unavailable", "detail": str(exc), "items": []}
+    return {
+        "status": "available",
+        "items": [
+            {
+                "id": question.get("id"),
+                "text": question.get("text"),
+                "blocking": question.get("blocking"),
+                "requirements": sorted(question.get("requirements", [])),
+                "recommended_default": question.get("recommended_default"),
+            }
+            for question in sorted(questions, key=lambda record: record.get("id", ""))
+            if question.get("status") == "open"
+        ],
+    }
+
+
+def gate_evidence_pending_sync(s: Store) -> dict:
+    try:
+        entries = load_pending_sync_state(s)["entries"]
+    except SdlcError as exc:
+        return {"status": "unavailable", "detail": str(exc), "entries": []}
+    snapshot = [
+        {
+            "id": entry["id"],
+            "repository": entry["repository"],
+            "project": entry["project"],
+            "checkpoint": entry["checkpoint"],
+            "decision": entry["decision"],
+            "status": entry["status"],
+            "action_ids": sorted(entry["action_ids"]),
+            "resolved_action_ids": sorted(entry["resolved_action_ids"]),
+            "preview_sha256": entry["preview_sha256"],
+        }
+        for entry in sorted(entries, key=lambda record: record["id"])
+    ]
+    return {
+        "status": "pending" if any(item["status"] == "pending" for item in snapshot) else "clear",
+        "entries": snapshot,
+    }
+
+
+def gate_evidence_markdown(payload: dict) -> str:
+    fingerprint = payload["input_sha256"]
+    gate_id = payload["gate"]
+    lines = [
+        f"# Gate evidence packet - {gate_id}",
+        "",
+        f"Input fingerprint: `{fingerprint}`",
+        "",
+        "This packet is read-only evidence. It does not execute product checks, request or approve "
+        "a gate, or authorize deployment.",
+        "",
+        "## Current tracker",
+        "",
+        "```json",
+        json.dumps(payload["tracker"], ensure_ascii=False, sort_keys=True, indent=2).replace(
+            "`", "\\u0060"
+        ),
+        "```",
+        "",
+        "## Gate artifact hashes",
+        "",
+        "| Gate | Gate status | Source path | Recorded SHA-256 | Current SHA-256 | Freshness |",
+        "|---|---|---|---|---|---|",
+    ]
+    artifacts = payload["artifacts"]
+    if artifacts:
+        for item in artifacts:
+            lines.append(
+                f"| {markdown_table_cell(item['gate'])} | "
+                f"{markdown_table_cell(item['gate_status'])} | "
+                f"{markdown_table_cell(item['path'])} | "
+                f"{markdown_table_cell(item['expected_sha256']) or '-'} | "
+                f"{markdown_table_cell(item['current_sha256']) or '-'} | "
+                f"{markdown_table_cell(item['status'])} |"
+            )
+    else:
+        lines.append("| - | - | No gate artifacts recorded | - | - | missing |")
+
+    lines.extend(["", "## Traceability", "", payload["traceability"].rstrip(), ""])
+    validation = payload["validation"]
+    validation_status = "passed" if validation["exit_code"] == 0 else "failed"
+    lines.extend([
+        "## Local validation",
+        "",
+        f"Result: **{validation_status}** (exit code {validation['exit_code']})",
+        "",
+    ])
+    for label in ("errors", "warnings"):
+        entries = validation[label]
+        lines.append(f"{label.title()}:")
+        if entries:
+            lines.extend(f"- {markdown_table_cell(entry)}" for entry in entries)
+        else:
+            lines.append("- None")
+        lines.append("")
+
+    lines.extend([
+        "## Verification outcomes",
+        "",
+        "| Command | Stage | Status | Result | Exit code | Duration (ms) | Recorded at | Details |",
+        "|---|---|---|---|---:|---:|---|---|",
+    ])
+    for item in payload["verification"]:
+        lines.append(
+            f"| {markdown_table_cell(item.get('name'))} | "
+            f"{markdown_table_cell(item.get('stage'))} | "
+            f"{markdown_table_cell(item.get('status'))} | "
+            f"{markdown_table_cell(item.get('result')) or '-'} | "
+            f"{markdown_table_cell(item.get('exit_code')) or '-'} | "
+            f"{markdown_table_cell(item.get('duration_ms')) or '-'} | "
+            f"{markdown_table_cell(item.get('at')) or '-'} | "
+            f"{markdown_table_cell(item.get('detail')) or '-'} |"
+        )
+    if not payload["verification"]:
+        lines.append("| - | release | missing | - | - | - | - | - |")
+    lines.extend(["", "## Open questions", ""])
+    questions = payload["open_questions"]
+    if questions["status"] != "available":
+        lines.append(f"Unavailable: {markdown_table_cell(questions.get('detail'))}")
+    elif questions["items"]:
+        lines.extend([
+            "| ID | Question | Blocking | Requirements | Recommended default |",
+            "|---|---|---|---|---|",
+        ])
+        for item in questions["items"]:
+            lines.append(
+                f"| {markdown_table_cell(item.get('id'))} | "
+                f"{markdown_table_cell(item.get('text'))} | "
+                f"{markdown_table_cell(item.get('blocking'))} | "
+                f"{markdown_table_cell(item.get('requirements')) or '-'} | "
+                f"{markdown_table_cell(item.get('recommended_default')) or '-'} |"
+            )
+    else:
+        lines.append("No open questions.")
+    if "apicm" in payload:
+        lines.extend([
+            "## APICM (informational)",
+            "",
+            format_apicm_lifecycle_summary(payload["apicm"]),
+            "",
+        ])
+    lines.extend([
+        "",
+        "## Pending Project sync",
+        "",
+        f"Status: **{markdown_table_cell(payload['pending_sync']['status'])}**",
+        "",
+    ])
+    if payload["pending_sync"]["status"] == "unavailable":
+        lines.append(f"Unavailable: {markdown_table_cell(payload['pending_sync'].get('detail'))}")
+    elif payload["pending_sync"]["entries"]:
+        lines.extend([
+            "| ID | Repository | Project | Checkpoint | Decision | Status | Pending actions |",
+            "|---|---|---|---|---|---|---:|",
+        ])
+        for item in payload["pending_sync"]["entries"]:
+            lines.append(
+                f"| {markdown_table_cell(item['id'])} | "
+                f"{markdown_table_cell(item['repository'])} | "
+                f"{markdown_table_cell(item['project']) or '-'} | "
+                f"{markdown_table_cell(item['checkpoint'])} | "
+                f"{markdown_table_cell(item['decision'])} | "
+                f"{markdown_table_cell(item['status'])} | "
+                f"{len(item['action_ids'])} |"
+            )
+    else:
+        lines.append("No pending Project sync actions.")
+    return "\n".join(lines) + "\n"
+
+
+def cmd_gate_evidence(args) -> int:
+    s = open_store(args)
+    gate_id = args.gate.upper()
+    gate = s.gate(gate_id)
+    tracker = gate_evidence_tracker_snapshot(s)
+    payload = {
+        "format_version": 1,
+        "gate": gate_id,
+        "gate_status": gate.get("status"),
+        "tracker": tracker,
+        "artifacts": gate_evidence_artifacts(s),
+        "traceability": trace_markdown(
+            s, include_qa=False, include_generated=False, escape_cells=True
+        ),
+        "validation": validation_snapshot(s),
+        "verification": gate_evidence_verification(s),
+        "open_questions": gate_evidence_open_questions(s),
+        "pending_sync": gate_evidence_pending_sync(s),
+    }
+    if gate_id == "G4":
+        apicm_summary = apicm_lifecycle_summary(s)
+        if apicm_summary is not None:
+            payload["apicm"] = apicm_summary
+    fingerprint = hashlib.sha256(
+        json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    payload["input_sha256"] = fingerprint
+    packet = gate_evidence_markdown(payload).encode("utf-8")
+    output_dir = s.project_path(args.out or s.docs_relative("review", "gate-evidence"))
+    refuse_symlink_components(s.root, output_dir, "Gate evidence output directory")
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise SdlcError(f"Cannot create gate evidence output directory {output_dir}: {exc}") from exc
+    refuse_symlink_components(s.root, output_dir, "Gate evidence output directory")
+    output_path = output_dir / f"{gate_id}-{fingerprint}.md"
+    refuse_symlink_components(s.root, output_path, "Gate evidence packet")
+    try:
+        if output_path.exists():
+            if not output_path.is_file() or output_path.read_bytes() != packet:
+                raise SdlcError(
+                    f"Existing gate evidence packet differs from deterministic output: {output_path}"
+                )
+        else:
+            try:
+                with output_path.open("xb") as destination:
+                    destination.write(packet)
+            except FileExistsError:
+                if not output_path.is_file() or output_path.read_bytes() != packet:
+                    raise SdlcError(
+                        f"Existing gate evidence packet differs from deterministic output: {output_path}"
+                    )
+    except OSError as exc:
+        raise SdlcError(f"Cannot write gate evidence packet {output_path}: {exc}") from exc
+    packet_hash = hashlib.sha256(packet).hexdigest()
+    print(f"Packet: {output_path.relative_to(s.root).as_posix()}")
+    print(f"Input fingerprint: {fingerprint}")
+    print(f"Packet SHA-256: {packet_hash}")
+    return 0
 
 
 # -------------------------------------------------------------- approved baselines
@@ -5786,6 +6393,643 @@ def cmd_cr_impact(args) -> int:
     return 0
 
 
+def cycle_time_datetime(value: object) -> _dt.datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed.astimezone(_dt.timezone.utc)
+
+
+def cycle_time_interval(
+    label: str,
+    category: str,
+    start_event: dict | None,
+    end_event: dict | None,
+    missing: list[str],
+) -> dict:
+    start_raw = start_event.get("at") if start_event else None
+    end_raw = end_event.get("at") if end_event else None
+    start = cycle_time_datetime(start_raw)
+    end = cycle_time_datetime(end_raw)
+    if start_event is None:
+        missing.append(f"{label}: start event is unavailable.")
+    elif start is None:
+        missing.append(f"{label}: start timestamp is missing or invalid.")
+    if end_event is None:
+        missing.append(f"{label}: end event is unavailable.")
+    elif end is None:
+        missing.append(f"{label}: end timestamp is missing or invalid.")
+    status = "measured"
+    duration = None
+    if start is None or end is None:
+        status = "unavailable"
+    elif end < start:
+        status = "invalid-order"
+        missing.append(f"{label}: end timestamp precedes its start timestamp.")
+    else:
+        duration = round((end - start).total_seconds(), 3)
+    return {
+        "label": label,
+        "category": category,
+        "start_at": start.isoformat() if start else start_raw,
+        "end_at": end.isoformat() if end else end_raw,
+        "duration_seconds": duration,
+        "status": status,
+        "_start": start,
+        "_end": end,
+    }
+
+
+def cycle_time_duration_interval(
+    label: str,
+    event: dict,
+    missing: list[str],
+) -> dict:
+    at_value = event.get("at")
+    end = cycle_time_datetime(at_value)
+    duration_ms = event.get("duration_ms")
+    valid_duration = type(duration_ms) is int and duration_ms >= 0
+    if end is None:
+        missing.append(f"{label}: verification timestamp is missing or invalid.")
+    if not valid_duration:
+        missing.append(f"{label}: recorded verification duration is unavailable.")
+    start = end - _dt.timedelta(milliseconds=duration_ms) if end and valid_duration else None
+    status = "measured" if start is not None and end is not None else "unavailable"
+    return {
+        "label": label,
+        "category": "verification",
+        "start_at": start.isoformat() if start else None,
+        "end_at": end.isoformat() if end else at_value,
+        "duration_seconds": round(duration_ms / 1000, 3) if valid_duration else None,
+        "status": status,
+        "_start": start,
+        "_end": end,
+        "duration_ms": duration_ms if valid_duration else None,
+        "result": event.get("result"),
+        "stage": event.get("stage", "focused"),
+    }
+
+
+def cycle_time_overlaps(intervals: list[dict]) -> list[dict]:
+    measured = sorted(
+        (
+            interval for interval in intervals
+            if interval["status"] == "measured"
+            and interval["_start"] is not None
+            and interval["_end"] is not None
+        ),
+        key=lambda interval: (
+            interval["_start"], interval["_end"], interval["label"]
+        ),
+    )
+    overlaps = []
+    for index, left in enumerate(measured):
+        for right in measured[index + 1:]:
+            start = max(left["_start"], right["_start"])
+            end = min(left["_end"], right["_end"])
+            if start < end:
+                overlaps.append({
+                    "left": left["label"],
+                    "right": right["label"],
+                    "start_at": start.isoformat(),
+                    "end_at": end.isoformat(),
+                    "duration_seconds": round((end - start).total_seconds(), 3),
+                })
+    return overlaps
+
+
+def cycle_time_report_data(s: Store, requested_cr_id: str) -> dict:
+    cr = s.find(s.change_requests, requested_cr_id, "change request")
+    cr_id = cr["id"]
+    try:
+        events = s.history()
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read structured history for cycle-time report: {exc}") from exc
+
+    missing = []
+    notes = [
+        "Only recorded tracker events and local CI provenance metadata are used; no CI logs are fetched.",
+        "Interval durations are reported individually. Overlapping intervals are listed and are not summed.",
+        "Project gate and sync events without a CR link are shown only as events in the observed CR window.",
+    ]
+    approval_matches = [
+        (index, event) for index, event in enumerate(events)
+        if event.get("event") == "cr-approve" and event.get("id") == cr_id
+    ]
+    approval_index = approval_matches[0][0] if len(approval_matches) == 1 else None
+    approval_event = approval_matches[0][1] if len(approval_matches) == 1 else None
+    if not approval_matches:
+        missing.append(f"{cr_id}: no CR approval event is recorded.")
+    elif len(approval_matches) > 1:
+        missing.append(f"{cr_id}: multiple CR approval events make the start ambiguous.")
+
+    submission_matches = [
+        event for event in events
+        if event.get("event") == "cr-add" and event.get("id") == cr_id
+    ]
+    human_waits = []
+    if len(submission_matches) == 1 and approval_event is not None:
+        human_waits.append(cycle_time_interval(
+            f"{cr_id} submission to approval",
+            "human decision wait",
+            submission_matches[0],
+            approval_event,
+            missing,
+        ))
+    elif not submission_matches:
+        missing.append(f"{cr_id}: no tracker submission event is recorded for its approval wait.")
+    elif len(submission_matches) > 1:
+        missing.append(f"{cr_id}: multiple submission events make its approval wait ambiguous.")
+
+    linked_tasks = sorted(
+        (
+            task for task in s.tasks
+            if cr_id in task.get("change_requests", [])
+        ),
+        key=lambda task: task["id"],
+    )
+    task_ids = {task["id"] for task in linked_tasks}
+
+    release_matches = []
+    for deployment in s.project.get("deployments", []):
+        deployment_id = deployment.get("id")
+        baseline_id = deployment.get("baseline_id")
+        successful_events = [
+            (index, event) for index, event in enumerate(events)
+            if event.get("event") == "deploy-record"
+            and event.get("id") == deployment_id
+            and event.get("result") == "succeeded"
+        ]
+        if not successful_events:
+            continue
+        if not baseline_id:
+            notes.append(
+                f"{deployment_id}: deployment has no recorded requirement baseline and cannot be linked to {cr_id}."
+            )
+            continue
+        try:
+            manifest, _ = load_baseline(s, baseline_id)
+        except SdlcError as exc:
+            notes.append(f"{deployment_id}: baseline linkage unavailable ({exc}).")
+            continue
+        baseline_crs = manifest.get("change_requests", [])
+        if not any(
+            isinstance(change, dict) and change.get("id") == cr_id
+            for change in baseline_crs
+        ):
+            continue
+        for index, event in successful_events:
+            if approval_index is None or index > approval_index:
+                release_matches.append((index, event, deployment))
+
+    release_match = min(release_matches, key=lambda match: match[0]) if release_matches else None
+    release_index = release_match[0] if release_match else None
+    release_event = release_match[1] if release_match else None
+    deployment = release_match[2] if release_match else None
+    if release_event is None:
+        missing.append(
+            f"{cr_id}: no successful deployment with an approved baseline containing the CR is recorded."
+        )
+
+    if approval_index is not None:
+        window_end = release_index if release_index is not None else len(events)
+        window = [
+            (index, event) for index, event in enumerate(events)
+            if approval_index < index < window_end
+        ]
+    else:
+        window = []
+
+    pending_gate_requests: dict[str, list[dict]] = {}
+    for _, event in window:
+        event_type = event.get("event")
+        gate_id = event.get("gate")
+        if not isinstance(gate_id, str):
+            continue
+        if event_type == "gate-request":
+            pending_gate_requests.setdefault(gate_id, []).append(event)
+        elif event_type in ("gate-approve", "gate-reject"):
+            requests = pending_gate_requests.get(gate_id, [])
+            if requests:
+                request = requests.pop(0)
+                decision = "approval" if event_type == "gate-approve" else "rejection"
+                human_waits.append(cycle_time_interval(
+                    f"{gate_id} request to {decision}",
+                    "human decision wait",
+                    request,
+                    event,
+                    missing,
+                ))
+            else:
+                missing.append(f"{gate_id}: a gate decision has no preceding request in the CR window.")
+    for gate_id, requests in sorted(pending_gate_requests.items()):
+        for request in requests:
+            human_waits.append(cycle_time_interval(
+                f"{gate_id} request to decision",
+                "human decision wait",
+                request,
+                None,
+                missing,
+            ))
+
+    implementation = []
+    for task in linked_tasks:
+        task_events = [
+            event for _, event in window
+            if event.get("event") == "task-update" and event.get("id") == task["id"]
+        ]
+        open_starts = []
+        open_reviews = []
+        for event in task_events:
+            status = event.get("status")
+            if status == "in-progress":
+                if open_starts:
+                    implementation.append(cycle_time_interval(
+                        f"{task['id']} implementation",
+                        "implementation",
+                        open_starts.pop(0),
+                        None,
+                        missing,
+                    ))
+                open_starts.append(event)
+            elif status == "review":
+                if open_starts:
+                    implementation.append(cycle_time_interval(
+                        f"{task['id']} implementation",
+                        "implementation",
+                        open_starts.pop(0),
+                        event,
+                        missing,
+                    ))
+                open_reviews.append(event)
+            elif status == "done":
+                if open_starts:
+                    implementation.append(cycle_time_interval(
+                        f"{task['id']} implementation",
+                        "implementation",
+                        open_starts.pop(0),
+                        event,
+                        missing,
+                    ))
+                if open_reviews:
+                    human_waits.append(cycle_time_interval(
+                        f"{task['id']} review to completion",
+                        "human decision wait",
+                        open_reviews.pop(0),
+                        event,
+                        missing,
+                    ))
+        for start_event in open_starts:
+            implementation.append(cycle_time_interval(
+                f"{task['id']} implementation",
+                "implementation",
+                start_event,
+                None,
+                missing,
+            ))
+        for review_event in open_reviews:
+            human_waits.append(cycle_time_interval(
+                f"{task['id']} review to completion",
+                "human decision wait",
+                review_event,
+                None,
+                missing,
+            ))
+    if not linked_tasks:
+        notes.append(f"No task is explicitly linked to {cr_id}; task intervals are unavailable.")
+
+    if deployment is not None and release_event is not None:
+        deploy_requests = [
+            event for index, event in enumerate(events)
+            if index < release_index
+            and event.get("event") == "deploy-request"
+            and event.get("id") == deployment["id"]
+        ]
+        deploy_approvals = [
+            event for index, event in enumerate(events)
+            if index < release_index
+            and event.get("event") == "deploy-approve"
+            and event.get("id") == deployment["id"]
+        ]
+        if len(deploy_requests) == 1 and len(deploy_approvals) == 1:
+            human_waits.append(cycle_time_interval(
+                f"{deployment['id']} deployment request to approval",
+                "human decision wait",
+                deploy_requests[0],
+                deploy_approvals[0],
+                missing,
+            ))
+        else:
+            missing.append(
+                f"{deployment['id']}: deployment approval wait lacks a unique request/approval pair."
+            )
+        gate4_approvals = [
+            (index, event) for index, event in enumerate(events)
+            if event.get("event") == "gate-approve"
+            and event.get("gate") == "G4"
+            and (approval_index is None or index > approval_index)
+            and index < release_index
+        ]
+        g4_approval = gate4_approvals[-1][1] if gate4_approvals else None
+        release_intervals = [
+            cycle_time_interval(
+                f"G4 approval to {deployment['id']} successful deployment",
+                "release",
+                g4_approval,
+                release_event,
+                missing,
+            ),
+        ]
+        if len(deploy_requests) == 1:
+            release_intervals.append(cycle_time_interval(
+                f"{deployment['id']} deployment request to successful deployment",
+                "release",
+                deploy_requests[0],
+                release_event,
+                missing,
+            ))
+    else:
+        release_intervals = [cycle_time_interval(
+            "G4 approval to successful deployment",
+            "release",
+            None,
+            None,
+            missing,
+        )]
+
+    end_to_end = cycle_time_interval(
+        f"{cr_id} approval to first linked successful deployment",
+        "end-to-end",
+        approval_event,
+        release_event,
+        missing,
+    )
+
+    verification = []
+    for _, event in window:
+        if event.get("event") != "verification-run" or event.get("task_id") not in task_ids:
+            continue
+        label = f"{event.get('name', 'verification')} ({event.get('stage', 'focused')})"
+        verification.append(cycle_time_duration_interval(label, event, missing))
+        verification[-1]["result"] = event.get("result")
+        verification[-1]["freshness"] = event.get("freshness")
+    if linked_tasks and not verification:
+        notes.append(f"No task-linked verification-run events are recorded for {cr_id}.")
+
+    sync_events = []
+    for _, event in window:
+        if event.get("event") != "issues-sync":
+            continue
+        at = cycle_time_datetime(event.get("at"))
+        if at is None:
+            missing.append("A Project sync event has a missing or invalid timestamp.")
+        sync_events.append({
+            "checkpoint": event.get("checkpoint", "manual"),
+            "at": at.isoformat() if at else event.get("at"),
+            "action_count": len(event.get("action_ids", []))
+            if isinstance(event.get("action_ids"), list) else None,
+        })
+    if sync_events:
+        notes.append(
+            "Sync events record completion timestamps but not start timestamps; sync elapsed durations are unavailable."
+        )
+    else:
+        notes.append("No successful Project sync event is recorded in the observed CR window.")
+
+    ci_evidence = []
+    try:
+        external_evidence = load_external_evidence(s)
+    except SdlcError as exc:
+        notes.append(f"External CI provenance is unavailable ({exc}).")
+        external_evidence = []
+    linked_deployments = {deployment["id"]} if deployment else set()
+    for record in sorted(external_evidence, key=lambda item: item["id"]):
+        if (
+            cr_id not in record["crs"]
+            and not task_ids.intersection(record["tasks"])
+            and not linked_deployments.intersection(record["deployments"])
+        ):
+            continue
+        ci_timestamp = cycle_time_datetime(record.get("recorded_at"))
+        if ci_timestamp is None:
+            missing.append(f"{record['id']}: CI provenance timestamp is missing or invalid.")
+        ci_evidence.append({
+            "id": record["id"],
+            "kind": record["kind"],
+            "provenance_status": record["provenance_status"],
+            "source_reported_result": record["source_reported_result"],
+            "recorded_at": ci_timestamp.isoformat() if ci_timestamp else record.get("recorded_at"),
+        })
+    if ci_evidence:
+        notes.append(
+            "External CI provenance has no recorded duration; no hosted CI elapsed time is inferred."
+        )
+    else:
+        notes.append(f"No external CI provenance is linked to {cr_id} or its tasks/deployment.")
+
+    timing_intervals = [
+        *human_waits,
+        *implementation,
+        *verification,
+        *release_intervals,
+    ]
+    return {
+        "change_request": {
+            "id": cr_id,
+            "title": cr.get("title"),
+            "status": cr.get("status"),
+        },
+        "approval_at": (
+            cycle_time_datetime(approval_event.get("at")).isoformat()
+            if approval_event and cycle_time_datetime(approval_event.get("at"))
+            else None
+        ),
+        "release_deployment": (
+            {
+                "id": deployment["id"],
+                "environment": deployment.get("env"),
+                "version": deployment.get("version"),
+            }
+            if deployment else None
+        ),
+        "end_to_end": end_to_end,
+        "human_waits": human_waits,
+        "implementation": implementation,
+        "verification": verification,
+        "sync_events": sync_events,
+        "ci_evidence": ci_evidence,
+        "release_intervals": release_intervals,
+        "overlaps": cycle_time_overlaps(timing_intervals),
+        "missing": list(dict.fromkeys(missing)),
+        "notes": list(dict.fromkeys(notes)),
+    }
+
+
+def cycle_time_intervals_markdown(intervals: list[dict]) -> list[str]:
+    lines = [
+        "| Interval | Start (UTC) | End (UTC) | Duration (seconds) | Status |",
+        "|---|---|---|---:|---|",
+    ]
+    if not intervals:
+        lines.append("| - | - | - | - | unavailable |")
+        return lines
+    for interval in intervals:
+        duration = (
+            f"{interval['duration_seconds']:.3f}"
+            if interval["duration_seconds"] is not None else "-"
+        )
+        lines.append(
+            f"| {markdown_table_cell(interval['label'])} | "
+            f"{markdown_table_cell(interval['start_at']) or '-'} | "
+            f"{markdown_table_cell(interval['end_at']) or '-'} | "
+            f"{duration} | {markdown_table_cell(interval['status'])} |"
+        )
+    return lines
+
+
+def cycle_time_report_markdown(report: dict) -> str:
+    cr = report["change_request"]
+    deployment = report["release_deployment"]
+    deployment_label = (
+        f"{deployment['id']} ({deployment['version']} to {deployment['environment']})"
+        if deployment else "unavailable"
+    )
+    lines = [
+        f"# Cycle-time report - {markdown_table_cell(cr['id'])}",
+        "",
+        f"Change request: **{markdown_table_cell(cr['title'])}** ({markdown_table_cell(cr['status'])})",
+        f"CR approval timestamp: {markdown_table_cell(report['approval_at']) or 'unavailable'}",
+        f"First linked successful deployment: {markdown_table_cell(deployment_label)}",
+        "",
+        "All durations come from structured timestamps or recorded verification durations. "
+        "Overlapping intervals are shown separately and are never added together.",
+        "",
+        "## End-to-end",
+        "",
+        *cycle_time_intervals_markdown([report["end_to_end"]]),
+        "",
+        "## Human decision waits",
+        "",
+        *cycle_time_intervals_markdown(report["human_waits"]),
+        "",
+        "## Implementation",
+        "",
+        *cycle_time_intervals_markdown(report["implementation"]),
+        "",
+        "## Verification",
+        "",
+        *cycle_time_intervals_markdown(report["verification"]),
+        "",
+        "| Verification result | Freshness | Duration (ms) |",
+        "|---|---|---:|",
+    ]
+    if report["verification"]:
+        for interval in report["verification"]:
+            lines.append(
+                f"| {markdown_table_cell(interval.get('result')) or '-'} | "
+                f"{markdown_table_cell(interval.get('freshness')) or '-'} | "
+                f"{interval.get('duration_ms') if interval.get('duration_ms') is not None else '-'} |"
+            )
+    else:
+        lines.append("| - | - | - |")
+    lines.extend(["", "## Hosted CI provenance", ""])
+    if report["ci_evidence"]:
+        lines.extend([
+            "| ID | Kind | Provenance | Source result | Recorded at (UTC) | Duration |",
+            "|---|---|---|---|---|---|",
+        ])
+        for item in report["ci_evidence"]:
+            lines.append(
+                f"| {markdown_table_cell(item['id'])} | {markdown_table_cell(item['kind'])} | "
+                f"{markdown_table_cell(item['provenance_status'])} | "
+                f"{markdown_table_cell(item['source_reported_result']) or '-'} | "
+                f"{markdown_table_cell(item['recorded_at']) or '-'} | unavailable |"
+            )
+    else:
+        lines.append("No linked hosted CI provenance is recorded.")
+    lines.extend(["", "## Project sync events", ""])
+    if report["sync_events"]:
+        lines.extend([
+            "| Checkpoint | Recorded at (UTC) | Actions | Elapsed duration |",
+            "|---|---|---:|---|",
+        ])
+        for item in report["sync_events"]:
+            lines.append(
+                f"| {markdown_table_cell(item['checkpoint'])} | "
+                f"{markdown_table_cell(item['at']) or '-'} | "
+                f"{item['action_count'] if item['action_count'] is not None else '-'} | unavailable |"
+            )
+    else:
+        lines.append("No successful sync event is recorded in the observed CR window.")
+    lines.extend([
+        "",
+        "## Release",
+        "",
+        *cycle_time_intervals_markdown(report["release_intervals"]),
+        "",
+        "## Overlapping intervals",
+        "",
+    ])
+    if report["overlaps"]:
+        lines.extend([
+            "| Interval A | Interval B | Overlap start (UTC) | Overlap end (UTC) | Overlap (seconds) |",
+            "|---|---|---|---|---:|",
+        ])
+        for item in report["overlaps"]:
+            lines.append(
+                f"| {markdown_table_cell(item['left'])} | {markdown_table_cell(item['right'])} | "
+                f"{markdown_table_cell(item['start_at'])} | {markdown_table_cell(item['end_at'])} | "
+                f"{item['duration_seconds']:.3f} |"
+            )
+    else:
+        lines.append("No overlapping measured stage intervals were found.")
+    lines.extend(["", "## Missing timestamps and evidence gaps", ""])
+    if report["missing"]:
+        lines.extend(f"- {markdown_table_cell(item)}" for item in report["missing"])
+    else:
+        lines.append("None.")
+    lines.extend(["", "## Notes", ""])
+    lines.extend(f"- {markdown_table_cell(item)}" for item in report["notes"])
+    return "\n".join(lines) + "\n"
+
+
+def cmd_cr_timing(args) -> int:
+    s = open_store(args)
+    report = cycle_time_report_data(s, args.id)
+    text = cycle_time_report_markdown(report)
+    cr_id = report["change_request"]["id"]
+    requested = Path(args.out) if args.out else Path(
+        s.docs_relative("pm", f"cycle-time-{cr_id}.md")
+    )
+    if requested.is_absolute():
+        try:
+            relative = requested.relative_to(s.root)
+        except ValueError as exc:
+            raise SdlcError("--out must be inside the project directory.") from exc
+    else:
+        relative = requested
+    if not relative.parts or any(part == ".." for part in relative.parts):
+        raise SdlcError("--out must be a project-relative path without parent traversal.")
+    target = s.project_path(relative)
+    if target.resolve().is_relative_to((s.root / ".sdlc").resolve()):
+        raise SdlcError("--out must not target SDLC tracker state under .sdlc.")
+    refuse_symlink_components(s.root, target, "Cycle-time report path")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.resolve().is_relative_to(s.root.resolve()):
+            raise SdlcError("--out must resolve inside the project directory.")
+        target.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise SdlcError(f"Cannot write cycle-time report {target}: {exc}") from exc
+    print(f"Wrote {target.relative_to(s.root).as_posix()}")
+    return 0
+
+
 def cmd_cr_classify(args) -> int:
     s = open_store(args)
     cr_id = args.id.upper()
@@ -7166,6 +8410,7 @@ def cmd_task_update(args) -> int:
     task = s.find(s.tasks, args.id, "task")
     autonomy_start = None
     autonomy_completion = None
+    apicm_summary = None
     docs_details = {}
     if args.docs_updated:
         paths = list(dict.fromkeys(documentation_update_path(s, path) for path in args.docs_updated))
@@ -7281,6 +8526,10 @@ def cmd_task_update(args) -> int:
     if autonomy_completion is not None:
         s.log("autonomous-task-completion", id=task["id"], **autonomy_completion)
     print(f"{task['id']} -> {task['status']}")
+    if args.status == "review" and task["type"] in CODE_TASK_TYPES:
+        apicm_summary = apicm_lifecycle_summary(s)
+        if apicm_summary is not None:
+            print(format_apicm_lifecycle_summary(apicm_summary))
     return 0
 
 
@@ -7529,6 +8778,654 @@ def cmd_task_list(args) -> int:
             f"[CRs: {change_requests}; impact: {impacts}]"
         )
     return 0
+
+
+def load_batch_state(s: Store) -> dict:
+    path = s.dir / BATCHES_FILENAME
+    if not path.exists():
+        return {"version": BATCHES_VERSION, "batches": []}
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read {BATCHES_FILENAME}: {exc}") from exc
+    if (
+        not isinstance(state, dict)
+        or set(state) != {"version", "batches"}
+        or type(state.get("version")) is not int
+        or state["version"] != BATCHES_VERSION
+        or not isinstance(state.get("batches"), list)
+    ):
+        raise SdlcError(f"{BATCHES_FILENAME} must contain version {BATCHES_VERSION} and a batches list.")
+
+    required = {
+        "id", "task_ids", "dependency_order", "task_fingerprints", "g3_fingerprint",
+        "plan_fingerprint", "status", "created_at", "authorized_by", "authorized_at",
+        "started_at", "finished_at", "completed_task_ids", "outstanding_task_ids",
+        "outcome", "stop_reason", "task_paths", "worktree_baseline", "active_task_id",
+    }
+    ids = set()
+    digest_pattern = re.compile(r"[0-9a-f]{64}")
+    for batch in state["batches"]:
+        if not isinstance(batch, dict) or not required.issubset(batch):
+            raise SdlcError(f"{BATCHES_FILENAME} contains an incomplete batch record.")
+        if not isinstance(batch["id"], str) or not re.fullmatch(r"B-\d{3,}", batch["id"]):
+            raise SdlcError(f"{BATCHES_FILENAME} contains an invalid batch ID.")
+        if batch["id"] in ids:
+            raise SdlcError(f"{BATCHES_FILENAME} contains duplicate batch ID {batch['id']}.")
+        ids.add(batch["id"])
+        task_ids = batch["task_ids"]
+        order = batch["dependency_order"]
+        if (
+            not isinstance(task_ids, list)
+            or not task_ids
+            or any(not isinstance(task_id, str) or not re.fullmatch(r"T-\d{3,}", task_id) for task_id in task_ids)
+            or len(task_ids) != len(set(task_ids))
+            or not isinstance(order, list)
+            or any(not isinstance(task_id, str) for task_id in order)
+            or len(order) != len(task_ids)
+            or set(order) != set(task_ids)
+        ):
+            raise SdlcError(f"{batch['id']} contains invalid task IDs or dependency order.")
+        fingerprints = batch["task_fingerprints"]
+        if (
+            not isinstance(fingerprints, dict)
+            or set(fingerprints) != set(task_ids)
+            or any(not isinstance(value, str) or not digest_pattern.fullmatch(value) for value in fingerprints.values())
+        ):
+            raise SdlcError(f"{batch['id']} contains invalid task fingerprints.")
+        task_paths = batch["task_paths"]
+        if (
+            not isinstance(task_paths, dict)
+            or set(task_paths) != set(task_ids)
+            or any(
+                not isinstance(paths, list)
+                or not paths
+                or any(not isinstance(path, str) or not path.strip() for path in paths)
+                or len(paths) != len(set(paths))
+                for paths in task_paths.values()
+            )
+        ):
+            raise SdlcError(f"{batch['id']} contains invalid per-task path scopes.")
+        baseline = batch["worktree_baseline"]
+        if not isinstance(baseline, dict) or any(
+            not isinstance(path, str)
+            or not path
+            or (digest is not None and (
+                not isinstance(digest, str) or not digest_pattern.fullmatch(digest)
+            ))
+            for path, digest in baseline.items()
+        ):
+            raise SdlcError(f"{batch['id']} contains an invalid worktree baseline.")
+        for path in baseline:
+            normalized = validate_repo_relative_path(s.root, path, "batch worktree baseline")
+            if (
+                normalized != path
+                or normalized == ".git"
+                or normalized.startswith(".git/")
+                or normalized == STATE_DIR
+                or normalized.startswith(STATE_DIR + "/")
+            ):
+                raise SdlcError(f"{batch['id']} contains an unsafe worktree baseline path.")
+        if batch["active_task_id"] is not None and batch["active_task_id"] not in task_ids:
+            raise SdlcError(f"{batch['id']} references an invalid active task.")
+        if any(
+            not isinstance(batch[key], str) or not digest_pattern.fullmatch(batch[key])
+            for key in ("g3_fingerprint", "plan_fingerprint")
+        ):
+            raise SdlcError(f"{batch['id']} contains invalid plan fingerprints.")
+        if batch["status"] not in BATCH_STATUSES:
+            raise SdlcError(f"{batch['id']} has unknown status {batch['status']!r}.")
+        if not isinstance(batch["created_at"], str) or not batch["created_at"].strip():
+            raise SdlcError(f"{batch['id']} has no creation timestamp.")
+        for key in ("authorized_by", "authorized_at", "started_at", "finished_at", "outcome", "stop_reason"):
+            if batch[key] is not None and not isinstance(batch[key], str):
+                raise SdlcError(f"{batch['id']} has invalid {key}.")
+        for key in ("completed_task_ids", "outstanding_task_ids"):
+            values = batch[key]
+            if (
+                not isinstance(values, list)
+                or any(not isinstance(task_id, str) or task_id not in task_ids for task_id in values)
+                or len(values) != len(set(values))
+            ):
+                raise SdlcError(f"{batch['id']} has invalid {key}.")
+        if set(batch["completed_task_ids"]).intersection(batch["outstanding_task_ids"]):
+            raise SdlcError(f"{batch['id']} has tasks marked both completed and outstanding.")
+    return state
+
+
+def task_scope_projection(task: dict) -> dict:
+    return {key: task.get(key) for key in TASK_SCOPE_FIELDS}
+
+
+def batch_task_paths(s: Store, task_ids: list[str], scope_args: list[str]) -> dict[str, list[str]]:
+    paths_by_task: dict[str, list[str]] = {task_id: [] for task_id in task_ids}
+    for raw_scope in scope_args:
+        task_id, separator, raw_path = raw_scope.partition("=")
+        canonical_task_id = next(
+            (selected_id for selected_id in paths_by_task
+             if selected_id.casefold() == task_id.casefold()),
+            None,
+        )
+        if not separator or canonical_task_id is None:
+            raise SdlcError(
+                f"Invalid --scope {raw_scope!r}; use TASK-ID=REPOSITORY-RELATIVE-FILE "
+                "for a selected task."
+            )
+        path_text = raw_path.replace("\\", "/")
+        if any(character in path_text for character in ("*", "?", "[", "]")):
+            raise SdlcError(f"Batch scope must name an exact file path, not a pattern: {raw_path!r}.")
+        path = validate_repo_relative_path(s.root, path_text, "batch task scope")
+        if path == ".git" or path.startswith(".git/") or path == STATE_DIR or path.startswith(STATE_DIR + "/"):
+            raise SdlcError(f"Batch task scope cannot include tracker or Git internals: {path}.")
+        if path in paths_by_task[canonical_task_id]:
+            raise SdlcError(f"{canonical_task_id} repeats scoped path {path}.")
+        target = s.root / Path(path)
+        if target.exists() and not target.is_file():
+            raise SdlcError(f"Batch scope must name a file, not a directory: {path}.")
+        paths_by_task[canonical_task_id].append(path)
+    missing = [task_id for task_id, paths in paths_by_task.items() if not paths]
+    if missing:
+        raise SdlcError(
+            "Provide at least one exact --scope TASK-ID=PATH for every selected task; missing: "
+            + ", ".join(missing)
+        )
+    return paths_by_task
+
+
+def current_batch_plan(
+    s: Store,
+    requested_task_ids: list[str],
+    scope_args: list[str] | None = None,
+    *,
+    existing_task_paths: dict[str, list[str]] | None = None,
+    allow_started: bool = False,
+) -> dict:
+    gate = s.gate("G3")
+    if not s.approved("G3"):
+        raise SdlcError("G3 must be approved before planning or authorizing a task batch.")
+    reuse_gate_evidence(s, "G3", s.history())
+    plan_path = s.docs_relative("plan", "delivery-plan.md")
+    if plan_path not in gate["artifact_hashes"]:
+        raise SdlcError(
+            f"Approved G3 does not include {plan_path}; request G3 again with the delivery plan."
+        )
+    try:
+        plan_bytes = artifact_bytes(s, plan_path)
+        if artifact_digest(plan_bytes, plan_path) != gate["artifact_hashes"][plan_path]:
+            raise SdlcError(f"Approved G3 delivery plan {plan_path} changed during batch planning.")
+        plan_text = plan_bytes.decode("utf-8")
+    except UnicodeError as exc:
+        raise SdlcError(f"Approved G3 delivery plan {plan_path} must be UTF-8.") from exc
+
+    if not requested_task_ids:
+        raise SdlcError("Select at least one approved G3 task for a batch.")
+    planned_ids = set(re.findall(
+        r"^[ \t]*(?:\||[-*+]|\d+[.)])[ \t]+`?(T-\d{3,})`?(?![\w-])",
+        plan_text, re.MULTILINE,
+    ))
+    tasks = []
+    task_ids = []
+    for requested_id in requested_task_ids:
+        task = s.find(s.tasks, requested_id, "task")
+        if task["id"] in task_ids:
+            raise SdlcError(f"{task['id']} is selected more than once.")
+        if task["status"] != "todo" and not allow_started:
+            raise SdlcError(f"{task['id']} must be todo before it can enter a batch plan.")
+        if allow_started and task["status"] not in (
+            "todo", "in-progress", "review", "done", "cancelled", "blocked",
+        ):
+            raise SdlcError(f"{task['id']} has unsupported batch status {task['status']!r}.")
+        if task["id"] not in planned_ids:
+            raise SdlcError(f"{task['id']} is not listed in the approved G3 delivery plan.")
+        if task["type"] in CODE_TASK_TYPES and not task.get("requirements"):
+            raise SdlcError(f"{task['id']} has no requirement links in the approved task scope.")
+        task_ids.append(task["id"])
+        tasks.append(task)
+
+    selected = set(task_ids)
+    completed = {"done", "cancelled"}
+    dependencies = {}
+    for task in tasks:
+        task_dependencies = task.get("depends_on", [])
+        if (
+            not isinstance(task_dependencies, list)
+            or any(not isinstance(dependency, str) for dependency in task_dependencies)
+        ):
+            raise SdlcError(f"{task['id']} has invalid dependency links.")
+        dependencies[task["id"]] = []
+        for dependency_id in task_dependencies:
+            dependency = s.find(s.tasks, dependency_id, "task")
+            if dependency["status"] not in completed and dependency["id"] not in selected:
+                raise SdlcError(
+                    f"{task['id']} depends on unfinished task {dependency['id']}; "
+                    "include it in the batch or complete it first."
+                )
+            if dependency["id"] in selected:
+                dependencies[task["id"]].append(dependency["id"])
+
+    dependency_order = []
+    pending = list(task_ids)
+    while pending:
+        ready = [
+            task_id for task_id in pending
+            if all(dependency in dependency_order for dependency in dependencies[task_id])
+        ]
+        if not ready:
+            raise SdlcError("Selected tasks contain a dependency cycle.")
+        dependency_order.extend(ready)
+        pending = [task_id for task_id in pending if task_id not in ready]
+
+    task_paths = existing_task_paths or batch_task_paths(s, task_ids, scope_args or [])
+    if set(task_paths) != set(task_ids):
+        raise SdlcError("Batch scope does not exactly match the selected task IDs.")
+    task_fingerprints = {
+        task["id"]: autonomy_digest(task_scope_projection(task))
+        for task in tasks
+    }
+    g3_fingerprint = autonomy_digest({
+        "artifact_hashes": dict(sorted(gate["artifact_hashes"].items())),
+        "requested_at": gate.get("requested_at"),
+        "decided_by": gate["decided_by"],
+        "decided_at": gate["decided_at"],
+    })
+    plan_fingerprint = autonomy_digest({
+        "version": BATCHES_VERSION,
+        "g3_fingerprint": g3_fingerprint,
+        "task_ids": task_ids,
+        "dependency_order": dependency_order,
+        "task_fingerprints": task_fingerprints,
+        "task_paths": task_paths,
+    })
+    return {
+        "task_ids": task_ids,
+        "dependency_order": dependency_order,
+        "task_fingerprints": task_fingerprints,
+        "task_paths": task_paths,
+        "g3_fingerprint": g3_fingerprint,
+        "plan_fingerprint": plan_fingerprint,
+        "tasks": tasks,
+    }
+
+
+def cmd_task_batch_plan(args: argparse.Namespace) -> int:
+    s = open_store(args)
+    state = load_batch_state(s)
+    plan = current_batch_plan(s, args.task, args.scope)
+    record = {
+        "id": next_id(state["batches"], "B"),
+        "task_ids": plan["task_ids"],
+        "dependency_order": plan["dependency_order"],
+        "task_fingerprints": plan["task_fingerprints"],
+        "task_paths": plan["task_paths"],
+        "g3_fingerprint": plan["g3_fingerprint"],
+        "plan_fingerprint": plan["plan_fingerprint"],
+        "status": "planned",
+        "created_at": now(),
+        "authorized_by": None,
+        "authorized_at": None,
+        "started_at": None,
+        "finished_at": None,
+        "completed_task_ids": [],
+        "outstanding_task_ids": plan["dependency_order"],
+        "outcome": None,
+        "stop_reason": None,
+        "worktree_baseline": {},
+        "active_task_id": None,
+    }
+    state["batches"].append(record)
+    s._save(BATCHES_FILENAME, state)
+    s.log(
+        "task-batch-plan",
+        id=record["id"],
+        task_ids=record["task_ids"],
+        dependency_order=record["dependency_order"],
+        task_paths=record["task_paths"],
+        g3_fingerprint=record["g3_fingerprint"],
+        plan_fingerprint=record["plan_fingerprint"],
+    )
+    titles = {task["id"]: task["title"] for task in plan["tasks"]}
+    print(json.dumps({
+        "id": record["id"],
+        "status": record["status"],
+        "task_ids": record["task_ids"],
+        "dependency_order": record["dependency_order"],
+        "task_paths": record["task_paths"],
+        "tasks": [{"id": task_id, "title": titles[task_id]} for task_id in record["dependency_order"]],
+        "g3_fingerprint": record["g3_fingerprint"],
+        "plan_fingerprint": record["plan_fingerprint"],
+    }, indent=2))
+    return 0
+
+
+def cmd_task_batch_authorize(args: argparse.Namespace) -> int:
+    by = args.by.strip()
+    if not by:
+        raise SdlcError("Batch authorization requires a non-blank declared owner (--by).")
+    s = open_store(args)
+    state = load_batch_state(s)
+    batch = s.find(state["batches"], args.id, "batch")
+    if batch["status"] != "planned":
+        raise SdlcError(f"{batch['id']} is not awaiting authorization.")
+    assert_current_batch_plan(s, batch)
+
+    print(f"{batch['id']} task order and exact path scopes:")
+    for task_id in batch["dependency_order"]:
+        print(f"  {task_id}: {', '.join(batch['task_paths'][task_id])}")
+    confirm_human(f"AUTHORIZE BATCH {batch['id']} {batch['plan_fingerprint']}")
+
+    s = open_store(args)
+    state = load_batch_state(s)
+    confirmed = s.find(state["batches"], args.id, "batch")
+    if confirmed != batch:
+        raise SdlcError(f"{batch['id']} changed during confirmation; nothing was authorized.")
+    batch = confirmed
+    assert_current_batch_plan(s, batch)
+
+    authorized_at = now()
+    batch.update(status="authorized", authorized_by=by, authorized_at=authorized_at)
+    s._save(BATCHES_FILENAME, state)
+    s.log(
+        "task-batch-authorize",
+        id=batch["id"],
+        task_ids=batch["task_ids"],
+        by=by,
+        authorized_at=authorized_at,
+        plan_fingerprint=batch["plan_fingerprint"],
+    )
+    print(f"Recorded one-use batch authorization {batch['id']} (declared by {by}).")
+    return 0
+
+
+def assert_current_batch_plan(s: Store, batch: dict) -> None:
+    current = current_batch_plan(
+        s,
+        batch["task_ids"],
+        existing_task_paths=batch["task_paths"],
+        allow_started=batch["status"] == "running",
+    )
+    if any(current[key] != batch[key] for key in current if key != "tasks"):
+        raise SdlcError(f"{batch['id']} is stale; create a fresh batch plan before authorization.")
+
+
+def batch_worktree_snapshot(s: Store) -> dict[str, str | None]:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(s.root), "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+            check=False,
+            capture_output=True,
+        )
+    except OSError as exc:
+        raise SdlcError(f"Cannot inspect worktree scope with Git: {exc}") from exc
+    if result.returncode:
+        message = result.stderr.decode("utf-8", errors="replace").strip()
+        raise SdlcError(
+            "Cannot inspect batch scope; run this command inside a Git worktree."
+            + (f" Git reported: {message}" if message else "")
+        )
+
+    fields = result.stdout.split(b"\0")
+    paths: set[str] = set()
+    index = 0
+    while index < len(fields):
+        record = fields[index]
+        index += 1
+        if not record:
+            continue
+        if len(record) < 4 or record[2:3] != b" ":
+            raise SdlcError("Git returned an unsupported worktree status record.")
+        status = record[:2]
+        path = os.fsdecode(record[3:]).replace("\\", "/")
+        paths.add(path)
+        if b"R" in status or b"C" in status:
+            if index >= len(fields) or not fields[index]:
+                raise SdlcError("Git returned an incomplete rename/copy status record.")
+            paths.add(os.fsdecode(fields[index]).replace("\\", "/"))
+            index += 1
+
+    snapshot = {}
+    for path in sorted(paths):
+        if path == STATE_DIR or path.startswith(STATE_DIR + "/"):
+            continue
+        target = s.root / Path(path)
+        if target.is_symlink():
+            try:
+                snapshot[path] = hashlib.sha256(os.readlink(target).encode("utf-8")).hexdigest()
+            except OSError as exc:
+                raise SdlcError(f"Cannot fingerprint changed symlink {path}: {exc}") from exc
+        elif not target.exists():
+            snapshot[path] = None
+        elif target.is_file():
+            try:
+                digest = hashlib.sha256()
+                with target.open("rb") as source:
+                    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                snapshot[path] = digest.hexdigest()
+            except OSError as exc:
+                raise SdlcError(f"Cannot fingerprint changed path {path}: {exc}") from exc
+        else:
+            raise SdlcError(f"Changed path is not a regular file: {path}")
+    return snapshot
+
+
+def batch_scope_drift(s: Store, batch: dict) -> list[str]:
+    current = batch_worktree_snapshot(s)
+    baseline = batch["worktree_baseline"]
+    changed = {
+        path for path in set(baseline) | set(current)
+        if baseline.get(path) != current.get(path)
+    }
+    permitted = {
+        path
+        for task_id in (*batch["completed_task_ids"], batch["active_task_id"])
+        if task_id is not None
+        for path in batch["task_paths"][task_id]
+    }
+    return sorted(changed - permitted)
+
+
+def save_batch_state(s: Store, state: dict) -> None:
+    s._save(BATCHES_FILENAME, state)
+
+
+def stop_task_batch(s: Store, state: dict, batch: dict, reason: str) -> None:
+    stopped_at = now()
+    batch.update(
+        status="stopped",
+        finished_at=stopped_at,
+        outcome="stopped",
+        stop_reason=reason,
+        outstanding_task_ids=[
+            task_id for task_id in batch["dependency_order"]
+            if task_id not in batch["completed_task_ids"]
+        ],
+    )
+    save_batch_state(s, state)
+    s.log(
+        "task-batch-stop",
+        id=batch["id"],
+        at=stopped_at,
+        reason=reason,
+        completed_task_ids=batch["completed_task_ids"],
+        outstanding_task_ids=batch["outstanding_task_ids"],
+    )
+    print(f"{batch['id']} stopped: {reason}")
+    run_sync_checkpoint_preview(s, "batch")
+
+
+def batch_status_report(batch: dict) -> dict:
+    return {
+        key: batch[key] for key in (
+            "id", "status", "task_ids", "dependency_order", "task_paths",
+            "active_task_id", "completed_task_ids", "outstanding_task_ids",
+            "authorized_by", "authorized_at", "started_at", "finished_at",
+            "outcome", "stop_reason",
+        )
+    }
+
+
+def cmd_task_batch_status(args: argparse.Namespace) -> int:
+    s = open_store(args)
+    state = load_batch_state(s)
+    if args.id:
+        batches = [s.find(state["batches"], args.id, "batch")]
+    else:
+        batches = state["batches"]
+    print(json.dumps([batch_status_report(batch) for batch in batches], indent=2))
+    return 0
+
+
+def cmd_task_batch_stop(args: argparse.Namespace) -> int:
+    reason = args.reason.strip()
+    if not reason:
+        raise SdlcError("Provide a non-empty reason when stopping a batch.")
+    s = open_store(args)
+    state = load_batch_state(s)
+    batch = s.find(state["batches"], args.id, "batch")
+    if batch["status"] not in ("authorized", "running"):
+        raise SdlcError(f"{batch['id']} is not an active batch.")
+    stop_task_batch(s, state, batch, reason)
+    return 0
+
+
+def cmd_task_batch_run(args: argparse.Namespace) -> int:
+    s = open_store(args)
+    state = load_batch_state(s)
+    batch = s.find(state["batches"], args.id, "batch")
+    if batch["status"] not in ("authorized", "running"):
+        raise SdlcError(f"{batch['id']} has no unused authorization to run.")
+    try:
+        assert_current_batch_plan(s, batch)
+        if batch["status"] == "authorized":
+            if any(s.find(s.tasks, task_id, "task")["status"] != "todo"
+                   for task_id in batch["task_ids"]):
+                raise SdlcError("A task changed after authorization; nothing was started.")
+            batch["worktree_baseline"] = batch_worktree_snapshot(s)
+            batch.update(status="running", started_at=now())
+
+        drift = batch_scope_drift(s, batch)
+        if drift:
+            stop_task_batch(s, state, batch, "out-of-scope worktree changes: " + ", ".join(drift))
+            return 2
+
+        if batch["active_task_id"]:
+            active = s.find(s.tasks, batch["active_task_id"], "task")
+            if active["status"] == "blocked":
+                stop_task_batch(s, state, batch, f"{active['id']} is blocked.")
+                return 2
+            if active["status"] in ("in-progress", "review"):
+                save_batch_state(s, state)
+                print(
+                    f"{batch['id']} is waiting for {active['id']} to finish its normal "
+                    f"task workflow (current status: {active['status']})."
+                )
+                return 0
+            if active["status"] not in ("done", "cancelled"):
+                stop_task_batch(s, state, batch, f"{active['id']} left its expected task workflow.")
+                return 2
+            if active["status"] == "done":
+                if not active.get("evidence"):
+                    stop_task_batch(s, state, batch, f"{active['id']} has no verification evidence.")
+                    return 2
+                if (
+                    active["type"] in CODE_TASK_TYPES
+                    and documentation_enabled(s)
+                    and not has_documentation_outcome(active)
+                ):
+                    stop_task_batch(
+                        s, state, batch,
+                        f"{active['id']} has no required documentation outcome.",
+                    )
+                    return 2
+            batch["completed_task_ids"].append(active["id"])
+            batch["outstanding_task_ids"].remove(active["id"])
+            batch["active_task_id"] = None
+            save_batch_state(s, state)
+
+        next_task_id = next(
+            (task_id for task_id in batch["dependency_order"]
+             if task_id in batch["outstanding_task_ids"]),
+            None,
+        )
+        if next_task_id is None:
+            run_sync_checkpoint_preview(s, "batch")
+            finished_at = now()
+            batch.update(
+                status="completed",
+                finished_at=finished_at,
+                outcome="completed",
+                stop_reason=None,
+            )
+            save_batch_state(s, state)
+            s.log(
+                "task-batch-complete",
+                id=batch["id"],
+                at=finished_at,
+                completed_task_ids=batch["completed_task_ids"],
+            )
+            print(f"{batch['id']} completed: {', '.join(batch['completed_task_ids'])}")
+            return 0
+
+        task = s.find(s.tasks, next_task_id, "task")
+        if task["status"] in ("blocked", "review", "in-progress"):
+            stop_task_batch(
+                s, state, batch,
+                f"{task['id']} has status {task['status']}; batch cannot start it.",
+            )
+            return 2
+        if task["status"] != "todo":
+            stop_task_batch(s, state, batch, f"{task['id']} has unexpected status {task['status']}.")
+            return 2
+        unfinished_dependencies = [
+            dependency_id for dependency_id in task.get("depends_on", [])
+            if s.find(s.tasks, dependency_id, "task")["status"] not in ("done", "cancelled")
+        ]
+        if unfinished_dependencies:
+            stop_task_batch(
+                s, state, batch,
+                f"{task['id']} has unmet dependencies: {', '.join(unfinished_dependencies)}.",
+            )
+            return 2
+
+        batch["active_task_id"] = task["id"]
+        save_batch_state(s, state)
+        update_args = argparse.Namespace(
+            root=str(s.root),
+            id=task["id"],
+            status="in-progress",
+            autonomous=False,
+            milestone=None,
+            cr=None,
+            docs_updated=None,
+            docs_not_needed=None,
+            ui=None,
+            evidence=None,
+            note=None,
+        )
+        try:
+            cmd_task_update(update_args)
+        except SdlcError as exc:
+            batch["active_task_id"] = None
+            stop_task_batch(s, state, batch, f"Could not start {task['id']}: {exc}")
+            raise
+        s = open_store(args)
+        state = load_batch_state(s)
+        batch = s.find(state["batches"], args.id, "batch")
+        s.log(
+            "task-batch-task-start",
+            id=batch["id"],
+            task_id=task["id"],
+            paths=batch["task_paths"][task["id"]],
+        )
+        print(
+            f"{batch['id']} started {task['id']}. Complete its normal implementation, "
+            "verification, documentation, and human-review steps, then run this command again."
+        )
+        return 0
+    except SdlcError as exc:
+        if batch["status"] in ("authorized", "running"):
+            stop_task_batch(s, state, batch, str(exc))
+        raise
 
 
 # -------------------------------------------------------------- GitHub issues
@@ -8073,6 +9970,303 @@ def normalize_sync_action(action: str) -> str:
     return action
 
 
+def sync_action_ids(actions: list[str]) -> list[str]:
+    return sorted({
+        autonomy_digest({"action": normalize_sync_action(action)})
+        for action in actions
+    })
+
+
+def pending_sync_fingerprint(
+    repository: str,
+    project: str,
+    action_ids: list[str],
+    records_sha256: str | None,
+    checkpoint: str = "manual",
+) -> str:
+    return autonomy_digest({
+        "repository": repository.casefold(),
+        "project": project.casefold(),
+        "checkpoint": checkpoint,
+        "action_ids": sorted(set(action_ids)),
+        "records_sha256": records_sha256,
+    })
+
+
+def load_pending_sync_state(s: Store) -> dict:
+    path = s.dir / PENDING_SYNC_FILENAME
+    if not path.exists():
+        return {"version": PENDING_SYNC_VERSION, "entries": []}
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SdlcError(f"Cannot read {PENDING_SYNC_FILENAME}: {exc}") from exc
+    if (
+        not isinstance(state, dict)
+        or set(state) != {"version", "entries"}
+        or type(state.get("version")) is not int
+        or state["version"] != PENDING_SYNC_VERSION
+        or not isinstance(state.get("entries"), list)
+    ):
+        raise SdlcError(
+            f"{PENDING_SYNC_FILENAME} must contain version {PENDING_SYNC_VERSION} and an entries list."
+        )
+    required = {
+        "id", "repository", "project", "checkpoint", "decision", "preview_sha256",
+        "records_sha256", "action_ids", "resolved_action_ids", "status", "created_at",
+        "resolved_at", "last_sync_sha256",
+    }
+    ids = set()
+    digest_pattern = re.compile(r"[0-9a-f]{64}")
+    for entry in state["entries"]:
+        if not isinstance(entry, dict) or set(entry) != required:
+            raise SdlcError(f"{PENDING_SYNC_FILENAME} contains an incomplete entry.")
+        if not isinstance(entry["id"], str) or not re.fullmatch(r"PS-\d{3,}", entry["id"]):
+            raise SdlcError(f"{PENDING_SYNC_FILENAME} contains an invalid entry ID.")
+        if entry["id"] in ids:
+            raise SdlcError(f"{PENDING_SYNC_FILENAME} contains duplicate entry ID {entry['id']}.")
+        ids.add(entry["id"])
+        if (
+            not isinstance(entry["repository"], str)
+            or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", entry["repository"])
+            or not isinstance(entry["project"], str)
+            or (entry["project"] and not GITHUB_PROJECT_REF.fullmatch(entry["project"]))
+            or not isinstance(entry["checkpoint"], str)
+            or not entry["checkpoint"].strip()
+            or entry["decision"] not in ("declined", "failed", "unapplied")
+            or not isinstance(entry["preview_sha256"], str)
+            or not digest_pattern.fullmatch(entry["preview_sha256"])
+            or (
+                entry["records_sha256"] is not None
+                and (
+                    not isinstance(entry["records_sha256"], str)
+                    or not digest_pattern.fullmatch(entry["records_sha256"])
+                )
+            )
+        ):
+            raise SdlcError(f"{entry['id']} contains invalid target or preview metadata.")
+        for key in ("action_ids", "resolved_action_ids"):
+            values = entry[key]
+            if (
+                not isinstance(values, list)
+                or any(not isinstance(value, str) or not digest_pattern.fullmatch(value) for value in values)
+                or len(values) != len(set(values))
+            ):
+                raise SdlcError(f"{entry['id']} contains invalid {key}.")
+            if key == "action_ids" and entry["status"] == "pending" and not values:
+                raise SdlcError(f"{entry['id']} has no unresolved action IDs.")
+        if set(entry["action_ids"]).intersection(entry["resolved_action_ids"]):
+            raise SdlcError(f"{entry['id']} marks actions both pending and resolved.")
+        if entry["status"] not in ("pending", "resolved"):
+            raise SdlcError(f"{entry['id']} has unknown status {entry['status']!r}.")
+        if not isinstance(entry["created_at"], str) or not entry["created_at"].strip():
+            raise SdlcError(f"{entry['id']} has no creation timestamp.")
+        if entry["status"] == "pending" and (
+            not entry["action_ids"] or entry["resolved_at"] is not None
+        ):
+            raise SdlcError(f"{entry['id']} has inconsistent pending status.")
+        if entry["status"] == "resolved" and (
+            entry["action_ids"]
+            or not entry["resolved_action_ids"]
+            or not isinstance(entry["resolved_at"], str)
+        ):
+            raise SdlcError(f"{entry['id']} has inconsistent resolved status.")
+        for key in ("resolved_at", "last_sync_sha256"):
+            if entry[key] is not None and not isinstance(entry[key], str):
+                raise SdlcError(f"{entry['id']} has invalid {key}.")
+        if entry["last_sync_sha256"] is not None and not digest_pattern.fullmatch(entry["last_sync_sha256"]):
+            raise SdlcError(f"{entry['id']} has an invalid successful sync fingerprint.")
+        expected = pending_sync_fingerprint(
+            entry["repository"], entry["project"],
+            [*entry["action_ids"], *entry["resolved_action_ids"]],
+            entry["records_sha256"],
+            entry["checkpoint"],
+        )
+        if expected != entry["preview_sha256"]:
+            raise SdlcError(f"{entry['id']} preview fingerprint does not match its action scope.")
+    return state
+
+
+def save_pending_sync_state(s: Store, state: dict) -> None:
+    s._save(PENDING_SYNC_FILENAME, state)
+
+
+def record_pending_sync(
+    s: Store,
+    *,
+    repository: str,
+    project: str,
+    checkpoint: str,
+    decision: str,
+    action_ids: list[str],
+    records_sha256: str | None,
+    preview_sha256: str | None = None,
+) -> dict | None:
+    if decision not in ("declined", "failed", "unapplied"):
+        raise SdlcError(f"Unknown pending sync decision {decision!r}.")
+    action_ids = sorted(set(action_ids))
+    digest_pattern = re.compile(r"[0-9a-f]{64}")
+    if any(not isinstance(action_id, str) or not digest_pattern.fullmatch(action_id) for action_id in action_ids):
+        raise SdlcError("Pending sync action IDs must be lowercase SHA-256 fingerprints.")
+    if records_sha256 is not None and not digest_pattern.fullmatch(records_sha256):
+        raise SdlcError("Pending sync records fingerprint must be a lowercase SHA-256 value.")
+    if not action_ids:
+        return None
+    expected_fingerprint = pending_sync_fingerprint(
+        repository, project, action_ids, records_sha256, checkpoint
+    )
+    if preview_sha256 is not None and preview_sha256 != expected_fingerprint:
+        raise SdlcError("Pending sync preview fingerprint does not match the recorded target and actions.")
+    state = load_pending_sync_state(s)
+    existing = next(
+        (entry for entry in state["entries"] if entry["preview_sha256"] == expected_fingerprint),
+        None,
+    )
+    if existing is not None:
+        if (
+            existing["repository"].casefold() != repository.casefold()
+            or existing["project"].casefold() != project.casefold()
+            or existing["checkpoint"] != checkpoint
+            or existing["decision"] != decision
+        ):
+            raise SdlcError("This sync preview is already recorded with different outcome metadata.")
+        return existing
+    at = now()
+    entry = {
+        "id": next_id(state["entries"], "PS"),
+        "repository": repository,
+        "project": project,
+        "checkpoint": checkpoint,
+        "decision": decision,
+        "preview_sha256": expected_fingerprint,
+        "records_sha256": records_sha256,
+        "action_ids": action_ids,
+        "resolved_action_ids": [],
+        "status": "pending",
+        "created_at": at,
+        "resolved_at": None,
+        "last_sync_sha256": None,
+    }
+    state["entries"].append(entry)
+    save_pending_sync_state(s, state)
+    s.log("issues-pending-record", entry=entry)
+    return entry
+
+
+def resolve_pending_syncs(
+    s: Store,
+    *,
+    repository: str,
+    project: str,
+    action_ids: list[str],
+    sync_sha256: str,
+    at: str,
+) -> list[str]:
+    if not (s.dir / PENDING_SYNC_FILENAME).exists():
+        return []
+    successful_syncs = [
+        event for event in s.history()
+        if event.get("event") == "issues-sync" and event.get("sync_sha256") == sync_sha256
+    ]
+    if (
+        len(successful_syncs) != 1
+        or successful_syncs[0].get("repo", "").casefold() != repository.casefold()
+        or successful_syncs[0].get("project", "").casefold() != project.casefold()
+        or successful_syncs[0].get("action_ids") != sorted(set(action_ids))
+        or pending_sync_fingerprint(
+            repository,
+            project,
+            action_ids,
+            successful_syncs[0].get("records_sha256"),
+            successful_syncs[0].get("checkpoint", "manual"),
+        ) != sync_sha256
+    ):
+        raise SdlcError("Pending sync actions can resolve only from a matching successful sync history event.")
+    state = load_pending_sync_state(s)
+    covered_ids = set(action_ids)
+    resolved_entries = []
+    updated = False
+    for entry in state["entries"]:
+        if (
+            entry["status"] != "pending"
+            or entry["repository"].casefold() != repository.casefold()
+            or entry["project"].casefold() != project.casefold()
+        ):
+            continue
+        covered = sorted(set(entry["action_ids"]).intersection(covered_ids))
+        if not covered:
+            continue
+        entry["action_ids"] = [action_id for action_id in entry["action_ids"] if action_id not in covered]
+        entry["resolved_action_ids"] = sorted(set(entry["resolved_action_ids"]).union(covered))
+        entry["last_sync_sha256"] = sync_sha256
+        if not entry["action_ids"]:
+            entry.update(status="resolved", resolved_at=at)
+            resolved_entries.append(entry["id"])
+        s.log(
+            "issues-pending-resolve",
+            id=entry["id"],
+            sync_sha256=sync_sha256,
+            covered_action_ids=covered,
+            remaining_action_ids=entry["action_ids"],
+            at=at,
+        )
+        updated = True
+    if updated:
+        save_pending_sync_state(s, state)
+    return resolved_entries
+
+
+def cmd_issues_pending_record(args: argparse.Namespace) -> int:
+    repository = args.repo
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repository):
+        raise SdlcError("GitHub repository must use OWNER/REPO format.")
+    project = parse_github_project_ref(args.project) if args.project else ""
+    checkpoint = args.checkpoint.strip()
+    if not checkpoint:
+        raise SdlcError("Provide a non-empty sync checkpoint.")
+    action_ids = sorted(set(args.action_id))
+    if not action_ids:
+        raise SdlcError("Record at least one pending action ID.")
+    digest_pattern = re.compile(r"[0-9a-f]{64}")
+    if (
+        any(not digest_pattern.fullmatch(action_id) for action_id in action_ids)
+        or not digest_pattern.fullmatch(args.records_sha256)
+        or not digest_pattern.fullmatch(args.preview_sha256)
+    ):
+        raise SdlcError("Pending preview, records, and action fingerprints must be lowercase SHA-256 values.")
+    state = load_pending_sync_state(open_store(args))
+    expected = pending_sync_fingerprint(
+        repository, project, action_ids, args.records_sha256, checkpoint
+    )
+    if expected != args.preview_sha256:
+        raise SdlcError("Preview fingerprint does not match repository, Project, action IDs, and records hash.")
+    if any(entry["preview_sha256"] == expected for entry in state["entries"]):
+        raise SdlcError("This sync preview is already recorded.")
+    confirm_human(f"RECORD SYNC {args.decision.upper()} {expected}")
+    s = open_store(args)
+    entry = record_pending_sync(
+        s,
+        repository=repository,
+        project=project,
+        checkpoint=checkpoint,
+        decision=args.decision,
+        action_ids=action_ids,
+        records_sha256=args.records_sha256,
+        preview_sha256=expected,
+    )
+    print(f"Recorded pending sync {entry['id']} ({entry['decision']}) in .sdlc/{PENDING_SYNC_FILENAME}.")
+    return 0
+
+
+def cmd_issues_pending_list(args: argparse.Namespace) -> int:
+    state = load_pending_sync_state(open_store(args))
+    entries = state["entries"]
+    if args.status:
+        entries = [entry for entry in entries if entry["status"] == args.status]
+    print(json.dumps(entries, indent=2))
+    return 0
+
+
 def capture_github_sync_plan(args, repository: str, project: str, state: dict, grant: dict) -> dict:
     global run_gh
     plan_args = argparse.Namespace(**vars(args))
@@ -8220,9 +10414,7 @@ def cmd_issues_sync_with_grant(args) -> int:
     return result
 
 
-def cmd_issues_sync(args) -> int:
-    if args.grant_id:
-        return cmd_issues_sync_with_grant(args)
+def _cmd_issues_sync(args) -> int:
     s = open_store(args)
     try:
         qa_defects_by_task = {} if args.skip_qa else qa_defects_by_bug_task(s)
@@ -8308,9 +10500,11 @@ def cmd_issues_sync(args) -> int:
         "project_fields_set": 0, "project_fields_cleared": 0,
     }
     actions = []
+    args._sync_actions = actions
 
     def act(message: str) -> None:
         actions.append(message)
+        args._sync_actions = actions
         expected = getattr(args, "_expected_sync_actions", None)
         if expected is not None:
             index = args._sync_action_index
@@ -8750,9 +10944,107 @@ def cmd_issues_sync(args) -> int:
 
     if not dry:
         s.save_all()
-        s.log("issues-sync", repo=args.repo or "", **counts)
+        action_ids = sync_action_ids(actions)
+        repository = getattr(args, "_sync_repository", args.repo or "")
+        project = getattr(args, "_sync_project", project_ref or "")
+        sync_sha256 = pending_sync_fingerprint(
+            repository, project, action_ids, args._sync_plan["records_sha256"],
+            getattr(args, "checkpoint", "manual"),
+        )
+        s.log(
+            "issues-sync",
+            repo=repository,
+            project=project,
+            checkpoint=getattr(args, "checkpoint", "manual"),
+            action_ids=action_ids,
+            records_sha256=args._sync_plan["records_sha256"],
+            sync_sha256=sync_sha256,
+            **counts,
+        )
     print(("Dry run: " if dry else "Synced: ") + ", ".join(f"{k}={v}" for k, v in counts.items()))
     return 0
+
+
+def cmd_issues_sync(args) -> int:
+    if args.grant_id:
+        return cmd_issues_sync_with_grant(args)
+    s = open_store(args)
+    target_value = args.project if args.project is not None else s.project.get("github_project")
+    project = parse_github_project_ref(target_value) if target_value is not None else ""
+    if project:
+        require_github_project_scope(project)
+    repository = args.repo or resolve_sync_repository(args)
+    args._sync_repository = repository
+    args._sync_project = project
+    args._sync_actions = []
+    try:
+        result = _cmd_issues_sync(args)
+    except SdlcError:
+        if not args.dry_run and args._sync_actions:
+            action_ids = sync_action_ids(args._sync_actions)
+            entry = record_pending_sync(
+                s,
+                repository=repository,
+                project=project,
+                checkpoint=getattr(args, "checkpoint", None) or "manual",
+                decision="failed",
+                action_ids=action_ids,
+                records_sha256=None,
+            )
+            if entry is not None:
+                print(
+                    f"Failed sync actions recorded as pending in "
+                    f".sdlc/{PENDING_SYNC_FILENAME} ({entry['id']}).",
+                    file=sys.stderr,
+                )
+        raise
+
+    sync_plan = args._sync_plan
+    action_ids = sync_action_ids(sync_plan["actions"])
+    preview_sha256 = pending_sync_fingerprint(
+        repository, project, action_ids, sync_plan["records_sha256"],
+        getattr(args, "checkpoint", "manual"),
+    )
+    if args.dry_run:
+        print(f"Sync preview fingerprint: {preview_sha256}")
+        print(f"Sync records fingerprint: {sync_plan['records_sha256']}")
+        for action in sorted(set(sync_plan["actions"])):
+            action_id = autonomy_digest({"action": normalize_sync_action(action)})
+            print(f"Pending action ID: {action_id} | {normalize_sync_action(action)}")
+        return result
+
+    synced_at = now()
+    sync_sha256 = preview_sha256
+    resolved = resolve_pending_syncs(
+        open_store(args),
+        repository=repository,
+        project=project,
+        action_ids=action_ids,
+        sync_sha256=sync_sha256,
+        at=synced_at,
+    )
+    if resolved:
+        print("Resolved pending sync entries: " + ", ".join(resolved))
+    return result
+
+
+def run_sync_checkpoint_preview(s: Store, checkpoint: str) -> None:
+    records = [*s.milestones, *s.requirements, *s.tasks]
+    has_issue_mappings = any(
+        type(record.get("issue")) is int and record["issue"] > 0
+        for record in records
+    )
+    if not s.project.get("github_project") and not has_issue_mappings:
+        return
+
+    args = build_parser().parse_args([
+        "--root", str(s.root), "issues", "sync", "--dry-run",
+        "--checkpoint", checkpoint,
+    ])
+    if not args.dry_run or args.checkpoint != checkpoint or args.grant_id is not None:
+        raise SdlcError(f"Could not prepare a read-only {checkpoint} sync checkpoint preview.")
+    if cmd_issues_sync(args) != 0:
+        raise SdlcError(f"The {checkpoint} sync checkpoint preview did not complete successfully.")
 
 
 # ----------------------------------------------------------------- deployment
@@ -8959,15 +11251,21 @@ def cmd_deploy_list(args) -> int:
 
 # ---------------------------------------------------------- trace / validate
 
-def trace_markdown(s: Store, *, include_qa: bool = True) -> str:
+def trace_markdown(
+    s: Store, *, include_qa: bool = True, include_generated: bool = True,
+    escape_cells: bool = False,
+) -> str:
+    cell = markdown_table_cell if escape_cells else str
     lines = [
-        f"# Traceability matrix - {s.project['name']}",
+        f"# Traceability matrix - {cell(s.project['name'])}",
         "",
-        f"Generated {now()} by `sdlc trace`.",
-        "",
+    ]
+    if include_generated:
+        lines.extend([f"Generated {now()} by `sdlc trace`.", ""])
+    lines.extend([
         "| Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |",
         "|---|---|---|---|---|---|",
-    ]
+    ])
     for r in s.requirements:
         if r["status"] == "removed":
             continue
@@ -8976,8 +11274,9 @@ def trace_markdown(s: Store, *, include_qa: bool = True) -> str:
         tests = [f"{t['id']} ({t['status']})" for t in linked if t["type"] == "test"]
         covered = "yes" if linked and all(t["status"] in ("done", "cancelled") for t in linked) else "no"
         lines.append(
-            f"| {r['id']} {r['title']} | {r['priority']} | {r['status']} | "
-            f"{', '.join(impl) or '-'} | {', '.join(tests) or '-'} | {covered} |"
+            f"| {cell(r['id'])} {cell(r['title'])} | {cell(r['priority'])} | "
+            f"{cell(r['status'])} | {cell(', '.join(impl) or '-')} | "
+            f"{cell(', '.join(tests) or '-')} | {cell(covered)} |"
         )
     lines.extend([
         "",
@@ -8989,8 +11288,8 @@ def trace_markdown(s: Store, *, include_qa: bool = True) -> str:
     for deployment in s.project["deployments"]:
         baseline = deployment.get("baseline_id") or "not recorded (legacy)"
         lines.append(
-            f"| {deployment['id']} | {deployment_status_label(deployment)} | {deployment['env']} | "
-            f"{deployment['version']} | {baseline} |"
+            f"| {cell(deployment['id'])} | {cell(deployment_status_label(deployment))} | "
+            f"{cell(deployment['env'])} | {cell(deployment['version'])} | {cell(baseline)} |"
         )
     if include_qa:
         try:
@@ -9372,6 +11671,228 @@ def find_issues(s: Store) -> tuple[list[str], list[str]]:
     warnings: list[str] = []
     p = s.project
     events = s.history()
+    try:
+        batches = load_batch_state(s)["batches"]
+        batch_events = {}
+        for event in events:
+            if event.get("event") in (
+                "task-batch-plan", "task-batch-authorize", "task-batch-stop",
+                "task-batch-complete", "task-batch-task-start",
+            ):
+                batch_events.setdefault((event["event"], event.get("id")), []).append(event)
+        task_ids = {task["id"] for task in s.tasks}
+        for batch in batches:
+            batch_id = batch["id"]
+            if not set(batch["task_ids"]).issubset(task_ids):
+                errors.append(f"{batch_id} references unknown tasks.")
+            for event_name, details in (
+                ("task-batch-plan", {
+                    key: batch[key] for key in
+                    ("task_ids", "dependency_order", "task_paths", "g3_fingerprint", "plan_fingerprint")
+                }),
+                ("task-batch-authorize", {
+                    "task_ids": batch["task_ids"],
+                    "by": batch["authorized_by"],
+                    "authorized_at": batch["authorized_at"],
+                    "plan_fingerprint": batch["plan_fingerprint"],
+                }),
+            ):
+                matches = batch_events.pop((event_name, batch_id), [])
+                if event_name == "task-batch-authorize" and batch["authorized_by"] is None:
+                    if not matches and batch["status"] in ("planned", "stopped"):
+                        continue
+                elif len(matches) == 1 and all(matches[0].get(k) == v for k, v in details.items()):
+                    continue
+                errors.append(f"{batch_id} does not match its {event_name} history.")
+            if batch["status"] == "stopped":
+                stop_events = batch_events.pop(("task-batch-stop", batch_id), [])
+                if (
+                    len(stop_events) != 1
+                    or stop_events[0].get("reason") != batch["stop_reason"]
+                    or stop_events[0].get("completed_task_ids") != batch["completed_task_ids"]
+                    or stop_events[0].get("outstanding_task_ids") != batch["outstanding_task_ids"]
+                ):
+                    errors.append(f"{batch_id} does not match its task-batch-stop history.")
+            elif batch["status"] == "completed":
+                completion_events = batch_events.pop(("task-batch-complete", batch_id), [])
+                if (
+                    len(completion_events) != 1
+                    or completion_events[0].get("completed_task_ids") != batch["completed_task_ids"]
+                ):
+                    errors.append(f"{batch_id} does not match its task-batch-complete history.")
+            starts = batch_events.pop(("task-batch-task-start", batch_id), [])
+            started_ids = [event.get("task_id") for event in starts]
+            if len(started_ids) != len(set(started_ids)) or any(
+                task_id not in batch["task_ids"] for task_id in started_ids
+            ):
+                errors.append(f"{batch_id} contains invalid task-start history.")
+            if any(
+                event.get("paths") != batch["task_paths"].get(event.get("task_id"))
+                for event in starts
+            ):
+                errors.append(f"{batch_id} task-start history does not match its path scope.")
+            expected_started = set(batch["completed_task_ids"])
+            if batch["active_task_id"] is not None:
+                expected_started.add(batch["active_task_id"])
+            if set(started_ids) != expected_started:
+                errors.append(f"{batch_id} task-start history does not match its progress.")
+            try:
+                scoped_paths = batch_task_paths(
+                    s,
+                    batch["task_ids"],
+                    [
+                        f"{task_id}={path}"
+                        for task_id, paths in batch["task_paths"].items()
+                        for path in paths
+                    ],
+                )
+                if scoped_paths != batch["task_paths"]:
+                    errors.append(f"{batch_id} task paths are not normalized.")
+            except SdlcError as exc:
+                errors.append(f"{batch_id}: {exc}")
+        for event_name, batch_id in batch_events:
+            errors.append(f"{event_name} history for {batch_id} has no batch record.")
+    except SdlcError as exc:
+        errors.append(str(exc))
+    try:
+        pending_entries = load_pending_sync_state(s)["entries"]
+        record_events = {}
+        resolution_events = {}
+        successful_syncs = {}
+        for event in events:
+            if event.get("event") == "issues-pending-record":
+                snapshot = event.get("entry")
+                if isinstance(snapshot, dict) and isinstance(snapshot.get("id"), str):
+                    record_events.setdefault(snapshot["id"], []).append(event)
+            elif event.get("event") == "issues-pending-resolve":
+                record_id = event.get("id")
+                if isinstance(record_id, str):
+                    resolution_events.setdefault(record_id, []).append(event)
+            elif event.get("event") == "issues-sync" and event.get("sync_sha256"):
+                sync_digest = event.get("sync_sha256")
+                sync_actions = event.get("action_ids")
+                sync_valid = (
+                    not isinstance(sync_digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", sync_digest)
+                    or not isinstance(sync_actions, list)
+                    or any(not isinstance(action_id, str) for action_id in sync_actions)
+                    or len(sync_actions) != len(set(sync_actions))
+                    or not isinstance(event.get("repo"), str)
+                    or not isinstance(event.get("project"), str)
+                    or not isinstance(event.get("checkpoint", "manual"), str)
+                    or (
+                        event.get("records_sha256") is not None
+                        and (
+                            not isinstance(event["records_sha256"], str)
+                            or not re.fullmatch(r"[0-9a-f]{64}", event["records_sha256"])
+                        )
+                    )
+                    or pending_sync_fingerprint(
+                        event["repo"],
+                        event["project"],
+                        sync_actions,
+                        event.get("records_sha256"),
+                        event.get("checkpoint", "manual"),
+                    ) != event["sync_sha256"]
+                )
+                if sync_valid:
+                    errors.append("An issues-sync history event has an invalid sync fingerprint.")
+                elif isinstance(sync_digest, str):
+                    successful_syncs.setdefault(sync_digest, []).append(event)
+        pending_ids = set()
+        for entry in pending_entries:
+            entry_id = entry["id"]
+            pending_ids.add(entry_id)
+            creates = record_events.pop(entry_id, [])
+            if len(creates) != 1:
+                errors.append(f"{entry_id} has no unique pending-sync creation history.")
+                original = None
+            else:
+                original = creates[0].get("entry")
+                if (
+                    not isinstance(original, dict)
+                    or original.get("preview_sha256") != entry["preview_sha256"]
+                    or original.get("repository") != entry["repository"]
+                    or original.get("project") != entry["project"]
+                    or original.get("checkpoint") != entry["checkpoint"]
+                    or original.get("decision") != entry["decision"]
+                    or original.get("records_sha256") != entry["records_sha256"]
+                ):
+                    errors.append(f"{entry_id} does not match its pending-sync creation history.")
+                    original = None
+            resolves = resolution_events.pop(entry_id, [])
+            if original is None:
+                continue
+            original_ids = original.get("action_ids")
+            if (
+                not isinstance(original_ids, list)
+                or not original_ids
+                or any(not isinstance(action_id, str) for action_id in original_ids)
+                or len(original_ids) != len(set(original_ids))
+                or any(not re.fullmatch(r"[0-9a-f]{64}", action_id) for action_id in original_ids)
+            ):
+                errors.append(f"{entry_id} has invalid original action history.")
+                continue
+            current_original_ids = sorted(
+                set(entry["action_ids"]).union(entry["resolved_action_ids"])
+            )
+            if (
+                sorted(original_ids) != current_original_ids
+                or pending_sync_fingerprint(
+                    entry["repository"],
+                    entry["project"],
+                    original_ids,
+                    entry["records_sha256"],
+                    entry["checkpoint"],
+                ) != entry["preview_sha256"]
+            ):
+                errors.append(f"{entry_id} original action scope does not match its preview.")
+                continue
+            remaining = set(original_ids)
+            resolved = set()
+            for resolution in resolves:
+                covered = resolution.get("covered_action_ids")
+                sync_sha = resolution.get("sync_sha256")
+                sync_matches = successful_syncs.get(sync_sha, []) if isinstance(sync_sha, str) else []
+                if (
+                    not isinstance(covered, list)
+                    or not covered
+                    or any(not isinstance(action_id, str) for action_id in covered)
+                    or len(covered) != len(set(covered))
+                    or not set(covered).issubset(remaining)
+                    or len(sync_matches) != 1
+                    or not isinstance(sync_matches[0].get("repo"), str)
+                    or not isinstance(sync_matches[0].get("project"), str)
+                    or sync_matches[0].get("repo", "").casefold() != entry["repository"].casefold()
+                    or sync_matches[0].get("project", "").casefold() != entry["project"].casefold()
+                    or not set(covered).issubset(sync_matches[0].get("action_ids", []))
+                ):
+                    errors.append(f"{entry_id} has a resolution not covered by a successful matching sync.")
+                    continue
+                remaining.difference_update(covered)
+                resolved.update(covered)
+                if resolution.get("remaining_action_ids") != sorted(remaining):
+                    errors.append(f"{entry_id} resolution history has an inconsistent remainder.")
+            if sorted(remaining) != entry["action_ids"] or sorted(resolved) != entry["resolved_action_ids"]:
+                errors.append(f"{entry_id} current action state does not match its resolution history.")
+            if resolves:
+                if (
+                    entry.get("last_sync_sha256") != resolves[-1].get("sync_sha256")
+                    or (
+                        entry["status"] == "resolved"
+                        and entry.get("resolved_at") != resolves[-1].get("at")
+                    )
+                ):
+                    errors.append(f"{entry_id} resolution metadata does not match its audit history.")
+            elif entry["resolved_action_ids"] or entry["last_sync_sha256"] is not None:
+                errors.append(f"{entry_id} has resolution metadata without matching history.")
+        for orphan_id in record_events:
+            errors.append(f"Pending-sync creation history for {orphan_id} has no registry entry.")
+        for orphan_id in resolution_events:
+            if orphan_id not in pending_ids:
+                errors.append(f"Pending-sync resolution history for {orphan_id} has no registry entry.")
+    except SdlcError as exc:
+        errors.append(str(exc))
     if documentation_enabled(s) and (missing := missing_documentation_outcomes(s)):
         errors.append(documentation_outcome_message(missing))
     if p.get("synthetic_fixture") is True:
@@ -10298,7 +12819,9 @@ def _verification_history_snapshot(path: Path) -> bytes:
     return ("\n".join(retained) + ("\n" if retained else "")).encode("utf-8")
 
 
-def verification_tree_fingerprint(root: Path, repository: bool = False) -> str:
+def verification_tree_fingerprint(
+    root: Path, repository: bool = False, candidate_inputs: bool = False
+) -> str:
     root = root.resolve(strict=True)
     if not root.is_dir():
         raise SdlcError("Verification input root is not a directory.")
@@ -10311,10 +12834,14 @@ def verification_tree_fingerprint(root: Path, repository: bool = False) -> str:
         relative_directory = current_path.relative_to(root)
         retained_directories = []
         for name in sorted(directories):
-            candidate = current_path / name
-            if name == ".git" or (repository and relative_directory == Path(".sdlc") and name == "cache"):
+            directory_path = current_path / name
+            if (
+                name == ".git"
+                or (candidate_inputs and relative_directory == Path(".") and name == ".sdlc")
+                or (repository and relative_directory == Path(".sdlc") and name == "cache")
+            ):
                 continue
-            metadata = candidate.lstat()
+            metadata = directory_path.lstat()
             if (
                 stat.S_ISLNK(metadata.st_mode)
                 or getattr(metadata, "st_file_attributes", 0) & 0x400
@@ -10327,13 +12854,15 @@ def verification_tree_fingerprint(root: Path, repository: bool = False) -> str:
                 raise SdlcError("Verification input inventory exceeds the entry-count limit.")
             retained_directories.append(name)
             digest.update(b"D\0")
-            digest.update(candidate.relative_to(root).as_posix().encode("utf-8"))
+            digest.update(directory_path.relative_to(root).as_posix().encode("utf-8"))
             digest.update(b"\0")
         directories[:] = retained_directories
 
         for name in sorted(filenames):
             path = current_path / name
             relative_path = path.relative_to(root)
+            if candidate_inputs and relative_path in (Path(".git"), Path(".sdlc")):
+                continue
             if repository and relative_path == Path(".sdlc") / AUTONOMY_FILENAME:
                 continue
             metadata = path.lstat()
@@ -10375,6 +12904,70 @@ def verification_tree_fingerprint(root: Path, repository: bool = False) -> str:
             digest.update(b"\0")
             digest.update(content_hash)
     return digest.hexdigest()
+
+
+def verification_candidate_revision(root: Path) -> str | None:
+    root = root.resolve(strict=True)
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+            cwd=root, capture_output=True, text=True, timeout=5, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    revision = (result.stdout or "").strip().lower()
+    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision):
+        raise SdlcError("Git returned an invalid candidate revision.")
+    return revision
+
+
+def verification_candidate_binding(s: Store) -> tuple[str | None, str]:
+    return (
+        verification_candidate_revision(s.root),
+        verification_tree_fingerprint(s.root, repository=True, candidate_inputs=True),
+    )
+
+
+def verification_result_freshness(s: Store, evidence: dict) -> str:
+    result = evidence.get("result")
+    if result == "stale-input":
+        return "stale"
+    if result != "passed":
+        return "failed"
+    stage = evidence.get("stage", "focused")
+    if stage == "focused":
+        return "focused"
+    if stage != "release":
+        return "unsupported"
+    revision = evidence.get("candidate_revision")
+    input_fingerprint = evidence.get("relevant_input_fingerprint")
+    if (
+        not isinstance(revision, str)
+        or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision)
+        or not isinstance(input_fingerprint, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", input_fingerprint)
+    ):
+        return "unsupported"
+    try:
+        command = select_verification_command(s, evidence.get("name", ""))
+    except SdlcError:
+        return "stale"
+    if command["fingerprint"] != evidence.get("fingerprint"):
+        return "stale"
+    try:
+        candidate_revision, input_fingerprint = verification_candidate_binding(s)
+    except (OSError, SdlcError):
+        return "unsupported"
+    if candidate_revision is None:
+        return "unsupported"
+    if (
+        candidate_revision != revision
+        or input_fingerprint != evidence["relevant_input_fingerprint"]
+    ):
+        return "stale"
+    return "current"
 
 
 def verification_executable(command: dict) -> Path:
@@ -10837,11 +13430,26 @@ def authorize_verification_command(s: Store, name: str, authorized: set[str]) ->
 def record_verification_result(
     s: Store, command: dict, result: str, exit_code: int | None, duration_ms: int,
     grant: dict | None = None, input_fingerprint: str | None = None,
+    task_id: str | None = None, stage: str = "focused",
+    candidate_revision: str | None = None,
+    relevant_input_fingerprint: str | None = None,
 ) -> dict:
     evidence = {
         key: command[key] for key in ("name", "fingerprint", "cwd", "platform")
     }
-    evidence.update(result=result, exit_code=exit_code, duration_ms=duration_ms)
+    evidence.update(
+        result=result, exit_code=exit_code, duration_ms=duration_ms,
+        stage=stage, candidate_revision=candidate_revision,
+        relevant_input_fingerprint=relevant_input_fingerprint,
+    )
+    freshness = verification_result_freshness(s, evidence)
+    if stage == "release" and result == "passed" and freshness != "current":
+        result = "stale-input"
+        evidence["result"] = result
+        freshness = "stale"
+    evidence["freshness"] = freshness
+    if task_id is not None:
+        evidence["task_id"] = task_id
     if grant is not None:
         evidence.update(
             grant_id=grant["id"], input_fingerprint=input_fingerprint,
@@ -10855,16 +13463,53 @@ def record_verification_result(
             command_sha256=command["fingerprint"], input_sha256=input_fingerprint,
             runner="windows-sandbox", result=result, exit_code=exit_code,
         )
+    if result != "passed" and task_id is not None:
+        try:
+            batch_state = load_batch_state(s)
+        except SdlcError:
+            raise
+        active_batch = next(
+            (
+                batch for batch in batch_state["batches"]
+                if batch["status"] == "running" and batch["active_task_id"] == task_id
+            ),
+            None,
+        )
+        if active_batch is not None:
+            stop_task_batch(
+                s,
+                batch_state,
+                active_batch,
+                f"verification {command['name']} for {task_id} returned {result}.",
+            )
     print(json.dumps(evidence, indent=2))
     if result == "stale-input":
+        if stage == "release":
+            print(
+                "Release verification became stale because the command or candidate binding "
+                "changed; rerun against the current candidate."
+            )
+        else:
+            print(
+                "Trusted inputs changed during isolated execution; this result is not verified. "
+                "Rerun without --grant for per-run authorization."
+            )
+    elif stage == "focused" and (
+        candidate_revision is None or relevant_input_fingerprint is None
+    ):
         print(
-            "Trusted inputs changed during isolated execution; this result is not verified. "
-            "Rerun without --grant for per-run authorization."
+            "Focused verification ran without a complete candidate binding and cannot "
+            "serve as release regression evidence."
         )
     return evidence
 
 
-def run_named_verification(s: Store, name: str, grant_id: str | None, session: str | None) -> dict:
+def run_named_verification(
+    s: Store, name: str, grant_id: str | None, session: str | None,
+    task_id: str | None = None, stage: str = "focused",
+) -> dict:
+    if stage not in ("focused", "release"):
+        raise SdlcError("Verification stage must be focused or release.")
     if session and not grant_id:
         raise SdlcError("A work-session ID may be supplied only with --grant.")
     if grant_id and not session:
@@ -10890,6 +13535,19 @@ def run_named_verification(s: Store, name: str, grant_id: str | None, session: s
                 state = load_autonomy(s)
                 grant = next(item for item in state["grants"] if item["id"] == grant_id)
                 try:
+                    candidate_revision, relevant_input_fingerprint = verification_candidate_binding(s)
+                except (OSError, SdlcError) as exc:
+                    if stage == "release":
+                        raise SdlcError(
+                            f"Release verification requires readable candidate inputs: {exc}"
+                        ) from exc
+                    candidate_revision, relevant_input_fingerprint = None, None
+                if stage == "release" and candidate_revision is None:
+                    raise SdlcError(
+                        "Release verification requires a Git candidate revision; "
+                        "focused verification remains available."
+                    )
+                try:
                     result, exit_code, duration_ms = run_windows_sandbox(
                         s, command, grant_id, session, input_fingerprint
                     )
@@ -10897,7 +13555,8 @@ def run_named_verification(s: Store, name: str, grant_id: str | None, session: s
                     reason = str(exc)
                 else:
                     return record_verification_result(
-                        s, command, result, exit_code, duration_ms, grant, input_fingerprint
+                        s, command, result, exit_code, duration_ms, grant, input_fingerprint,
+                        task_id, stage, candidate_revision, relevant_input_fingerprint,
                     )
         if re.fullmatch(r"AG-\d{3}", grant_id):
             s.log(
@@ -10914,6 +13573,19 @@ def run_named_verification(s: Store, name: str, grant_id: str | None, session: s
     cwd = Path(command["resolved_cwd"])
     if cwd != cwd.resolve() or not cwd.is_relative_to(s.root):
         raise SdlcError("Verification working directory changed after authorization.")
+    try:
+        candidate_revision, relevant_input_fingerprint = verification_candidate_binding(s)
+    except (OSError, SdlcError) as exc:
+        if stage == "release":
+            raise SdlcError(
+                f"Release verification requires readable candidate inputs: {exc}"
+            ) from exc
+        candidate_revision, relevant_input_fingerprint = None, None
+    if stage == "release" and candidate_revision is None:
+        raise SdlcError(
+            "Release verification requires a Git candidate revision; "
+            "focused verification remains available."
+        )
     environment = {
         key: os.environ[key] for key in ("PATH", "SYSTEMROOT", *command["environment"])
         if key in os.environ
@@ -10946,12 +13618,38 @@ def run_named_verification(s: Store, name: str, grant_id: str | None, session: s
         print(f"Cannot start verification command (OS error {exc.errno}). Check the executable and cwd.",
               file=sys.stderr)
     return record_verification_result(
-        s, command, result, exit_code, round((time.monotonic() - started) * 1000)
+        s, command, result, exit_code, round((time.monotonic() - started) * 1000),
+        task_id=task_id, stage=stage, candidate_revision=candidate_revision,
+        relevant_input_fingerprint=relevant_input_fingerprint,
     )
 
 
 def cmd_verification_run(args) -> int:
-    evidence = run_named_verification(open_store(args), args.name, args.grant_id, args.session)
+    s = open_store(args)
+    active_batches = [
+        batch for batch in load_batch_state(s)["batches"]
+        if batch["status"] == "running" and batch["active_task_id"] is not None
+    ]
+    if args.stage == "release" and (active_batches or args.task is not None):
+        raise SdlcError(
+            "Release-stage verification must run outside an active batch and cannot be "
+            "linked to an in-progress task."
+        )
+    if active_batches and args.task is None:
+        raise SdlcError(
+            "A verification run during an active batch must identify its task with --task."
+        )
+    if args.task is not None:
+        task = s.find(s.tasks, args.task, "task")
+        if task["status"] != "in-progress":
+            raise SdlcError(f"Verification can be linked only to an in-progress task; {task['id']} is {task['status']}.")
+        if active_batches and all(batch["active_task_id"] != task["id"] for batch in active_batches):
+            raise SdlcError(f"{task['id']} is not the active task in the current batch.")
+    evidence = run_named_verification(
+        s, args.name, args.grant_id, args.session,
+        task["id"] if args.task is not None else None,
+        args.stage,
+    )
     return 0 if evidence["result"] == "passed" else 1
 
 
@@ -11357,6 +14055,64 @@ def _reconcile_merge_json(
     theirs: object,
     conflicts: list[str],
 ) -> object:
+    if kind == "sync":
+        states = (base, ours, theirs)
+        for state in states:
+            if state is _RECONCILE_MISSING:
+                continue
+            if (
+                not isinstance(state, dict)
+                or type(state.get("version")) is not int
+                or state.get("version") != PENDING_SYNC_VERSION
+                or not isinstance(state.get("entries"), list)
+            ):
+                conflicts.append(
+                    f"{path} must contain version {PENDING_SYNC_VERSION} and an entries list."
+                )
+                return ours
+        base_records = [] if base is _RECONCILE_MISSING else base["entries"]
+        ours_records = [] if ours is _RECONCILE_MISSING else ours["entries"]
+        theirs_records = [] if theirs is _RECONCILE_MISSING else theirs["entries"]
+        return {
+            "version": PENDING_SYNC_VERSION,
+            "entries": _reconcile_merge_records(
+                base_records,
+                ours_records,
+                theirs_records,
+                f"{path}.entries",
+                conflicts,
+                atomic=True,
+            ),
+        }
+    if kind == "batches":
+        states = (base, ours, theirs)
+        for state in states:
+            if state is _RECONCILE_MISSING:
+                continue
+            if (
+                not isinstance(state, dict)
+                or type(state.get("version")) is not int
+                or state.get("version") != BATCHES_VERSION
+                or not isinstance(state.get("batches"), list)
+            ):
+                conflicts.append(
+                    f"{path} must contain version {BATCHES_VERSION} and a batches list."
+                )
+                return ours
+        base_records = [] if base is _RECONCILE_MISSING else base["batches"]
+        ours_records = [] if ours is _RECONCILE_MISSING else ours["batches"]
+        theirs_records = [] if theirs is _RECONCILE_MISSING else theirs["batches"]
+        return {
+            "version": BATCHES_VERSION,
+            "batches": _reconcile_merge_records(
+                base_records,
+                ours_records,
+                theirs_records,
+                f"{path}.batches",
+                conflicts,
+                atomic=True,
+            ),
+        }
     if kind == "records":
         return _reconcile_merge_records(
             base, ours, theirs, path, conflicts,
@@ -12329,8 +15085,7 @@ def cmd_autonomy(args) -> int:
     return 0
 
 
-def cmd_validate(args) -> int:
-    s = open_store(args)
+def validation_snapshot(s: Store) -> dict:
     errors, warnings = find_issues(s)
     try:
         load_verification_commands(s)
@@ -12349,6 +15104,17 @@ def cmd_validate(args) -> int:
                 errors.append(f"Autonomy grant {grant['id']} is {disposition}; retire it with `autonomy revoke`.")
     except SdlcError as exc:
         errors.append(str(exc))
+    return {
+        "exit_code": 1 if errors else 0,
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def cmd_validate(args) -> int:
+    report = validation_snapshot(open_store(args))
+    errors = report["errors"]
+    warnings = report["warnings"]
     for e in errors:
         print(f"ERROR   {e}")
     for w in warnings:
@@ -12896,6 +15662,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.set_defaults(func=cmd_apicm_refresh)
     p = apicm_commands.add_parser(
+        "report", help="Report APICM freshness, pending proposals, and requirement coverage"
+    )
+    p.set_defaults(func=cmd_apicm_report)
+    p = apicm_commands.add_parser(
         "impact", help="Find relationship-linked impact candidates for a tracker task"
     )
     p.add_argument("--task", required=True, help="Tracker task ID, for example T-123")
@@ -12904,9 +15674,27 @@ def build_parser() -> argparse.ArgumentParser:
         "proposal", help="Review local APICM knowledge-update proposals"
     ).add_subparsers(dest="action", required=True)
     p = proposal.add_parser("list", help="List local APICM proposals")
+    p.add_argument(
+        "--status",
+        choices=("accepted", "accepting", "deferred", "pending", "rejected", "superseded"),
+        help="Filter proposals by review status",
+    )
     p.set_defaults(func=cmd_apicm_proposal)
     p = proposal.add_parser("show", help="Show a local APICM proposal")
     p.add_argument("id")
+    p.set_defaults(func=cmd_apicm_proposal)
+    p = proposal.add_parser(
+        "create", help="Create a pending proposal from a repository-relative draft record"
+    )
+    p.add_argument("--record", required=True, help="Repository-relative JSON draft record path")
+    p.add_argument("--by", required=True, help="Configured APICM owner or delegate")
+    p.set_defaults(func=cmd_apicm_proposal)
+    p = proposal.add_parser(
+        "repair", help="Propose a repair to a pending invalidation"
+    )
+    p.add_argument("id", help="Pending invalidation proposal ID")
+    p.add_argument("--record", required=True, help="Repository-relative JSON draft record path")
+    p.add_argument("--by", required=True, help="Configured APICM owner or delegate")
     p.set_defaults(func=cmd_apicm_proposal)
     p = proposal.add_parser(
         "review-batch",
@@ -12919,6 +15707,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="Exclude a citation-refresh proposal from this batch",
     )
+    p.set_defaults(func=cmd_apicm_proposal)
+    p = proposal.add_parser(
+        "defer", help="Defer a pending proposal with an owner/delegate rationale"
+    )
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Configured APICM owner or delegate")
+    p.add_argument("--reason", required=True, help="Why this proposal is deferred")
     p.set_defaults(func=cmd_apicm_proposal)
     for action in ("accept", "reject"):
         p = proposal.add_parser(action, help="Human only; interactive confirmation required")
@@ -12959,6 +15754,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = gate.add_parser("check", help="Exit 0 only if the gate is approved")
     p.add_argument("gate")
     p.set_defaults(func=cmd_gate_check)
+    p = gate.add_parser("evidence", help="Generate a deterministic, read-only gate evidence packet")
+    p.add_argument("gate")
+    p.add_argument("--out", help="Output directory inside the project")
+    p.set_defaults(func=cmd_gate_evidence)
 
     baseline = sub.add_parser("baseline", help="Inspect approved G1 requirement snapshots").add_subparsers(
         dest="action", required=True
@@ -13015,6 +15814,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable)")
     p.add_argument("--rationale", help="Document the artifact and risk assessment for this approved change")
     p.set_defaults(func=cmd_cr_impact)
+    p = cr.add_parser("timing", help="Report recorded cycle-time intervals without inferring missing durations")
+    p.add_argument("id", help="Change request ID")
+    p.add_argument("--out", help="Repository-relative Markdown report path")
+    p.set_defaults(func=cmd_cr_timing)
     p = cr.add_parser("classify", help="Human only; classify an approved CR as requirement-neutral")
     p.add_argument("id")
     p.add_argument("--classification", choices=["requirement-neutral"], required=True)
@@ -13212,6 +16015,29 @@ def build_parser() -> argparse.ArgumentParser:
     p = task.add_parser("list")
     p.add_argument("--status", choices=TASK_STATUSES)
     p.set_defaults(func=cmd_task_list)
+    batch = task.add_parser("batch", help="Plan and authorize one-use task batches")
+    batch_actions = batch.add_subparsers(dest="batch_action", required=True)
+    p = batch_actions.add_parser("plan", help="Create a batch plan bound to the approved G3 scope")
+    p.add_argument("--task", action="append", required=True, help="Approved task ID (repeatable)")
+    p.add_argument(
+        "--scope", action="append", required=True, metavar="TASK=PATH",
+        help="Exact repository-relative file path for a selected task (repeatable per task)",
+    )
+    p.set_defaults(func=cmd_task_batch_plan)
+    p = batch_actions.add_parser("authorize", help="Authorize one batch after typed confirmation")
+    p.add_argument("id")
+    p.add_argument("--by", required=True, help="Named owner authorizing this batch")
+    p.set_defaults(func=cmd_task_batch_authorize)
+    p = batch_actions.add_parser("run", help="Start or advance one task in an authorized batch")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_task_batch_run)
+    p = batch_actions.add_parser("status", help="Show batch progress and exact file scopes")
+    p.add_argument("id", nargs="?")
+    p.set_defaults(func=cmd_task_batch_status)
+    p = batch_actions.add_parser("stop", help="Stop an active batch and preserve outstanding work")
+    p.add_argument("id")
+    p.add_argument("--reason", required=True)
+    p.set_defaults(func=cmd_task_batch_stop)
 
     project = sub.add_parser(
         "project", help="Configure the optional GitHub Project v2 target"
@@ -13276,9 +16102,27 @@ def build_parser() -> argparse.ArgumentParser:
         "--project", help="GitHub Project OWNER/NUMBER (overrides the saved project target)"
     )
     p.add_argument("--dry-run", action="store_true", help="Show what would change without touching GitHub")
+    p.add_argument("--checkpoint", default="manual", help="Sync checkpoint label recorded with pending outcomes")
     p.add_argument("--skip-qa", action="store_true", help="Leave QA defect details untouched for this run")
     p.add_argument("--grant", dest="grant_id", metavar="AG-ID", help="Apply a fresh in-scope plan under this GitHub sync grant")
     p.set_defaults(func=cmd_issues_sync)
+    pending = issues.add_parser(
+        "pending", help="Record and inspect unresolved GitHub sync actions"
+    ).add_subparsers(dest="pending_action", required=True)
+    p = pending.add_parser(
+        "record", help="Record a declined or unapplied dry-run preview without applying it"
+    )
+    p.add_argument("--repo", required=True, help="OWNER/REPO")
+    p.add_argument("--project", default="", help="GitHub Project OWNER/NUMBER, if applicable")
+    p.add_argument("--checkpoint", required=True, help="Batch, G4, deployment, or other checkpoint")
+    p.add_argument("--decision", choices=("declined", "unapplied"), required=True)
+    p.add_argument("--preview-sha256", required=True)
+    p.add_argument("--records-sha256", required=True)
+    p.add_argument("--action-id", action="append", required=True, help="Pending action ID from the dry-run")
+    p.set_defaults(func=cmd_issues_pending_record)
+    p = pending.add_parser("list", help="List pending and resolved sync outcomes")
+    p.add_argument("--status", choices=("pending", "resolved"))
+    p.set_defaults(func=cmd_issues_pending_list)
 
     state = sub.add_parser("state", help="Manage local tracker state").add_subparsers(
         dest="action", required=True
@@ -13343,6 +16187,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name")
     p.add_argument("--grant", dest="grant_id", metavar="AG-ID")
     p.add_argument("--session", help="Work-session ID bound to the verification grant")
+    p.add_argument("--task", help="Link this result to an in-progress task and active batch")
+    p.add_argument(
+        "--stage", choices=("focused", "release"), default="focused",
+        help="Keep implementation checks focused or bind a release regression to the current candidate",
+    )
     p.set_defaults(func=cmd_verification_run)
 
     autonomy = sub.add_parser("autonomy", help="Manage owner-controlled profiles and scoped grants")

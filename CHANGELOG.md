@@ -2,6 +2,47 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## Unreleased
+
+- Add stable Python-symbol and Markdown-section citation anchors. Fingerprint only the anchored
+  content so line movement and unrelated file edits do not invalidate citations; missing or
+  ambiguous anchors remain explicitly invalid with source-free diagnostics (CR-033, T-257,
+  REQ-071).
+- Add an informational APICM report for accepted-record freshness, pending proposal counts by
+  kind, and active requirements without accepted knowledge; it refreshes the local index, creates
+  no proposals, and completes with exit code zero (CR-033, T-258, REQ-071).
+- Report first-seen, added, or changed uncited source/test paths and unlinked active requirements
+  during APICM refresh; add pending-only proposal summaries and owner/delegate deferral with a
+  typed confirmation, without changing accepted records (CR-033, T-259, REQ-071).
+- Add validated owner/delegate APICM proposals for new knowledge records and repairs to pending
+  invalidations. Only typed-confirmed acceptance writes accepted records; repair preserves the
+  record identity, rechecks hashes, supersedes its invalidation, and supports same-reviewer
+  resumption after an interrupted write (CR-033, T-260, REQ-071).
+- Surface APICM freshness and pending-proposal summaries at code-task review, `status`, and G4
+  evidence when enabled; report failures informationally without blocking lifecycle transitions
+  or changing disabled-mode output (CR-033, T-261, REQ-071).
+- Run the APICM freshness report in the SDLC governance workflow only when enabled and keep it
+  non-failing so advisory findings or errors do not change the job result (CR-033, T-262, REQ-071).
+- Add dependency-ordered task batch plans and interactive, single-use authorization bound to
+  exact task selections, per-task file scopes, and the approved G3 plan. Advance one task at a
+  time through the standard task workflow; failed verification or scope drift stops the batch,
+  without bypassing task review (CR-034, T-244–T-245, REQ-049, REQ-072).
+- Persist declined, failed, and unapplied GitHub sync actions with target, checkpoint, and
+  preview fingerprints; resolve only action IDs covered by a later successful sync to that same
+  repository and Project (CR-034, T-246, REQ-038, REQ-072).
+- Emit one fresh read-only sync preview when a configured batch completes or stops, while keeping
+  separate G4 and deployment previews and per-run application decisions (CR-034, T-247,
+  REQ-038, REQ-072).
+- Separate focused verification from release regression runs; bind release results to the
+  approved command, Git candidate revision, and relevant repository inputs, and require reruns
+  when the binding becomes stale (CR-034, T-248, REQ-051).
+- Generate deterministic, read-only gate evidence packets with tracker records, artifact hashes,
+  traceability, validation, verification status, open questions, and pending Project sync
+  actions (CR-034, T-249, REQ-049).
+- Add `cr timing` reports from structured tracker events and local CI provenance, exposing
+  missing timestamps and overlaps without inferring durations or combining intervals
+  (CR-034, T-250, REQ-049, REQ-051).
+
 ## 1.20.0 - Published (2026-12-22)
 
 - Reconcile recovered APICM evidence and duplicate pending proposals without changing accepted

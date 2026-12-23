@@ -40,11 +40,16 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
 1. Run `validate` and `trace --out docs/pm/traceability.md`. Check `docs status`. For
    opted-in projects, any missing documentation outcome reported by validation is **No-go**;
    record the task IDs and do not request G4 until each is resolved.
+   Generate the read-only evidence packet with `python sdlc/tools/sdlc.py gate evidence G4`,
+   review its contents and SHA-256, and attach the returned packet path to the request with the
+   other reviewed artifacts. Regenerate it if its inputs change. The packet organizes evidence;
+   it does not establish that criteria passed or request/approve the gate.
    Before requesting G4, run `issues sync --dry-run` when sync is configured or issue mappings
    exist. List non-zero `created`, `updated`, `closed`, `reopened`, and `linked` counts as
    outstanding in the readiness evidence. Show the full preview and run `issues sync` only after
    explicit user confirmation. If declined or sync fails, record the sync as pending; outstanding
-   sync does not by itself block the gate request.
+   sync does not by itself block the gate request. This is a fresh G4 checkpoint, separate from
+   any batch preview.
 2. Check:
    - every *must* requirement is covered and verified
    - the test exit criteria are met
@@ -66,10 +71,14 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
      or unavailable result separately. UAT and deferral acceptance are not G4 approval.
 3. Write `docs/review/review-<version>.md` with a clear recommendation of **Go** or **No-go**,
    giving the reasons and any accepted risks.
+   If a CR timing report is useful, generate it with
+   `python sdlc/tools/sdlc.py cr timing CR-ID`; report only structured recorded intervals,
+   preserve missing or ambiguous timestamps and overlaps, and do not claim improvement without
+   a comparable measured baseline.
 4. If the recommendation is Go and the user agrees:
 
    ```
-   python sdlc/tools/sdlc.py gate request G4 --artifact docs/review/review-<version>.md --artifact docs/test/test-report-<version>.md --summary "v<version> release readiness: Go"
+   python sdlc/tools/sdlc.py gate request G4 --artifact docs/review/review-<version>.md --artifact docs/test/test-report-<version>.md --artifact <packet-path> --summary "v<version> release readiness: Go"
    ```
 
    If QA integration is enabled, include the same `--qa-build`, `--qa-environment`, and

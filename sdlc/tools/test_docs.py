@@ -336,6 +336,21 @@ class ApicmWorkflowIntegrationTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, procedure)
 
+    def test_req_071_hosted_freshness_report_is_opt_in_and_non_failing(self):
+        workflow = (ROOT / ".github" / "workflows" / "sdlc-governance.yml").read_text(
+            encoding="utf-8"
+        )
+        advisory = workflow.split("      - name: APICM freshness advisory\n", 1)[1]
+        advisory = advisory.split("\n      - name:", 1)[0]
+        self.assertIn("continue-on-error: true", advisory)
+        self.assertIn("if: always() && hashFiles('.sdlc/project.json') != ''", advisory)
+        self.assertIn('if [ "$apicm_status" = "APICM: enabled" ]; then', advisory)
+        self.assertIn("python sdlc/tools/sdlc.py apicm report", advisory)
+        self.assertLess(
+            advisory.index('if [ "$apicm_status" = "APICM: enabled" ]; then'),
+            advisory.index("python sdlc/tools/sdlc.py apicm report"),
+        )
+
 
 class RequiredProjectSyncGuidanceTests(unittest.TestCase):
     WORKFLOWS = (

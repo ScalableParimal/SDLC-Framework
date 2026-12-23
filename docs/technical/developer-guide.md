@@ -20,10 +20,11 @@ Release/revision: v1.19.0 candidate (unreleased) | Document owner:
 - GitHub Issues and Projects are **one-way projections** of tracker state (REQ-038, ADR-004).
 
 Approved design baseline: [docs/design/architecture.md](../design/architecture.md) (sections
-1–29). CR-030 G2 is approved; implementation still requires fresh G3 approval.
-Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-024). Requirements:
-[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-072; latest G1 baseline
-BL-023).
+1–31). CR-034 G2 and G3 are approved; T3 and hosted governance CI evidence remain required
+before release readiness.
+Decisions: [docs/adr/](../adr/) (ADR-001 to ADR-026). Requirements:
+[docs/requirements/srs.md](../requirements/srs.md) (REQ-001 to REQ-076; latest G1 baseline
+BL-027).
 
 ### Components
 
@@ -34,7 +35,7 @@ BL-023).
 | Lifecycle core | [sdlc/core/](../../sdlc/core/) | Phases and gates, evidence policy, verification tiers | ADR-005, ADR-007 |
 | Workflows | [sdlc/workflows/](../../sdlc/workflows/) | One interactive workflow per activity (start, intake, design, ux, plan, implement, test, review, deploy, change, fix, status, docs, adopt, handover) | – |
 | Templates | [sdlc/templates/](../../sdlc/templates/) | SRS, ADR, architecture, plan, tests, review, deployment, CR, bug, BRD, proposal, UX, guides, CI pipelines | ADR-018 |
-| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020 |
+| Tracker CLI | [sdlc/tools/sdlc.py](../../sdlc/tools/sdlc.py) | All state changes, gate rules, validation, Issues sync, documentation outcomes | ADR-004, ADR-005, ADR-011–ADR-015, ADR-018–ADR-020, ADR-025–ADR-026 |
 | Installer / upgrader | [sdlc/tools/install.py](../../sdlc/tools/install.py) | Greenfield install, brownfield adopt, receipt, reviewed upgrades and pruning | ADR-010, ADR-016, ADR-017 |
 | Handover export | [sdlc/tools/handover.py](../../sdlc/tools/handover.py) | Export-first handover planning and verification helpers | ADR-016 |
 | APICM | [sdlc/tools/apicm.py](../../sdlc/tools/apicm.py), [sdlc/tools/apicm_index.py](../../sdlc/tools/apicm_index.py) | Opt-in product inventory and record validation; disposable, worktree-scoped record index | ADR-021, ADR-022 |
@@ -55,16 +56,23 @@ BL-023).
 4. `validate` (locally and in CI) cross-checks state against history, so approvals that weren't
    recorded as human decisions are detected.
 5. Optionally, `issues sync` projects the state to GitHub through `gh`, after a dry-run preview
-   and explicit confirmation.
+   and explicit confirmation. Successful sync events bind the target and action fingerprints;
+   locally recorded declined, failed, or unapplied actions remain pending until a successful
+   matching sync covers them.
 
 APICM is opt-in and local. `apicm.py` handles static discovery and accepted-record validation;
 `apicm_index.py` incrementally indexes accepted record text and metadata in an ignored
 `.sdlc/cache/apicm/` SQLite cache separated by worktree. It uses FTS5 when available and a
 deterministic standard-library fallback otherwise. Cited source contents are fingerprinted for
 staleness checks but are not stored in the index. SHA-256 citations are compared with the current
-file. Revision-only citations are verified against their local Git blob when a record is first
-indexed or changes; later file changes are checked against the cached evidence fingerprint.
-Index version 2 rebuilds older caches so revision-only citations are verified before reuse.
+file, unless the citation has explicit anchor metadata. Python symbol and Markdown section
+anchors resolve to stable source ranges and fingerprint only the selected definition or section;
+their current diagnostic ranges are recomputed without persisting source text. Unanchored
+citations, including legacy `symbol`/`line` metadata, retain whole-file behavior. Revision-only
+citations are verified against their local Git blob when a record is first indexed or changes;
+later file changes are checked against the cached evidence fingerprint. Index version 4 rebuilds
+older caches so anchored fingerprints are recomputed. The first explicit refresh also initializes
+the eligible-path/requirement inventory, which stores paths, requirement IDs, and hashes only.
 Unavailable revisions or mismatched content invalidate the record. Text line endings are
 normalized for revision comparisons. Context retrieval refreshes citations before returning
 ranked claims and citations, applies a clearly labeled approximate UTF-8-size budget, and falls
@@ -74,6 +82,13 @@ relationships in both directions, and preserves declared edge direction in each 
 Missing or non-current targets remain visible as unresolved edges; results are candidates only.
 Refresh proposals and review state stay in the ignored, worktree-scoped cache. Only the configured
 owner or delegate can accept or reject through the CLI's typed interactive confirmation.
+`apicm refresh` compares eligible source/test path and active-requirement fingerprints with the
+previous explicit refresh, listing first-seen, added, or changed items that lack accepted evidence
+citations or requirement links. A first refresh reports all eligible uncited paths and unlinked
+active requirements. `proposal list --status pending` returns pending proposals plus a count-by-kind
+summary; the unfiltered list retains its existing JSON array shape. Deferral requires a configured
+owner/delegate, a nonblank rationale, and typed confirmation, and records only proposal metadata.
+Repeated refreshes do not recreate an unchanged deferred proposal.
 Citation-refresh proposals use `apicm proposal review-batch`; the preview binds the reviewer,
 proposal and record identities, record/evidence hashes, review state, claim, and current/proposed
 citation metadata. Application rechecks the accepted record and evidence immediately before each
@@ -82,12 +97,29 @@ partial write by the same reviewer. The individual `proposal accept` path refuse
 An accepted invalidation marks the versioned record stale and records the reviewer; it never
 rewrites the claim or evidence. Rejection changes only the disposable proposal, and stale records
 remain unavailable to retrieval.
+`apicm report` refreshes the same local index without creating proposals, lists record freshness
+and reasons, counts pending proposals by kind, and compares accepted-record requirement links with
+baselined, agreed, non-deferred requirements. A stale record still provides coverage, with its
+invalid freshness shown separately.
+Use `apicm proposal create --record <repo-relative-draft.json> --by <owner-or-delegate>` to create
+a new-record proposal, and `apicm proposal repair <invalidation-id> --record
+<repo-relative-draft.json> --by <owner-or-delegate>` to propose a correction. Drafts must omit
+review metadata and pass local record/citation validation. Repair proposals bind the accepted
+record hash and preserve its ID and path. Acceptance rechecks proposal evidence and, for repairs,
+the accepted-record hash before writing review metadata and refreshing the index. A repair's
+source invalidation is superseded only after the accepted record is written. Interrupted
+acceptance can be resumed by the same reviewer; rejection never writes an accepted record.
 
 Workflow integrations use the shared [APICM context procedure](../../sdlc/workflows/apicm-context.md)
 only at linked checkpoints. They pass task-specific context, verify cited source and test
 evidence, disclose omissions, and preserve the existing investigation path when APICM is disabled
 or insufficient. Retrieved repository content is untrusted evidence; APICM does not alter
 requirements or lifecycle approvals.
+
+When enabled, moving a code task to review refreshes and prints the informational freshness summary;
+`status` and G4 evidence use the same summary. Report failures are surfaced as unavailable
+information and do not block task transitions, gate requests, or deployment requests. Disabled
+mode adds no lifecycle summary output.
 
 ### Tracker state (`.sdlc/`)
 
@@ -96,6 +128,8 @@ requirements or lifecycle approvals.
 | `project.json` | Name, mode, phase, gates and their artifact/autonomy bindings, configured roots, UX/docs settings, Project target, deployments |
 | `requirements.json` | Requirements register, maturity, owners, endorsements, revisions |
 | `tasks.json` | Tasks, status, evidence, links, documentation outcomes, optional autonomy start/completion evidence |
+| `batches.json` | Versioned one-use batch authorizations, task scopes, progress and stop outcomes (created when used) |
+| `pending_sync.json` | Versioned pending Project sync outcomes and covered action fingerprints (created when used) |
 | `milestones.json` | Delivery milestones |
 | `change_requests.json` | CRs, triage, decisions, imports |
 | `requirement_discussions.json` | Questions and decisions |
@@ -109,6 +143,49 @@ requirements or lifecycle approvals.
 
 Never edit these files by hand. Legacy records must remain readable without rewriting them on
 load (ADR-015, ADR-017).
+
+Batch execution is an owner-opt-in, single-use authorization bound to the approved G3 plan and
+exact named task IDs. The CLI checks dependencies and path scopes, starts at most one next task
+per `task batch run`, and stops on scope drift, missing evidence, or failed required checks.
+It does not implement tasks, run discovered commands, mark tasks complete, or bypass individual
+documentation outcomes and reviews. A stopped batch needs a fresh plan and authorization to
+continue. Batch completion or stop produces one fresh, complete Project sync preview; applying
+it still requires per-run confirmation, and declined, failed, or unapplied actions remain pending.
+G4 and deployment use their own separate fresh previews.
+
+Verification-run history keeps focused implementation checks separate from release regression
+evidence. Release-stage results bind the configured command fingerprint, Git candidate revision,
+and a repository-input fingerprint that excludes mutable `.sdlc/` tracker state; consumers
+recompute this binding and treat changed inputs as stale.
+
+`gate evidence GATE [--out DIR]` renders a deterministic Markdown review packet from current
+tracker records, gate artifact paths and hashes, traceability, local validation, verification
+outcomes, open questions, and pending Project sync actions. Missing, stale, failed, skipped,
+unsupported, and unrun evidence remain distinct. The default destination is
+`docs/review/gate-evidence/`; the command writes only the packet and prints its SHA-256. It does
+not execute product checks, mutate tracker or gate state, fetch CI logs, or make approval
+decisions.
+
+`cr timing CR-ID [--out PATH]` derives a Markdown cycle-time report from structured history,
+verification-run durations, deployment records, sync events, and the local external-evidence
+registry. The default path is `docs/pm/cycle-time-<CR-ID>.md`; an alternate path must remain
+inside the repository and outside `.sdlc/`. A release is linked only when its deployment record
+references an approved baseline containing the CR. Sync and hosted CI records expose provenance
+and recorded timestamps but do not imply elapsed duration. Missing or ambiguous timestamps and
+overlaps remain visible; no CI logs are fetched, and overlapping intervals are not summed.
+Report generation writes only the selected Markdown file and does not update tracker state.
+
+Pending sync state stores repository/Project targets, checkpoints, decision labels, preview and
+action fingerprints, and timestamps; it does not retain issue content or credentials. A successful
+sync can resolve only matching action fingerprints for the same target. Partial coverage leaves
+uncovered actions pending. `state reconcile` merges these versioned records atomically and reports
+conflicting edits rather than synthesizing a resolution.
+
+When a GitHub Project target or managed issue mappings exist, batch completion and stop run one
+full `issues sync --dry-run --checkpoint batch` through the normal projection code. It never applies
+writes. The user may run a separate sync only after reviewing and explicitly confirming that run.
+G4 and deployment retain their own fresh `--checkpoint G4` and `--checkpoint deployment` previews;
+do not fold those into or reuse a batch preview.
 
 QA mutations serialize read-modify-write with a local lock, atomically replace `qa.json`, then
 append an event to `history.jsonl`. QA state errors are reported by explicit QA commands;
@@ -261,7 +338,7 @@ Linting: [Input needed — no linter is configured in this repository. Confirm w
 | Installer CLI | `python sdlc/tools/install.py --help` | Upgrade plans are bound by SHA-256 hash. `--force` only applies to first installs. | `test_install.py` |
 | `.sdlc/` JSON | See *Tracker state* above | Legacy records stay readable. Migrations need a versioned preview/apply command and an approved CR. | `test_sdlc.py`, `validate` |
 | Audit log | `history.jsonl`, one JSON object per line with `at` and `event` | Append-only. Reconcile preserves every occurrence (ADR-013). | `test_sdlc.py` |
-| Gate evidence | Artifact hashes in gate requests. G1 snapshots under `docs/requirements/baselines/BL-<n>/` with `manifest.json` | Snapshots are immutable | `test_sdlc.py` |
+| Gate evidence | Deterministic packets under `docs/review/gate-evidence/`; artifact hashes in gate requests; G1 snapshots under `docs/requirements/baselines/BL-<n>/` | Packet generation is read-only and snapshots are immutable | `test_sdlc.py` |
 | Installer receipt | `.sdlc/installation-manifest.json` with SHA-256 fingerprints and the release from `sdlc/VERSION` | Missing release metadata stays unknown | `test_install.py` |
 | UX references | `docs/ux/references.json` | Local metadata only, no fetching | `test_sdlc.py` |
 | Security profile | [security/security-profile.yml](../../security/security-profile.yml) and [security/schemas/](../../security/schemas/) | Disabled and advisory by default | `test_security_*.py` |

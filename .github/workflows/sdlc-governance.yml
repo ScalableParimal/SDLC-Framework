@@ -37,6 +37,15 @@ jobs:
           python sdlc/tools/sdlc.py status
           python sdlc/tools/sdlc.py validate
 
+      - name: APICM freshness advisory
+        if: always() && hashFiles('.sdlc/project.json') != ''
+        continue-on-error: true
+        run: |
+          apicm_status="$(python sdlc/tools/sdlc.py apicm status)"
+          if [ "$apicm_status" = "APICM: enabled" ]; then
+            python sdlc/tools/sdlc.py apicm report
+          fi
+
       - name: Traceability summary
         if: always() && hashFiles('.sdlc/project.json') != ''
         run: |

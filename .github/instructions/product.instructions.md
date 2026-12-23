@@ -31,6 +31,21 @@ applyTo: "**"
   focused tests. Do not claim release readiness until the planned T3 synthetic walkthrough and
   required hosted governance CI are complete. [REQ-036, REQ-072; ADR-004, ADR-007, ADR-011,
   ADR-023; architecture.md, section 29]
+- Bind each CR-034 batch to a single-use authorization for exact owner-named task IDs in the
+  approved G3 plan; check dependencies and stop on scope drift, missing evidence, or failed
+  required checks. Batch authorization never completes tasks or bypasses task evidence, review,
+  or documentation outcomes. [REQ-072; ADR-025; architecture.md, section 31]
+- At batch completion or stop, produce one fresh complete Project sync preview; apply only after
+  explicit per-run confirmation and retain separate previews before G4 and deployment. Keep
+  declined, failed, or unapplied actions pending until a later successful sync covers them.
+  [REQ-038, REQ-072; ADR-025; architecture.md, section 31]
+- Bind verification freshness to the approved command configuration, candidate revision, and
+  relevant inputs. Generate gate evidence as a deterministic, hash-bound, read-only packet;
+  distinguish missing, stale, failed, skipped, unsupported, and unrun evidence. [REQ-049,
+  REQ-051; ADR-025; architecture.md, section 31]
+- Derive cycle-time reports only from structured events; show missing timestamps and overlapping
+  intervals without inventing or double-counting durations. [REQ-049, REQ-051; ADR-025;
+  architecture.md, section 31]
 - In Autonomous, skip individual task review only for tasks preclassified in the approved G3 plan
   under strict task-type and repository-path allowlists. Excluded or uncertain work and scope
   drift require review; completion requires passing checks, complete requirement links,
@@ -139,10 +154,25 @@ applyTo: "**"
 - Keep APICM knowledge separate from the requirement register. Reconstructed observations and
   inferences are not approved requirements; publish knowledge updates only after configured
   owner/delegate acceptance, which is not a lifecycle approval. [REQ-071; ADR-021; ADR-022; architecture.md, section 28]
+- Keep new-record and repair drafts as local proposals without accepted-review metadata or source
+  excerpts. Recheck citations and repair hashes before typed-confirmed acceptance; preserve repair
+  identity/path and supersede its invalidation only after the record write. [REQ-071; ADR-021]
 - On APICM refresh, recalculate evidence invalidations. Clear an invalidation only when evidence
   again matches the accepted record; supersede obsolete or duplicate proposals in the local
   cache, keep at most one pending proposal per record, and never modify accepted records
   automatically. [REQ-071; ADR-021; architecture.md, section 28]
+- For anchored APICM citations, use stable symbol/section locators with anchored-content
+  fingerprints; line ranges are diagnostic only. Unanchored citations retain whole-file
+  behavior, and unresolved stored anchors must not be silently downgraded. [REQ-071; ADR-026;
+  architecture.md, section 28]
+- APICM freshness and coverage reports show current/invalid records with reasons, proposal
+  counts by kind, and active requirements without accepted knowledge. Draft and repair proposals
+  remain unaccepted until owner/delegate review; deferrals record a named owner and rationale,
+  and proposals contain no source excerpts. [REQ-071; ADR-021; architecture.md, section 28]
+- When APICM is enabled, code-task review refreshes and reports freshness and pending proposals.
+  `status` and G4 evidence show the same summary; report failures are informational and never block
+  transitions, gates, deployments, or builds. Disabled-mode output remains unchanged.
+  [REQ-071; ADR-022; architecture.md, section 28]
 - Offer citation-only updates for unchanged claims as proposals. Batch review is limited to the
   configured owner/delegate, permits exclusions, uses one explicit confirmation, rechecks each
   record and evidence fingerprint, and refuses stale items; proposals must not contain copied
@@ -300,15 +330,22 @@ applyTo: "**"
 - Cover APICM evidence recovery, per-record proposal deduplication, citation-only review,
   batch exclusions, owner/delegate authorization, and stale record/evidence hash refusal.
   [REQ-071; ADR-021, ADR-022; architecture.md, section 28]
+- Cover anchor movement versus content changes, whole-file fallback, freshness/coverage
+  reporting, uncovered evidence, proposal creation/repair/deferral, and non-blocking lifecycle
+  and hosted advisory behavior. [REQ-071; ADR-026; architecture.md, section 28]
 - Cover QA disabled-mode compatibility, on-demand use while disabled, criterion-level partial
   coverage, skip-versus-pass, independent named verification, strict-check boundaries, metric
   denominators and expired quarantine. [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
+- Cover CR-034 batch scope and one-use authorization, pending sync resolution, stale verification
+  invalidation, deterministic gate packets, and missing/overlapping timing. Include the T3
+  synthetic walkthrough and hosted governance CI evidence. [REQ-038, REQ-049, REQ-051, REQ-072;
+  ADR-025; architecture.md, section 31]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 
 ## Verified commands
 
-- `python -m unittest discover -s sdlc\tools -p test_apicm.py` — 31 tests passed.
+- `python -m unittest discover -s sdlc\tools -p test_apicm.py` — 48 tests passed.
 
 ## Do not
 

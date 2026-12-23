@@ -1,6 +1,6 @@
 # ADR-021: Versioned product knowledge and local retrieval
 
-Status: Proposed for CR-032 G2 | Date: 2026-12-22 | Requirements: REQ-071
+Status: Proposed for CR-033 G2 | Date: 2026-12-23 | Requirements: REQ-071
 
 ## Context
 
@@ -8,7 +8,9 @@ REQ-071 requires persistent, structured product knowledge with evidence and revi
 provenance, plus ranked task-specific retrieval and incremental refresh. The approved scope
 requires local processing and versioned reviewed records/citations, but explicitly excludes
 versioning raw source or the rebuildable index. Existing framework state is local JSON with an
-append-only audit log; no product knowledge index was identified.
+append-only audit log; no product knowledge index was identified. CR-033's anchored-citation
+identity and fingerprint rules are defined separately in [ADR-026](./ADR-026-anchored-citation-fingerprints.md);
+this ADR continues to govern accepted records and the local retrieval index.
 
 ## Options considered
 
@@ -40,8 +42,8 @@ append-only audit log; no product knowledge index was identified.
    invalidation and supersede its obsolete pending proposals with a reason. Do not modify the
    accepted record. If evidence remains changed, keep at most one current pending proposal per
    record; refresh updates the current candidate or supersedes older duplicates in the local
-   cache. A clean rebuild and incremental refresh for the same revision and configuration must
-   be equivalent.
+   cache. Anchored citation identity and anchor-level invalidation follow ADR-026. A clean
+   rebuild and incremental refresh for the same revision and configuration must be equivalent.
 6. Keep reconstructed observations and inferences separate from the authoritative requirement
    register. Accepted product knowledge does not alter approved requirements or lifecycle state.
 7. Represent citation-only refresh as a proposal that changes citation metadata (path, symbol or

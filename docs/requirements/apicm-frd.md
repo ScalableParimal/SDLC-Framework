@@ -8,6 +8,7 @@
 | 0.4 | Draft for G1 submission | 2026-12-17 | Recorded owner endorsement and the Windows/Linux, Python 3.10+ pilot matrix. |
 | 0.5 | Draft for owner review | 2026-12-19 | [CR-029](changes/CR-029.md): defer NFR-04 from initial release acceptance; retain its thresholds for follow-up. |
 | 0.6 | Draft for G1 submission | 2026-12-22 | [CR-032](changes/CR-032.md): extend FR-06 with cache reconciliation, per-record proposal deduplication, and owner/delegate batch review for citation-only refreshes. |
+| 0.7 | Draft for G1 submission | 2026-12-23 | [CR-033](changes/CR-033.md): add freshness/coverage reporting, authoring and repair proposals, anchored-citation invalidation, and informational lifecycle visibility. |
 
 This is a requirements review draft, not a design or implementation plan. The revised initial
 release scope retains FR-01 through FR-09 and NFR-01 through NFR-03 under Must requirement
@@ -46,7 +47,8 @@ analysis promises, and autonomous execution of product commands.
 ## 3. Proposed functional requirements
 
 The nine functional Must criteria for REQ-071 retain the scope captured in the numbered
-APICM request ([CR-028](changes/CR-028.md)); FR-06 is extended under [CR-032](changes/CR-032.md).
+APICM request ([CR-028](changes/CR-028.md)); FR-06 is extended under [CR-032](changes/CR-032.md)
+and [CR-033](changes/CR-033.md), which also adds acceptance to FR-07 and FR-08.
 
 | Key | Priority / source | Requirement | Acceptance criterion and verification |
 |---|---|---|---|
@@ -118,3 +120,39 @@ budgeted retrieval remains required under FR-04. The NFR-04 follow-up milestone 
 release version are tracked in the [open questions](open-questions.md#apicm-cr-028-discussion).
 Review the working SRS and revised requirement before seeking human G1 approval. Architecture
 selection, delivery planning, and development are out of this review.
+
+## 8. CR-033 proposed REQ-071 additions
+
+These owner-endorsed additions are recorded in the working REQ-071 revision for G1 review.
+They do not change the existing FR-01 through FR-09 or NFR-01 through NFR-03 wording.
+
+**FR-07 freshness and coverage reporting**
+
+One command reports accepted records as current or invalid with a reason for each, pending
+proposals by kind, and active requirements without accepted knowledge. The report is
+informational and exits zero when it completes. Hosted CI can run the same report as an
+advisory job that never fails the build.
+
+**FR-06 authoring and repair**
+
+At the review checkpoint, refresh lists changed or added eligible source and test paths, and
+changed requirements, that no accepted record cites. The owner or delegate can create a draft
+new-record proposal, or a repair proposal for an invalidated record with a corrected claim and
+citations. Drafts are validated and published only through owner or delegate acceptance.
+Pending proposals can be listed by status with a summary, and can be deferred with a named
+owner and rationale.
+
+**FR-06 precise invalidation**
+
+Citations can be anchored to a named symbol or section, and only a change to the anchored
+content invalidates the record. Unanchored citations keep the whole-file behaviour.
+Invalidation proposals name the changed anchor or line range and whether the anchor still
+exists. They contain no source text.
+
+**FR-08 lifecycle visibility**
+
+When APICM is enabled, moving a code task to review runs a refresh or reminds the user to run
+one, and reports the resulting freshness and pending-proposal summary. `status` and G4
+release-readiness evidence show the same summary. These signals are informational only: they
+never refuse or block a task transition, gate request, or deployment, and proposal decisions
+remain human-only.

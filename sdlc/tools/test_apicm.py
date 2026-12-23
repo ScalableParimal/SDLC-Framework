@@ -56,6 +56,75 @@ class ApicmRepositoryTest(TrackerCase):
             },
         }
 
+    def write_draft_record(self, record, name):
+        draft = {key: value for key, value in record.items() if key != "review"}
+        path = self.root / "docs" / "drafts" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(draft), encoding="utf-8")
+        return path, f"docs/drafts/{name}"
+
+    def commit_fixture(self, message="APICM test baseline"):
+        git_options = [
+            "-c", "user.name=APICM Test",
+            "-c", "user.email=apicm-test@example.invalid",
+        ]
+        subprocess.run(
+            ["git", *git_options, "add", "-A"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            ["git", *git_options, "commit", "--quiet", "-m", message],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+
+    def make_repair_proposal(self, record_id):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        source = f"src/{record_id.lower()}.py"
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record_path = records_dir / "repair.json"
+        record = self.make_record(
+            self.root, record_id=record_id, source=source, claim="Order workflow"
+        )
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        self.commit_fixture()
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["proposals_created"], 0)
+
+        source_path = self.root / source
+        source_path.write_text(
+            "def create_order():\n    return 'updated after approval'\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        invalidation = json.loads(self.out)
+        self.assertEqual(invalidation["proposals_created"], 1, invalidation)
+        invalidation_id = invalidation["proposal_ids"][0]
+
+        draft = json.loads(record_path.read_text(encoding="utf-8"))
+        draft["claim"] = "Corrected order workflow"
+        draft["evidence"][0]["fingerprint"] = (
+            "sha256:" + hashlib.sha256(source_path.read_bytes()).hexdigest()
+        )
+        _, draft_relative = self.write_draft_record(draft, f"{record_id.lower()}-repair.json")
+        self.assertEqual(
+            self.run_cli(
+                "apicm", "proposal", "repair", invalidation_id,
+                "--record", draft_relative, "--by", "Pat",
+            ),
+            0,
+            self.err,
+        )
+        return record_path, invalidation_id, json.loads(self.out)["id"]
+
     def make_citation_proposals(self, count):
         self.assertEqual(
             self.human(
@@ -375,6 +444,21 @@ class ApicmRepositoryTest(TrackerCase):
         )
         self.assertIn("No APICM record JSON files found", self.err)
 
+    def test_req_071_anchor_metadata_requires_supported_kind_and_locator(self):
+        record = self.make_record(self.root)
+        citation = record["evidence"][0]
+        citation["anchor"] = {"kind": "symbol", "locator": "create_order"}
+        self.assertEqual(apicm.validate_record(record, self.root), [])
+
+        citation["anchor"] = {"kind": "symbol", "locator": " "}
+        errors = apicm.validate_record(record, self.root)
+        self.assertTrue(any("anchor must contain a supported kind" in error for error in errors))
+
+        citation["anchor"] = {"kind": "section", "locator": "Orders"}
+        citation["symbol"] = "create_order"
+        errors = apicm.validate_record(record, self.root)
+        self.assertTrue(any("cannot combine anchor metadata" in error for error in errors))
+
     def test_req_071_index_refresh_incremental_invalidation_and_removal(self):
         records_dir = self.root / "docs" / "product-knowledge" / "records"
         records_dir.mkdir(parents=True)
@@ -425,6 +509,389 @@ class ApicmRepositoryTest(TrackerCase):
         )
         self.assertEqual(removed["removed"], 1)
         self.assertEqual(apicm_index.search_index(self.root, "updated order")["matches"], [])
+
+    def test_req_071_anchored_symbol_ignores_unrelated_edits_and_tracks_line_movement(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root)
+        source = self.root / "src" / "orders.py"
+        record["evidence"][0]["anchor"] = {
+            "kind": "symbol",
+            "locator": "create_order",
+        }
+        record["evidence"][0]["fingerprint"] = (
+            "sha256:" + apicm_index._content_fingerprint(source.read_bytes())
+        )
+        record_path = records_dir / "order.json"
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        first = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(first["updated"], 1, first)
+
+        original = source.read_text(encoding="utf-8")
+        source.write_text(
+            original + "\ndef helper():\n    return 'unrelated'\n",
+            encoding="utf-8",
+        )
+        unrelated = apicm_index.refresh_index(
+            self.root, Path("docs/product-knowledge/records")
+        )
+        self.assertEqual(unrelated["invalidated"], 0, unrelated)
+        self.assertEqual(unrelated["anchor_diagnostics"][0]["line_range"], [1, 2])
+
+        source.write_text("# unrelated comment\n" + original, encoding="utf-8")
+        moved = apicm_index.refresh_index(
+            self.root, Path("docs/product-knowledge/records")
+        )
+
+        self.assertEqual(moved["invalidated"], 0, moved)
+        self.assertEqual(
+            moved["anchor_diagnostics"][0]["line_range"],
+            [2, 3],
+        )
+        self.assertEqual(moved["anchor_diagnostics"][0]["status"], "current")
+        self.assertEqual(
+            apicm_index.search_index(self.root, "order creation")["matches"][0]["record"]["id"],
+            "PK-ORDER",
+        )
+
+    def test_req_071_anchored_section_ignores_line_movement(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root, source="docs/guide.md")
+        source = self.root / "docs" / "guide.md"
+        source.write_text("# Billing\nPayment flow.\n", encoding="utf-8")
+        citation = record["evidence"][0]
+        citation["anchor"] = {"kind": "section", "locator": "Billing"}
+        citation["fingerprint"] = "sha256:" + apicm_index._content_fingerprint(
+            source.read_bytes()
+        )
+        (records_dir / "billing.json").write_text(json.dumps(record), encoding="utf-8")
+        first = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(first["updated"], 1, first)
+
+        source.write_text(
+            "# Introduction\nOverview.\n\n# Billing\nPayment flow.\n",
+            encoding="utf-8",
+        )
+        moved = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(moved["invalidated"], 0, moved)
+        self.assertEqual(moved["anchor_diagnostics"][0]["line_range"], [4, 5])
+
+    def test_req_071_anchor_change_reports_source_free_diagnostics(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root)
+        record["evidence"][0]["anchor"] = {
+            "kind": "symbol",
+            "locator": "create_order",
+        }
+        source = self.root / "src" / "orders.py"
+        record["evidence"][0]["fingerprint"] = (
+            "sha256:" + apicm_index._content_fingerprint(source.read_bytes())
+        )
+        record_path = records_dir / "order.json"
+        original = json.dumps(record)
+        record_path.write_text(original, encoding="utf-8")
+        apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+
+        source.write_text(
+            "# moved\n"
+            "def create_order():\n"
+            "    return 'SOURCE_SENTINEL_NOT_FOR_OUTPUT'\n",
+            encoding="utf-8",
+        )
+        refreshed = apicm_index.refresh_index(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            propose_invalidations=True,
+        )
+
+        self.assertEqual(refreshed["invalidated"], 1, refreshed)
+        diagnostic = refreshed["invalidations"][0]["diagnostics"][0]
+        self.assertEqual(diagnostic["anchor"], {
+            "kind": "symbol",
+            "locator": "create_order",
+        })
+        self.assertEqual(diagnostic["status"], "changed")
+        self.assertEqual(diagnostic["line_range"], [2, 3])
+        proposal = apicm_index.list_proposals(self.root)[0]
+        serialized = json.dumps(proposal)
+        self.assertIn("invalidation_diagnostics", proposal)
+        self.assertNotIn("SOURCE_SENTINEL_NOT_FOR_OUTPUT", serialized)
+        self.assertNotIn("RAW_SECRET_VALUE", serialized)
+        self.assertEqual(record_path.read_text(encoding="utf-8"), original)
+
+    def test_req_071_missing_and_ambiguous_anchors_remain_invalid(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        missing = self.make_record(
+            self.root, record_id="PK-MISSING-ANCHOR", source="src/missing.py"
+        )
+        ambiguous = self.make_record(
+            self.root, record_id="PK-AMBIGUOUS-ANCHOR", source="src/ambiguous.py"
+        )
+        for record in (missing, ambiguous):
+            record["evidence"][0]["anchor"] = {
+                "kind": "symbol",
+                "locator": "create_order",
+            }
+            source = self.root / record["evidence"][0]["path"]
+            record["evidence"][0]["fingerprint"] = (
+                "sha256:" + apicm_index._content_fingerprint(source.read_bytes())
+            )
+        (records_dir / "missing.json").write_text(json.dumps(missing), encoding="utf-8")
+        (records_dir / "ambiguous.json").write_text(
+            json.dumps(ambiguous), encoding="utf-8"
+        )
+        apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+
+        (self.root / "src" / "missing.py").write_text("# anchor removed\n", encoding="utf-8")
+        (self.root / "src" / "ambiguous.py").write_text(
+            "def create_order():\n    return 1\n\n"
+            "def create_order():\n    return 2\n",
+            encoding="utf-8",
+        )
+        refreshed = apicm_index.refresh_index(
+            self.root, Path("docs/product-knowledge/records")
+        )
+        diagnostics = {
+            item["record_id"]: item for item in refreshed["anchor_diagnostics"]
+        }
+        self.assertEqual(diagnostics["PK-MISSING-ANCHOR"]["status"], "missing")
+        self.assertFalse(diagnostics["PK-MISSING-ANCHOR"]["exists"])
+        self.assertEqual(diagnostics["PK-AMBIGUOUS-ANCHOR"]["status"], "ambiguous")
+        self.assertTrue(diagnostics["PK-AMBIGUOUS-ANCHOR"]["exists"])
+        self.assertFalse(diagnostics["PK-AMBIGUOUS-ANCHOR"]["resolves_uniquely"])
+
+    def test_req_071_report_requires_opt_in_and_handles_no_records(self):
+        self.assertEqual(self.run_cli("apicm", "report"), 2)
+        self.assertIn("APICM is disabled", self.err)
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+
+        self.assertEqual(self.run_cli("apicm", "report"), 0, self.err)
+        report = json.loads(self.out)
+        self.assertEqual(report["records"], [])
+        self.assertEqual(report["record_counts"], {"current": 0, "invalid": 0})
+        self.assertEqual(report["pending_proposals"], {"total": 0, "by_kind": {}})
+        self.assertEqual(report["active_requirements_without_accepted_knowledge"], [])
+        self.assertFalse(apicm_index.cache_path(self.root).exists())
+
+    def test_req_071_freshness_report_lists_record_states_proposals_and_coverage(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        records = [
+            self.make_record(self.root, record_id="PK-CURRENT", source="src/current.py"),
+            self.make_record(self.root, record_id="PK-INVALID", source="src/invalid.py"),
+            self.make_record(self.root, record_id="PK-CITATION", source="src/citation.py"),
+        ]
+        records[2]["evidence"][0].update({"symbol": "create_order", "line": 1})
+        record_paths = []
+        for record in records:
+            path = records_dir / f"{record['id']}.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            record_paths.append(path)
+
+        first = apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        self.assertEqual(first["updated"], 3, first)
+        (self.root / "src" / "invalid.py").write_text(
+            "def create_order():\n    return 'changed'\n", encoding="utf-8"
+        )
+        (self.root / "src" / "citation.py").write_text(
+            "def create_order():\n    return 'changed'\n", encoding="utf-8"
+        )
+        changed = apicm_index.refresh_index(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            propose_invalidations=True,
+        )
+        self.assertEqual(changed["invalidated"], 2, changed)
+        self.assertEqual(changed["proposals_created"], 2, changed)
+        accepted_record_bytes = [path.read_bytes() for path in record_paths]
+        proposal_ids_before = [
+            proposal["id"] for proposal in apicm_index.list_proposals(self.root)
+        ]
+
+        report = apicm_index.freshness_report(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            [],
+            [
+                {"id": "REQ-071", "title": "Product intelligence"},
+                {"id": "REQ-999", "title": "Uncovered requirement"},
+            ],
+        )
+        records_by_id = {item["id"]: item for item in report["records"]}
+        self.assertEqual(report["record_counts"], {"current": 1, "invalid": 2})
+        self.assertEqual(records_by_id["PK-CURRENT"]["status"], "current")
+        self.assertIsNone(records_by_id["PK-CURRENT"]["reason"])
+        self.assertEqual(records_by_id["PK-INVALID"]["status"], "invalid")
+        self.assertIn("src/invalid.py", records_by_id["PK-INVALID"]["reason"])
+        self.assertEqual(
+            records_by_id["PK-INVALID"]["evidence_paths"], ["src/invalid.py"]
+        )
+        self.assertEqual(
+            report["pending_proposals"],
+            {"total": 2, "by_kind": {"citation-refresh": 1, "invalidation": 1}},
+        )
+        self.assertEqual(
+            report["active_requirements_without_accepted_knowledge"],
+            [{"id": "REQ-999", "title": "Uncovered requirement"}],
+        )
+        self.assertEqual(
+            [path.read_bytes() for path in record_paths],
+            accepted_record_bytes,
+        )
+        self.assertEqual(
+            [proposal["id"] for proposal in apicm_index.list_proposals(self.root)],
+            proposal_ids_before,
+        )
+
+    def test_req_071_freshness_report_refreshes_without_creating_proposals(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root)
+        (records_dir / "order.json").write_text(json.dumps(record), encoding="utf-8")
+        apicm_index.refresh_index(self.root, Path("docs/product-knowledge/records"))
+        (self.root / "src" / "orders.py").write_text(
+            "def create_order():\n    return 'changed'\n", encoding="utf-8"
+        )
+
+        report = apicm_index.freshness_report(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            [],
+            [{"id": "REQ-071", "title": "Product intelligence"}],
+        )
+
+        self.assertEqual(report["record_counts"], {"current": 0, "invalid": 1})
+        self.assertEqual(report["records"][0]["status"], "invalid")
+        self.assertEqual(report["pending_proposals"], {"total": 0, "by_kind": {}})
+        self.assertEqual(apicm_index.list_proposals(self.root), [])
+
+    def test_req_071_active_requirement_report_excludes_deferred_and_unagreed(self):
+        requirements = [
+            {"id": "REQ-001", "title": "Active", "status": "baselined", "maturity": "agreed"},
+            {
+                "id": "REQ-002", "title": "Deferred", "status": "baselined",
+                "maturity": "agreed", "deferral_reason": "Later", "target_release": "vNext",
+            },
+            {
+                "id": "REQ-003", "title": "In discussion", "status": "baselined",
+                "maturity": "in-discussion",
+            },
+            {"id": "REQ-004", "title": "Removed", "status": "removed", "maturity": "agreed"},
+        ]
+        self.assertEqual(
+            sdlc.active_apicm_requirements(requirements),
+            [{"id": "REQ-001", "title": "Active"}],
+        )
+
+    def test_req_071_refresh_reports_first_seen_and_changed_uncited_inventory(self):
+        records_dir = self.root / "docs" / "product-knowledge" / "records"
+        records_dir.mkdir(parents=True)
+        record = self.make_record(self.root)
+        (records_dir / "order.json").write_text(json.dumps(record), encoding="utf-8")
+        (self.root / "src" / "uncovered.py").write_text(
+            "def new_behavior():\n    return 'first'\n", encoding="utf-8"
+        )
+        (self.root / "tests").mkdir()
+        (self.root / "tests" / "test_orders.py").write_text(
+            "TEST_SECRET = 'not persisted'\n", encoding="utf-8"
+        )
+        (self.root / "docs").mkdir(exist_ok=True)
+        (self.root / "docs" / "notes.md").write_text(
+            "Documentation is not a source or test candidate.\n", encoding="utf-8"
+        )
+        (self.root / "docs" / "test" / "bugs").mkdir(parents=True)
+        (self.root / "docs" / "test" / "bugs" / "BUG-001.md").write_text(
+            "Test report, not a test source file.\n", encoding="utf-8"
+        )
+        (self.root / "docs" / "test" / "evidence.json").write_text(
+            json.dumps({"result": "report"}), encoding="utf-8"
+        )
+        requirements = [
+            {
+                "id": "REQ-071", "title": "Order", "type": "functional",
+                "priority": "must", "acceptance": ["Existing behavior"],
+            },
+            {
+                "id": "REQ-999", "title": "Uncovered", "type": "functional",
+                "priority": "must", "acceptance": ["First version"],
+            },
+        ]
+
+        first = apicm_index.refresh_index(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            track_uncovered=True,
+            active_requirements=requirements,
+        )
+
+        first_candidates = first["uncovered_candidates"]
+        self.assertTrue(first_candidates["first_inventory"])
+        self.assertEqual(
+            first_candidates["paths"],
+            [
+                {"path": "src/uncovered.py", "change": "first-seen"},
+                {"path": "tests/test_orders.py", "change": "first-seen"},
+            ],
+        )
+        self.assertEqual(
+            first_candidates["requirements"],
+            [{"id": "REQ-999", "title": "Uncovered", "change": "first-seen"}],
+        )
+
+        (self.root / "src" / "uncovered.py").write_text(
+            "def new_behavior():\n    return 'changed'\n", encoding="utf-8"
+        )
+        (self.root / "src" / "new.py").write_text(
+            "def another_behavior():\n    return 'new'\n", encoding="utf-8"
+        )
+        requirements[0]["acceptance"] = ["Changed, but linked to accepted knowledge"]
+        requirements[1]["acceptance"] = ["Changed version"]
+        requirements.append({
+            "id": "REQ-1000", "title": "New", "type": "functional",
+            "priority": "must", "acceptance": ["New requirement"],
+        })
+
+        changed = apicm_index.refresh_index(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            track_uncovered=True,
+            active_requirements=requirements,
+        )
+
+        self.assertEqual(
+            changed["uncovered_candidates"]["paths"],
+            [
+                {"path": "src/new.py", "change": "added"},
+                {"path": "src/uncovered.py", "change": "changed"},
+            ],
+        )
+        self.assertEqual(
+            changed["uncovered_candidates"]["requirements"],
+            [
+                {"id": "REQ-1000", "title": "New", "change": "added"},
+                {"id": "REQ-999", "title": "Uncovered", "change": "changed"},
+            ],
+        )
+        repeated = apicm_index.refresh_index(
+            self.root,
+            Path("docs/product-knowledge/records"),
+            track_uncovered=True,
+            active_requirements=requirements,
+        )
+        self.assertEqual(
+            repeated["uncovered_candidates"],
+            {"paths": [], "requirements": [], "first_inventory": False},
+        )
+        cache_contents = apicm_index.cache_path(self.root).read_bytes()
+        self.assertNotIn(b"RAW_SECRET_VALUE", cache_contents)
+        self.assertNotIn(b"not persisted", cache_contents)
 
     def test_req_071_revision_only_evidence_is_not_current_after_clean_rebuild(self):
         records_dir = self.root / "docs" / "product-knowledge" / "records"
@@ -780,6 +1247,266 @@ class ApicmRepositoryTest(TrackerCase):
         context = json.loads(self.out)
         self.assertEqual(context["records"], [])
         self.assertNotIn("RAW_SECRET_VALUE", self.out)
+
+    def test_req_071_new_record_proposal_requires_owner_acceptance_and_indexes_record(self):
+        self.assertEqual(
+            self.human(
+                "apicm", "enable", "--by", "Pat", "--delegate", "Lee",
+                typed="ENABLE APICM",
+            ),
+            0,
+            self.err,
+        )
+        draft, draft_relative = self.write_draft_record(
+            self.make_record(
+                self.root,
+                record_id="PK-NEW-ORDER",
+                source="src/new_orders.py",
+                claim="New order workflow",
+            ),
+            "new-order.json",
+        )
+        self.commit_fixture()
+
+        self.assertNotEqual(
+            self.run_cli(
+                "apicm", "proposal", "create", "--record", draft_relative, "--by", "Sam"
+            ),
+            0,
+        )
+        self.assertIn("configured owner or a delegate", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "apicm", "proposal", "create", "--record", draft_relative, "--by", "Lee"
+            ),
+            0,
+            self.err,
+        )
+        proposal = json.loads(self.out)
+        proposal_id = proposal["id"]
+        self.assertEqual(proposal["type"], "new-record")
+        self.assertEqual(proposal["status"], "pending")
+        self.assertNotIn("review", proposal["proposed"])
+        self.assertNotIn("RAW_SECRET_VALUE", json.dumps(proposal))
+        self.assertFalse(
+            (self.root / "docs" / "product-knowledge" / "records" / "PK-NEW-ORDER.json").exists()
+        )
+        self.assertNotEqual(
+            self.run_cli(
+                "apicm", "proposal", "accept", proposal_id, "--by", "Sam"
+            ),
+            0,
+        )
+        self.assertIn("configured owner or a delegate", self.err)
+
+        original_write = apicm_index._write_json_atomic
+
+        def fail_final_proposal_write(path, value):
+            if path.name == f"{proposal_id}.json" and value.get("status") == "accepted":
+                raise ValueError("simulated new-record proposal finalization failure")
+            return original_write(path, value)
+
+        with mock.patch.object(
+            apicm_index, "_write_json_atomic", side_effect=fail_final_proposal_write
+        ):
+            self.assertNotEqual(
+                self.human(
+                    "apicm", "proposal", "accept", proposal_id, "--by", "Pat",
+                    typed=f"ACCEPT APICM PROPOSAL {proposal_id}",
+                ),
+                0,
+            )
+        self.assertIn("simulated new-record proposal finalization failure", self.err)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_id)["status"], "accepting"
+        )
+        self.assertTrue(
+            (self.root / "docs" / "product-knowledge" / "records" / "PK-NEW-ORDER.json").exists()
+        )
+        self.assertEqual(
+            self.human(
+                "apicm", "proposal", "accept", proposal_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {proposal_id}",
+            ),
+            0,
+            self.err,
+        )
+        accepted = json.loads(self.out)
+        record_path = (
+            self.root / "docs" / "product-knowledge" / "records" / "PK-NEW-ORDER.json"
+        )
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(accepted["status"], "accepted")
+        self.assertEqual(record["id"], "PK-NEW-ORDER")
+        self.assertEqual(record["review"]["status"], "accepted")
+        self.assertEqual(record["review"]["reviewer"], "Pat")
+        self.assertRegex(record["review"]["source_revision"], r"^[a-f0-9]{40,64}$")
+        self.assertEqual(self.run_cli("apicm", "report"), 0, self.err)
+        report = json.loads(self.out)
+        self.assertEqual(
+            next(item for item in report["records"] if item["id"] == "PK-NEW-ORDER")["status"],
+            "current",
+        )
+        self.assertNotIn("RAW_SECRET_VALUE", self.out)
+        self.assertTrue(draft.exists())
+
+    def test_req_071_rejected_new_record_does_not_create_accepted_record(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        _, draft_relative = self.write_draft_record(
+            self.make_record(
+                self.root,
+                record_id="PK-REJECT-ORDER",
+                source="src/rejected_orders.py",
+                claim="Rejected order workflow",
+            ),
+            "rejected-order.json",
+        )
+        self.commit_fixture()
+        self.assertEqual(
+            self.run_cli(
+                "apicm", "proposal", "create", "--record", draft_relative, "--by", "Pat"
+            ),
+            0,
+            self.err,
+        )
+        proposal_id = json.loads(self.out)["id"]
+        self.assertEqual(
+            self.human(
+                "apicm", "proposal", "reject", proposal_id, "--by", "Pat",
+                "--note", "Not ready for acceptance",
+                typed=f"REJECT APICM PROPOSAL {proposal_id}",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(json.loads(self.out)["status"], "rejected")
+        self.assertFalse(
+            (self.root / "docs" / "product-knowledge" / "records" / "PK-REJECT-ORDER.json").exists()
+        )
+
+    def test_req_071_new_record_acceptance_refuses_changed_evidence(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        _, draft_relative = self.write_draft_record(
+            self.make_record(
+                self.root,
+                record_id="PK-CHANGED-ORDER",
+                source="src/changed_orders.py",
+                claim="Changed order workflow",
+            ),
+            "changed-order.json",
+        )
+        self.commit_fixture()
+        self.assertEqual(
+            self.run_cli(
+                "apicm", "proposal", "create", "--record", draft_relative, "--by", "Pat"
+            ),
+            0,
+            self.err,
+        )
+        proposal_id = json.loads(self.out)["id"]
+        (self.root / "src" / "changed_orders.py").write_text(
+            "def create_order():\n    return 'changed after draft'\n",
+            encoding="utf-8",
+        )
+        self.assertNotEqual(
+            self.human(
+                "apicm", "proposal", "accept", proposal_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {proposal_id}",
+            ),
+            0,
+        )
+        self.assertIn("citations are not current", self.err)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_id)["status"], "pending"
+        )
+        self.assertFalse(
+            (self.root / "docs" / "product-knowledge" / "records" / "PK-CHANGED-ORDER.json").exists()
+        )
+
+    def test_req_071_repair_acceptance_preserves_identity_and_supersedes_invalidation(self):
+        record_path, invalidation_id, repair_id = self.make_repair_proposal("PK-REPAIR-ORDER")
+        original_path = record_path
+        original_write = apicm_index._write_json_atomic
+
+        def fail_final_proposal_write(path, value):
+            if path.name == f"{repair_id}.json" and value.get("status") == "accepted":
+                raise ValueError("simulated repair proposal finalization failure")
+            return original_write(path, value)
+
+        with mock.patch.object(
+            apicm_index, "_write_json_atomic", side_effect=fail_final_proposal_write
+        ):
+            self.assertNotEqual(
+                self.human(
+                    "apicm", "proposal", "accept", repair_id, "--by", "Pat",
+                    typed=f"ACCEPT APICM PROPOSAL {repair_id}",
+                ),
+                0,
+            )
+        self.assertIn("simulated repair proposal finalization failure", self.err)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, repair_id)["status"], "accepting"
+        )
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, invalidation_id)["status"],
+            "superseded",
+        )
+        self.assertEqual(
+            self.human(
+                "apicm", "proposal", "accept", repair_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {repair_id}",
+            ),
+            0,
+            self.err,
+        )
+        repair = json.loads(self.out)
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(repair["status"], "accepted")
+        self.assertEqual(record_path, original_path)
+        self.assertEqual(record["id"], "PK-REPAIR-ORDER")
+        self.assertEqual(record["claim"], "Corrected order workflow")
+        self.assertEqual(record["freshness"], "current")
+        self.assertEqual(record["review"]["reviewer"], "Pat")
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, invalidation_id)["status"],
+            "superseded",
+        )
+        self.assertEqual(self.run_cli("apicm", "report"), 0, self.err)
+        report = json.loads(self.out)
+        self.assertEqual(
+            next(item for item in report["records"] if item["id"] == "PK-REPAIR-ORDER")["status"],
+            "current",
+        )
+
+    def test_req_071_repair_acceptance_refuses_changed_accepted_record(self):
+        record_path, _, repair_id = self.make_repair_proposal("PK-STALE-REPAIR")
+        original_record = json.loads(record_path.read_text(encoding="utf-8"))
+        changed_record = dict(original_record)
+        changed_record["claim"] = "Changed after repair proposal"
+        record_path.write_text(json.dumps(changed_record), encoding="utf-8")
+        self.assertNotEqual(
+            self.human(
+                "apicm", "proposal", "accept", repair_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {repair_id}",
+            ),
+            0,
+        )
+        self.assertIn("Accepted record changed", self.err)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, repair_id)["status"], "pending"
+        )
+        self.assertEqual(
+            json.loads(record_path.read_text(encoding="utf-8"))["claim"],
+            "Changed after repair proposal",
+        )
 
     def test_req_071_refresh_proposes_citation_only_update_for_resolved_symbol(self):
         self.assertEqual(
@@ -1159,6 +1886,103 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertEqual(
             sum(proposal["status"] == "pending" for proposal in json.loads(self.out)), 1
         )
+
+    def test_req_071_pending_proposal_filter_includes_summary(self):
+        _, _, proposal_ids = self.make_citation_proposals(1)
+
+        self.assertEqual(
+            self.run_cli("apicm", "proposal", "list", "--status", "pending"),
+            0,
+            self.err,
+        )
+        pending = json.loads(self.out)
+        self.assertEqual([item["id"] for item in pending["proposals"]], proposal_ids)
+        self.assertEqual(
+            pending["summary"],
+            {"total": 1, "by_kind": {"citation-refresh": 1}},
+        )
+
+        self.assertEqual(self.run_cli("apicm", "proposal", "list"), 0, self.err)
+        self.assertIsInstance(json.loads(self.out), list)
+
+    def test_req_071_proposal_deferral_requires_configured_human_and_keeps_record(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(1)
+        proposal_id = proposal_ids[0]
+        original_record = record_paths[0].read_bytes()
+
+        self.assertNotEqual(
+            self.run_cli(
+                "apicm", "proposal", "defer", proposal_id,
+                "--by", "Sam", "--reason", "Wait for owner review",
+            ),
+            0,
+        )
+        self.assertIn("configured owner or a delegate", self.err)
+        self.assertNotEqual(
+            self.run_cli(
+                "apicm", "proposal", "defer", proposal_id,
+                "--by", "Pat", "--reason", "   ",
+            ),
+            0,
+        )
+        self.assertIn("rationale", self.err)
+
+        with mock.patch.object(
+            sdlc,
+            "confirm_human",
+            side_effect=sdlc.SdlcError(
+                "Approvals and deferrals must be confirmed by a human."
+            ),
+        ):
+            self.assertNotEqual(
+                self.run_cli(
+                    "apicm", "proposal", "defer", proposal_id,
+                    "--by", "Pat", "--reason", "Wait for owner review",
+                ),
+                0,
+            )
+        self.assertIn("confirmed by a human", self.err)
+        self.assertEqual(record_paths[0].read_bytes(), original_record)
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, proposal_id)["status"], "pending"
+        )
+
+        self.assertEqual(
+            self.human(
+                "apicm", "proposal", "defer", proposal_id,
+                "--by", "Pat", "--reason", "Wait for owner review",
+                typed=f"DEFER APICM PROPOSAL {proposal_id}",
+            ),
+            0,
+            self.err,
+        )
+        deferred = json.loads(self.out)
+        self.assertEqual(deferred["status"], "deferred")
+        self.assertEqual(deferred["deferred_by"], "Pat")
+        self.assertEqual(deferred["deferral_reason"], "Wait for owner review")
+        self.assertTrue(deferred["deferred_at"])
+        self.assertEqual(record_paths[0].read_bytes(), original_record)
+
+        self.assertEqual(
+            self.run_cli("apicm", "proposal", "list", "--status", "pending"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            json.loads(self.out),
+            {"proposals": [], "summary": {"total": 0, "by_kind": {}}},
+        )
+        self.assertEqual(
+            self.run_cli("apicm", "proposal", "list", "--status", "deferred"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            [item["id"] for item in json.loads(self.out)], [proposal_id]
+        )
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(json.loads(self.out)["proposals_created"], 0)
+        self.assertEqual(record_paths[0].read_bytes(), original_record)
 
     def test_req_071_rejected_proposal_leaves_record_unchanged(self):
         self.assertEqual(

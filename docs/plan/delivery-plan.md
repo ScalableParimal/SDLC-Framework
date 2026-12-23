@@ -2058,3 +2058,215 @@ Scope: REQ-071 FR-06 under [CR-032](../requirements/changes/CR-032.md).
   confirmation before applying the preview.
 - Implementation, tests against the live review queue, and any release activity wait for fresh
   G3 approval; G4 and deployment approvals remain separate.
+
+## CR-034 G3 plan — bounded batch delivery and evidence automation
+
+Status: Draft for G3 review. G1 baseline [BL-026](../requirements/baselines/BL-026/manifest.json)
+and the CR-034 G2 design are approved. The earlier G3 and G4 approvals predate this change and
+do not authorize CR-034 implementation or release.
+Scope: REQ-038, REQ-049, REQ-051 and REQ-072 under
+[CR-034](../requirements/changes/CR-034.md), using the approved design in
+[architecture section 31](../design/architecture.md#31-cr-034-reduce-sdlc-change-delivery-cycle-time)
+and [ADR-025](../adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md).
+
+### Planning context and summary
+
+- Thirteen tasks, T-244–T-256, across four milestones, M76–M79.
+- Schedule: approval-based, no committed target date, and four sequential unscheduled one-week
+  iterations.
+- Team: Parimal Shere is owner/reviewer; one implementation stream is assumed after fresh G3
+  approval; no additional capacity is assumed.
+- Effort estimates remain unset until capacity is known. Iteration length is a planning cadence,
+  not a release commitment.
+- Reuse the existing Python CLI, `sdlc/tools/test_sdlc.py`, and hosted governance CI. No runtime
+  dependency, new application scaffold, or deployable service is planned.
+- Use the project definition of done plus requirement-mapped focused tests, documentation
+  outcomes, `validate`, required hosted governance CI, and a synthetic T3 walkthrough. Synthetic
+  events never create real approvals or authorize GitHub writes.
+- No CR-034 task is classified for Autonomous completion bypass. The single-use batch
+  authorization is separate from autonomy profiles and does not complete tasks or bypass review.
+
+### Milestones and iterations
+
+| Milestone | Scope | Iteration | Tasks | Exit criteria |
+|---|---|---:|---|---|
+| M76 — CR-034 batch authorization and task guards | REQ-049, REQ-072 | 1 | T-244, T-245, T-251 | Batch plans bind to the approved G3 plan and exact task IDs; dependency and stop-condition guards preserve individual evidence and review. |
+| M77 — CR-034 pending Project sync and batch reconciliation | REQ-038, REQ-072 | 2 | T-246, T-247, T-252 | Pending actions are durable and resolve only when a later successful sync covers them; batch previews remain fresh and separately confirmed. |
+| M78 — CR-034 verification binding, gate evidence and timing | REQ-049, REQ-051 | 3 | T-248–T-250, T-253 | Verification freshness is candidate-bound; gate packets are deterministic and hash-bound; timing exposes missing and overlapping intervals. |
+| M79 — CR-034 regression, documentation and T3 readiness | All CR-034 requirements | 4 | T-254–T-256 | Documentation, T3 synthetic walkthrough, hosted governance CI and a prospective current-workflow baseline are evidenced before any live pilot or improvement claim. |
+
+| Iteration | Dates | Milestone | Tasks | Estimate |
+|---|---|---|---|---|
+| 1 | Unscheduled; one week | M76 | T-244, T-245, T-251 | Input needed |
+| 2 | Unscheduled; one week | M77 | T-246, T-247, T-252 | Input needed |
+| 3 | Unscheduled; one week | M78 | T-248–T-250, T-253 | Input needed |
+| 4 | Unscheduled; one week | M79 | T-254–T-256 | Input needed |
+
+### Task sequence and acceptance evidence
+
+| Task | Type | REQ links | Depends on | Milestone | Planned exit evidence |
+|---|---|---|---|---|---|
+| T-244 — Add CLI-managed single-use batch plans and authorization | change | REQ-072 | — | M76 | Owner opt-in binds one use to the current approved G3 plan fingerprint and exact named task IDs; the finite selection is the limit, with no added numeric cap. |
+| T-245 — Enforce batch task scope, dependencies, stop conditions, and evidence | change | REQ-049, REQ-072 | T-244 | M76 | Unmet dependencies, scope drift, missing evidence, and failed checks stop the batch; task transitions, evidence, documentation outcomes, and human reviews remain individual. |
+| T-246 — Persist pending Project sync actions and resolve only covered outcomes | change | REQ-038, REQ-072 | — | M77 | Declined, failed, and unapplied actions are CLI-managed and visible; a later successful sync clears only actions it demonstrably covers. |
+| T-247 — Group batch sync previews and preserve G4 and deployment checkpoints | change | REQ-038, REQ-072 | T-245, T-246 | M77 | One fresh complete preview is produced at batch completion or stop; application requires per-run confirmation; separate G4 and deployment previews remain. |
+| T-248 — Bind staged verification to candidate and relevant-input fingerprints | change | REQ-051 | — | M78 | Focused checks remain available during implementation; release regression is bound to the approved command, candidate revision and relevant inputs, and invalidated results require reruns. |
+| T-249 — Generate deterministic hash-bound gate evidence packets | change | REQ-049 | T-246, T-248 | M78 | A read-only deterministic packet includes current tracker, artifact hashes, traceability, validation, verification, open questions and pending sync; generation cannot request or approve a gate. |
+| T-250 — Report cycle time from structured events with missing and overlapping intervals | change | REQ-049, REQ-051 | — | M78 | Reports use recorded events only, expose unavailable timestamps and overlaps, and neither invent nor double-count durations. |
+| T-251 — Test batch authorization, plan binding, dependencies, and evidence-preserving stops | test | REQ-049, REQ-072 | T-244, T-245 | M76 | Focused tests cover exact task scope, one-use/replay refusal, stale plans, dependencies, stop behavior, and no completion or review bypass. |
+| T-252 — Test pending sync lifecycle, coverage resolution, and batch checkpoints | test | REQ-038, REQ-072 | T-246, T-247 | M77 | Tests distinguish declined, failed, and unapplied previews; only later successful coverage resolves pending actions; existing grant scope is unchanged. |
+| T-253 — Test verification freshness, gate-packet determinism, and timing edge cases | test | REQ-049, REQ-051 | T-248–T-250 | M78 | Tests cover candidate/input invalidation, deterministic packet hashes, and missing/overlapping timing without false success. |
+| T-254 — Update CR-034 workflows, templates, and user and developer guidance | doc | REQ-038, REQ-049, REQ-051, REQ-072 | T-247–T-250 | M79 | Workflows and guides describe opt-in batching, sync confirmation/pending state, staged verification, gate packets, timing limits, and documented outcomes. The product instructions remain grounded in approved design. |
+| T-255 — Run CR-034 synthetic T3 walkthrough and assemble readiness evidence | test | REQ-038, REQ-049, REQ-051, REQ-072 | T-251–T-254 | M79 | Synthetic success and fail-closed paths are exercised without real approvals or external writes; required hosted governance CI and all evidence gaps are reported. |
+| T-256 — Capture current-workflow baseline for the next comparable 7–10-task CR before live pilot | test | REQ-049, REQ-051 | T-250 | M79 | Prospectively record a comparable current-workflow baseline before a live batch pilot; if no suitable CR or timestamps are available, report the gap and defer targets and savings claims. |
+
+The implementation critical paths are T-244 → T-245 → T-247 → T-252 and T-248 → T-249 →
+T-253, followed by T-254 and T-255. T-250 → T-256 captures the timing baseline dependency.
+Elapsed duration is unknown until delivery capacity and task estimates are supplied.
+
+### Definition of done and risk register
+
+- Keep batch authorization one-use and bound to the approved plan, exact task IDs, dependency
+  order, and policy; it cannot mark tasks done or bypass evidence, review, or documentation.
+- Keep GitHub a one-way projection. Previews are fresh, writes require explicit per-run
+  confirmation, pending outcomes remain visible, and the G4/deployment checkpoints are separate.
+- Bind verification to the exact approved command configuration and current candidate inputs.
+  Failures, skips, unsupported/unrun checks, stale evidence, and coverage gaps remain distinct.
+- Treat gate packets as generated evidence, not proof of success or approval. Keep them
+  deterministic, hash-bound, read-only, and explicit about missing inputs.
+- Report timing only from structured records; do not infer missing intervals or claim improvement
+  before a measured baseline and comparable pilot exist.
+- Complete the default project definition of done, requirement-mapped focused tests, documentation
+  outcomes, tracker validation, hosted governance CI, and synthetic T3 walkthrough. G4 and
+  deployment approval remain separate human decisions.
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A stale or overbroad authorization starts unintended tasks | Medium | High | Bind to exact G3 plan and task IDs; validate dependencies and fingerprints before use; refuse replay and scope drift. |
+| Declined or partial sync work is lost or incorrectly cleared | Medium | High | Persist the preview plan and actions; resolve only after a successful sync demonstrably covers them; test partial and stale cases. |
+| Stale verification or generated packets appear current | Medium | High | Bind evidence to command/candidate/input hashes; preserve explicit stale, failed, skipped, unsupported, and unrun states. |
+| Sparse or overlapping events create false cycle-time claims | Medium | High | Report missing intervals and overlaps; use no imputed or double-counted durations; make improvement targets contingent on comparison. |
+| No comparable 7–10-task CR or hosted CI result is available when needed | Medium | Medium | Keep the pilot and targets deferred until baseline data and required CI evidence exist; do not claim savings. |
+
+### Dependencies, traceability and synchronization
+
+- G1 BL-026 and G2 are approved. CR-034 affects G3, so this is a fresh G3 request; the earlier
+  G3 approval is not reused. No implementation starts before human G3 approval. The prior G4
+  approval does not authorize release of CR-034 changes.
+- The owner confirmed no committed target date, one-week iterations, one implementation stream,
+  no additional capacity, and estimates left unset until capacity is known. The project default
+  definition of done is extended with the CR-034 T3 walkthrough and hosted governance CI.
+- The revised [product instructions](../../.github/instructions/product.instructions.md) are
+  included for owner review before G3. Record that review in the G3 request summary and include
+  the reviewed file as a request artifact.
+- The CR-034 tasks are linked to all affected requirements and CR-034. Traceability must show
+  mapped tasks for every affected active Must requirement; `validate` must report no missing
+  documentation outcomes.
+- The confirmed Project sync created the 4 milestones and 13 task issues, updated and reopened
+  the 4 affected requirement issues, and linked 12 tasks before the first attempt exited 2
+  because GitHub did not return issue IDs for T-256 or REQ-049. A fresh residual preview showed
+  one remaining link and 64 Project-field assignments; after separate confirmation, both were
+  applied successfully. A follow-up preview proposed 9 task issue-body updates; those were also
+  separately confirmed and applied. The final `issues sync --dry-run` is clean (0 creates,
+  updates, closes, reopens, links, unlinks, or Project-field changes; 404 unchanged). No sync
+  actions remain pending.
+
+## CR-033 fresh G3 plan (working draft)
+
+Status: Draft for owner review; implementation is not authorized before a fresh G3 approval.
+
+### Planning context and summary
+
+- Ten tasks, T-257-T-266, are linked to REQ-071 and CR-033 in milestone M80.
+- The scope is the approved CR-033 change to APICM freshness, coverage, proposals, anchored
+  citation invalidation, and informational lifecycle visibility. It does not add a service,
+  runtime deployment, product dependency, or lifecycle refusal path.
+- No target date is committed. Parimal Shere is owner/reviewer; one implementation stream is
+  assumed, with no additional capacity. Iterations are one week, but task estimates and calendar
+  placement remain input needed; iteration groupings below are provisional sequencing only.
+- This is a brownfield change. Reuse the existing Python CLI, standard-library test suites, and
+  hosted governance CI; project scaffold, test harness, CI bootstrap, and walking-skeleton tasks
+  are not repeated.
+- The ten-task plan is within the nominated 7-10-task range for CR-033 as a prospective
+  cycle-time candidate. This count is not a measured baseline or a savings claim. Task timing
+  remains subject to available structured events and must disclose missing or overlapping
+  intervals.
+- G2-approved product instructions are updated for CR-033 and await owner review before the
+  G3 request: [product.instructions.md](../../.github/instructions/product.instructions.md).
+
+### Milestone and iterations
+
+| Milestone | Scope | Target | Exit criteria |
+|---|---|---|---|
+| M80 - CR-033 APICM freshness, repair, and lifecycle visibility | REQ-071 (FR-06, FR-07, FR-08) | None committed | Implement the approved acceptance criteria; preserve owner/delegate knowledge review and non-blocking lifecycle behavior; complete T2 evidence, documentation, validation, and hosted CI advisory verification. |
+
+| Iteration | Dates | Milestone | Tasks | Estimate |
+|---|---|---|---|---|
+| 1 | Unscheduled; one-week cadence | M80 | T-257-T-259 | Input needed |
+| 2 | Unscheduled; one-week cadence | M80 | T-260-T-262 | Input needed |
+| 3 | Unscheduled; one-week cadence | M80 | T-263-T-265 | Input needed |
+| 4 | Unscheduled; one-week cadence | M80 | T-266 | Input needed |
+
+These are dependency-oriented planning groups, not committed delivery dates or estimates.
+
+### Task sequence and acceptance evidence
+
+| Task | Type | REQ links | Depends on | Milestone | Estimate | Planned exit evidence |
+|---|---|---|---|---|---|---|
+| T-257 - Add stable anchored-citation resolution and content fingerprints | change | REQ-071 | - | M80 | Input needed | A symbol/section locator follows an unchanged anchor when lines move; a change to the anchored content invalidates it and identifies the anchor/range without source text. Unanchored citations retain whole-file behavior. |
+| T-258 - Add APICM freshness and coverage report | change | REQ-071 | T-257 | M80 | Input needed | One report shows accepted records as current/invalid with reasons, proposal counts by kind, and active requirements without accepted knowledge; completion exits zero. |
+| T-259 - Detect uncovered evidence and manage pending-proposal summaries and deferrals | change | REQ-071 | T-258 | M80 | Input needed | Refresh identifies changed/added eligible paths and changed requirements without accepted citations; pending-only listing includes a summary, and deferral records a named owner and rationale. |
+| T-260 - Create validated new-record and repair proposals with owner/delegate acceptance | change | REQ-071 | T-257, T-259 | M80 | Input needed | Draft new-record and corrected-claim/citation repair proposals remain separate from accepted records until owner/delegate acceptance; proposals contain no source excerpts. |
+| T-261 - Integrate informational refresh and summaries at review, status, and G4 | change | REQ-071 | T-258, T-259 | M80 | Input needed | Code-task review refreshes or prompts for refresh; `status` and G4 evidence show the same summary. No task transition, gate request, or deployment is refused due to APICM status. |
+| T-262 - Run the APICM freshness report as a non-failing hosted CI advisory | chore | REQ-071 | T-258 | M80 | Input needed | Hosted CI invokes the same report as an advisory; report findings do not fail the build and disabled-mode behavior remains unchanged. |
+| T-263 - Test anchors, freshness, coverage, and proposal authoring behaviors | test | REQ-071 | T-257, T-258, T-259, T-260 | M80 | Input needed | Requirement-mapped tests cover unrelated-file edits, anchor changes/movement, unanchored fallback, report counts, uncovered candidates, proposal creation/repair, deferral, ownership, and source-text exclusion. |
+| T-264 - Test non-blocking task review, status/G4 summaries, and advisory CI | test | REQ-071 | T-261, T-262 | M80 | Input needed | Tests prove the same summary appears at each required checkpoint and never blocks transitions, gates, deployments, or builds. |
+| T-265 - Update APICM workflows and user, developer, and operations guides | doc | REQ-071 | T-260, T-261, T-262 | M80 | Input needed | Updated workflow and user/developer/operations documentation describes the new report, proposal and lifecycle behavior, anchored citation semantics, and disabled-mode compatibility; record each documentation outcome. |
+| T-266 - Run CR-033 T2 verification and capture structured timing evidence | test | REQ-071 | T-263, T-264, T-265 | M80 | Input needed | Run focused REQ-071 tests, `test_apicm.py`, `test_sdlc.py`, `test_docs.py`, `validate`, a freshness report, anchored-citation churn demonstration, repair-proposal preview for PK-UX-REFERENCES-OFFLINE, and hosted CI including the advisory. Record `cr timing CR-033` only from structured events, expose missing/overlapping intervals, and make no improvement claim. |
+
+The critical paths are T-257 -> T-258 -> T-259 -> T-260 -> T-263 -> T-266 and
+T-258 -> T-261/T-262 -> T-264 -> T-266. Estimates remain unset; elapsed duration and iteration
+placement are unknown.
+
+### Definition of done and risk register
+
+- Meet the project definition of done: peer review, passing local and hosted checks, verified
+  acceptance criteria, updated documentation or recorded no-update rationale, no new lint or
+  security warnings, and task evidence.
+- Map all CR-033 acceptance criteria to REQ-071 tests and record the T2 results and exact
+  verification commands. Report failures, skips, unsupported checks, and unrun checks distinctly.
+- Keep anchor invalidation citation-specific, source-free, and whole-file-compatible for
+  unanchored citations.
+- Keep APICM proposal publication owner/delegate-controlled and lifecycle freshness signals
+  informational only.
+- Keep the freshness job advisory and non-failing; no new runtime deployment or performance
+  claim is included.
+
+| Risk | Likelihood | Impact | Owner | Mitigation |
+|---|---|---|---|---|
+| Anchor resolution misses a relevant content change or misidentifies a moved anchor | Input needed | High | Parimal Shere | Stable locators, whole-file behavior for unanchored citations, and tests for unrelated edits, movement, content changes, and unresolved anchors. |
+| Lifecycle freshness integration accidentally blocks normal progression | Low (proposed) | High | Parimal Shere | Keep all signals informational; test task review, `status`, G4, and deployment behavior. |
+| Draft or repair proposals alter accepted knowledge or expose source text | Low (proposed) | High | Parimal Shere | Separate local proposals from accepted records; require owner/delegate acceptance; test no-write and no-source-text properties. |
+| Hosted freshness checks change build outcomes | Low (proposed) | Medium | Parimal Shere | Run the same report as a non-failing advisory and test enabled/disabled compatibility. |
+| Sparse or overlapping event timestamps create misleading cycle-time claims | Medium (proposed) | Medium | Parimal Shere | Use structured events only, disclose missing/overlapping intervals, and make no savings claim. |
+
+Likelihood ratings marked proposed require owner review; they are not verified measurements.
+
+### Dependencies, traceability, and synchronization
+
+- G1 BL-027 and G2 are approved. CR-033 affects G3, so the prior G3 approval is not reused.
+  Do not start implementation before the fresh G3 approval.
+- Task estimates remain unset and the one-week cadence is not a schedule commitment. No
+  additional team capacity or target date is assumed.
+- Review [product.instructions.md](../../.github/instructions/product.instructions.md) before
+  the G3 request; include the reviewed file and record the owner's review in the request
+  evidence.
+- Run `trace --out docs/pm/traceability.md` and `validate`; every task is linked to REQ-071 and
+  CR-033, and every affected active Must requirement remains traceable.
+- `issues sync --dry-run --checkpoint CR-033-G3` previewed 11 creates, 26 issue-body updates,
+  1 reopen, 10 links, and 54 Project-field assignments; 378 items were unchanged. It proposed
+  no closes, unlinks, label changes, or Project schema changes. The preview is unapplied, and
+  no GitHub writes were made.
+- GitHub Project synchronization is deferred until the end of CR-033 at the owner's direction.
+  The G3 preview may become stale as tracker state changes; produce a fresh complete preview at
+  the agreed end checkpoint and apply only after explicit confirmation.

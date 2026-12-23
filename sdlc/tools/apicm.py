@@ -137,7 +137,10 @@ def validate_record(
             if not isinstance(citation, dict):
                 errors.append(f"{label} must be an object")
                 continue
-            allowed = {"path", "symbol", "line", "revision", "fingerprint", "evidence_type"}
+            allowed = {
+                "path", "symbol", "line", "revision", "fingerprint",
+                "evidence_type", "anchor",
+            }
             relative = citation.get("path")
             if set(citation) - allowed:
                 errors.append(f"{label} has unknown fields")
@@ -176,6 +179,22 @@ def validate_record(
             symbol = citation.get("symbol")
             if symbol is not None and (not isinstance(symbol, str) or not symbol.strip()):
                 errors.append(f"{label}.symbol must be a non-empty string")
+            anchor = citation.get("anchor")
+            if "anchor" in citation:
+                if (
+                    not isinstance(anchor, dict)
+                    or set(anchor) != {"kind", "locator"}
+                    or anchor.get("kind") not in {"symbol", "section"}
+                    or not isinstance(anchor.get("locator"), str)
+                    or not anchor["locator"].strip()
+                ):
+                    errors.append(
+                        f"{label}.anchor must contain a supported kind and non-empty locator"
+                    )
+                if symbol is not None:
+                    errors.append(
+                        f"{label} cannot combine anchor metadata with legacy symbol metadata"
+                    )
 
     verification_evidence = record.get("verification_evidence", [])
     if not isinstance(verification_evidence, list) or any(

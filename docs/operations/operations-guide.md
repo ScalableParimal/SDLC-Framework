@@ -15,7 +15,7 @@ Release/revision: v1.19.0 candidate (unreleased) | Document owner:
 | Environment / service | Purpose | Location | Owner |
 |---|---|---|---|
 | Source repository | Versioned source of record for code, docs, and `.sdlc/` state | `https://github.com/ScalableParimal/SDLC-Framework` | ScalableParimal (as recorded in the release plans); confirm the backup owner [Input needed] |
-| GitHub Actions: SDLC governance | Tests and `validate` on PRs and pushes to `main`; manual dispatch | [.github/workflows/sdlc-governance.yml](../../.github/workflows/sdlc-governance.yml) | [Input needed] |
+| GitHub Actions: SDLC governance | Tests and `validate` on PRs and pushes to `main`; optional non-failing APICM freshness advisory when enabled | [.github/workflows/sdlc-governance.yml](../../.github/workflows/sdlc-governance.yml) | [Input needed] |
 | GitHub Actions: Optional security scan | Manual dispatch only. Runs only when the profile is enabled. | [.github/workflows/security-scan.yml](../../.github/workflows/security-scan.yml) | [Input needed] |
 | GitHub Releases (`github-release`) | The only deployment target, for publishing versioned releases | Repository Releases page | ScalableParimal (D-016) |
 | GitHub Issues and Project v2 | One-way projection of tracker state | Project `ScalableParimal/5` | [Input needed] |
@@ -85,8 +85,13 @@ python sdlc/tools/sdlc.py apicm enable --by "Owner name" --exclude docs/drafts
 python sdlc/tools/sdlc.py apicm discover
 python sdlc/tools/sdlc.py apicm validate
 python sdlc/tools/sdlc.py apicm refresh
+python sdlc/tools/sdlc.py apicm report
 python sdlc/tools/sdlc.py apicm context --task "task-specific brief and acceptance criteria"
 python sdlc/tools/sdlc.py apicm proposal list
+python sdlc/tools/sdlc.py apicm proposal list --status pending
+python sdlc/tools/sdlc.py apicm proposal defer AP-0123456789ABCDEF0123 --by "Owner name" --reason "Revisit after review"
+python sdlc/tools/sdlc.py apicm proposal create --record docs/drafts/new-record.json --by "Owner name"
+python sdlc/tools/sdlc.py apicm proposal repair AP-0123456789ABCDEF0123 --record docs/drafts/repair.json --by "Owner name"
 python sdlc/tools/sdlc.py apicm proposal review-batch --by "Owner name"
 python sdlc/tools/sdlc.py apicm disable --by "Owner name" --reason "Reason"
 ```
@@ -101,11 +106,31 @@ when available, with deterministic standard-library search as a fallback.
 
 After code changes at an APICM-enabled workflow checkpoint, refresh the index and inspect any
 proposals. A changed citation can make a record stale; stale records are excluded from retrieval
-until revised and accepted by the configured owner or delegate. Do not treat a path-only fallback,
+until revised and accepted by the configured owner or delegate. Explicit Python symbol and
+Markdown section anchors are fingerprinted independently of surrounding file edits; legacy
+unanchored citations continue to use whole-file fingerprints. Do not treat a path-only fallback,
 omitted context, or an empty impact seed as proof of no impact. Continue the normal investigation
 path when APICM is unavailable or insufficient. Context-size figures are approximate UTF-8
 estimates, not model-token measurements. No cache retention or backup schedule is configured
 **[Input needed]**.
+
+`apicm refresh` reports first-seen, added, or changed eligible source/test paths and active
+requirements that lack accepted citations or requirement links. Its ignored per-worktree
+inventory stores paths and fingerprints, not source content. The first refresh reports all
+eligible uncited paths and unlinked active requirements. `proposal list --status pending` shows
+the pending items with a count-by-kind summary. A configured owner or delegate may defer a
+pending item with a rationale and typed `DEFER APICM PROPOSAL <id>` confirmation; this records
+the named reviewer and rationale locally without changing accepted knowledge.
+
+Run `apicm report` to refresh local freshness and coverage information. It lists pending proposal
+counts by kind and active, agreed, non-deferred requirements without accepted records. The report
+is informational, creates no proposals, and exits zero when it completes.
+
+When APICM is enabled, code-task review, `status`, and G4 evidence surface the same informational
+summary. If the local report is unavailable, the limitation is shown but does not block task
+transitions, gate requests, or deployment requests; disabled mode adds no summary output. The
+GitHub Actions freshness step runs the report only when APICM is enabled and is configured as a
+non-failing advisory.
 
 The batch command is limited to citation-refresh proposals. Review the displayed records and
 citation metadata, and repeat `--exclude AP-...` to defer specific items. Only the configured
@@ -113,6 +138,14 @@ owner or delegate may type `ACCEPT APICM CITATION BATCH <batch_id>` after review
 preview. Each record and evidence fingerprint is rechecked before its write; stale/excluded items
 remain pending. If a record update succeeds but proposal finalization is interrupted, rerun as the
 same reviewer to resume. Never automate or supply the human confirmation.
+
+For knowledge authoring, place a JSON draft inside the repository with no `review` field. Use
+`proposal create` for a new ID, or `proposal repair <invalidation-id>` to correct an invalidated
+record while preserving its ID and path. Review the displayed proposal, then accept it with the
+configured owner or delegate using typed interactive confirmation. Acceptance rechecks evidence,
+writes review provenance, and refreshes the index; repair acceptance also supersedes the
+invalidation. Rejection and proposal creation do not alter accepted records. If a write is
+interrupted, only the same reviewer may resume it.
 
 ## Deployment and rollback
 
@@ -129,15 +162,21 @@ a separate human deployment approval.
 3. **A fresh G4 for the change scope** has been approved by a human, and
    `python -X utf8 sdlc\tools\sdlc.py gate check G4` exits 0. Don't reuse an earlier G4 that
    predates the change. The current G4 predates CR-023.
-4. GitHub sync preview has been reviewed and applied after confirmation, and a fresh dry run
-   reports no outstanding changes.
+5. `issues pending list --status pending` has no unresolved sync outcomes. The GitHub sync preview
+   has been reviewed and applied after confirmation, and a fresh dry run reports no outstanding
+   changes.
+
+Batch completion or stop emits one read-only, complete sync preview when a GitHub target or managed
+issue mappings are configured. Review it and apply only as a separate, explicitly authorized run.
+Do not reuse that preview at release checkpoints: use a fresh `--checkpoint G4` preview before the
+G4 request and a separate `--checkpoint deployment` preview before `deploy request`.
 
 ### Procedure (authorized role: owner approves; operator executes)
 
 | # | Step | Verify | Who |
 |---|---|---|---|
 | 1 | Draft `docs/release/deployment-plan-<ver>.md` from the [template](../../sdlc/templates/deployment-plan.md) | Plan reviewed | Operator |
-| 2 | `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run`, then a confirmed `issues sync` | Follow-up dry run shows 0 changes | Operator / Owner |
+| 2 | `python -X utf8 sdlc\tools\sdlc.py issues sync --dry-run --checkpoint deployment`, then a confirmed `issues sync --checkpoint deployment` | Inspect `issues pending list --status pending`; follow-up dry run shows 0 changes | Operator / Owner |
 | 3 | `python -X utf8 sdlc\tools\sdlc.py deploy request --env github-release --version <ver> --plan docs/release/deployment-plan-<ver>.md` | `deploy list` shows the request and its baseline | Operator |
 | 4 | Owner runs `deploy approve D-<n> --by "Name"` in an interactive terminal | `deploy check D-<n>` exits 0 | Owner, then operator |
 | 5 | Confirm hosted governance CI passed on the exact release commit. Create an annotated tag `v<ver>` on it and a draft release from the release notes. | Tag and draft target the CI-verified commit | Operator |

@@ -30,6 +30,11 @@ never enable it on an owner's behalf.
    accepted record and citation. The assistant must not supply, simulate, or bypass the typed
    confirmation; a preview is not an owner decision.
 
+When enabled, moving a code task to review also prints an informational freshness summary;
+`status` and G4 evidence show the same summary. An unavailable report is surfaced but does not
+block task transitions, gate requests, or deployment requests. Disabled mode preserves the
+existing lifecycle output and investigation workflow.
+
 The context command labels path-only fallback, stale or unavailable records, omissions, and
 insufficient matches. Report those limits and continue the existing repository analysis; an
 empty result is never proof of zero impact. Do not run discovered product commands, persist source

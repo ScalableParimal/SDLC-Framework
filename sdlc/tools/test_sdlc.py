@@ -634,6 +634,9 @@ class AutonomyT3WalkthroughTest(TrackerCase):
         self.assertEqual(self.run_cli(
             "task", "add", "--type", "doc", "--title", "Document delivery", "--req", "REQ-001"
         ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "add", "--type", "doc", "--title", "Document batch handling", "--req", "REQ-001"
+        ), 0, self.err)
         platform = "windows" if sys.platform == "win32" else sys.platform
         self.assertEqual(self.run_cli(
             "verify", "add", "unit-tests", "--kind", "test", "--argv", platform,
@@ -643,7 +646,12 @@ class AutonomyT3WalkthroughTest(TrackerCase):
 
         plan = self.root / "docs" / "plan"
         plan.mkdir(parents=True, exist_ok=True)
-        (plan / "delivery-plan.md").write_text("Synthetic delivery plan\n", encoding="utf-8")
+        (plan / "delivery-plan.md").write_text(
+            "Synthetic delivery plan\n\n| Task | Scope |\n|---|---|\n"
+            "| T-001 | Document delivery (REQ-001) |\n"
+            "| T-002 | Document batch handling (REQ-001) |\n",
+            encoding="utf-8",
+        )
         eligibility = {
             "version": 1,
             "tasks": [{
@@ -716,7 +724,36 @@ class AutonomyT3WalkthroughTest(TrackerCase):
             typed="AUTONOMY SET-PROFILE autonomous",
         ), 0, self.err)
 
+        self.assertEqual(self.run_cli(
+            "task", "batch", "plan", "--task", "T-002",
+            "--scope", "T-002=docs/batch-guide.md",
+        ), 0, self.err)
+        batch = json.loads(self.out)
+        batch_authorization = (
+            "task", "batch", "authorize", batch["id"], "--by", "Pat",
+        )
+        self.assertEqual(self.human(
+            *batch_authorization,
+            typed=f"AUTHORIZE BATCH {batch['id']} {batch['plan_fingerprint']}",
+        ), 0, self.err)
         subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True, text=True)
+        self.git_commit_all(self.root)
+        self.assertEqual(self.run_cli("task", "batch", "run", batch["id"]), 0, self.err)
+        batch_guide = self.root / "docs" / "batch-guide.md"
+        batch_guide.write_text("# Synthetic batch guide\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-002", "--status", "review",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", "T-002", "--status", "done",
+            "--evidence", "Synthetic batch documentation reviewed",
+            "--docs-updated", "docs/batch-guide.md",
+        ), 0, self.err)
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.run_cli("task", "batch", "run", batch["id"]), 0, self.err)
+        batch_state = sdlc.load_batch_state(sdlc.Store(self.root).load_all())
+        self.assertEqual(batch_state["batches"][0]["status"], "completed")
+        self.assertEqual(gh.mutations(), [])
         self.git_commit_all(self.root)
         self.assertEqual(self.run_cli(
             "task", "update", "T-001", "--status", "in-progress"
@@ -733,21 +770,33 @@ class AutonomyT3WalkthroughTest(TrackerCase):
         self.assertEqual(self.run_cli(*completion), 2)
         self.assertIn("has not run", self.err)
         self.assertEqual(sdlc.Store(self.root).load_all().tasks[0]["status"], "in-progress")
-        sdlc.Store(self.root).load_all().log(
-            "verification-run", name="unit-tests", fingerprint=command["fingerprint"],
-            result="passed", exit_code=0,
-        )
+        self.assertEqual(self.human(
+            "verify", "run", "unit-tests", "--task", "T-001",
+            typed=f"RUN unit-tests {command['fingerprint']}",
+        ), 0, self.err)
         self.assertEqual(self.run_cli(*completion), 0, self.err)
 
         gate_artifact = self.root / "docs" / "G4.md"
         gate_artifact.write_text("Synthetic release evidence\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
+        packet_path = self.out.split("Packet: ", 1)[1].splitlines()[0]
+        self.assertTrue((self.root / packet_path).is_file())
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.run_cli(
+                "issues", "sync", "--dry-run", "--checkpoint", "G4"
+            ), 0, self.err)
         self.assertEqual(self.run_cli(
             "gate", "request", "G4", "--artifact", str(gate_artifact),
-            "--summary", "Synthetic T3 release review",
+            "--artifact", packet_path, "--summary", "Synthetic T3 release review",
         ), 0, self.err)
         self.assertEqual(self.human(
             "gate", "approve", "G4", "--by", "Pat", typed="APPROVE G4"
         ), 0, self.err)
+        self.assertEqual(self.run_cli("phase", "release"), 0, self.err)
+        with mock.patch.object(sdlc, "run_gh", gh):
+            self.assertEqual(self.run_cli(
+                "issues", "sync", "--dry-run", "--checkpoint", "deployment"
+            ), 0, self.err)
         deploy_plan = self.root / "docs" / "release" / "deploy.md"
         deploy_plan.parent.mkdir(parents=True, exist_ok=True)
         deploy_plan.write_text("Synthetic deployment plan\n", encoding="utf-8")
@@ -946,6 +995,162 @@ class HandoverWalkthroughTest(TrackerCase):
 
 
 class SdlcCliTest(TrackerCase):
+    def test_req_071_apicm_summary_matches_in_status_and_g4_evidence(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Account workflow",
+                "--acceptance", "Account changes are reviewed.",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli(
+                "task", "add", "--title", "Implement account workflow",
+                "--type", "change", "--req", "REQ-001",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "in-progress"),
+            0,
+            self.err,
+        )
+        report = {
+            "record_counts": {"current": 20, "invalid": 1},
+            "pending_proposals": {
+                "total": 3,
+                "by_kind": {"invalidation": 1, "repair": 2},
+            },
+            "active_requirements_without_accepted_knowledge": [
+                {"id": "REQ-001", "title": "Account creation"},
+            ],
+        }
+        expected = (
+            "APICM (informational): current=20, invalid=1; "
+            "pending=3 (invalidation=1, repair=2); "
+            "requirements without accepted knowledge=1."
+        )
+        with mock.patch(
+            "apicm_index.freshness_report", return_value=report
+        ) as freshness_report:
+            self.assertEqual(
+                self.run_cli(
+                    "task", "update", "T-001", "--status", "review",
+                    "--docs-not-needed", "No user-facing documentation change in this fixture.",
+                ),
+                0,
+                self.err,
+            )
+            self.assertIn("T-001 -> review", self.out)
+            self.assertIn(expected, self.out)
+            self.assertEqual(self.run_cli("status"), 0, self.err)
+            self.assertIn(expected, self.out)
+            self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
+            packet_path = self.out.split("Packet: ", 1)[1].splitlines()[0]
+            packet = (self.root / packet_path).read_text(encoding="utf-8")
+            self.assertIn("## APICM (informational)", packet)
+            self.assertIn(expected, packet)
+            self.assertEqual(freshness_report.call_count, 3)
+
+    def test_req_071_apicm_review_refresh_failure_does_not_block_transition(self):
+        self.assertEqual(
+            self.human("apicm", "enable", "--by", "Pat", typed="ENABLE APICM"),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.run_cli(
+                "req", "add", "--title", "Account workflow",
+                "--acceptance", "Account changes are reviewed.",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G1")
+        self.assertEqual(
+            self.run_cli(
+                "task", "add", "--title", "Implement account workflow",
+                "--type", "change", "--req", "REQ-001",
+            ),
+            0,
+            self.err,
+        )
+        self.approve("G2")
+        self.approve("G3")
+        self.assertEqual(
+            self.run_cli("task", "update", "T-001", "--status", "in-progress"),
+            0,
+            self.err,
+        )
+        with mock.patch(
+            "apicm_index.freshness_report",
+            side_effect=ValueError("APICM local index operation failed: database is locked"),
+        ) as freshness_report:
+            self.assertEqual(
+                self.run_cli(
+                    "task", "update", "T-001", "--status", "review",
+                    "--docs-not-needed", "No user-facing documentation change in this fixture.",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(self.run_cli("status"), 0, self.err)
+            self.assertIn("APICM (informational): summary unavailable", self.out)
+            self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
+            packet_path = self.out.split("Packet: ", 1)[1].splitlines()[0]
+            packet = (self.root / packet_path).read_text(encoding="utf-8")
+            self.assertIn("APICM (informational): summary unavailable", packet)
+            self.assertEqual(
+                self.run_cli(
+                    "task", "update", "T-001", "--status", "done",
+                    "--evidence", "Synthetic lifecycle test verification.",
+                ),
+                0,
+                self.err,
+            )
+            gate_artifact = self.root / "docs" / "G4.md"
+            gate_artifact.write_text("Synthetic release evidence.\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli(
+                    "gate", "request", "G4", "--artifact", str(gate_artifact),
+                    "--summary", "Synthetic release readiness",
+                ),
+                0,
+                self.err,
+            )
+            self.assertEqual(
+                self.human("gate", "approve", "G4", "--by", "Pat", typed="APPROVE G4"),
+                0,
+                self.err,
+            )
+            deployment_plan = self.root / "docs" / "release" / "deploy.md"
+            deployment_plan.parent.mkdir(parents=True, exist_ok=True)
+            deployment_plan.write_text("Synthetic deployment plan.\n", encoding="utf-8")
+            self.assertEqual(
+                self.run_cli(
+                    "deploy", "request", "--env", "test", "--version", "1.0",
+                    "--plan", str(deployment_plan),
+                ),
+                0,
+                self.err,
+            )
+        self.assertIn("D-001 requested", self.out)
+        self.assertEqual(freshness_report.call_count, 3)
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.find(store.tasks, "T-001", "task")["status"], "done")
+        self.assertEqual(store.gate("G4")["status"], "approved")
+        self.assertEqual(store.project["deployments"][0]["status"], "requested")
+
     def test_req_071_apicm_legacy_default_is_read_only(self):
         state = self.root / ".sdlc"
         before = {path.name: path.read_bytes() for path in state.iterdir() if path.is_file()}
@@ -4701,6 +4906,290 @@ class SdlcCliTest(TrackerCase):
         self.assertEqual(decision["decision"], "request")
         self.assertIn("snapshot file changed", decision["reason"])
 
+    def test_req_049_gate_evidence_packet_is_deterministic_and_read_only(self):
+        self.assertEqual(self.run_cli("req", "add", "--title", "Review evidence packet"), 0, self.err)
+        self.assertEqual(
+            self.run_cli(
+                "discussion", "question", "add",
+                "--text", "Which release evidence should be attached?",
+                "--req", "REQ-001",
+                "--source", "T-249 test",
+                "--owner", "Project owner",
+                "--non-blocking",
+                "--default", "Attach the current evidence packet",
+            ),
+            0,
+            self.err,
+        )
+        evidence = self.root / "docs" / "evidence.md"
+        evidence.write_text("Reviewed source.\n", encoding="utf-8")
+        store = sdlc.Store(self.root).load_all()
+        store.gate("G1").update(
+            artifacts=["docs/evidence.md"],
+            artifact_hashes={"docs/evidence.md": "0" * 64},
+        )
+        store._save("project.json", store.project)
+        sdlc.record_pending_sync(
+            store,
+            repository="example/framework",
+            project="example/5",
+            checkpoint="batch-complete",
+            decision="declined",
+            action_ids=["a" * 64],
+            records_sha256="b" * 64,
+        )
+        state_dir = self.root / ".sdlc"
+        state_before = {
+            path.name: path.read_bytes()
+            for path in state_dir.iterdir()
+            if path.is_file()
+        }
+
+        with mock.patch.object(sdlc.subprocess, "run") as run:
+            self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
+            first_output = self.out
+            packet_relative = next(
+                line.split(": ", 1)[1]
+                for line in first_output.splitlines()
+                if line.startswith("Packet: ")
+            )
+            packet = self.root / packet_relative
+            first_packet = packet.read_bytes()
+            packet_hash = hashlib.sha256(first_packet).hexdigest()
+            self.assertEqual(packet.parent.name, "gate-evidence")
+            self.assertTrue(packet.name.startswith("G4-"))
+            self.assertIn(f"Packet SHA-256: {packet_hash}", first_output)
+            self.assertEqual(self.run_cli("gate", "evidence", "G4"), 0, self.err)
+            self.assertEqual(packet.read_bytes(), first_packet)
+            run.assert_not_called()
+
+        packet_text = first_packet.decode("utf-8")
+        self.assertIn("Which release evidence should be attached?", packet_text)
+        self.assertIn("declined", packet_text)
+        self.assertIn("stale", packet_text)
+        self.assertIn("docs/evidence.md", packet_text)
+        self.assertIn("verification commands", packet_text)
+        self.assertIn("missing", packet_text)
+        self.assertEqual(
+            state_before,
+            {
+                path.name: path.read_bytes()
+                for path in state_dir.iterdir()
+                if path.is_file()
+            },
+        )
+
+    def test_req_049_gate_evidence_distinguishes_verification_states(self):
+        store = sdlc.Store(self.root).load_all()
+        results = {
+            "current": "passed",
+            "stale": "passed",
+            "failed": "failed",
+            "skipped": "skipped",
+            "unsupported": "unsupported",
+        }
+        events = [
+            {
+                "event": "verification-run",
+                "name": name,
+                "stage": "release",
+                "result": result,
+                "exit_code": 0 if result == "passed" else 1,
+                "duration_ms": 10,
+                "at": "2026-12-22T00:00:00+00:00",
+            }
+            for name, result in results.items()
+        ]
+
+        def freshness(_store, evidence):
+            if evidence["result"] != "passed":
+                return "failed"
+            return "stale" if evidence["name"] == "stale" else "current"
+
+        with (
+            mock.patch.object(
+                sdlc, "load_verification_commands",
+                return_value=[{"name": name} for name in (*results, "unrun")],
+            ),
+            mock.patch.object(sdlc, "select_verification_command", return_value={}),
+            mock.patch.object(store, "history", return_value=events),
+            mock.patch.object(sdlc, "verification_result_freshness", side_effect=freshness),
+        ):
+            rows = sdlc.gate_evidence_verification(store)
+
+        release_statuses = {
+            row["name"]: row["status"]
+            for row in rows
+            if row["stage"] == "release"
+        }
+        self.assertEqual(
+            release_statuses,
+            {
+                "current": "current",
+                "failed": "failed",
+                "skipped": "skipped",
+                "stale": "stale",
+                "unrun": "unrun",
+                "unsupported": "unsupported",
+            },
+        )
+
+    def test_req_049_gate_evidence_rejects_output_outside_project(self):
+        outside = self.root.parent / f"{self.root.name}-outside"
+        self.assertEqual(
+            self.run_cli("gate", "evidence", "G4", "--out", str(outside)),
+            2,
+        )
+        self.assertIn("inside the project", self.err)
+        self.assertFalse(outside.exists())
+
+    def test_req_049_cycle_time_uses_recorded_intervals_and_reports_overlaps(self):
+        store = sdlc.Store(self.root).load_all()
+        store.change_requests = [{"id": "CR-001", "title": "Timed change", "status": "approved"}]
+        store.tasks = [{"id": "T-001", "change_requests": ["CR-001"]}]
+        store.project["deployments"] = [
+            {"id": "D-001", "env": "production", "version": "1.0", "baseline_id": "BL-001"}
+        ]
+        events = [
+            {"event": "cr-add", "id": "CR-001", "at": "2026-01-01T00:00:00Z"},
+            {"event": "cr-approve", "id": "CR-001", "at": "2026-01-01T01:00:00Z"},
+            {"event": "gate-request", "gate": "G4", "at": "2026-01-01T01:30:00Z"},
+            {"event": "task-update", "id": "T-001", "status": "in-progress",
+             "at": "2026-01-01T01:30:00Z"},
+            {"event": "verification-run", "name": "unit-tests", "stage": "focused",
+             "task_id": "T-001", "duration_ms": 1800000, "result": "passed",
+             "freshness": "current", "at": "2026-01-01T02:30:00Z"},
+            {"event": "gate-approve", "gate": "G4", "at": "2026-01-01T02:30:00Z"},
+            {"event": "task-update", "id": "T-001", "status": "review",
+             "at": "2026-01-01T03:00:00Z"},
+            {"event": "task-update", "id": "T-001", "status": "done",
+             "at": "2026-01-01T04:00:00Z"},
+            {"event": "deploy-request", "id": "D-001", "at": "2026-01-01T04:05:00Z"},
+            {"event": "deploy-approve", "id": "D-001", "at": "2026-01-01T04:15:00Z"},
+            {"event": "issues-sync", "checkpoint": "batch-complete",
+             "action_ids": ["a" * 64], "at": "2026-01-01T04:20:00Z"},
+            {"event": "deploy-record", "id": "D-001", "result": "succeeded",
+             "at": "2026-01-01T05:00:00Z"},
+        ]
+        ci_record = {
+            "id": "CI-001",
+            "kind": "test",
+            "provenance_status": "unverified",
+            "source_reported_result": "passed",
+            "recorded_at": "2026-01-01T02:25:00Z",
+            "crs": ["CR-001"],
+            "tasks": ["T-001"],
+            "deployments": [],
+        }
+        with (
+            mock.patch.object(store, "history", return_value=events),
+            mock.patch.object(
+                sdlc, "load_baseline",
+                return_value=({"change_requests": [{"id": "CR-001"}]}, []),
+            ),
+            mock.patch.object(sdlc, "load_external_evidence", return_value=[ci_record]),
+        ):
+            report = sdlc.cycle_time_report_data(store, "CR-001")
+
+        self.assertEqual(report["end_to_end"]["duration_seconds"], 14400.0)
+        self.assertEqual(report["implementation"][0]["duration_seconds"], 5400.0)
+        self.assertEqual(report["verification"][0]["duration_seconds"], 1800.0)
+        self.assertEqual(report["release_intervals"][0]["duration_seconds"], 9000.0)
+        waits = {interval["label"]: interval["duration_seconds"] for interval in report["human_waits"]}
+        self.assertEqual(waits["CR-001 submission to approval"], 3600.0)
+        self.assertEqual(waits["G4 request to approval"], 3600.0)
+        self.assertEqual(waits["T-001 review to completion"], 3600.0)
+        self.assertEqual(waits["D-001 deployment request to approval"], 600.0)
+        self.assertEqual(report["sync_events"][0]["at"], "2026-01-01T04:20:00+00:00")
+        self.assertNotIn("duration_seconds", report["ci_evidence"][0])
+        self.assertTrue(report["overlaps"])
+        rendered = sdlc.cycle_time_report_markdown(report)
+        self.assertIn("unavailable |", rendered)
+        self.assertIn("Overlapping intervals are shown separately and are never added together.", rendered)
+
+    def test_req_049_cycle_time_surfaces_missing_events_and_does_not_mutate_tracker(self):
+        store = sdlc.Store(self.root).load_all()
+        store._save(
+            sdlc.CR_FILENAME,
+            [{"id": "CR-001", "title": "Timed change", "status": "approved",
+              "decided_at": "2026-01-01T01:00:00+00:00"}],
+        )
+        state_dir = self.root / ".sdlc"
+        state_before = {
+            path.name: path.read_bytes()
+            for path in state_dir.iterdir()
+            if path.is_file()
+        }
+        report_path = self.root / "docs" / "pm" / "cycle-time-CR-001.md"
+
+        self.assertEqual(self.run_cli("cr", "timing", "CR-001"), 0, self.err)
+        self.assertTrue(report_path.is_file())
+        report_text = report_path.read_text(encoding="utf-8")
+        self.assertIn("CR approval timestamp: unavailable", report_text)
+        self.assertIn("no CR approval event is recorded", report_text)
+        self.assertIn("unavailable", report_text)
+
+        with mock.patch.object(
+            sdlc.Store,
+            "history",
+            return_value=[{"event": "cr-approve", "id": "CR-001", "at": "invalid"}],
+        ):
+            self.assertEqual(
+                self.run_cli("cr", "timing", "CR-001", "--out", "docs/pm/cycle-time-missing-at.md"),
+                0,
+                self.err,
+            )
+        missing_timestamp = (
+            self.root / "docs" / "pm" / "cycle-time-missing-at.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("CR approval timestamp: unavailable", missing_timestamp)
+        self.assertIn("timestamp is missing or invalid", missing_timestamp)
+
+        self.assertEqual(
+            state_before,
+            {
+                path.name: path.read_bytes()
+                for path in state_dir.iterdir()
+                if path.is_file()
+            },
+        )
+
+        outside = self.root.parent / f"{self.root.name}-cycle-time-outside.md"
+        self.assertEqual(
+            self.run_cli("cr", "timing", "CR-001", "--out", str(outside)),
+            2,
+        )
+        self.assertIn("inside the project", self.err)
+        self.assertFalse(outside.exists())
+
+    def test_req_049_051_timing_refuses_ambiguous_approval_and_reversed_intervals(self):
+        store = sdlc.Store(self.root).load_all()
+        store.change_requests = [{"id": "CR-001", "title": "Timed change", "status": "approved"}]
+        events = [
+            {"event": "cr-add", "id": "CR-001", "at": "2026-01-01T00:00:00Z"},
+            {"event": "cr-approve", "id": "CR-001", "at": "2026-01-01T01:00:00Z"},
+            {"event": "cr-approve", "id": "CR-001", "at": "2026-01-01T02:00:00Z"},
+        ]
+        with mock.patch.object(store, "history", return_value=events):
+            report = sdlc.cycle_time_report_data(store, "CR-001")
+
+        self.assertIsNone(report["approval_at"])
+        self.assertEqual(report["end_to_end"]["status"], "unavailable")
+        self.assertIsNone(report["end_to_end"]["duration_seconds"])
+        self.assertTrue(any("multiple CR approval events" in item for item in report["missing"]))
+
+        missing = []
+        reversed_interval = sdlc.cycle_time_interval(
+            "reversed interval",
+            "test",
+            {"at": "2026-01-01T02:00:00Z"},
+            {"at": "2026-01-01T01:00:00Z"},
+            missing,
+        )
+        self.assertEqual(reversed_interval["status"], "invalid-order")
+        self.assertIsNone(reversed_interval["duration_seconds"])
+        self.assertTrue(any("precedes its start timestamp" in item for item in missing))
+
     def test_req_052_registry_round_trip_is_platform_specific_and_does_not_execute(self):
         registry = self.root / ".sdlc" / "verification-commands.json"
         self.assertEqual(self.run_cli("verify", "list"), 0, self.err)
@@ -4882,6 +5371,139 @@ class SdlcCliTest(TrackerCase):
                          ("verification-run", "passed", 0))
         self.assertEqual(evidence["fingerprint"], fingerprint)
         self.assertNotIn(marker, json.dumps(evidence))
+
+    def test_req_051_focused_checks_remain_available_without_candidate_revision(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "focused-check", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        command = sdlc.select_verification_command(store, "focused-check")
+        input_fingerprint = "b" * 64
+        with mock.patch.object(
+            sdlc, "verification_candidate_binding", return_value=(None, input_fingerprint)
+        ):
+            self.assertEqual(self.human(
+                "verify", "run", "focused-check",
+                typed=f"RUN focused-check {command['fingerprint']}",
+            ), 0, self.err)
+        result = next(
+            event for event in reversed(sdlc.Store(self.root).load_all().history())
+            if event["event"] == "verification-run"
+        )
+        self.assertEqual(
+            (result["result"], result["stage"], result["freshness"], result["candidate_revision"]),
+            ("passed", "focused", "focused", None),
+        )
+
+        with mock.patch.object(
+            sdlc, "verification_candidate_binding", return_value=(None, input_fingerprint)
+        ):
+            self.assertEqual(self.human(
+                "verify", "run", "focused-check", "--stage", "release",
+                typed=f"RUN focused-check {command['fingerprint']}",
+            ), 2)
+        self.assertIn("requires a Git candidate revision", self.err)
+        results = [
+            event for event in sdlc.Store(self.root).load_all().history()
+            if event["event"] == "verification-run"
+        ]
+        self.assertEqual(len(results), 1)
+
+    def test_req_051_release_verification_binds_command_candidate_and_inputs(self):
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "release-check", "--kind", "test", "--argv", platform,
+            json.dumps([sys.executable, "-c", "pass"]), "--no-effects",
+        ), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        command = sdlc.select_verification_command(store, "release-check")
+        revision = "a" * 40
+        input_fingerprint = "b" * 64
+        binding = (revision, input_fingerprint)
+        with mock.patch.object(sdlc, "verification_candidate_binding", return_value=binding):
+            self.assertEqual(self.human(
+                "verify", "run", "release-check", "--stage", "release",
+                typed=f"RUN release-check {command['fingerprint']}",
+            ), 0, self.err)
+        result = next(
+            event for event in reversed(sdlc.Store(self.root).load_all().history())
+            if event["event"] == "verification-run"
+        )
+        self.assertEqual(
+            (
+                result["result"], result["stage"], result["freshness"],
+                result["candidate_revision"], result["relevant_input_fingerprint"],
+                result["fingerprint"],
+            ),
+            ("passed", "release", "current", revision, input_fingerprint, command["fingerprint"]),
+        )
+        with mock.patch.object(sdlc, "verification_candidate_binding", return_value=binding):
+            self.assertEqual(sdlc.verification_result_freshness(store, result), "current")
+        with mock.patch.object(
+            sdlc, "verification_candidate_binding",
+            return_value=("c" * 40, input_fingerprint),
+        ):
+            self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
+        with mock.patch.object(
+            sdlc, "verification_candidate_binding",
+            return_value=(revision, "d" * 64),
+        ):
+            self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
+        with mock.patch.object(
+            sdlc, "select_verification_command",
+            return_value={**command, "fingerprint": "e" * 64},
+        ):
+            self.assertEqual(sdlc.verification_result_freshness(store, result), "stale")
+
+        with mock.patch.object(
+            sdlc, "verification_candidate_binding",
+            side_effect=[binding, (revision, "f" * 64)],
+        ):
+            self.assertEqual(self.human(
+                "verify", "run", "release-check", "--stage", "release",
+                typed=f"RUN release-check {command['fingerprint']}",
+            ), 1)
+        stale_result = next(
+            event for event in reversed(sdlc.Store(self.root).load_all().history())
+            if event["event"] == "verification-run"
+        )
+        self.assertEqual((stale_result["result"], stale_result["freshness"]), ("stale-input", "stale"))
+        self.assertIn("rerun against the current candidate", self.out)
+
+    def test_req_051_candidate_inputs_exclude_tracker_state_but_detect_product_changes(self):
+        baseline = sdlc.verification_tree_fingerprint(
+            self.root, repository=True, candidate_inputs=True
+        )
+        store = sdlc.Store(self.root).load_all()
+        store.log("task-update", task_id="T-001", status="review")
+        self.assertEqual(
+            sdlc.verification_tree_fingerprint(
+                self.root, repository=True, candidate_inputs=True
+            ),
+            baseline,
+        )
+        (self.root / "candidate.py").write_text(
+            "# Changed product inputs\n", encoding="utf-8"
+        )
+        self.assertNotEqual(
+            sdlc.verification_tree_fingerprint(
+                self.root, repository=True, candidate_inputs=True
+            ),
+            baseline,
+        )
+
+    def test_req_051_candidate_revision_uses_local_git_head(self):
+        revision = "a" * 40
+        completed = subprocess.CompletedProcess(["git"], 0, stdout=f"{revision}\n", stderr="")
+        with mock.patch.object(sdlc.subprocess, "run", return_value=completed) as run:
+            self.assertEqual(sdlc.verification_candidate_revision(self.root), revision)
+        self.assertEqual(
+            run.call_args.args[0],
+            ["git", "-C", str(self.root.resolve()), "rev-parse", "--verify", "HEAD"],
+        )
+        self.assertEqual(run.call_args.kwargs["timeout"], 5)
 
     def test_req_052_verification_grant_runs_only_through_isolated_backend(self):
         platform = "windows" if sys.platform == "win32" else sys.platform
@@ -5106,7 +5728,11 @@ class SdlcCliTest(TrackerCase):
                     sdlc, "run_windows_sandbox",
                     side_effect=sdlc.VerificationIsolationUnavailable("Sandbox failed closed"),
                 ) as sandbox, \
-                mock.patch.object(sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+                mock.patch.object(
+                    sdlc, "verification_candidate_binding", return_value=(None, "d" * 64)
+                ), mock.patch.object(
+                    sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)
+                ) as run:
             self.assertEqual(self.human(
                 "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1",
                 typed=f"RUN unit-tests {command['fingerprint']}",
@@ -5146,6 +5772,9 @@ class SdlcCliTest(TrackerCase):
                 mock.patch.object(sdlc, "windows_sandbox_reason", return_value=None), \
                 mock.patch.object(sdlc, "verification_input_fingerprint", return_value="d" * 64), \
                 mock.patch.object(sdlc, "run_windows_sandbox") as sandbox, \
+                mock.patch.object(
+                    sdlc, "verification_candidate_binding", return_value=(None, "d" * 64)
+                ), \
                 mock.patch.object(sdlc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
             self.assertEqual(self.human(
                 "verify", "run", "unit-tests", "--grant", "AG-001", "--session", "work-1",
@@ -7233,7 +7862,766 @@ class Cr015WalkthroughTest(TrackerCase):
                 self.assertNotIn("ERROR", self.out)
 
 
+class TaskBatchAuthorizationTest(TrackerCase):
+    def prepare_batch_scope(self, count=2, included=None):
+        self.approve_planning_fixture()
+        task_ids = []
+        for index in range(count):
+            args = [
+                "task", "add", "--type", "doc", "--title", f"Document batch item {index + 1}",
+                "--req", "REQ-001",
+            ]
+            if task_ids and index:
+                args.extend(("--depends", task_ids[-1]))
+            self.assertEqual(self.run_cli(*args), 0, self.err)
+            task_ids.append(f"T-{index + 1:03d}")
+        self.approve("G2")
+        plan_dir = self.root / "docs" / "plan"
+        plan_dir.mkdir(parents=True, exist_ok=True)
+        planned_ids = task_ids if included is None else included
+        plan_path = plan_dir / "delivery-plan.md"
+        plan_path.write_text(
+            "# Delivery plan\n"
+            + "\n".join(f"| {task_id} | Batch item |" for task_id in planned_ids)
+            + "\n\nT-003 is discussed here, but prose is not a task entry.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            self.run_cli(
+                "gate", "request", "G3", "--artifact", "docs/plan/delivery-plan.md",
+                "--summary", "Approve batch planning fixture",
+            ),
+            0,
+            self.err,
+        )
+        self.assertEqual(
+            self.human("gate", "approve", "G3", "--by", "Pat", typed="APPROVE G3"),
+            0,
+            self.err,
+        )
+        return task_ids
+
+    def plan_batch(self, *task_ids, scopes=None):
+        args = ["task", "batch", "plan"]
+        for task_id in task_ids:
+            args.extend(("--task", task_id))
+        if scopes is None:
+            scopes = {
+                task_id: [f"docs/batch/{task_id}.md"] for task_id in task_ids
+            }
+        for task_id, paths in scopes.items():
+            for path in paths:
+                args.extend(("--scope", f"{task_id}={path}"))
+        self.assertEqual(self.run_cli(*args), 0, self.err)
+        return json.loads(self.out)
+
+    def authorize_batch(self, plan):
+        phrase = f"AUTHORIZE BATCH {plan['id']} {plan['plan_fingerprint']}"
+        self.assertEqual(
+            self.human(
+                "task", "batch", "authorize", plan["id"], "--by", "Pat", typed=phrase,
+            ),
+            0,
+            self.err,
+        )
+
+    def init_batch_git(self):
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True, text=True)
+        self.git_commit_all(self.root)
+
+    def test_req_072_plan_is_bound_to_g3_and_dependency_order(self):
+        task_ids = self.prepare_batch_scope()
+        batch_path = self.root / ".sdlc" / sdlc.BATCHES_FILENAME
+        self.assertFalse(batch_path.exists())
+        self.assertEqual(self.run_cli("task", "list"), 0, self.err)
+        self.assertFalse(batch_path.exists())
+        legacy_state = sdlc.load_batch_state(sdlc.Store(self.root).load_all())
+        self.assertEqual(legacy_state, {"version": 1, "batches": []})
+        self.assertFalse(batch_path.exists())
+
+        plan = self.plan_batch(*reversed(task_ids))
+
+        self.assertEqual(plan["task_ids"], list(reversed(task_ids)))
+        self.assertEqual(plan["dependency_order"], task_ids)
+        self.assertEqual(plan["status"], "planned")
+        self.assertEqual(
+            plan["task_paths"],
+            {task_id: [f"docs/batch/{task_id}.md"] for task_id in reversed(task_ids)},
+        )
+        self.assertRegex(plan["g3_fingerprint"], r"^[0-9a-f]{64}$")
+        self.assertRegex(plan["plan_fingerprint"], r"^[0-9a-f]{64}$")
+        state = json.loads(batch_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["batches"][0]["task_fingerprints"].keys(), set(task_ids))
+        self.assertEqual(state["batches"][0]["status"], "planned")
+
+    def test_req_072_rejects_unplanned_tasks_and_incomplete_dependencies(self):
+        task_ids = self.prepare_batch_scope(count=3, included=["T-001", "T-002"])
+
+        self.assertEqual(
+            self.run_cli(
+                "task", "batch", "plan", "--task", task_ids[2],
+                "--scope", f"{task_ids[2]}=docs/batch/T-003.md",
+            ),
+            2,
+        )
+        self.assertIn("not listed in the approved G3 delivery plan", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "batch", "plan", "--task", task_ids[1],
+                "--scope", f"{task_ids[1]}=docs/batch/T-002.md",
+            ),
+            2,
+        )
+        self.assertIn("depends on unfinished task", self.err)
+        self.assertFalse((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).exists())
+
+    def test_req_072_refuses_authorization_when_task_scope_is_stale(self):
+        task_ids = self.prepare_batch_scope()
+        plan = self.plan_batch(*task_ids)
+        tasks_path = self.root / ".sdlc" / "tasks.json"
+        tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
+        tasks[0]["title"] = "Changed after batch planning"
+        tasks_path.write_text(json.dumps(tasks, indent=2) + "\n", encoding="utf-8")
+
+        self.assertEqual(
+            self.run_cli("task", "batch", "authorize", plan["id"], "--by", "Pat"),
+            2,
+        )
+        self.assertIn("is stale", self.err)
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        self.assertEqual(state["batches"][0]["status"], "planned")
+        self.assertIsNone(state["batches"][0]["authorized_by"])
+
+    def test_req_072_authorization_is_typed_and_single_use(self):
+        task_ids = self.prepare_batch_scope()
+        plan = self.plan_batch(*task_ids)
+        phrase = f"AUTHORIZE BATCH {plan['id']} {plan['plan_fingerprint']}"
+        authorize = ("task", "batch", "authorize", plan["id"], "--by", "Pat")
+
+        self.assertEqual(self.human(*authorize, typed="APPROVE"), 2)
+        self.assertIn("Confirmation text did not match", self.err)
+        self.assertEqual(
+            self.human(*authorize, typed=phrase),
+            0,
+            self.err,
+        )
+        self.assertIn("one-use batch authorization", self.out)
+        self.assertEqual(
+            self.run_cli("task", "batch", "authorize", plan["id"], "--by", "Pat"),
+            2,
+        )
+        self.assertIn("not awaiting authorization", self.err)
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        batch = state["batches"][0]
+        self.assertEqual(batch["status"], "authorized")
+        self.assertEqual(batch["authorized_by"], "Pat")
+        self.assertTrue(batch["authorized_at"])
+        self.assertEqual(sdlc.Store(self.root).load_all().tasks[0]["status"], "todo")
+        events = sdlc.Store(self.root).history()
+        authorization_events = [
+            event for event in events
+            if event.get("event") == "task-batch-authorize" and event.get("id") == plan["id"]
+        ]
+        self.assertEqual(len(authorization_events), 1)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+        batch["authorized_by"] = "Unrecorded owner"
+        (self.root / ".sdlc" / sdlc.BATCHES_FILENAME).write_text(
+            json.dumps(state), encoding="utf-8"
+        )
+        self.assertEqual(self.run_cli("validate"), 1)
+        self.assertIn("does not match its task-batch-authorize history", self.out)
+
+    def test_req_072_refuses_authorization_when_g3_artifact_changes(self):
+        plan = self.plan_batch(*self.prepare_batch_scope())
+        plan_path = self.root / "docs" / "plan" / "delivery-plan.md"
+        with plan_path.open("a", encoding="utf-8") as stream:
+            stream.write("Unreviewed edit\n")
+        self.assertEqual(
+            self.run_cli("task", "batch", "authorize", plan["id"], "--by", "Pat"),
+            2,
+        )
+        self.assertIn("G3 artifact changed", self.err)
+
+    def test_req_072_requires_exact_safe_path_per_task(self):
+        task_ids = self.prepare_batch_scope()
+        self.assertEqual(
+            self.run_cli(
+                "task", "batch", "plan", "--task", task_ids[0],
+                "--scope", f"{task_ids[0]}=docs/**/guide.md",
+            ),
+            2,
+        )
+        self.assertIn("exact file path", self.err)
+        self.assertEqual(
+            self.run_cli(
+                "task", "batch", "plan", "--task", task_ids[0],
+                "--scope", f"{task_ids[0]}=.sdlc/tasks.json",
+            ),
+            2,
+        )
+        self.assertIn("cannot include tracker or Git internals", self.err)
+
+    def test_req_072_batch_plan_has_no_arbitrary_task_count_limit(self):
+        task_ids = self.prepare_batch_scope(count=12)
+
+        plan = self.plan_batch(*task_ids)
+
+        self.assertEqual(len(plan["task_ids"]), 12)
+        self.assertEqual(len(plan["dependency_order"]), 12)
+
+    def test_req_049_072_batch_run_enforces_path_scope_and_stops_without_completing_task(self):
+        task_ids = self.prepare_batch_scope(count=1)
+        plan = self.plan_batch(
+            *task_ids,
+            scopes={task_ids[0]: ["src/allowed.py"]},
+        )
+        self.authorize_batch(plan)
+        self.init_batch_git()
+
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.find(store.tasks, task_ids[0], "task")["status"], "in-progress")
+        (self.root / "src").mkdir(exist_ok=True)
+        (self.root / "src" / "allowed.py").write_text("permitted\n", encoding="utf-8")
+        (self.root / "outside.txt").write_text("scope drift\n", encoding="utf-8")
+
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 2)
+        self.assertIn("out-of-scope worktree changes: outside.txt", self.out)
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        batch = state["batches"][0]
+        self.assertEqual(batch["status"], "stopped")
+        self.assertEqual(batch["completed_task_ids"], [])
+        self.assertEqual(batch["active_task_id"], task_ids[0])
+        store = sdlc.Store(self.root).load_all()
+        self.assertEqual(store.find(store.tasks, task_ids[0], "task")["status"], "in-progress")
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 2)
+        self.assertIn("no unused authorization", self.err)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_049_072_batch_run_advances_only_after_task_evidence_and_review(self):
+        task_ids = self.prepare_batch_scope()
+        plan = self.plan_batch(
+            *task_ids,
+            scopes={
+                task_ids[0]: ["docs/batch/first.md"],
+                task_ids[1]: ["docs/batch/second.md"],
+            },
+        )
+        self.authorize_batch(plan)
+        self.init_batch_git()
+
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn(f"started {task_ids[0]}", self.out)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn("waiting for", self.out)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "review",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "done", "--evidence", "Synthetic verification passed",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn(f"started {task_ids[1]}", self.out)
+        (self.root / "docs" / "batch").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs" / "batch" / "first.md").write_text("first scope\n", encoding="utf-8")
+        (self.root / "docs" / "batch" / "second.md").write_text("second scope\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[1], "--status", "review",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[1], "--status", "done", "--evidence", "Synthetic verification passed",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        self.assertEqual(state["batches"][0]["status"], "completed")
+        self.assertEqual(state["batches"][0]["completed_task_ids"], task_ids)
+        self.assertEqual(state["batches"][0]["outstanding_task_ids"], [])
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_049_072_batch_stop_preserves_completed_task_evidence_and_requires_review(self):
+        task_ids = self.prepare_batch_scope()
+        plan = self.plan_batch(
+            *task_ids,
+            scopes={
+                task_ids[0]: ["docs/batch/first.md"],
+                task_ids[1]: ["docs/batch/second.md"],
+            },
+        )
+        self.authorize_batch(plan)
+        self.init_batch_git()
+
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn("waiting for", self.out)
+        (self.root / "docs" / "batch").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs" / "batch" / "first.md").write_text("first scope\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "review",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn("current status: review", self.out)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "done",
+        ), 2)
+        self.assertIn("evidence", self.err.casefold())
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        self.assertIn("current status: review", self.out)
+
+        evidence = "Synthetic verification passed"
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "done", "--evidence", evidence,
+        ), 0, self.err)
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        (self.root / "outside.txt").write_text("out-of-scope change\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 2)
+        self.assertIn("out-of-scope worktree changes: outside.txt", self.out)
+
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        batch = state["batches"][0]
+        self.assertEqual(batch["status"], "stopped")
+        self.assertEqual(batch["completed_task_ids"], [task_ids[0]])
+        self.assertEqual(batch["active_task_id"], task_ids[1])
+        self.assertEqual(batch["outstanding_task_ids"], [task_ids[1]])
+        store = sdlc.Store(self.root).load_all()
+        completed = store.find(store.tasks, task_ids[0], "task")
+        self.assertEqual(completed["status"], "done")
+        self.assertIn(evidence, completed["evidence"])
+        self.assertEqual(store.find(store.tasks, task_ids[1], "task")["status"], "in-progress")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_049_072_failed_task_verification_stops_batch(self):
+        task_ids = self.prepare_batch_scope(count=1)
+        plan = self.plan_batch(
+            *task_ids,
+            scopes={task_ids[0]: ["tests/allowed.py"]},
+        )
+        self.authorize_batch(plan)
+        self.init_batch_git()
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+
+        platform = "windows" if sys.platform == "win32" else sys.platform
+        self.assertEqual(self.run_cli(
+            "verify", "add", "synthetic-failure", "--kind", "test",
+            "--argv", platform,
+            json.dumps([sys.executable, "-c", "raise SystemExit(1)"]),
+            "--no-effects",
+        ), 0, self.err)
+        command = sdlc.select_verification_command(
+            sdlc.Store(self.root).load_all(), "synthetic-failure"
+        )
+        self.assertEqual(self.human(
+            "verify", "run", "synthetic-failure", "--task", task_ids[0],
+            typed=f"RUN synthetic-failure {command['fingerprint']}",
+        ), 1)
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        batch = state["batches"][0]
+        self.assertEqual(batch["status"], "stopped")
+        self.assertIn("returned failed", batch["stop_reason"])
+        verification = [
+            event for event in sdlc.Store(self.root).history()
+            if event.get("event") == "verification-run"
+        ][-1]
+        self.assertEqual(verification["task_id"], task_ids[0])
+        self.assertEqual(verification["result"], "failed")
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_stopping_batch_emits_one_sync_checkpoint_preview(self):
+        task_ids = self.prepare_batch_scope(count=1)
+        plan = self.plan_batch(*task_ids)
+        self.authorize_batch(plan)
+
+        with mock.patch.object(sdlc, "run_sync_checkpoint_preview") as preview:
+            self.assertEqual(self.run_cli(
+                "task", "batch", "stop", plan["id"], "--reason", "Owner stopped the batch"
+            ), 0, self.err)
+
+        preview.assert_called_once()
+        self.assertEqual(preview.call_args.args[1], "batch")
+
+    def test_req_038_072_batch_completion_emits_one_sync_checkpoint_preview(self):
+        task_ids = self.prepare_batch_scope(count=1)
+        plan = self.plan_batch(*task_ids)
+        self.authorize_batch(plan)
+        self.init_batch_git()
+
+        self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+        task_path = self.root / "docs" / "batch" / f"{task_ids[0]}.md"
+        task_path.parent.mkdir(parents=True, exist_ok=True)
+        task_path.write_text("completed in-scope work\n", encoding="utf-8")
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "review",
+        ), 0, self.err)
+        self.assertEqual(self.run_cli(
+            "task", "update", task_ids[0], "--status", "done",
+            "--evidence", "Synthetic verification passed",
+        ), 0, self.err)
+
+        with mock.patch.object(sdlc, "run_sync_checkpoint_preview") as preview:
+            self.assertEqual(self.run_cli("task", "batch", "run", plan["id"]), 0, self.err)
+
+        preview.assert_called_once()
+        self.assertEqual(preview.call_args.args[1], "batch")
+        state = json.loads((self.root / ".sdlc" / sdlc.BATCHES_FILENAME).read_text(encoding="utf-8"))
+        self.assertEqual(state["batches"][0]["status"], "completed")
+
+
+class PendingSyncTest(TrackerCase):
+    def test_req_038_072_checkpoint_preview_uses_full_read_only_sync(self):
+        self.assertEqual(self.run_cli("project", "set", "octocat/42"), 0, self.err)
+        s = sdlc.Store(self.root).load_all()
+
+        with mock.patch.object(sdlc, "cmd_issues_sync") as sync:
+            sync.return_value = 0
+            sdlc.run_sync_checkpoint_preview(s, "batch")
+
+        sync.assert_called_once()
+        args = sync.call_args.args[0]
+        self.assertTrue(args.dry_run)
+        self.assertEqual(args.checkpoint, "batch")
+        self.assertIsNone(args.grant_id)
+        self.assertIsNone(args.repo)
+        self.assertIsNone(args.project)
+
+    def test_req_038_072_checkpoint_preview_skips_when_sync_is_not_configured(self):
+        s = sdlc.Store(self.root).load_all()
+
+        with mock.patch.object(sdlc, "cmd_issues_sync") as sync:
+            sdlc.run_sync_checkpoint_preview(s, "batch")
+
+        sync.assert_not_called()
+
+    def test_req_038_072_pending_list_is_legacy_read_only(self):
+        state_path = self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME
+
+        self.assertEqual(self.run_cli("issues", "pending", "list"), 0, self.err)
+
+        self.assertEqual(json.loads(self.out), [])
+        self.assertFalse(state_path.exists())
+
+    def test_req_038_072_declined_preview_resolves_only_actions_covered_by_successful_sync(self):
+        s = sdlc.Store(self.root).load_all()
+        action_ids = [
+            sdlc.autonomy_digest({"action": "issue-update:T-001:issue:title"}),
+            sdlc.autonomy_digest({"action": "project-field-set:T-001:Status=Todo"}),
+        ]
+        records_sha256 = "a" * 64
+        preview_sha256 = sdlc.pending_sync_fingerprint(
+            "ScalableParimal/SDLC-Framework",
+            "ScalableParimal/5",
+            action_ids,
+            records_sha256,
+            "batch",
+        )
+        decision = (
+            "issues", "pending", "record",
+            "--repo", "ScalableParimal/SDLC-Framework",
+            "--project", "ScalableParimal/5",
+            "--checkpoint", "batch",
+            "--decision", "declined",
+            "--preview-sha256", preview_sha256,
+            "--records-sha256", records_sha256,
+            "--action-id", action_ids[0],
+            "--action-id", action_ids[1],
+        )
+        self.assertEqual(
+            self.human(*decision, typed=f"RECORD SYNC DECLINED {preview_sha256}"),
+            0,
+            self.err,
+        )
+        state_path = self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["decision"], "declined")
+        self.assertEqual(entry["status"], "pending")
+        self.assertEqual(len(entry["action_ids"]), 2)
+
+        other_repository = "OtherOwner/OtherRepo"
+        other_project = "OtherOwner/8"
+        other_actions = [action_ids[0]]
+        other_records_sha = "f" * 64
+        other_sync_sha = sdlc.pending_sync_fingerprint(
+            other_repository, other_project, other_actions, other_records_sha
+        )
+        s.log(
+            "issues-sync",
+            repo=other_repository,
+            project=other_project,
+            action_ids=other_actions,
+            records_sha256=other_records_sha,
+            sync_sha256=other_sync_sha,
+        )
+        self.assertEqual(sdlc.resolve_pending_syncs(
+            s,
+            repository=other_repository,
+            project=other_project,
+            action_ids=other_actions,
+            sync_sha256=other_sync_sha,
+            at=sdlc.now(),
+        ), [])
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["entries"][0]["status"], "pending")
+        self.assertEqual(len(state["entries"][0]["action_ids"]), 2)
+
+        at = sdlc.now()
+        sync_action_ids = [action_ids[0]]
+        sync_records_sha = "d" * 64
+        sync_sha = sdlc.pending_sync_fingerprint(
+            "ScalableParimal/SDLC-Framework",
+            "ScalableParimal/5",
+            sync_action_ids,
+            sync_records_sha,
+        )
+        s.log(
+            "issues-sync",
+            repo="ScalableParimal/SDLC-Framework",
+            project="ScalableParimal/5",
+            action_ids=sync_action_ids,
+            records_sha256=sync_records_sha,
+            sync_sha256=sync_sha,
+        )
+        resolved = sdlc.resolve_pending_syncs(
+            s,
+            repository="ScalableParimal/SDLC-Framework",
+            project="ScalableParimal/5",
+            action_ids=sync_action_ids,
+            sync_sha256=sync_sha,
+            at=at,
+        )
+        self.assertEqual(resolved, [])
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["status"], "pending")
+        self.assertEqual(entry["action_ids"], [action_ids[1]])
+        self.assertEqual(entry["resolved_action_ids"], [action_ids[0]])
+
+        sync_action_ids = [action_ids[1]]
+        sync_records_sha = "e" * 64
+        sync_sha = sdlc.pending_sync_fingerprint(
+            "ScalableParimal/SDLC-Framework",
+            "ScalableParimal/5",
+            sync_action_ids,
+            sync_records_sha,
+        )
+        s.log(
+            "issues-sync",
+            repo="ScalableParimal/SDLC-Framework",
+            project="ScalableParimal/5",
+            action_ids=sync_action_ids,
+            records_sha256=sync_records_sha,
+            sync_sha256=sync_sha,
+        )
+        resolved = sdlc.resolve_pending_syncs(
+            s,
+            repository="ScalableParimal/SDLC-Framework",
+            project="ScalableParimal/5",
+            action_ids=sync_action_ids,
+            sync_sha256=sync_sha,
+            at=sdlc.now(),
+        )
+        self.assertEqual(resolved, ["PS-001"])
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["status"], "resolved")
+        self.assertEqual(entry["action_ids"], [])
+        self.assertEqual(set(entry["resolved_action_ids"]), set(action_ids))
+        self.assertEqual(self.run_cli("issues", "pending", "list", "--status", "resolved"), 0, self.err)
+        self.assertEqual(len(json.loads(self.out)), 1)
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_failed_apply_records_actions_without_resolving_other_targets(self):
+        action = "update #7 (T-007): issue:title"
+
+        def partial_failure(args):
+            args._sync_actions.append(action)
+            raise sdlc.SdlcError("Synthetic partial sync failure")
+
+        with mock.patch.object(sdlc, "_cmd_issues_sync", side_effect=partial_failure):
+            self.assertEqual(self.run_cli(
+                "issues", "sync", "--repo", "ScalableParimal/SDLC-Framework",
+                "--project", "ScalableParimal/5",
+            ), 2)
+        self.assertIn("Failed sync actions recorded as pending", self.err)
+        state = json.loads(
+            (self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME).read_text(encoding="utf-8")
+        )
+        entry = state["entries"][0]
+        self.assertEqual(entry["decision"], "failed")
+        self.assertIsNone(entry["records_sha256"])
+        self.assertEqual(entry["status"], "pending")
+        self.assertEqual(entry["action_ids"], sdlc.sync_action_ids([action]))
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+    def test_req_038_072_unapplied_preview_resolves_only_after_matching_successful_sync(self):
+        store = sdlc.Store(self.root).load_all()
+        repository = "ScalableParimal/SDLC-Framework"
+        project = "ScalableParimal/5"
+        action_ids = [
+            sdlc.autonomy_digest({"action": "issue-update:T-001:issue:title"}),
+            sdlc.autonomy_digest({"action": "project-field-set:T-001:Status=Todo"}),
+        ]
+        records_sha256 = "a" * 64
+        preview_sha256 = sdlc.pending_sync_fingerprint(
+            repository, project, action_ids, records_sha256, "batch",
+        )
+        decision = (
+            "issues", "pending", "record",
+            "--repo", repository,
+            "--project", project,
+            "--checkpoint", "batch",
+            "--decision", "unapplied",
+            "--preview-sha256", preview_sha256,
+            "--records-sha256", records_sha256,
+            "--action-id", action_ids[0],
+            "--action-id", action_ids[1],
+        )
+        self.assertEqual(
+            self.human(*decision, typed=f"RECORD SYNC UNAPPLIED {preview_sha256}"),
+            0,
+            self.err,
+        )
+        state_path = self.root / ".sdlc" / sdlc.PENDING_SYNC_FILENAME
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["decision"], "unapplied")
+        self.assertEqual(entry["status"], "pending")
+        self.assertEqual(set(entry["action_ids"]), set(action_ids))
+
+        with self.assertRaisesRegex(
+            sdlc.SdlcError, "matching successful sync history event"
+        ):
+            sdlc.resolve_pending_syncs(
+                store,
+                repository=repository,
+                project=project,
+                action_ids=action_ids,
+                sync_sha256="b" * 64,
+                at=sdlc.now(),
+            )
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["entries"][0]["status"], "pending")
+        self.assertEqual(set(state["entries"][0]["action_ids"]), set(action_ids))
+
+        sync_action_ids = [action_ids[0]]
+        sync_records_sha256 = "c" * 64
+        sync_sha256 = sdlc.pending_sync_fingerprint(
+            repository, project, sync_action_ids, sync_records_sha256, "batch",
+        )
+        store.log(
+            "issues-sync",
+            repo=repository,
+            project=project,
+            checkpoint="batch",
+            action_ids=sync_action_ids,
+            records_sha256=sync_records_sha256,
+            sync_sha256=sync_sha256,
+        )
+        self.assertEqual(
+            sdlc.resolve_pending_syncs(
+                store,
+                repository=repository,
+                project=project,
+                action_ids=sync_action_ids,
+                sync_sha256=sync_sha256,
+                at=sdlc.now(),
+            ),
+            [],
+        )
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["status"], "pending")
+        self.assertEqual(entry["action_ids"], [action_ids[1]])
+        self.assertEqual(entry["resolved_action_ids"], [action_ids[0]])
+
+        sync_action_ids = [action_ids[1]]
+        sync_records_sha256 = "d" * 64
+        sync_sha256 = sdlc.pending_sync_fingerprint(
+            repository, project, sync_action_ids, sync_records_sha256, "batch",
+        )
+        store.log(
+            "issues-sync",
+            repo=repository,
+            project=project,
+            checkpoint="batch",
+            action_ids=sync_action_ids,
+            records_sha256=sync_records_sha256,
+            sync_sha256=sync_sha256,
+        )
+        self.assertEqual(
+            sdlc.resolve_pending_syncs(
+                store,
+                repository=repository,
+                project=project,
+                action_ids=sync_action_ids,
+                sync_sha256=sync_sha256,
+                at=sdlc.now(),
+            ),
+            ["PS-001"],
+        )
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        entry = state["entries"][0]
+        self.assertEqual(entry["status"], "resolved")
+        self.assertEqual(entry["action_ids"], [])
+        self.assertEqual(set(entry["resolved_action_ids"]), set(action_ids))
+        self.assertEqual(self.run_cli("validate"), 0, self.out)
+
+
 class StateReconcileUnitTest(TrackerCase):
+    def test_req_038_072_reconciles_pending_sync_records_atomically(self):
+        state_path = f".sdlc/{sdlc.PENDING_SYNC_FILENAME}"
+        self.assertEqual(sdlc.RECONCILE_STATE_FILES[state_path], "sync")
+        base = {
+            "version": sdlc.PENDING_SYNC_VERSION,
+            "entries": [{
+                "id": "PS-001",
+                "status": "pending",
+                "action_ids": ["a" * 64],
+            }],
+        }
+        ours = {
+            "version": sdlc.PENDING_SYNC_VERSION,
+            "entries": [
+                {"id": "PS-001", "status": "resolved", "action_ids": []},
+                {"id": "PS-002", "status": "pending", "action_ids": ["b" * 64]},
+            ],
+        }
+        theirs = {
+            "version": sdlc.PENDING_SYNC_VERSION,
+            "entries": [
+                {"id": "PS-001", "status": "pending", "action_ids": ["a" * 64]},
+                {"id": "PS-003", "status": "pending", "action_ids": ["c" * 64]},
+            ],
+        }
+        conflicts = []
+
+        merged = sdlc._reconcile_merge_json(
+            state_path, "sync", base, ours, theirs, conflicts
+        )
+
+        self.assertEqual(conflicts, [])
+        self.assertEqual(
+            [entry["id"] for entry in merged["entries"]],
+            ["PS-001", "PS-002", "PS-003"],
+        )
+        self.assertEqual(merged["entries"][0]["status"], "resolved")
+
+        conflict = []
+        sdlc._reconcile_merge_json(
+            state_path,
+            "sync",
+            base,
+            {
+                "version": sdlc.PENDING_SYNC_VERSION,
+                "entries": [{"id": "PS-001", "status": "resolved", "action_ids": []}],
+            },
+            {
+                "version": sdlc.PENDING_SYNC_VERSION,
+                "entries": [{"id": "PS-001", "status": "failed", "action_ids": ["a" * 64]}],
+            },
+            conflict,
+        )
+        self.assertIn("changed differently", conflict[0])
+
     def test_req_055_merges_disjoint_record_edits_and_independent_additions(self):
         base = [{"id": "T-001", "title": "Original", "status": "todo"}]
         ours = [

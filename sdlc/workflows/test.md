@@ -34,7 +34,13 @@
    owner's terminal. A matching owner grant may avoid a new prompt only when the isolated
    Windows Sandbox and trusted-input checks succeed; otherwise the CLI requires per-run
    authorization. Commands with effects or unknown scope still require fresh authorization.
-   Never run a discovered command automatically. For manual tests, give the user step-by-step
+   Use approved focused checks during implementation, associating them with the active task using
+   `verify run <name> --stage focused --task T-00x`. Run the approved release regression only
+   once for the completed candidate, outside a task batch and without `--task`, using
+   `verify run <name> --stage release`. Release results bind the configured command, candidate
+   revision, and relevant inputs; rerun them when any bound input changes. Focused results are
+   implementation feedback, not release-regression evidence. Never discover or execute product
+   commands automatically. For manual tests, give the user step-by-step
    scripts and record their results. Record existing CI/CD results as external references
    with `evidence add`, including source revision and observed or unverified provenance.
    Links and source-reported results do not count as framework-verified test passes; do not
@@ -48,6 +54,8 @@
    changes, run `issues sync --dry-run` and show the preview; run `issues sync` only after
    explicit user confirmation. If declined, record the sync as pending.
 7. Say clearly whether the exit criteria are met. That decision feeds G4 through [review.md](review.md).
+   Keep failed, skipped, unsupported, unrun, stale, and uncovered evidence distinct; do not
+   treat a generated gate packet or a focused check as proof that release criteria passed.
 
 ## Optional QA toolkit
 

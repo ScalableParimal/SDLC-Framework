@@ -8,67 +8,75 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "G1 review: CR-032 revises REQ-071 FR-06 to reconcile APICM evidence invalidations, deduplicate pending proposals, and enable hash-rechecked owner/delegate batch review for citation-only refreshes. Accepted knowledge remains human-approved; G2/G3 follow after G1.",
+      "summary": "CR-033 REQ-071 rebaseline: owner-endorsed APICM freshness, repair, anchored-citation and informational lifecycle acceptance.",
       "artifacts": [
         "docs/requirements/srs.md",
+        "docs/requirements/changes/CR-033.md",
         "docs/requirements/apicm-frd.md",
-        "docs/requirements/changes/CR-032.md",
+        "docs/requirements/open-questions.md",
+        "docs/pm/traceability.md",
+        "docs/requirements/requirements-history.md",
         ".sdlc/requirements.json",
         ".sdlc/requirement_discussions.json",
         ".sdlc/change_requests.json"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "b2e7194a8a0dd3765465c16a6442043966d44e346d2243f5660e2a217309e5f1",
-        "docs/requirements/apicm-frd.md": "519c5422d965d953bafda2c0f12b8eae6b9912751fd4d354aa964034d15d5cce",
-        "docs/requirements/changes/CR-032.md": "87e1c5c126484a23bd01efd68c4f12d7b94e4c9858ecf4d52688fa22840c4813",
-        ".sdlc/requirements.json": "ea781fffd583e6e49fa5008726546644708b6eea43dc6872d0b34c5e55be0d3e",
-        ".sdlc/requirement_discussions.json": "3ea69afbed64d80f5c622317331cebb7b13456857a9c69b57ee064bf2871a3ca",
-        ".sdlc/change_requests.json": "b378e69b075a20dd2867b9e5d6d8e3f48603952c7f4fc316f6655f6d2c75aebc"
+        "docs/requirements/srs.md": "7beda237e869ba2fd7f471006fb88dc0948d6f63e947ed2b6964286ca9d1be97",
+        "docs/requirements/changes/CR-033.md": "4ff1ffdaf1f007e483b63ede3088d3e842ca399a9ac79a436000fa2edee76735",
+        "docs/requirements/apicm-frd.md": "67232d7afca3fe92a7fc979a92a82ed90ba8b769995abd7939ff8f5275523d4d",
+        "docs/requirements/open-questions.md": "a3edc63cb2e34eba2e77c9d848441e7747ad7f2b25a19e73dfee714a93838ae2",
+        "docs/pm/traceability.md": "7377eff7a16dc32b70b8603873a192e779e5de8208f911c1320553b1e094b731",
+        "docs/requirements/requirements-history.md": "e639a3c2dbb2f17a561b39a33e26b1ae50f333b06edc8fb2222ace6b31f96a66",
+        ".sdlc/requirements.json": "8e3172ccb1e8f1ec8988d0799d6e8aa367d0835cb18e5c379c283a73ec777be5",
+        ".sdlc/requirement_discussions.json": "ffa25e21a7062defdb3e0497f8a29dc519bfe15f88dfeb4e1180a5f4613a2efc",
+        ".sdlc/change_requests.json": "b0e999d836ab732d2aba78af51271a94d6875d970f8683f586b437cb703798f4"
       },
-      "requested_at": "2026-12-22T08:15:52+00:00",
+      "requested_at": "2026-12-23T04:12:11+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-22T08:16:52+00:00",
+      "decided_at": "2026-12-23T04:56:18+00:00",
       "note": "",
-      "baseline": "BL-025",
-      "manifest_sha256": "26358fda03ec29b92a4a83dd55f7f76422d55c5360ac82307daa1190132bad47",
+      "baseline": "BL-027",
+      "manifest_sha256": "8dfcd0bc4f843249bedf776c8f0dfcb725aafceb6d5792b94dbb2f2adaafe354",
       "baselined_changes": [
-        "CR-032"
+        "CR-033"
       ]
     },
     "G2": {
       "status": "approved",
-      "summary": "G2 review for approved CR-032: architecture and ADRs specify APICM evidence reconciliation and proposal deduplication in the disposable cache, plus citation-only owner/delegate batch review with per-item hash rechecks. G1 is approved in BL-025; no accepted knowledge is changed without human acceptance. G3 planning follows G2.",
+      "summary": "CR-033 REQ-071 APICM freshness, repair proposals, anchored-citation fingerprints, and non-blocking lifecycle visibility; three ADRs",
       "artifacts": [
         "docs/design/architecture.md",
         "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md",
-        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md"
+        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md",
+        "docs/adr/ADR-026-anchored-citation-fingerprints.md"
       ],
       "artifact_hashes": {
-        "docs/design/architecture.md": "ac4c5ed02156cee897c8c662aa8006c55f59b9529e1d6316674d033bd938ae2b",
-        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "1b94fb7191fed86c5d03e0138f6c5a484b66ef77c23e2319db7f6a14e590e328",
-        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md": "14d63828c201738ab0d35f0f9b9294f673dc7eb9df9c26f0b0b4449657907ac0"
+        "docs/design/architecture.md": "37f2fc56978dac09e476a7f4e098b04dae4561893af334919d871b189ef734bb",
+        "docs/adr/ADR-021-versioned-product-knowledge-and-local-retrieval.md": "fae01bc3c82b526f39dfa9354c919b100b7fff4032829ca9ecd13fb0b91f40be",
+        "docs/adr/ADR-022-opt-in-shared-apicm-workflow-integration.md": "dba0d3e982895c26acdb5b0976b4cda2c182a139c4f150d707ebc74d4ed78d62",
+        "docs/adr/ADR-026-anchored-citation-fingerprints.md": "30b95bd7240c8d4577e4dcfb2f341f9c9a77230dd82300eb21b97a960461ba2c"
       },
-      "requested_at": "2026-12-22T08:20:37+00:00",
+      "requested_at": "2026-12-23T05:03:51+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-22T08:22:19+00:00",
+      "decided_at": "2026-12-23T05:04:36+00:00",
       "note": ""
     },
     "G3": {
       "status": "approved",
-      "summary": "CR-032 G3: six tasks T-238\u2013T-243 in M75, estimated 7 person-days over two one-week iterations; critical path T-238 \u2192 T-239 \u2192 T-240 \u2192 T-241 \u2192 T-243. Owner reviewed .github/instructions/product.instructions.md on 2026-12-22. Reuse existing scaffold, CI and test harness. Implementation remains blocked until human G3 approval.",
+      "summary": "CR-033 owner-reviewed fresh G3 plan: 10 tasks in M80; no target or effort estimates; one-week provisional iterations; owner review of product instructions recorded; Project sync deferred until CR-033 end",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
         ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "e8b060971a0240ca983bb8d6b345ed46c255c6be580cb12c3cb1ef2a0c8919fd",
-        "docs/pm/traceability.md": "f1824c7a35732505ea4b303e8cb391b18be47b1aa88bf128cd1eb3d35e087bd9",
-        ".github/instructions/product.instructions.md": "678442e0d257b50b84531c1dd12fcc077117998772679a029f91cf559c3ac960"
+        "docs/plan/delivery-plan.md": "ed7e731ec46281b936223ebfae68d6733fcdb86df34579c2debbb561027a468f",
+        "docs/pm/traceability.md": "ddcb116b0547eb3928318081fa4ca8dab7607e6eaf7cc73b30e27e7e9fe1ecd6",
+        ".github/instructions/product.instructions.md": "b292720d837fc3050160f39b27ae337309b282e82554d05e33916e2ca904c6d5"
       },
-      "requested_at": "2026-12-22T08:31:32+00:00",
+      "requested_at": "2026-12-23T05:17:15+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-22T08:33:58+00:00",
+      "decided_at": "2026-12-23T05:18:56+00:00",
       "note": ""
     },
     "G4": {

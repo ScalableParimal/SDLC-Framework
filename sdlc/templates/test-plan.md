@@ -25,6 +25,19 @@
 
 Unmapped requirements or tasks:
 
+## Verification stages and evidence
+
+Use focused checks for implementation feedback and associate task-specific runs with the active
+task. Run the approved release regression on the completed candidate, outside a task batch and
+without a task association. Record the named command/configuration, candidate revision, relevant
+input binding, and requirement/task mapping. A changed binding makes the release result stale and
+requires a rerun. Do not execute discovered product commands.
+
+| Stage | Named command | REQ IDs | Task IDs | Candidate/input binding | Required evidence |
+|---|---|---|---|---|---|
+| Focused | | | | | |
+| Release | | | | | |
+
 ## Optional QA planning (omit if unused)
 
 | REQ / criterion ID | Case ID and design coverage | Observable target and method | Build / environment / configuration | Data classification |

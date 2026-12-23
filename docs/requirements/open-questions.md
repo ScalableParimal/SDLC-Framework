@@ -94,3 +94,26 @@ questions from legacy questions with the same numeric IDs in earlier CR sections
 
 These G2 design decisions were accepted by the owner on 2026-12-21. They do not authorize
 implementation; a fresh human G3 approval is still required.
+
+## CR-034 (G2 design questions)
+
+The following non-blocking questions are tracked in the SDLC discussion register and remain
+open for G2. The recommended defaults are proposals, not accepted decisions.
+
+| Tracker question | Topic | Recommended default | Status | Answer / decision |
+|---|---|---|---|---|
+| CR-034/Q-019 | Batch eligibility and maximum size | Batch only owner-named task IDs already included in the approved G3 plan; the finite task list bounds the run. Do not start tasks with unmet dependencies or continue after CR-034 stop conditions. | Answered | Parimal Shere selected the finite G3 task list with no extra numeric cap; D-012 proposes a CLI-managed, single-use authorization bound to the approved plan and task IDs. (2026-12-22) |
+| CR-034/Q-020 | Project sync batch checkpoints | Produce one fresh complete preview after each bounded owner-authorized batch of tracker transitions; retain separate previews before G4 and deployment requests. | Answered | Parimal Shere selected one complete fresh preview per bounded batch at completion, plus separate G4/deployment previews; see D-013. (2026-12-22) |
+| CR-034/Q-021 | Timing pilot baseline and target | Compare a representative 7–10-task pilot with a comparable measured baseline; agree any target only after measuring the baseline and make no savings claim before comparison. | Answered | Parimal Shere selected prospective timing of a comparable 7–10-task CR under the current workflow and deferring the target until measurement; see D-014. (2026-12-22) |
+| CR-034/Q-022 | Pending Project sync tracking | Persist the pending preview fingerprint, checkpoint and outcome in CLI-managed tracker state, show it in status and gate evidence, and resolve it only when a later successful sync covers the same pending plan. | Answered | Parimal Shere selected persistent CLI-managed pending status and resolution by a later successful sync covering that plan; see D-016. (2026-12-22) |
+
+Additional owner-selected G2 design decisions: D-015 proposes a deterministic Markdown
+gate-evidence packet under `docs/review`, included by hash in its gate request. Generation
+remains read-only with respect to source artifacts and cannot request or approve a gate. The
+decisions are proposals for G2 review and take effect only after G2 approval.
+
+## CR-033 (G2 design question)
+
+| Tracker question | Topic | Recommended default | Status | Answer / decision |
+|---|---|---|---|---|
+| CR-033/Q-023 | Anchor fingerprinting ADR | Prefer a new ADR if anchor fingerprinting introduces a distinct evidence-identity model; otherwise revise ADR-021 and ADR-022 with the rationale. | Answered | Parimal Shere selected a dedicated ADR-026 because anchor fingerprinting introduces a distinct evidence-identity model; D-017 records stable symbol/section locators plus anchored-text hashing, with line ranges diagnostic and whole-file behavior retained for unanchored citations. (2026-12-23) |

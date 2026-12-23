@@ -688,5 +688,52 @@
     "note": "",
     "document_hash": "87e1c5c126484a23bd01efd68c4f12d7b94e4c9858ecf4d52688fa22840c4813",
     "baseline": "BL-025"
+  },
+  {
+    "id": "CR-033",
+    "title": "APICM knowledge freshness, coverage and repair workflow",
+    "requester": "Parimal Shere",
+    "reason": "Owner requested a complete product-knowledge maintenance loop: one-command freshness reporting, capture of new behaviour, repair of invalidated records, less citation churn, lifecycle visibility and CI/coverage reporting, so APICM stays current with minimal manual work.",
+    "requirements": [
+      "REQ-071"
+    ],
+    "document": "docs/requirements/changes/CR-033.md",
+    "status": "baselined",
+    "created_at": "2026-12-22T12:45:00+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-22T12:46:36+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-23T04:01:12+00:00",
+    "note": "",
+    "document_hash": "4ff1ffdaf1f007e483b63ede3088d3e842ca399a9ac79a436000fa2edee76735",
+    "baseline": "BL-027"
+  },
+  {
+    "id": "CR-034",
+    "title": "Reduce SDLC change delivery cycle time",
+    "requester": "Parimal Shere",
+    "reason": "Reduce repeated coordination and evidence work for 7-10-task changes through owner-authorized batch implementation, batched tracker sync, staged verification, generated gate evidence, and elapsed-time reporting without bypassing lifecycle gates.",
+    "requirements": [
+      "REQ-072",
+      "REQ-038",
+      "REQ-051",
+      "REQ-049"
+    ],
+    "document": "docs/requirements/changes/CR-034.md",
+    "status": "baselined",
+    "created_at": "2026-12-22T13:04:47+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-22T13:05:20+00:00",
+    "priority": "Medium",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-22T13:11:10+00:00",
+    "note": "",
+    "document_hash": "232776c9fdf3a81d0da6313ec6df5a0f12bcd0b2e1e6bf2f62b03774cad98641",
+    "baseline": "BL-026"
   }
 ]

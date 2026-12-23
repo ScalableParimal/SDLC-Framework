@@ -141,10 +141,36 @@
             ]
           }
         ],
+        "not": {
+          "required": [
+            "anchor",
+            "symbol"
+          ]
+        },
         "properties": {
           "path": {
             "type": "string",
             "minLength": 1
+          },
+          "anchor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "locator"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "symbol",
+                  "section"
+                ]
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           },
           "symbol": {
             "type": "string",

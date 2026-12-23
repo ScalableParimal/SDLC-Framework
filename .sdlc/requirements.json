@@ -1487,15 +1487,17 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md",
+    "source": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-034.md",
     "acceptance": [
-      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+      "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub.",
+      "At an owner-approved batch checkpoint, group eligible tracker transitions and produce one fresh, complete issues sync dry-run preview for the resulting batch rather than previewing each eligible transition separately; enforce each transition's prerequisites and preserve its audit trail.",
+      "Apply a batch preview only after explicit confirmation for that run; do not extend existing grant scopes. If sync is declined, fails, or remains unapplied, report it as pending. Retain separate previews before G4 and deployment requests."
     ],
     "created_at": "2026-12-07T10:56:26+00:00",
     "rationale": "Prevent missed GitHub issue and project-board synchronization by making sync a required lifecycle action and detecting unsynced tracker items.",
     "verification": "test",
     "area": "Project management",
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 1,
@@ -1613,6 +1615,73 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:17:23+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub."
+            ],
+            "new": [
+              "When a GitHub Project target is saved, or any tracker item already has a GitHub issue number, the plan, implement, change, fix, test, review and deploy workflows require a sync step. After a workflow creates, updates, completes or cancels a milestone, requirement, task, bug or deployment, the assistant runs issues sync --dry-run, presents the preview and runs issues sync only after explicit confirmation for that run or under an active owner grant meeting REQ-072. If approval is absent, declined, or a sync attempt fails, the workflow reports the outstanding sync as pending. Before requesting G4 or a deployment, the assistant runs issues sync --dry-run and lists any non-zero created, updated, closed, reopened or linked count as outstanding in readiness evidence. For projects using GitHub sync, validate warns and names each milestone, active requirement or task without a GitHub issue number; for projects with no saved target and no issue numbers, validate does not warn. status displays the saved GitHub Project target or that it is not configured. This warning never blocks a gate, and sync remains one-way from the tracker to GitHub.",
+              "At an owner-approved batch checkpoint, group eligible tracker transitions and produce one fresh, complete issues sync dry-run preview for the resulting batch rather than previewing each eligible transition separately; enforce each transition's prerequisites and preserve its audit trail.",
+              "Apply a batch preview only after explicit confirmation for that run; do not extend existing grant scopes. If sync is declined, fails, or remains unapplied, report it as pending. Retain separate previews before G4 and deployment requests."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:54+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md",
+            "new": "docs/requirements/changes/CR-009.md; docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-034.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:29:01+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-22T13:29:01+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:30:23+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 127,
@@ -1621,7 +1690,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T08:16:54+00:00"
+        "at": "2026-12-22T13:29:01+00:00"
       }
     ],
     "owners": [
@@ -2342,19 +2411,21 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-014.md",
+    "source": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-031.md; docs/requirements/changes/CR-034.md",
     "acceptance": [
       "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
       "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
       "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
       "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
-      "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block."
+      "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block.",
+      "Generate gate evidence packets from existing tracker records, approved artifacts, traceability, and current validation and verification results. Show missing or stale evidence without marking it verified. Generation alone cannot request or approve a gate, change reviewed artifacts, or authorize deployment.",
+      "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Compare a representative 7-10-task pilot with a comparable measured baseline; agree any improvement target only after measuring the baseline and make no savings claim before comparison."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Enable proportionate, auditable changes and fixes in adopted products without bypassing reviews for affected requirements, design, plans, or releases.",
     "verification": "demonstration",
     "area": "Brownfield lifecycle",
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 1,
@@ -2478,6 +2549,81 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:17:23+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+              "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block."
+            ],
+            "new": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+              "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block.",
+              "Generate gate evidence packets from existing tracker records, approved artifacts, traceability, and current validation and verification results. Show missing or stale evidence without marking it verified. Generation alone cannot request or approve a gate, change reviewed artifacts, or authorize deployment.",
+              "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Compare a representative 7-10-task pilot with a comparable measured baseline; agree any improvement target only after measuring the baseline and make no savings claim before comparison."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:34+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-014.md",
+            "new": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-031.md; docs/requirements/changes/CR-034.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:29:02+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-22T13:29:02+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:30:24+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 177,
@@ -2488,7 +2634,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T17:06:34+00:00"
+        "at": "2026-12-22T13:29:02+00:00"
       }
     ],
     "maturity": "agreed"
@@ -2569,20 +2715,21 @@
     "type": "functional",
     "priority": "must",
     "status": "baselined",
-    "source": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md",
+    "source": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-031.md; docs/requirements/changes/CR-034.md",
     "acceptance": [
       "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
       "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
       "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
       "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
       "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria.",
-      "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged."
+      "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged.",
+      "Run approved focused verification checks during implementation, then run the approved release regression set once for the completed candidate when its evidence remains current. Bind evidence to relevant inputs and candidate revision; rerun checks when changes invalidate their evidence. Preserve approved exit criteria, command authorization, and required hosted CI. Report failures, skips, coverage gaps, and unrun checks separately."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Allow adopted products to reuse their existing verification suites while preserving requirement traceability and honest evidence.",
     "verification": "test",
     "area": "Brownfield lifecycle",
-    "revision": 8,
+    "revision": 11,
     "history": [
       {
         "revision": 1,
@@ -2780,6 +2927,82 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 9,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:17:24+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+              "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria.",
+              "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged."
+            ],
+            "new": [
+              "During change or fix planning, identify applicable existing test suites and map them to the requirements and tasks they verify; do not move or rewrite product test files.",
+              "Before the first run of a discovered or configured product command, present the exact command for owner review and authorization; do not run it before authorization.",
+              "Record the exact command and result, including failures and skips; unrun or unsupported tests remain proposed or not verified, never passed.",
+              "Claim test evidence only for requirements mapped to the tests, and report incomplete coverage or failures explicitly.",
+              "Reuse approved test exit criteria only while their approved scope is unchanged. Record coverage gaps and propose requirement-linked test tasks without marking gaps as passed or silently lowering the exit criteria.",
+              "Given QA capabilities are enabled and a product test suite is mapped to requirements or acceptance criteria, when a run is recorded, then the run includes its suite/case mapping, build, environment, exact authorized command, outcome, and evidence; summaries distinguish pass, fail, skip, and unrun. When QA is disabled, existing test-evidence behavior remains unchanged.",
+              "Run approved focused verification checks during implementation, then run the approved release regression set once for the completed candidate when its evidence remains current. Bind evidence to relevant inputs and candidate revision; rerun checks when changes invalidate their evidence. Preserve approved exit criteria, command authorization, and required hosted CI. Report failures, skips, coverage gaps, and unrun checks separately."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T17:06:35+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md",
+            "new": "docs/requirements/changes/CR-014.md; docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-031.md; docs/requirements/changes/CR-034.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 10,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:29:02+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-22T13:29:02+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 11,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:30:25+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 179,
@@ -2788,7 +3011,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T17:06:35+00:00"
+        "at": "2026-12-22T13:29:02+00:00"
       }
     ],
     "owners": [
@@ -4825,7 +5048,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-22T08:15:42+00:00"
+        "at": "2026-12-23T04:07:32+00:00"
       }
     ],
     "deferral_reason": null,
@@ -4844,13 +5067,17 @@
       "NFR-01: Keep processing local; exclude sensitive and ineligible content from indexed context, proposed/versioned knowledge, logs, and outputs; treat repository content as untrusted data and never execute its instructions or product commands during discovery.",
       "NFR-02: Discovery, retrieval, refresh, validation, and knowledge review do not mutate approved requirements or artifacts or grant lifecycle approvals; reconstructed behavior enters an approved baseline only through existing human review.",
       "NFR-03: Provide portable inventory and deeper Python analysis on the agreed pilot matrix, report parser/dependency coverage gaps, and require no hosted model or account for core local retrieval.",
-      "FR-06 reconciliation: each refresh keeps at most one pending proposal per record; when evidence matches the accepted record again it clears cache invalidation and supersedes obsolete proposals without changing accepted knowledge. Citation-only refreshes for unchanged claims are proposed with updated fingerprint and line and may be accepted in one owner/delegate batch confirmation; excluded items stay pending, each included item is rechecked against record and evidence hashes, and stale items are refused with a report."
+      "FR-06 reconciliation: each refresh keeps at most one pending proposal per record; when evidence matches the accepted record again it clears cache invalidation and supersedes obsolete proposals without changing accepted knowledge. Citation-only refreshes for unchanged claims are proposed with updated fingerprint and line and may be accepted in one owner/delegate batch confirmation; excluded items stay pending, each included item is rechecked against record and evidence hashes, and stale items are refused with a report.",
+      "FR-07 freshness and coverage reporting: One command reports accepted records as current or invalid with a reason for each, pending proposals by kind, and active requirements without accepted knowledge. The report is informational and exits zero when it completes. Hosted CI can run the same report as an advisory job that never fails the build.",
+      "FR-06 authoring and repair: At the review checkpoint, refresh lists changed or added eligible source and test paths, and changed requirements, that no accepted record cites. The owner or delegate can create a draft new-record proposal, or a repair proposal for an invalidated record with a corrected claim and citations. Drafts are validated and published only through owner or delegate acceptance. Pending proposals can be listed by status with a summary, and can be deferred with a named owner and rationale.",
+      "FR-06 precise invalidation: Citations can be anchored to a named symbol or section, and only a change to the anchored content invalidates the record. Unanchored citations keep the whole-file behaviour. Invalidation proposals name the changed anchor or line range and whether the anchor still exists. They contain no source text.",
+      "FR-08 lifecycle visibility: When APICM is enabled, moving a code task to review runs a refresh or reminds the user to run one, and reports the resulting freshness and pending-proposal summary. status and G4 release-readiness evidence show the same summary. These signals are informational only: they never refuse or block a task transition, gate request, or deployment, and proposal decisions remain human-only."
     ],
     "created_at": "2026-12-17T15:53:25+00:00",
     "rationale": "CR-032: reduce manual APICM review while preserving owner/delegate control over every accepted knowledge change.",
     "verification": "test",
     "area": "AI Product Intelligence",
-    "revision": 10,
+    "revision": 13,
     "history": [
       {
         "revision": 1,
@@ -5133,6 +5360,95 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 11,
+        "cr": "CR-033",
+        "at": "2026-12-23T04:07:28+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "FR-01: On an in-scope repository, report a portable inventory of detected stack, modules, dependencies, APIs, schema and migrations, integrations, tests, and architecture signals with source references; identify unsupported or excluded evidence and execute no product scripts.",
+              "FR-02: On a repository without a formal SRS, identify candidate capabilities, workflows, and business rules while distinguishing direct observations, inferences, conflicts, and unknowns from approved requirements; an unrun test is not verification.",
+              "FR-03: Persist stable, structured, version-controlled knowledge with relationships, provenance, source revision, and review state; in a fresh checkout, rebuild local retrieval data and recover equivalent reviewed records without session history.",
+              "FR-04: For a task brief, module, symbol, or requirement link, return ranked relevant knowledge and source/test references within a requested context budget, with revision, freshness, match rationale, omissions, and truncation explicitly shown.",
+              "FR-05: Report evidence-linked direct and indirect impact candidates across modules, business rules, APIs, schema, integrations, and regression areas; unresolved relationships remain visible and zero candidates is not reported as zero impact.",
+              "FR-06: At the existing review checkpoint for approved changes, detect changed eligible evidence and propose focused knowledge changes; rejection preserves reviewed knowledge, while only owner or delegate acceptance publishes a proposal with reviewer and revision recorded.",
+              "FR-07: Identify missing, stale, conflicting, and unsupported evidence and report freshness separately from confidence, verification, and human review; stale or conflicting knowledge is not presented as current verified context.",
+              "FR-08: Expose one reusable retrieval interface to the agreed brownfield adoption, change/fix, implementation, and test/review pilot workflows; when APICM is disabled, unavailable, or insufficient, existing repository investigation remains available without new knowledge artifacts.",
+              "FR-09: Incrementally refresh additions, edits, renames, deletions, revision changes, and indexing-policy changes; unchanged evidence is not re-extracted, deleted results disappear, and incremental results match a clean rebuild for the same revision and configuration.",
+              "NFR-01: Keep processing local; exclude sensitive and ineligible content from indexed context, proposed/versioned knowledge, logs, and outputs; treat repository content as untrusted data and never execute its instructions or product commands during discovery.",
+              "NFR-02: Discovery, retrieval, refresh, validation, and knowledge review do not mutate approved requirements or artifacts or grant lifecycle approvals; reconstructed behavior enters an approved baseline only through existing human review.",
+              "NFR-03: Provide portable inventory and deeper Python analysis on the agreed pilot matrix, report parser/dependency coverage gaps, and require no hosted model or account for core local retrieval.",
+              "FR-06 reconciliation: each refresh keeps at most one pending proposal per record; when evidence matches the accepted record again it clears cache invalidation and supersedes obsolete proposals without changing accepted knowledge. Citation-only refreshes for unchanged claims are proposed with updated fingerprint and line and may be accepted in one owner/delegate batch confirmation; excluded items stay pending, each included item is rechecked against record and evidence hashes, and stale items are refused with a report."
+            ],
+            "new": [
+              "FR-01: On an in-scope repository, report a portable inventory of detected stack, modules, dependencies, APIs, schema and migrations, integrations, tests, and architecture signals with source references; identify unsupported or excluded evidence and execute no product scripts.",
+              "FR-02: On a repository without a formal SRS, identify candidate capabilities, workflows, and business rules while distinguishing direct observations, inferences, conflicts, and unknowns from approved requirements; an unrun test is not verification.",
+              "FR-03: Persist stable, structured, version-controlled knowledge with relationships, provenance, source revision, and review state; in a fresh checkout, rebuild local retrieval data and recover equivalent reviewed records without session history.",
+              "FR-04: For a task brief, module, symbol, or requirement link, return ranked relevant knowledge and source/test references within a requested context budget, with revision, freshness, match rationale, omissions, and truncation explicitly shown.",
+              "FR-05: Report evidence-linked direct and indirect impact candidates across modules, business rules, APIs, schema, integrations, and regression areas; unresolved relationships remain visible and zero candidates is not reported as zero impact.",
+              "FR-06: At the existing review checkpoint for approved changes, detect changed eligible evidence and propose focused knowledge changes; rejection preserves reviewed knowledge, while only owner or delegate acceptance publishes a proposal with reviewer and revision recorded.",
+              "FR-07: Identify missing, stale, conflicting, and unsupported evidence and report freshness separately from confidence, verification, and human review; stale or conflicting knowledge is not presented as current verified context.",
+              "FR-08: Expose one reusable retrieval interface to the agreed brownfield adoption, change/fix, implementation, and test/review pilot workflows; when APICM is disabled, unavailable, or insufficient, existing repository investigation remains available without new knowledge artifacts.",
+              "FR-09: Incrementally refresh additions, edits, renames, deletions, revision changes, and indexing-policy changes; unchanged evidence is not re-extracted, deleted results disappear, and incremental results match a clean rebuild for the same revision and configuration.",
+              "NFR-01: Keep processing local; exclude sensitive and ineligible content from indexed context, proposed/versioned knowledge, logs, and outputs; treat repository content as untrusted data and never execute its instructions or product commands during discovery.",
+              "NFR-02: Discovery, retrieval, refresh, validation, and knowledge review do not mutate approved requirements or artifacts or grant lifecycle approvals; reconstructed behavior enters an approved baseline only through existing human review.",
+              "NFR-03: Provide portable inventory and deeper Python analysis on the agreed pilot matrix, report parser/dependency coverage gaps, and require no hosted model or account for core local retrieval.",
+              "FR-06 reconciliation: each refresh keeps at most one pending proposal per record; when evidence matches the accepted record again it clears cache invalidation and supersedes obsolete proposals without changing accepted knowledge. Citation-only refreshes for unchanged claims are proposed with updated fingerprint and line and may be accepted in one owner/delegate batch confirmation; excluded items stay pending, each included item is rechecked against record and evidence hashes, and stale items are refused with a report.",
+              "FR-07 freshness and coverage reporting: One command reports accepted records as current or invalid with a reason for each, pending proposals by kind, and active requirements without accepted knowledge. The report is informational and exits zero when it completes. Hosted CI can run the same report as an advisory job that never fails the build.",
+              "FR-06 authoring and repair: At the review checkpoint, refresh lists changed or added eligible source and test paths, and changed requirements, that no accepted record cites. The owner or delegate can create a draft new-record proposal, or a repair proposal for an invalidated record with a corrected claim and citations. Drafts are validated and published only through owner or delegate acceptance. Pending proposals can be listed by status with a summary, and can be deferred with a named owner and rationale.",
+              "FR-06 precise invalidation: Citations can be anchored to a named symbol or section, and only a change to the anchored content invalidates the record. Unanchored citations keep the whole-file behaviour. Invalidation proposals name the changed anchor or line range and whether the anchor still exists. They contain no source text.",
+              "FR-08 lifecycle visibility: When APICM is enabled, moving a code task to review runs a refresh or reminds the user to run one, and reports the resulting freshness and pending-proposal summary. status and G4 release-readiness evidence show the same summary. These signals are informational only: they never refuse or block a task transition, gate request, or deployment, and proposal decisions remain human-only."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-22T08:15:42+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 12,
+        "cr": "CR-033",
+        "at": "2026-12-23T04:07:32+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T04:07:32+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 13,
+        "cr": "CR-033",
+        "at": "2026-12-23T04:07:35+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 325
@@ -5151,23 +5467,26 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T08:16:56+00:00"
+        "at": "2026-12-22T13:29:03+00:00"
       }
     ],
     "deferral_reason": null,
     "target_release": null,
-    "source": "docs/requirements/changes/CR-030.md",
+    "source": "docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-034.md",
     "acceptance": [
       "Without a configured profile, Assisted preserves current confirmations. A named owner can explicitly enable Balanced for separately granted actions or Autonomous to additionally complete eligible low-risk tasks; log profile and grant decisions, and do not let an agent increase its authority.",
       "A standing GitHub grant is revocable and bound to the exact repository and Project. Apply only a fresh preview consisting of managed issue creates and updates to owner-approved existing fields; any other operation, scope mismatch, stale plan, revoked or invalid grant requires per-run review before writes.",
       "Reusable verification grants are revocable and expire. Recheck exact command configuration and trusted execution inputs. Use only a runner that enforces no network, no credential access and no writes outside an isolated scratch area. If isolation is unavailable, inputs change, or effects are unknown or outside scope, require fresh explicit authorization rather than falling back to unattended execution.",
       "In Autonomous, only tasks preclassified as low risk under approved criteria and with complete passing verification, documentation outcome and requirement links can finish without individual review. Unknown risk, scope drift or missing evidence requires review; retain human release review and all lifecycle gates.",
-      "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval."
+      "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval.",
+      "After G3, an owner may opt into one bounded batch for named tasks and review one plan covering allowed changes, dependency order, stop conditions, and review checkpoints; without opt-in, Assisted behavior remains unchanged.",
+      "Do not start a batch task with unmet dependencies or continue after scope drift, an out-of-scope change, missing evidence, or a failed required check. Stop and show completed and outstanding work.",
+      "Preserve per-task traceability, evidence, and documentation outcomes. Authorization to start a batch is not consent to mark tasks done; present individual task evidence together at the agreed checkpoint for tasks that still require human review."
     ],
     "created_at": "2026-12-21T08:00:34+00:00",
     "verification": "test",
     "area": "Lifecycle governance",
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 1,
@@ -5274,6 +5593,82 @@
         "changes": {
           "maturity": {
             "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:17:24+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Without a configured profile, Assisted preserves current confirmations. A named owner can explicitly enable Balanced for separately granted actions or Autonomous to additionally complete eligible low-risk tasks; log profile and grant decisions, and do not let an agent increase its authority.",
+              "A standing GitHub grant is revocable and bound to the exact repository and Project. Apply only a fresh preview consisting of managed issue creates and updates to owner-approved existing fields; any other operation, scope mismatch, stale plan, revoked or invalid grant requires per-run review before writes.",
+              "Reusable verification grants are revocable and expire. Recheck exact command configuration and trusted execution inputs. Use only a runner that enforces no network, no credential access and no writes outside an isolated scratch area. If isolation is unavailable, inputs change, or effects are unknown or outside scope, require fresh explicit authorization rather than falling back to unattended execution.",
+              "In Autonomous, only tasks preclassified as low risk under approved criteria and with complete passing verification, documentation outcome and requirement links can finish without individual review. Unknown risk, scope drift or missing evidence requires review; retain human release review and all lifecycle gates.",
+              "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval."
+            ],
+            "new": [
+              "Without a configured profile, Assisted preserves current confirmations. A named owner can explicitly enable Balanced for separately granted actions or Autonomous to additionally complete eligible low-risk tasks; log profile and grant decisions, and do not let an agent increase its authority.",
+              "A standing GitHub grant is revocable and bound to the exact repository and Project. Apply only a fresh preview consisting of managed issue creates and updates to owner-approved existing fields; any other operation, scope mismatch, stale plan, revoked or invalid grant requires per-run review before writes.",
+              "Reusable verification grants are revocable and expire. Recheck exact command configuration and trusted execution inputs. Use only a runner that enforces no network, no credential access and no writes outside an isolated scratch area. If isolation is unavailable, inputs change, or effects are unknown or outside scope, require fresh explicit authorization rather than falling back to unattended execution.",
+              "In Autonomous, only tasks preclassified as low risk under approved criteria and with complete passing verification, documentation outcome and requirement links can finish without individual review. Unknown risk, scope drift or missing evidence requires review; retain human release review and all lifecycle gates.",
+              "VS Code guidance offers owner-configured, exact local read-only commands only, never broad patterns, commands executing product code, or networked GitHub previews. If command or repository scope cannot be enforced, do not recommend auto-approval.",
+              "After G3, an owner may opt into one bounded batch for named tasks and review one plan covering allowed changes, dependency order, stop conditions, and review checkpoints; without opt-in, Assisted behavior remains unchanged.",
+              "Do not start a batch task with unmet dependencies or continue after scope drift, an out-of-scope change, missing evidence, or a failed required check. Stop and show completed and outstanding work.",
+              "Preserve per-task traceability, evidence, and documentation outcomes. Authorization to start a batch is not consent to mark tasks done; present individual task evidence together at the agreed checkpoint for tasks that still require human review."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:56+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "source": {
+            "old": "docs/requirements/changes/CR-030.md",
+            "new": "docs/requirements/changes/CR-030.md; docs/requirements/changes/CR-034.md"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:29:03+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-22T13:29:03+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-034",
+        "at": "2026-12-22T13:30:25+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
             "new": "agreed"
           }
         }
