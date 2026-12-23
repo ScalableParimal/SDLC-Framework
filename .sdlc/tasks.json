@@ -7791,11 +7791,19 @@
     "milestone": "M80",
     "estimate": "",
     "evidence": [
-      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 48 passed; test_sdlc.py: 254 passed; test_docs.py: 22 passed after correcting stale baseline/ADR references; anchored-citation movement test: 1 passed. python sdlc/tools/sdlc.py validate: exit 0 with GitHub mapping and legacy deployment warnings. apicm report: 2 current, 18 invalid, 19 pending (17 citation-refresh, 1 invalidation, 1 repair); 55 active requirements lack accepted knowledge. Repair preview AP-BDE050BCA6C54C1D2334 remains pending; accepted record unchanged. cr timing reports missing deployment and task-linked verification events, no overlapping measured intervals, and no improvement claim. verify list is empty. No hosted run exists for current candidate e567a0f; latest successful run 51036990057 is older and lacks the APICM advisory step. T2 exit criteria not met pending hosted CI on the candidate."
+      "python -m unittest discover -s sdlc\\tools -p test_apicm.py: 48 passed; test_sdlc.py: 254 passed; test_docs.py: 22 passed after correcting stale baseline/ADR references; anchored-citation movement test: 1 passed. python sdlc/tools/sdlc.py validate: exit 0 with GitHub mapping and legacy deployment warnings. apicm report: 2 current, 18 invalid, 19 pending (17 citation-refresh, 1 invalidation, 1 repair); 55 active requirements lack accepted knowledge. Repair preview AP-BDE050BCA6C54C1D2334 remains pending; accepted record unchanged. cr timing reports missing deployment and task-linked verification events, no overlapping measured intervals, and no improvement claim. verify list is empty. No hosted run exists for current candidate e567a0f; latest successful run 51036990057 is older and lacks the APICM advisory step. T2 exit criteria not met pending hosted CI on the candidate.",
+      "py -3.12 -m unittest discover -s sdlc\\tools: 469 tests passed on Windows; python -m unittest discover -s sdlc\\tools: 469 tests passed on Windows with Python 3.14.7",
+      "GitHub Actions run 51271724491 on 452a9be: tracker self-test failed; state validation skipped; APICM advisory and traceability summary succeeded; failing test not identified from run metadata (EV-013)",
+      "py -3.12 -m unittest discover -s sdlc\\tools -p test_sdlc.py -k failed_apply_records_actions_without_resolving_other_targets: 1 passed; python -m unittest discover -s sdlc\\tools -p test_sdlc.py -k failed_apply_records_actions_without_resolving_other_targets: 1 passed",
+      "py -3.12 -m unittest discover -s sdlc\\tools: 469 passed; python -m unittest discover -s sdlc\\tools: 469 passed on Python 3.14.7",
+      "python -m unittest discover -s sdlc\\tools -p test_docs.py: 22 passed; python sdlc/tools/sdlc.py validate: exit 0 with existing mapping and legacy-deployment warnings",
+      "Hosted run 51271724491 on 452a9be failed at tracker self-test because test_req_038_072_failed_apply_records_actions_without_resolving_other_targets reached gh auth status without project scope; corrected test mocks the scoped gh response; hosted rerun pending"
     ],
-    "notes": [],
+    "notes": [
+      "2026-12-23T07:22:50+00:00 Correcting hosted CI failure: isolate the partial-sync unit test from host GitHub CLI authorization state based on the provided failure log."
+    ],
     "created_at": "2026-12-23T05:09:06+00:00",
-    "updated_at": "2026-12-23T06:58:48+00:00",
+    "updated_at": "2026-12-23T07:33:51+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [

@@ -229,6 +229,25 @@
         "T-220"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-013",
+      "kind": "test",
+      "source": "GitHub Actions: SDLC governance",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51271724491",
+      "source_revision": "452a9beec25c6c714013bbc17c983f986f888e96",
+      "run_id": "51271724491",
+      "source_reported_result": "Tracker self-test failed; state validation skipped; APICM freshness advisory and traceability summary succeeded; failing test not identified from run metadata; raw logs not fetched",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-23T07:18:54+00:00",
+      "crs": [
+        "CR-033"
+      ],
+      "tasks": [
+        "T-266"
+      ],
+      "deployments": []
     }
   ]
 }

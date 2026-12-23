@@ -8436,7 +8436,9 @@ class PendingSyncTest(TrackerCase):
             args._sync_actions.append(action)
             raise sdlc.SdlcError("Synthetic partial sync failure")
 
-        with mock.patch.object(sdlc, "_cmd_issues_sync", side_effect=partial_failure):
+        with mock.patch.object(sdlc, "run_gh", return_value='["project"]'), mock.patch.object(
+            sdlc, "_cmd_issues_sync", side_effect=partial_failure
+        ):
             self.assertEqual(self.run_cli(
                 "issues", "sync", "--repo", "ScalableParimal/SDLC-Framework",
                 "--project", "ScalableParimal/5",
