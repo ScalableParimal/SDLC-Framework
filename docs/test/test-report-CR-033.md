@@ -1,8 +1,8 @@
 # Test report - CR-033
 
 Date: 2026-12-23
-Hosted run revision: `452a9beec25c6c714013bbc17c983f986f888e96` (before the test-isolation correction)
-Environment: Windows, Python 3.12 and Python 3.14.7
+Hosted run revision: `b3c12fd972e378e33727e546460a4e0892b2cf8a`
+Environment: Windows, Python 3.12 and Python 3.14.7; hosted Ubuntu, Python 3.12
 
 ## Summary
 
@@ -25,15 +25,14 @@ The first documentation-suite run found four stale client-handover/developer-gui
   `test_req_069_current_baseline_and_adr_references`; the rerun after correcting the references
   passed all 22 tests.
 - No skipped tests were reported by the final APICM, tracker, or documentation suite runs.
-- Hosted governance run [51271724491](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51271724491)
-  failed at **Tracker self-test**; **Validate SDLC state** was skipped. The GitHub run metadata
-  did not identify a failing test. The owner-provided failure output identified
+- Earlier hosted run [51271724491](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51271724491)
+  failed at **Tracker self-test**; **Validate SDLC state** was skipped. The owner-provided output
+  identified
   `test_req_038_072_failed_apply_records_actions_without_resolving_other_targets`: it patched
   `_cmd_issues_sync` but not the preceding GitHub Project scope check, which called `gh auth
   status` and failed because the hosted runner lacked the `project` scope. The test now stubs
   `run_gh` with a scoped response, keeping the real scope check under test without depending on
-  runner credentials. The APICM advisory and traceability summary steps succeeded. The correction
-  is locally verified; a hosted rerun is still pending.
+  runner credentials. Corrected hosted run 51277425229 passed all governance steps.
 
 ## APICM report and proposal preview
 
@@ -58,14 +57,17 @@ task-linked verification events.
 
 ## Hosted CI provenance
 
-Run [51271724491](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51271724491)
-ran on commit `452a9beec25c6c714013bbc17c983f986f888e96`. The **Tracker self-test** failed, and
-**Validate SDLC state** was skipped; the **APICM freshness advisory** and **Traceability
-summary** succeeded. The owner-provided failure output showed that the test's incomplete mock
-allowed a real `gh auth status` call to run before its synthetic sync failure. The correction
-stubs the authorization response in the test. After that correction, the focused test passed on
-Windows with Python 3.12 and 3.14, and the full 469-test suite passed on both versions. These are
-local results; the corrected candidate still needs a hosted rerun.
+Corrected run [51277425229](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51277425229)
+ran on commit `b3c12fd972e378e33727e546460a4e0892b2cf8a`. **Tracker self-test**, **Validate SDLC
+state**, **APICM freshness advisory**, and **Traceability summary** all succeeded. Its only
+annotation was a Node.js 20 deprecation warning for the GitHub actions; it did not fail the job.
+
+Earlier run [51271724491](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51271724491)
+ran on `452a9beec25c6c714013bbc17c983f986f888e96`. Its tracker self-test failed because the
+partial-sync test made a real GitHub CLI scope check before reaching its synthetic sync failure;
+validation was skipped. The test correction stubs the `gh` response and keeps the scope check
+path exercised. After correction, the focused test passed on Windows with Python 3.12 and 3.14,
+and the full 469-test suite passed on both versions. No raw hosted logs or artifacts were fetched.
 
 The earlier successful governance run
 [51036990057](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51036990057) was
@@ -76,15 +78,16 @@ advisory; it does not verify this candidate.
 
 | Suite or case | Mapped REQ IDs | Mapped task IDs | Status | Evidence / limits |
 |---|---|---|---|---|
-| APICM suite and anchored movement case | REQ-071 | T-263, T-266 | Passed locally | Local synthetic tests; hosted tracker self-test failed on the pre-correction revision |
-| Tracker suite and lifecycle summary cases | REQ-071 | T-264, T-266 | Passed locally | Full 469-test suite passed on Windows after the test-isolation correction; hosted rerun pending |
+| APICM suite and anchored movement case | REQ-071 | T-263, T-266 | Passed | Local synthetic tests; hosted governance run passed |
+| Tracker suite and lifecycle summary cases | REQ-071 | T-264, T-266 | Passed | Full 469-test suite passed on Windows; hosted tracker self-test passed after correction |
 | Documentation consistency suite | REQ-069, REQ-071 | T-265, T-266 | Passed | Includes corrected current baseline/ADR references |
-| Hosted governance CI with advisory | REQ-071 | T-266 | Failed on pre-correction revision | Run 51271724491 failed at tracker self-test and skipped validation; owner-provided output identifies the auth-scope-dependent test failure; corrected hosted run pending |
+| Hosted governance CI with advisory | REQ-071 | T-266 | Passed | Run 51277425229 on b3c12fd: tracker self-test, validation, APICM advisory, and traceability summary succeeded |
 
 ## Exit criteria
 
-**Not met yet.** The local APICM, tracker, documentation, and validation checks passed, including
-the corrected full 469-test suite on Python 3.12 and 3.14. Hosted run 51271724491 failed on the
-pre-correction revision; the corrected candidate has not yet been run in hosted CI. No named
-verification commands are configured, so task-linked verification timing is unavailable. No
-deployment, external mutation, or performance-improvement claim is included.
+**Met for T2 verification.** The local APICM, tracker, documentation, and validation checks
+passed, including the corrected full 469-test suite on Python 3.12 and 3.14. Hosted run
+51277425229 passed the tracker self-test, state validation, APICM advisory, and traceability
+summary. No named verification commands are configured, so task-linked verification timing
+remains unavailable and is reported as such in the structured timing section. No deployment,
+external mutation, or performance-improvement claim is included.

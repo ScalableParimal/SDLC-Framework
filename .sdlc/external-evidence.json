@@ -248,6 +248,25 @@
         "T-266"
       ],
       "deployments": []
+    },
+    {
+      "id": "EV-014",
+      "kind": "test",
+      "source": "GitHub Actions: SDLC governance",
+      "url": "https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51277425229",
+      "source_revision": "b3c12fd972e378e33727e546460a4e0892b2cf8a",
+      "run_id": "51277425229",
+      "source_reported_result": "Governance passed: Tracker self-test, Validate SDLC state, APICM freshness advisory, and Traceability summary; Node.js 20 deprecation annotation only",
+      "provenance_status": "observed",
+      "recorded_by": "Copilot",
+      "recorded_at": "2026-12-23T07:37:49+00:00",
+      "crs": [
+        "CR-033"
+      ],
+      "tasks": [
+        "T-266"
+      ],
+      "deployments": []
     }
   ]
 }
