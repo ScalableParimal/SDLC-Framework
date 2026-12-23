@@ -3,7 +3,9 @@
 Status: Draft for review; not approved for publication.
 
 Requirement baseline: [BL-030](../requirements/baselines/BL-030/manifest.json) is the current
-approved baseline. The deployment record and release approval for v1.21.0 do not yet exist.
+approved baseline. G4 was approved for the pre-alignment candidate; a fresh G4 decision is
+required for the version-aligned v1.21.0 candidate. No deployment record or deployment approval
+exists.
 
 Scope: [CR-033](../requirements/changes/CR-033.md), [CR-034](../requirements/changes/CR-034.md),
 [CR-035](../requirements/changes/CR-035.md), and

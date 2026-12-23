@@ -32,8 +32,9 @@ Local walkthrough, focused timing tests, documentation tests, validation, and ho
 ## T-269 - CR-037 release-document alignment
 
 T-269 is a documentation-only task. G1 is approved in BL-030 with CR-037 classified
-requirement-neutral; G2 and G3 are approved for the current scope. The existing G4 approval is
-for v1.19.0, so v1.21.0 remains No-go pending a fresh G4 decision.
+requirement-neutral; G2 and G3 are approved for the current scope. G4 was later approved for a
+pre-alignment candidate, but `sdlc/VERSION` was then corrected from `1.20.0` to `1.21.0`; a fresh
+candidate verification and G4 decision are required.
 
 | Check | Command / evidence | Result |
 |---|---|---|
@@ -48,8 +49,19 @@ for v1.19.0, so v1.21.0 remains No-go pending a fresh G4 decision.
 | Owner risk decision | User decision recorded in this review | Parimal Shere accepted the 71 unresolved actions as release risk, citing a manual GitHub cross-check. This is owner-reported rationale, not framework-verified evidence; the pending ledger and historical verification results are unchanged. |
 | Fresh G4 checkpoint | `python sdlc/tools/sdlc.py issues sync --dry-run` | Preview fingerprint `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4`: created=0, updated=0, closed=0, reopened=0, linked=0; 421 unchanged. This confirms no current projection diff, not historical pending-action resolution. |
 | Fresh G4 evidence | `python sdlc/tools/sdlc.py gate evidence G4` | Generated [G4 packet](../review/gate-evidence/G4-66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335.md), input fingerprint `66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335`, SHA-256 `e070896fd9fed2c9ffecf2604050d53d136e200c9ef16e4d17fa58dcb79a86fd`. The packet reports four stale historical gate-artifact hashes and no configured release verification commands; the review records the implications. |
-| Current candidate governance CI | [Run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423) | Passed on commit `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`; tracker self-test, validation, APICM freshness advisory, and traceability summary succeeded. |
+| Pre-alignment candidate governance CI | [Run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423) | Passed on commit `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`; it does not verify the version-aligned candidate. |
 
-No G4 request, publication, tag change, or deployment was made. The APICM NFR-04 benchmark and
-the CR-034 timing comparison remain deferred; no savings or improvement-target claim is made.
-Q-024 remains open and non-blocking.
+## Version-aligned candidate follow-up
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| Release version metadata | `sdlc/VERSION`; `docs/release/release-notes-1.21.0.md`; `CHANGELOG.md` | `sdlc/VERSION` is now `1.21.0`; the draft release notes and Unreleased changelog cover v1.21.0. |
+| Documentation tests | `python -X utf8 sdlc/tools/test_docs.py` | 22 passed, 0 failures. |
+| Installer tests | `python -m unittest discover -s sdlc\tools -p test_install.py` | 30 passed, 0 failures. |
+| Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0; legacy D-001/D-002 baseline-link warnings remain. |
+| Hosted governance CI | Pending on the version-aligned candidate commit. | Not yet run. |
+
+The prior G4 approval and packet predate this version alignment; do not use them to authorize
+deployment. No deployment request, publication, or tag change has been made. The APICM NFR-04
+benchmark and CR-034 timing comparison remain deferred; no savings or improvement-target claim is
+made. Q-024 remains open and non-blocking.
