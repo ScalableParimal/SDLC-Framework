@@ -1,6 +1,6 @@
 # Architecture & design — Agentic SDLC Framework
 
-Version: 0.17 · Status: CR-036 G2 re-review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025
+Version: 0.18 · Status: CR-038 G2 review pending · ADRs: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ADR-029, ADR-030
 
 ## 1. Overview and architectural style
 
@@ -2367,3 +2367,140 @@ python sdlc/tools/sdlc.py cr timing <CR-ID> --out <docs/pm/path>
 - Main risks are stale authorization/evidence, lost pending syncs, false precision in timing, and
   reviewers treating generated packets as approval. Plan/input fingerprints, durable pending
   state, explicit unavailable/overlap reporting, and preserved human-only decisions mitigate them.
+
+
+## 32. CR-038: Risk-tiered routing, GitHub approval evidence, modular CLI and agent interoperability
+
+This G2 design covers REQ-077 to REQ-081 and the CR-038 acceptance additions to REQ-023,
+REQ-026, REQ-028, REQ-036 and REQ-049, as baselined in BL-031. Four ADRs record the decisions:
+- [ADR-027](../adr/ADR-027-risk-tiered-change-routing.md): risk-tiered change routing;
+- [ADR-028](../adr/ADR-028-github-native-approval-evidence.md): GitHub-native approval evidence;
+- [ADR-029](../adr/ADR-029-modular-tracker-cli.md): the modular tracker CLI;
+- [ADR-030](../adr/ADR-030-local-mcp-server-and-spec-kit-interoperability.md): the local MCP
+  server and Spec Kit interoperability.
+
+The design stays within the existing constraints: Python 3.10+, standard library only, local JSON
+tracker state, Markdown documents, and GitHub as a one-way projection plus a read-only evidence
+source. Implementation remains blocked until G2 and the re-planned G3 are approved. Delivery is
+four separately released milestones in this order:
+- M1: modular CLI;
+- M2: risk routing;
+- M3: GitHub approval evidence;
+- M4: MCP and Spec Kit.
+
+### Context
+
+```mermaid
+flowchart LR
+  human[Named human approver] -->|typed confirmation| cli[sdlc.py facade]
+  agent[AI agent host] -->|stdio MCP| mcp[sdlc_mcp.py]
+  mcp -->|allowlisted argv subprocess| cli
+  cli --> pkg[sdlc_cli domain package]
+  pkg --> seams[seams: clock, gh, confirmation, process]
+  pkg --> state[.sdlc tracker state and audit history]
+  pkg --> docs[docs artifacts and baselines]
+  seams -->|read-only gh api| github[GitHub PR reviews, CODEOWNERS, environment approvals]
+  seams -->|existing previewed sync| project[GitHub Issues and Project]
+  speckit[Spec Kit v1.5.1 feature folder] -->|preview then confirmed import| pkg
+  pkg -->|export from approved baseline| out[New Spec Kit destination]
+```
+
+### Components and requirements
+
+| Component | Responsibility | Data / interface | Requirements |
+|---|---|---|---|
+| `sdlc_cli` domain package | Hold the tracker logic in standard-library domain modules of at most 2,500 lines each; CLI surface unchanged | `sdlc/tools/sdlc_cli/*.py`; `sdlc.py` facade and entry | REQ-079 |
+| Seams module | Single patch and control point for clock, `gh`, human confirmation, process and OS effects | `sdlc_cli/seams.py` | REQ-079, REQ-078 |
+| Split regression harness | Golden CLI help and output, module-size limit, standard-library-only imports, check that only patch targets changed in tests | `sdlc/tools/` checks and tests | REQ-079 |
+| Risk classifier | Human-assigned Minor/Standard/Major class with criteria, stale detection, agent proposals only | `cr risk`, `bug risk`; versioned risk block on CR and bug records; `sdlc/core/risk-classes.md` | REQ-077, REQ-036 |
+| Combined change review | Hash-bound review of affected artifacts only, recorded against each affected gate; G1 baseline when G1 is affected | `change-review request|approve|reject`; gate approval entries with change-review source | REQ-077, REQ-023, REQ-049 |
+| GitHub approval verifier | Opt-in, read-only verification of PR review, CODEOWNERS authority, artifact digests at the reviewed commit, and environment approvals | `github-approvals`, `approvers map`; `--github-pr` and `--github-run`; `.sdlc/github-approvers.json` | REQ-078, REQ-028, REQ-026 |
+| MCP server | Typed agent access to tracker commands through the trusted CLI; read-only tools first, state changes only as autonomy permits | `sdlc/tools/sdlc_mcp.py` (stdio JSON-RPC 2.0) | REQ-080, REQ-072 |
+| Spec Kit adapter | Preview-first import into proposed items; export of an approved baseline to a new destination | `speckit import|export`; `sdlc_cli/speckit.py`; `.sdlc/cache/speckit/` | REQ-081 |
+
+### Data model
+
+All new state is versioned, written only by the CLI, and readable when absent. Legacy records are
+not rewritten on load.
+
+| Record | Key fields | Storage |
+|---|---|---|
+| Risk routing setting | enabled, set by, time | `.sdlc/project.json` settings |
+| Risk class | class, criteria answers, rationale, assigned by, time, bound requirement list and gate-impact fingerprint, stale flag, agent proposals | Change-request and bug records |
+| Change review | ID, CR/bug ID, affected gates, artifact paths and normalized digests, status, approver, time, optional GitHub evidence | `.sdlc/change_reviews.json`; approval entries on affected gate records |
+| GitHub approval settings | enabled, approver name-to-login map, environment names, changed by, time | `.sdlc/github-approvers.json` |
+| GitHub evidence | method, login, review or approval ID and URL, reviewed commit SHA or run head SHA, verified at | On the gate, CR, change-review or deployment approval record |
+| Spec Kit import draft | source path, heading locators, source hashes, pinned version, proposed items, draft tasks | `.sdlc/cache/speckit/` (ignored) until confirmed apply |
+| Spec Kit export manifest | baseline ID, plan hash, source artifact hashes, pinned version, generated at | `<destination>/sdlc-export.json` |
+
+### Interfaces
+
+Exact arguments are finalized in G3 task design. Existing commands and output are unchanged except
+for the new opt-in flags.
+
+```text
+python sdlc/tools/sdlc.py risk-routing enable|disable|status
+python sdlc/tools/sdlc.py cr risk CR-xxx --class minor|standard|major --by "<name>" --rationale "<why>"
+python sdlc/tools/sdlc.py cr risk CR-xxx --propose <class> --rationale "<why>"
+python sdlc/tools/sdlc.py bug risk BUG-xxx ...
+python sdlc/tools/sdlc.py change-review request CR-xxx|BUG-xxx --artifact <path> ...
+python sdlc/tools/sdlc.py change-review approve|reject <CRV-ID> --by "<name>" [--github-pr N]
+python sdlc/tools/sdlc.py github-approvals enable|disable|status
+python sdlc/tools/sdlc.py approvers map|unmap --name "<name>" --login <login>
+python sdlc/tools/sdlc.py gate approve G1 --by "<name>" --github-pr N      (mode on)
+python sdlc/tools/sdlc.py deploy approve D-xxx --by "<name>" --github-run <run-id>  (mode on)
+python sdlc/tools/sdlc.py speckit import --from <feature-dir> [--apply]
+python sdlc/tools/sdlc.py speckit export --baseline BL-n --out <new-dir>
+python sdlc/tools/sdlc_mcp.py      (stdio MCP server; started by the agent host)
+```
+
+### Non-functional design
+
+- **Compatibility (REQ-079).** Golden help and output files and the full existing suites run on
+  the split code. Test diffs may change only patch targets, which the patch-target check
+  enforces. The installer copies the whole `sdlc/` tree, so the new package installs and is
+  receipt-tracked without manifest changes. Upgrade and export tests cover the new module set.
+- **Fail closed (REQ-077, REQ-078).** An unassigned, uncertain or stale class routes as Major.
+  Any GitHub evidence gap refuses the approval; there is no tracker-only fallback while the mode
+  is on.
+- **No new dependencies or credentials.** GitHub access uses the user's authenticated `gh` through
+  `run_gh`. The MCP server and the Spec Kit adapter use only the standard library and no network.
+- **Performance.** MCP tool calls cost one CLI process start each. Splitting into modules does not
+  change algorithmic behavior.
+
+### Security and threats
+
+| Threat | Mitigation |
+|---|---|
+| An agent lowers or assigns a risk class to skip gates | Assignment requires typed confirmation in an interactive terminal; agent proposals never route work; uncertain means Major; scope changes make the class stale |
+| A combined review approves different content than was reviewed | Normalized digests are recorded at request and re-verified at approval; any change refuses |
+| A forged or mismatched GitHub approval | Login must map to `--by`; review state, CODEOWNERS last match, reviewed commit and artifact digests are all checked; team-only or missing CODEOWNERS refuses; no writes to GitHub |
+| Token leakage | No token is stored or read by the framework; `gh` holds the user's credentials |
+| An agent calls an approval through MCP | Approval, confirmation, profile/grant, mapping and sync-apply commands are never registered; the CLI also refuses without a TTY |
+| Prompt injection through Spec Kit files or MCP inputs | Content is parsed as data against fixed structure rules; schema validation; path containment; nothing is executed |
+| Behavior regression from the split | Mechanical moves only; golden comparisons; full suites; patch-target check; T3 walkthrough |
+
+### Test strategy
+
+T3 applies to CR-038. Each milestone carries focused requirement-tagged tests and the full existing
+suites. The release adds a synthetic walkthrough covering:
+- install and upgrade from the previous release;
+- a Minor change through combined review;
+- a Major change through sequential gates;
+- GitHub-evidence approval against recorded fixtures;
+- MCP read-only tool calls;
+- a Spec Kit import preview and export.
+
+The walkthrough creates no real approvals and makes no GitHub writes. Hosted governance CI runs
+on the reviewed candidate.
+
+### Risks and open issues
+
+- The M1 split is the largest change and comes first. A partially moved package must not be
+  released; each milestone is released only after its own G4 and deployment approval.
+- APICM records that cite `sdlc.py` symbols will be invalidated by M1. Repair proposals follow
+  normal owner review.
+- Moving the pinned Spec Kit version or the supported MCP revisions requires a framework CR.
+- `.github/instructions/product.instructions.md` must be updated after G2 approval and before G3
+  for the new package boundary, seams convention, risk routing, GitHub approval evidence, MCP
+  exclusions and the Spec Kit pin.
