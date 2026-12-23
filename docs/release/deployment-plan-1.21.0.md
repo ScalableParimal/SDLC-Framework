@@ -1,13 +1,14 @@
 # Deployment plan - v1.21.0 to github-release
 
-Status: Draft for owner review; no deployment approval or release action has been recorded.
-Deployment ID: D-024 (to be confirmed from the tracker after request).
+Status: D-024 succeeded; [v1.21.0](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.21.0)
+was published on 2026-12-23 at 13:48:09 UTC. The published notes matched the final release notes,
+and the annotated tag resolved to the approved candidate below.
+Deployment ID: D-024.
 Environment: `github-release` | Method: annotated Git tag and GitHub Release draft.
 Window: None (source-only release) | Owner: Parimal Shere.
 
 Requirements: REQ-038, REQ-049, REQ-051, REQ-071, REQ-072.
-Baseline: The tracker should record the latest approved baseline at request time; BL-030 is
-currently approved and must be confirmed against the deployment record before execution.
+Recorded baseline: BL-030.
 
 ## Prerequisites
 

@@ -1,10 +1,7 @@
-# Release notes - v1.21.0 (Draft; release date not set)
-
-Status: Draft for deployment review; publication is gated on deployment approval.
+# Release notes - v1.21.0
 
 Requirement baseline: [BL-030](../requirements/baselines/BL-030/manifest.json) is the current
-approved baseline. G4 is approved for the version-aligned v1.21.0 candidate. No deployment
-approval or publication exists.
+approved baseline for deployment D-024.
 
 Scope: [CR-033](../requirements/changes/CR-033.md), [CR-034](../requirements/changes/CR-034.md),
 [CR-035](../requirements/changes/CR-035.md), and
@@ -56,10 +53,7 @@ and measured pilot exist.
 - CR-034's representative timing comparison remains deferred under CR-036. Q-024 about baseline
   comparability is open and non-blocking; the CR-033 cohort must not be used as a comparator
   without the required post-release review.
-- These notes are not a deployment approval. Separate human deployment approval is required
-  before publication.
 
 ## Upgrade / migration notes
 
-No release-specific migration instructions are asserted in this draft. Confirm any required
-steps as part of deployment planning before publication.
+These notes do not prescribe any release-specific migration steps.
