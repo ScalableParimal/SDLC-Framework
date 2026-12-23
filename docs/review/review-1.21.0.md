@@ -3,7 +3,7 @@
 Type: Release readiness
 Reviewer: AI (proposed) + human
 Scope: CR-033 through CR-036; current approved requirement baseline BL-030
-Candidate commit: Earlier pushed candidate `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`; later CR-037 and T-269 changes are uncommitted and not covered by its CI result.
+Candidate commit: `cfbb7336d8879c998b8f9d728e072a16b4f5c77d` on `release/R1.0-candidate`; hosted governance CI passed on this commit.
 Gate state: G1 BL-030, G2, and G3 are approved in the tracker. No G4 request or approval exists for v1.21.0; the recorded G4 approval is for v1.19.0.
 
 ## Verification tier evidence
@@ -32,7 +32,8 @@ Gate state: G1 BL-030, G2, and G3 are approved in the tracker. No G4 request or 
 - `python sdlc/tools/sdlc.py validate`: exit 0; legacy D-001/D-002 baseline-link warnings remain.
 - `python sdlc/tools/sdlc.py docs status`: product documentation enabled; no missing task outcomes.
 - The task-start, review, and completion Project sync previews were applied with explicit confirmation. Read-only verification still leaves older PS-001–PS-005 actions pending; fresh zero-action preview `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4` is not proof of reconciliation.
-- Candidate hosted governance CI: [run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392), success on the earlier commit `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`; it does not cover the current uncommitted candidate.
+- Earlier CR-033–CR-036 hosted governance CI: [run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392), success on `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`.
+- Current candidate hosted governance CI: [run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423), success on `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`.
 - G4 evidence packet input fingerprint: `a38afb50436c13388ddb8db39e31dd5b91d6fa29a89c6089ea60c7531b38225a`; packet SHA-256: `30ae98e1ea03fde448f153c61f2ebb16215b32cca6cead9cf05d3521f33f030b`. It predates CR-037 and must be regenerated after approved changes.
 - Open question Q-024 remains non-blocking for this release; do not use CR-033 as a comparator or claim savings before the post-release comparability review and measurement.
 
@@ -52,8 +53,8 @@ Gate state: G1 BL-030, G2, and G3 are approved in the tracker. No G4 request or 
 ## Recommendation: No-go
 
 Do not request G4, tag/publish v1.21.0, or deploy on the current evidence. G1–G3 have been
-re-reviewed and CR-037 is baselined, but PS-001–PS-005 still contain unresolved postconditions,
-the owner-reviewed T-269 changes are uncommitted and have no hosted CI, the v1.21.0 notes remain
-a draft, the G4 packet is stale, and the existing G4 approval is for v1.19.0. Address these
+re-reviewed and CR-037 is baselined; the current candidate commit passed hosted governance CI.
+However, PS-001–PS-005 still contain unresolved postconditions, the v1.21.0 notes remain a
+draft, the G4 packet is stale, and the existing G4 approval is for v1.19.0. Address these
 findings and obtain a fresh human G4 decision before publication or deployment. This review is
 not a gate or deployment approval.

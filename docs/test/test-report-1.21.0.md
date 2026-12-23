@@ -2,10 +2,11 @@
 
 Date: 2026-12-23
 Environment: Windows, Python 3.14.7
-Candidate commit: `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098` (pushed to `release/R1.0-candidate`)
+Candidate commit: `cfbb7336d8879c998b8f9d728e072a16b4f5c77d` (pushed to `release/R1.0-candidate`)
 
-The candidate commit above is the revision used for T-268 hosted CI evidence only. T-269
-documentation updates are uncommitted and are not covered by that CI result.
+T-268 hosted CI evidence below is from the earlier candidate commit
+`ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`. T-269 documentation and tracker changes are in the
+current candidate commit above.
 
 ## T-268 — CR-036 targeted T2 walkthrough
 
@@ -26,7 +27,7 @@ documentation updates are uncommitted and are not covered by that CI result.
 
 ## T-268 exit status
 
-Local walkthrough, focused timing tests, documentation tests, validation, and hosted governance CI are complete for the candidate commit. The timing comparison remains post-release work with no savings claim or target; human G4 review and approval remain separate.
+Local walkthrough, focused timing tests, documentation tests, validation, and hosted governance CI are complete for the T-268 candidate commit `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`. The timing comparison remains post-release work with no savings claim or target; human G4 review and approval remain separate.
 
 ## T-269 - CR-037 release-document alignment
 
@@ -43,8 +44,8 @@ for v1.19.0, so v1.21.0 remains No-go pending a fresh G4 decision.
 | Task-start sync | Preview `925d1b91172c4b48bebe3eb12686efbd9ca1f582fb020e1cf4cee29fffc1a482` | Applied after explicit confirmation: four issue-body updates and four Project Status fields. The following dry run `b0737f08f148eec32e6c90aabc91ebba7c0663cd56deec8c19d7aacdd80bd51a` reported zero actions, but did not resolve older pending records. |
 | Review sync | Preview `1992384c50789059fcf9b873adb7e26f52c4d8db6f79303a625ea46cd9b7b929` | Applied after explicit confirmation: four issue-body updates and four Project Status fields set to In review. Follow-up dry run `c93a71535b9cd9c6be96e1350f31f8b67f896a826abdf11a40f033f976d1ec7c` reported zero actions. `python sdlc/tools/sdlc.py issues pending verify` still reports older unresolved actions for PS-001–PS-005; zero-action previews do not resolve them. |
 | Completion sync | Preview `207daae4fb9061190c1457b72aa73f7a1aac01e31cd7c262820527bf8a496140` | Applied after explicit confirmation: four issue-body updates and four issue closures (#433, #127, #360, #434). Follow-up dry run `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4` reported zero actions. Older PS-001–PS-005 records remain unresolved; the sync does not resolve them. |
-| Hosted governance CI | [Run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392) | Passed on earlier candidate commit `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`; it does not cover the current uncommitted documentation. |
-No current candidate commit or hosted governance CI covers the T-269 changes. No G4 request,
-publication, tag change, or deployment was made. The APICM NFR-04 benchmark and the CR-034
-timing comparison remain deferred; no savings or improvement-target claim is made. Q-024 remains
-open and non-blocking.
+| Current candidate governance CI | [Run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423) | Passed on commit `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`; tracker self-test, validation, APICM freshness advisory, and traceability summary succeeded. |
+
+No G4 request, publication, tag change, or deployment was made. The APICM NFR-04 benchmark and
+the CR-034 timing comparison remain deferred; no savings or improvement-target claim is made.
+Q-024 remains open and non-blocking.
