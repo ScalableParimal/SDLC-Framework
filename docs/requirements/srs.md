@@ -32,6 +32,7 @@ Version: 1.20 · Source: `requirements/security-testing.md`
 | 1.19 | Draft for G1 submission | 2026-12-22 | Copilot | Revises REQ-038, REQ-049, REQ-051 and REQ-072 under approved CR-034 for bounded task batches, grouped Project sync, staged verification, generated gate evidence and stage timing. Records non-blocking G2 questions CR-034/Q-019–Q-021. |
 | 1.20 | Draft for G1 submission | 2026-12-23 | Copilot | Adds owner-endorsed CR-033 acceptance additions to REQ-071 for APICM freshness, repair, anchored citations and informational lifecycle visibility. |
 | 1.21 | Draft for G1 submission | 2026-12-23 | Copilot | Revises REQ-049 under approved CR-036 to move the timing comparison to post-release work while retaining structured reporting and the no-savings-claim safeguard. |
+| 1.22 | Draft for G1 submission | 2026-12-23 | Copilot | Adds owner-endorsed REQ-077–REQ-081 and acceptance additions to REQ-023, REQ-026, REQ-028, REQ-036 and REQ-049 under approved CR-038. Covers risk-tiered change routing, opt-in GitHub-native approval evidence, a modular CLI, a local MCP server and Spec Kit interoperability. Records owner answers to CR-038/Q-025–Q-029. |
 
 G1 is the formal approval of this SRS. Check the tracker and baseline manifest for the approval
 decision and its identity. Do not edit this document after approval to record approval metadata.
@@ -131,6 +132,12 @@ observed behavior from approved requirements.
 - Opt-in tester and QA capabilities for defect management, early testability review, criterion-
   level coverage, test execution and run history, regression, UAT, exploratory testing, QA metrics,
   quarantine, and test environment/data planning. Disabled by default and advisory by default.
+- Opt-in risk-tiered change routing, where a human assigns each change a risk class and lower
+  classes use one combined, hash-bound human review. Also opt-in GitHub-native approval
+  evidence for gate, CR and deployment approvals. Both preserve human-only approval, G4 and
+  per-deployment approval.
+- A modular, behavior-compatible tracker CLI; an optional local MCP server for agents with no
+  approval tools; and preview-first GitHub Spec Kit import and export.
 - Proposed APICM support for evidence-linked repository discovery, reconstructed behavior,
   structured product knowledge, task-specific context retrieval, impact candidates, incremental
   refresh, and knowledge validation in existing SDLC workflows.
@@ -312,6 +319,21 @@ observed behavior from approved requirements.
 | REQ-075 | Provide opt-in test case execution, regression, UAT, and exploratory records | should | [CR-031](changes/CR-031.md) | Given QA is enabled, when test cases are registered and executed, then each case records its requirement/criterion links, preconditions, steps, expected result, type, and priority, and each run records build, environment, outcome, and evidence; summaries derive counts from run records.<br>Given a change or fix is assessed, when regression selection is prepared, then smoke, sanity, and full-regression choices and their rationale are recorded using impact candidates; recommendations do not block deployment in advisory mode.<br>Given UAT or exploratory testing is selected, when it is run, then a business sign-off script or time-boxed charter and its outcome are recorded separately from G4 technical readiness; either activity can be skipped or run later. |
 | REQ-076 | Provide opt-in QA metrics, quarantine, and test-readiness reporting | should | [CR-031](changes/CR-031.md) | Given QA is enabled, when metrics are requested, then available defect density, leakage, removal efficiency, reopen rate, execution progress, and pass-rate trend are reported with definitions, source counts, and time/build scope; metrics with insufficient data are marked unavailable rather than inferred.<br>Given a test is quarantined, when QA reports are generated, then its named owner and expiry are shown and its result is never counted as a pass; expired quarantine is flagged.<br>Given tests use environments or data, when the QA plan is recorded, then build/configuration and environment are identified and data is synthetic or masked, or explicitly marked as input needed; production personal data is not recorded.<br>Given release exit criteria are reviewed, when the QA checklist is run, then must acceptance criteria, release-candidate regression, unverified fixes, quarantine review, and named-human acceptance of deferred defects are shown as separate pass/fail/skipped/unavailable states; findings warn in advisory mode and only explicitly selected owner strict checks can block. |
 
+### 6.18 Risk-tiered change routing and authenticated approvals
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-077 | Route changes through gates by human-assigned risk class | must | [CR-038](changes/CR-038.md) | Risk-tiered routing is opt-in per project; without opt-in, current change and fix routing is unchanged.<br>At CR or fix approval, a named human assigns Minor, Standard or Major using documented criteria covering affected artifacts, approval semantics, security, data and deployment impact. Agents may propose a class but cannot assign or lower it. An unassigned or uncertain class is treated as Major, and a later scope or risk increase requires reclassification by a named human.<br>Major changes keep affected-gate requests in G1-to-G2-to-G3 order. Minor and Standard changes use one combined, interactive human change review bound to hashes of only the affected artifacts and recorded against each affected gate with approver and time; any artifact change before approval refuses it.<br>No class removes human approval, G4 release readiness or per-deployment approval, and requirement changes still produce a new immutable G1 baseline. |
+| REQ-078 | Bind approvals to authenticated GitHub evidence | should | [CR-038](changes/CR-038.md) | GitHub-native approval mode is opt-in per repository with an owner-configured mapping of named approvers to GitHub logins; without it, approval behavior is unchanged.<br>When enabled, a gate or CR approval requires an approving pull-request review by a required or CODEOWNERS reviewer whose login maps to the `--by` approver, on a commit containing the reviewed artifacts with the recorded hashes. A deployment approval requires the GitHub environment approval for the release run by a mapped approver.<br>Evidence is checked read-only. Missing, mismatched, stale or unverifiable evidence, including unavailable GitHub access, refuses the approval with the reason and never falls back to tracker-only approval.<br>The tracker records the GitHub login, review or approval reference and commit SHA alongside the named approver. The framework never creates, dismisses or changes reviews, branch protection or environment settings, and stores no tokens. |
+
+### 6.19 Framework maintainability and tool interoperability
+
+| ID | Requirement | Priority | Source | Acceptance criteria |
+|---|---|---|---|---|
+| REQ-079 | Keep the tracker CLI modular and behavior-compatible | must | [CR-038](changes/CR-038.md) | `sdlc/tools/sdlc.py` is split into standard-library modules organized by domain and remains the entry point; no module exceeds 2,500 lines and no runtime dependency is added.<br>Command names, arguments, output, exit codes, state files and history format are unchanged; the existing test suites pass without edits to assertions, and CLI help and output regression checks pass.<br>Installation, upgrade and export (REQ-065 to REQ-068) handle the new module set; a synthetic project installed with the previous release upgrades successfully and `validate` reports no new errors. |
+| REQ-080 | Expose tracker operations to agents through a local MCP server | should | [CR-038](changes/CR-038.md) | An optional local stdio Model Context Protocol server, implemented with the standard library, exposes tracker operations as tools through the same CLI helpers and checks; it performs no network access and uses no credentials.<br>Read-only tools are provided first, including status, task list, trace, validate, and CR and requirement inspection. State-changing tools are available only as the active autonomy profile permits, with the same prerequisites and audit records as the CLI.<br>The server never exposes gate, CR or deployment approve or reject, typed-confirmation commands, autonomy profile or grant changes, or applying issues sync.<br>Tool inputs are treated as untrusted; paths must stay inside the repository, and failures are returned as tool errors, never as success. |
+| REQ-081 | Import and export GitHub Spec Kit feature specifications | should | [CR-038](changes/CR-038.md) | The supported layout is the Spec Kit feature folder (`spec.md`, `plan.md`, `tasks.md`) for a Spec Kit version pinned at G2; unsupported versions or structures are reported, not guessed.<br>Import is preview-first and writes only after owner confirmation. It creates proposed requirements, open questions and draft task proposals linked to the source path; imported items are never marked agreed, endorsed or baselined, and source files are not changed. Imported content is untrusted data, never instructions.<br>Export writes an approved baseline's requirements and approved plan to a new destination in Spec Kit layout, refuses an existing destination, records the source baseline ID and hashes, and never changes source files, tracker state or Git history. |
+
 [CR-030](changes/CR-030.md) also adds the following acceptance criteria to existing requirements:
 
 | ID | Additional acceptance criterion |
@@ -348,6 +370,19 @@ CR-031 adds REQ-073–REQ-076 and proposes additional acceptance criteria for RE
 REQ-049 and REQ-051. The owner endorsements are recorded in the tracker; G1 approval remains
 separate.
 
+[CR-038](changes/CR-038.md) adds the following acceptance criteria to existing requirements:
+
+| ID | Additional acceptance criterion |
+|---|---|
+| REQ-023 | In GitHub-native approval mode (REQ-078), gate and CR approval also verifies that the commit identified by the matching approving review contains the reviewed artifacts with the recorded hashes; otherwise approval is refused. |
+| REQ-026 | After the CLI module split (REQ-079), a project installed with the previous release runs `status` and `validate` with no new errors, and the safe upgrade path installs, records and prunes the new module set. |
+| REQ-028 | Exception: in opt-in GitHub-native approval mode (REQ-078), an owner-configured mapping from named approvers to GitHub logins is permitted; the `--by` approver name remains mandatory, approvals remain human-only and interactive, and default mode keeps no approver register. |
+| REQ-036 | When risk-tiered routing is enabled, each change-risk class maps to a verification tier (Minor to T1, Standard to T2, Major to T3); the higher of the class-mapped tier and the rule-triggered tier applies. |
+| REQ-049 | When a project opts into risk-tiered routing (REQ-077), a Minor or Standard change may satisfy its affected G1–G3 reviews through one combined, hash-bound human change review; Major changes and projects without opt-in keep requesting affected gates in G1-to-G2-to-G3 order. |
+
+These CR-038 changes await owner endorsement and G1 approval; until then, the last approved
+baseline remains effective.
+
 ### Retired requirement
 
 | ID | Requirement | Status | Source | History |
@@ -377,6 +412,10 @@ separate.
 - GitHub Actions and SARIF-compatible code scanning/report upload.
 - Scanner tools and advisory sources, to be selected at design.
 - CycloneDX SBOM format and OWASP ASVS/WSTG references.
+- GitHub pull-request reviews, CODEOWNERS and environment approvals, read through `gh` only, as
+  opt-in approval evidence (REQ-078).
+- Model Context Protocol over local stdio for agent tool access (REQ-080).
+- GitHub Spec Kit feature-folder layout, at a version pinned at G2 (REQ-081).
 
 ## 10. Data requirements (entities, retention, privacy)
 
@@ -442,6 +481,12 @@ cache invalidation details remain for design review.
   [CR-016](changes/CR-016.md) clarifies audit event preservation for REQ-055 without changing
   the existing human approval and conflict-resolution requirements.
 - The user selected OWASP ASVS v5 Level 2, OWASP WSTG, and NIST SSDF process mapping.
+- [CR-038](changes/CR-038.md) adds REQ-077 to REQ-081 and revises REQ-023, REQ-026, REQ-028,
+  REQ-036 and REQ-049. It follows a framework evaluation against current spec-driven
+  development practice. Industry comparisons were vendor-reported context, not verified
+  evidence. Parimal Shere accepted the recommended defaults for CR-038/Q-025–Q-029.
+  Risk routing and GitHub-native approval are opt-in. The approver-to-login mapping is a
+  REQ-028 exception that applies only in that mode. Delivery order is proposed for G3 planning.
 - For CR-018, a wording-only clarification is recorded as a separate addendum so an approved
   SRS snapshot and requirement register remain immutable; any normative text change requires
   a new G1 baseline.

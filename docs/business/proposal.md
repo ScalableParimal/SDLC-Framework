@@ -69,6 +69,13 @@ framework-integrated capability for evidence-backed product knowledge and task-s
 retrieval. Proposed REQ-071 remains under requirements review; this proposal records the intended
 business direction only and does not approve the requirement baseline or implementation.
 
+CR-038 proposes aligning the framework with current spec-driven development practice. It adds
+opt-in risk-tiered change routing and opt-in authenticated GitHub approval evidence. It also
+splits the tracker CLI into modules without changing behavior, and adds an optional local MCP
+tool server and preview-first GitHub Spec Kit import and export. Human-only approvals, G4 and
+per-deployment approval are unchanged. The requirements are owner-endorsed and await G1; this
+section approves neither the baseline nor implementation.
+
 ## 2. Business need and objectives
 
 The current framework provides interactive clarification and a G1 approval gate, but the
@@ -180,6 +187,9 @@ Traceability for CR-019: REQ-065, REQ-066, and REQ-067 (baselined in BL-012).
 Traceability for CR-021: REQ-068 (baselined in BL-014).
 Traceability for CR-022: REQ-069 (baselined in BL-015; G2 and affected G3 approved).
 Traceability for CR-023: REQ-070 (baselined in BL-016; G2 and affected G3 approved).
+Traceability for CR-038: new REQ-077 to REQ-081; revises REQ-023, REQ-026, REQ-028, REQ-036 and
+REQ-049 (approved CR; owner-endorsed; pending G1 baseline). REQ-077 and REQ-079 would
+join the active must-have set. REQ-078, REQ-080 and REQ-081 are should-priority.
 CR-021, CR-022, and CR-023 add REQ-068, REQ-069, and REQ-070 to the active must-have set,
 baselined in BL-014, BL-015, and BL-016 respectively.
 The active must-have set through CR-016 is REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006,

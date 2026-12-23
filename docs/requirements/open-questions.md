@@ -126,4 +126,19 @@ cycle-time comparison.
 
 | Tracker question | Topic | Recommended default | Status | Answer / decision |
 |---|---|---|---|---|
-| CR-036/Q-024 | CR-033 baseline comparability | Do not use the cohort as a comparator unless a post-release review verifies comparable scope, workflow, and sufficient structured timing evidence; show missing intervals and overlaps. | Open | No decision yet; compare only as post-release improvement work, with no savings claim before measurement. |
+| CR-036/Q-024 | CR-033 baseline comparability | Do not use the cohort as a comparator unless a post-release review verifies comparable scope, workflow, and sufficient structured timing evidence; show missing intervals and overlaps. | Answered | Parimal Shere decided not to use the CR-033 cohort as the measured comparator and to retain it as historical context. A comparable 7–10-task current-workflow baseline will be measured prospectively before the CR-034 batch pilot. No improvement target is set before that baseline exists, and no savings claim is made before the comparison. (2026-12-23) |
+
+## CR-038 (G1-blocking design questions)
+
+These questions are recorded in the SDLC discussion register. They block G1 for CR-038 until
+answered. Each links to an existing affected requirement because the planned IDs (REQ-077 to
+REQ-081) do not exist until the CR is approved. Q-026 builds on Q-008, which kept the
+free-text `--by` approver and left identity to GitHub controls.
+
+| Tracker question | Topic | Recommended default | Status | Answer / decision |
+|---|---|---|---|---|
+| CR-038/Q-025 | Change-risk classes and lower-risk review (planned REQ-077) | Minor/Standard/Major, aligned with T1–T3. A named human assigns the class; agents only propose. Major keeps G1→G2→G3. Minor and Standard use one combined, hash-bound human review of the affected artifacts. If uncertain, use Major. G4 and deployment are unchanged. Opt-in. | Answered | Parimal Shere accepted the recommended default; recorded in the tracker. (2026-12-23) |
+| CR-038/Q-026 | GitHub evidence for approvals (planned REQ-078) | Opt-in. Gates and CRs need an approving PR review by a required reviewer on the commit with the reviewed hashes. Deployments need the GitHub environment approval. Evidence is checked read-only; if it is missing, mismatched or unverifiable, the approval is refused. | Answered | Parimal Shere accepted the recommended default; recorded in the tracker. (2026-12-23) |
+| CR-038/Q-027 | Module split structure and compatibility (planned REQ-079) | A standard-library package split by domain, with `sdlc.py` kept as the entry point. No module over 2,500 lines. The CLI surface and state formats are unchanged. The existing suite passes without assertion edits, and a synthetic installed-project upgrade succeeds. | Answered | Parimal Shere accepted the recommended default; recorded in the tracker. (2026-12-23) |
+| CR-038/Q-028 | MCP tool exposure (planned REQ-080) | A local stdio server. Read-only tools come first. State changes are allowed only as the autonomy profile permits. Approvals, typed confirmations, grant/profile changes and sync apply are never exposed. | Answered | Parimal Shere accepted the recommended default; recorded in the tracker. (2026-12-23) |
+| CR-038/Q-029 | Spec Kit interoperability scope (planned REQ-081) | The `spec.md`/`plan.md`/`tasks.md` layout. Import is preview-first into proposed items only. Export writes to a new destination. The Spec Kit version is pinned at G2. | Answered | Parimal Shere accepted the recommended default; recorded in the tracker. (2026-12-23) |

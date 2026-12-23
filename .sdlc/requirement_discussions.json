@@ -392,6 +392,88 @@
       "responder": "Parimal Shere",
       "created_at": "2026-12-23T11:00:44+00:00",
       "answered_at": "2026-12-23T14:58:36+00:00"
+    },
+    {
+      "id": "Q-025",
+      "text": "CR-038 / planned REQ-077: What change-risk classes apply, who assigns them, and what review replaces the separate G1-G2-G3 sequence for lower-risk changes?",
+      "blocking": true,
+      "requirements": [
+        "REQ-049",
+        "REQ-036"
+      ],
+      "source": "docs/requirements/changes/CR-038.md impact analysis",
+      "recommended_default": "Three classes aligned with T1-T3: Minor (T1), Standard (T2), Major (T3). A named human assigns the class at CR or fix approval; agents only propose. Major keeps the full G1-G2-G3 sequence. Standard and Minor use one combined, hash-bound human change review of only the affected artifacts, recorded against each affected gate. Uncertain means Major. G4 and deployment are unchanged. Opt-in per project.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Accepted default: Minor/Standard/Major classes aligned with T1-T3. A named human assigns the class at CR or fix approval; agents only propose. Major keeps the full G1-G2-G3 sequence. Minor and Standard use one combined, hash-bound human review of only the affected artifacts, recorded against each affected gate. Uncertain means Major. G4 and deployment are unchanged. Opt-in per project.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T16:02:37+00:00",
+      "answered_at": "2026-12-23T16:15:33+00:00"
+    },
+    {
+      "id": "Q-026",
+      "text": "CR-038 / planned REQ-078: Which authenticated GitHub evidence must match a tracker approval when GitHub-native approval mode is enabled?",
+      "blocking": true,
+      "requirements": [
+        "REQ-023",
+        "REQ-028"
+      ],
+      "source": "docs/requirements/changes/CR-038.md impact analysis",
+      "recommended_default": "Opt-in. For G1-G4 and CR decisions: an approving PR review by a CODEOWNERS/required reviewer on the commit containing the reviewed artifact hashes, with the GitHub login matching the configured mapping for the named approver. For deployments: the GitHub environment approval for the release run. Checked read-only via gh; missing, mismatched or unverifiable evidence refuses the approval.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Accepted default: opt-in. Gate and CR decisions require an approving PR review by a required/CODEOWNERS reviewer on the commit containing the reviewed artifact hashes, with the GitHub login matching the configured mapping for the named approver. Deployments require the GitHub environment approval for the release run. Evidence is checked read-only; missing, mismatched or unverifiable evidence refuses the approval.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T16:02:37+00:00",
+      "answered_at": "2026-12-23T16:15:34+00:00"
+    },
+    {
+      "id": "Q-027",
+      "text": "CR-038 / planned REQ-079: What structure, size limit and compatibility proof apply to splitting sdlc.py?",
+      "blocking": true,
+      "requirements": [
+        "REQ-026"
+      ],
+      "source": "docs/requirements/changes/CR-038.md impact analysis",
+      "recommended_default": "A standard-library package under sdlc/tools/ split by domain (gates, requirements, CR, tasks, sync, deploy, QA, docs), with sdlc.py kept as the entry point. No module over 2,500 lines. Command names, arguments, output, exit codes and state formats unchanged. Full existing suite passes without assertion edits, plus CLI help/output regression checks and a synthetic installed-project upgrade.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Accepted default: a standard-library package split by domain, with sdlc.py kept as the entry point. No module over 2,500 lines. Command names, arguments, output, exit codes and state formats unchanged. The existing suite passes without assertion edits, plus CLI regression checks and a synthetic installed-project upgrade check.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T16:02:38+00:00",
+      "answered_at": "2026-12-23T16:15:34+00:00"
+    },
+    {
+      "id": "Q-028",
+      "text": "CR-038 / planned REQ-080: Which tracker operations may the MCP server expose?",
+      "blocking": true,
+      "requirements": [
+        "REQ-072"
+      ],
+      "source": "docs/requirements/changes/CR-038.md impact analysis",
+      "recommended_default": "A local stdio server, standard library only. Phase 1 exposes read-only tools (status, task list, trace, validate, cr/req show, sync dry-run preview). State-changing task and evidence updates are allowed only as the active autonomy profile permits. Never exposed: gate/CR/deploy approve or reject, typed-confirmation commands, grant or profile changes, and applying issues sync.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Accepted default: a local stdio server, standard library only. Read-only tools come first. State changes are allowed only as the active autonomy profile permits. Never exposed: gate/CR/deploy approve or reject, typed-confirmation commands, grant or profile changes, and applying issues sync.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T16:02:39+00:00",
+      "answered_at": "2026-12-23T16:15:35+00:00"
+    },
+    {
+      "id": "Q-029",
+      "text": "CR-038 / planned REQ-081: Which Spec Kit artifacts and direction should interoperability support first?",
+      "blocking": true,
+      "requirements": [
+        "REQ-054"
+      ],
+      "source": "docs/requirements/changes/CR-038.md impact analysis",
+      "recommended_default": "Support the current github/spec-kit feature layout (spec.md, plan.md, tasks.md). Import is preview-first into proposed requirements, open questions and draft task proposals, never agreed or baselined. Export writes an approved baseline and plan to a new destination without changing source files. Pin the supported Spec Kit version at G2.",
+      "owner": "Parimal Shere",
+      "status": "answered",
+      "answer": "Accepted default: the github/spec-kit spec.md/plan.md/tasks.md feature layout. Import is preview-first into proposed requirements, open questions and draft task proposals only. Export writes an approved baseline and plan to a new destination without changing source files. The supported Spec Kit version is pinned at G2.",
+      "responder": "Parimal Shere",
+      "created_at": "2026-12-23T16:02:40+00:00",
+      "answered_at": "2026-12-23T16:15:36+00:00"
     }
   ],
   "decisions": [

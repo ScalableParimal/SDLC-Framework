@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
+Generated 2026-12-23T16:25:59+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -25,11 +25,11 @@ Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
 | REQ-020 Check requirement quality | should | baselined | T-050 (done), T-226 (done) | T-060 (done), T-229 (done), T-237 (done) | yes |
 | REQ-021 Generate a Project Proposal consistent with the SRS | should | baselined | T-051 (done), T-059 (done) | T-060 (done) | yes |
 | REQ-022 Block planning and work until requirements are approved | must | baselined | T-054 (done), T-057 (done) | T-058 (done), T-060 (done) | yes |
-| REQ-023 Bind approvals to reviewed content and keep approved baselines | must | baselined | T-052 (done), T-053 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-023 Bind approvals to reviewed content and keep approved baselines | must | change-pending | T-052 (done), T-053 (done) | T-058 (done), T-060 (done) | yes |
 | REQ-024 Approve changes before they are applied | must | baselined | T-055 (done), T-056 (done), T-057 (done), T-213 (done), T-217 (done), T-218 (done) | T-058 (done), T-060 (done), T-214 (done), T-219 (done), T-220 (done) | yes |
 | REQ-025 Keep requirement revision history | must | baselined | T-056 (done) | T-058 (done), T-060 (done) | yes |
-| REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done) | T-047 (done), T-058 (done), T-060 (done) | yes |
-| REQ-028 Record the named approver without changing approved artifacts | must | baselined | T-053 (done), T-055 (done) | T-058 (done), T-060 (done) | yes |
+| REQ-026 Document the requirement lifecycle and keep existing projects working | must | change-pending | T-059 (done) | T-047 (done), T-058 (done), T-060 (done) | yes |
+| REQ-028 Record the named approver without changing approved artifacts | must | change-pending | T-053 (done), T-055 (done) | T-058 (done), T-060 (done) | yes |
 | REQ-029 Link each release to its approved requirement baseline | must | baselined | T-061 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-030 Generate a requirements history report | must | baselined | T-066 (done), T-069 (done), T-071 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-031 Generate an approved SRS edition from a baseline | must | baselined | T-065 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
@@ -37,7 +37,7 @@ Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
 | REQ-033 Show readable baseline differences | should | baselined | T-064 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-034 Import change history from before the CR registry existed | must | baselined | T-063 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-035 Organise requirements by subject area | should | baselined | T-062 (done), T-067 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
-| REQ-036 Assign a risk-based verification tier to each framework change | must | baselined | T-072 (done), T-073 (done), T-077 (done), T-217 (done), T-218 (done) | T-076 (done), T-219 (done), T-220 (done), T-237 (done) | yes |
+| REQ-036 Assign a risk-based verification tier to each framework change | must | change-pending | T-072 (done), T-073 (done), T-077 (done), T-217 (done), T-218 (done) | T-076 (done), T-219 (done), T-220 (done), T-237 (done) | yes |
 | REQ-037 Provide a reusable sample project for targeted walkthroughs | should | baselined | T-074 (done), T-075 (done), T-077 (done) | T-076 (done) | yes |
 | REQ-038 Make GitHub Project sync a required lifecycle step | must | baselined | T-078 (done), T-079 (done), T-081 (done), T-215 (done), T-218 (done), T-246 (done), T-247 (done), T-254 (done), T-267 (done), T-269 (done) | T-080 (done), T-082 (done), T-219 (done), T-220 (done), T-252 (done), T-255 (done) | yes |
 | REQ-039 Provide UX design and prototype workflow | must | baselined | T-085 (done), T-088 (done), T-136 (done), T-138 (done) | T-090 (done), T-139 (done), T-140 (done) | yes |
@@ -50,7 +50,7 @@ Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
 | REQ-046 Adopt an existing product repository with an approved existing-code baseline | must | baselined | T-097 (done), T-099 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-047 Discover the existing codebase and draft grounded instructions | must | baselined | T-099 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
 | REQ-048 Install safely into repositories with existing instruction files and folders | must | baselined | T-097 (done), T-098 (done), T-100 (done), T-104 (done) | T-101 (done), T-102 (done), T-103 (done), T-105 (done) | yes |
-| REQ-049 Right-size brownfield change and fix workflows | must | baselined | T-106 (done), T-114 (done), T-223 (done), T-245 (done), T-249 (done), T-250 (done), T-254 (done) | T-108 (done), T-115 (done), T-225 (done), T-237 (done), T-251 (done), T-253 (done), T-255 (done), T-256 (done), T-268 (done) | yes |
+| REQ-049 Right-size brownfield change and fix workflows | must | change-pending | T-106 (done), T-114 (done), T-223 (done), T-245 (done), T-249 (done), T-250 (done), T-254 (done) | T-108 (done), T-115 (done), T-225 (done), T-237 (done), T-251 (done), T-253 (done), T-255 (done), T-256 (done), T-268 (done) | yes |
 | REQ-050 Evolve brownfield requirements incrementally | must | baselined | T-107 (done), T-114 (done) | T-108 (done), T-115 (done) | yes |
 | REQ-051 Use existing product tests as change evidence | must | baselined | T-110 (done), T-111 (done), T-113 (done), T-114 (done), T-216 (done), T-217 (done), T-218 (done), T-230 (done), T-248 (done), T-250 (done), T-254 (done) | T-112 (done), T-115 (done), T-219 (done), T-220 (done), T-233 (done), T-237 (done), T-253 (done), T-255 (done), T-256 (done) | yes |
 | REQ-052 Configure product-specific verification commands | must | baselined | T-109 (done), T-110 (done), T-111 (done), T-114 (done), T-216 (done), T-218 (done), T-230 (done) | T-112 (done), T-115 (done), T-219 (done), T-220 (done) | yes |
@@ -78,6 +78,11 @@ Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
 | REQ-074 Provide opt-in early QA and acceptance-criterion coverage | should | baselined | T-221 (done), T-226 (done), T-227 (done), T-228 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
 | REQ-075 Provide opt-in test case execution, regression, UAT, and exploratory records | should | baselined | T-221 (done), T-227 (done), T-230 (done), T-231 (done), T-232 (done), T-236 (done) | T-229 (done), T-233 (done), T-237 (done) | yes |
 | REQ-076 Provide opt-in QA metrics, quarantine, and test-readiness reporting | should | baselined | T-221 (done), T-228 (done), T-234 (done), T-235 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
+| REQ-077 Route changes through gates by human-assigned risk class | must | change-pending | - | - | no |
+| REQ-078 Bind approvals to authenticated GitHub evidence | should | change-pending | - | - | no |
+| REQ-079 Keep the tracker CLI modular and behavior-compatible | must | change-pending | - | - | no |
+| REQ-080 Expose tracker operations to agents through a local MCP server | should | change-pending | - | - | no |
+| REQ-081 Import and export GitHub Spec Kit feature specifications | should | change-pending | - | - | no |
 
 ## Deployment baseline traceability
 
@@ -106,3 +111,4 @@ Generated 2026-12-23T13:06:16+00:00 by `sdlc trace`.
 | D-021 | succeeded | github-release | 1.18.0 | BL-023 |
 | D-022 | succeeded | github-release | 1.19.0 | BL-024 |
 | D-023 | succeeded | github-release | 1.20.0 | BL-025 |
+| D-024 | succeeded | github-release | 1.21.0 | BL-030 |

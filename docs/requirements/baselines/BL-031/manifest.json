@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "BL-031",
+  "approved_by": "Parimal Shere",
+  "approved_at": "2026-12-23T16:28:41+00:00",
+  "change_requests": [
+    {
+      "id": "CR-038",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T16:09:32+00:00"
+    }
+  ],
+  "artifacts": {
+    "docs/requirements/srs.md": {
+      "sha256": "6b64cd1901bdc4a33be68144fc6b5a524010d17ddd050139c77d2a72a77894ca",
+      "bytes_sha256": "67041088b3c6dd081e2b1301506896b52ad354b7a6e3eeb94030d0187a8cefd0"
+    },
+    "docs/requirements/open-questions.md": {
+      "sha256": "63d7a41ade280876e9f4b61ca6be9be83f23f6e4b071fdd74d3873417a59ba9b",
+      "bytes_sha256": "57f00951af961bfd492e71c6e4c19e24ff9f265bb49765950e53e5c6a2c62d3d"
+    },
+    "docs/requirements/requirements-history.md": {
+      "sha256": "2bcb6468609a4909822e4656364e934d413526ce393cff6adaef9da3eef8dd82",
+      "bytes_sha256": "f87fadd8ae71b3625582f24c4eda18d2347b2c1ad541de244e27e438e5b3026a"
+    },
+    "docs/pm/traceability.md": {
+      "sha256": "8550f923770daf9af6eed0c4fa93a311476dfc711f72cd0528fa2a6abfd4fc01",
+      "bytes_sha256": "3e193fe641b5ccea42ebc35b3db67eae1a298dff648eb59c8650f73cceb09a87"
+    },
+    ".sdlc/requirements.json": {
+      "sha256": "a7f3d3d14015216b4ca006adafe0c33c2b254a80ba867abada1c8489d36b4c67",
+      "bytes_sha256": "e86f398c8c6d3401a4d9583e0bc2182ff9f8f59cf5da9ca6f351e081e9341819"
+    },
+    "docs/requirements/changes/CR-038.md": {
+      "sha256": "3e4135b508f5cf936cbb174d413b5143fe78a7eef0ee371fc0c2a8d04161321a",
+      "bytes_sha256": "164c9ce7df476373a60300743ac5967879bbb1d037115c00b43169191f9e3286"
+    },
+    ".sdlc/requirement_discussions.json": {
+      "sha256": "629d48f6a0e5687e28a199ff01a3aef36aca41e753bbb16e955b6242a634443a",
+      "bytes_sha256": "9a928e3f336aac1a33250c2eef3a25a5a2100ff8026b7c7eae33459f95a5b65d"
+    },
+    ".sdlc/change_requests.json": {
+      "sha256": "93393a87e7976e16692acbe6b7fa57e73192d18f1ada2ad8ff3145e9a04d0f64",
+      "bytes_sha256": "6f07c6e233830e27c0719e285b591cbdb226ad4238d40db27f5f57bfae6cc072"
+    },
+    "docs/business/proposal.md": {
+      "sha256": "fd524afcb3c1144a30adaeade49b641f63afeb46eedc2c590529986bd2259fc3",
+      "bytes_sha256": "756102e36691a675860078df61a85cf7aa45c333307ca8c04588c348546ac78d"
+    }
+  }
+}

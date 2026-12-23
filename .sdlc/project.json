@@ -8,35 +8,37 @@
   "gates": {
     "G1": {
       "status": "approved",
-      "summary": "G1 re-baseline: 74 active requirements (58 must, 16 should); 2 removed. Include approved, requirement-neutral CR-037 (REQ-038, REQ-072), with no requirement wording changes. One non-blocking CR-036/Q-024 comparability question remains; no blocking question identified. G1 is affected; G2 and G3 reviews remain required. Validation has only legacy D-001/D-002 warnings; this request does not authorize release or deployment.",
+      "summary": "CR-038 re-baseline: adds owner-endorsed REQ-077-REQ-081 (risk-tiered change routing, opt-in GitHub-native approval evidence, modular CLI, local MCP server, Spec Kit import/export) and acceptance additions to REQ-023, REQ-026, REQ-028, REQ-036 and REQ-049. Q-025-Q-029 answered by owner. SRS v1.22.",
       "artifacts": [
         "docs/requirements/srs.md",
         "docs/requirements/open-questions.md",
         "docs/requirements/requirements-history.md",
         "docs/pm/traceability.md",
         ".sdlc/requirements.json",
-        "docs/requirements/changes/CR-037.md",
+        "docs/requirements/changes/CR-038.md",
         ".sdlc/requirement_discussions.json",
-        ".sdlc/change_requests.json"
+        ".sdlc/change_requests.json",
+        "docs/business/proposal.md"
       ],
       "artifact_hashes": {
-        "docs/requirements/srs.md": "92b7a4662c670ce53f2b332f799a43007259763f861b6b8f8d2f4d776908335d",
-        "docs/requirements/open-questions.md": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
-        "docs/requirements/requirements-history.md": "fcbc9b2e8cc29859e1841ef9396f449d2bdd591493ccae0b8a0dd9098cc8d2f2",
-        "docs/pm/traceability.md": "74e479a5d9e5c40108258560dc186c6a9c38c72800db4a4438cf9b192c288ac4",
-        ".sdlc/requirements.json": "4156175e1f587cd2d6f4fab09fa1f476233e95125f3bd05fdbab3dc1ed04a753",
-        "docs/requirements/changes/CR-037.md": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
-        ".sdlc/requirement_discussions.json": "d1fb0e0d4d22d500758761902218c8db9a807d6d3bd4d141864d17c12bf0bd20",
-        ".sdlc/change_requests.json": "568d140dc4c0951bf8b77cc970c9bd02cf73c0cd5adde19873716cb9e95434a0"
+        "docs/requirements/srs.md": "6b64cd1901bdc4a33be68144fc6b5a524010d17ddd050139c77d2a72a77894ca",
+        "docs/requirements/open-questions.md": "63d7a41ade280876e9f4b61ca6be9be83f23f6e4b071fdd74d3873417a59ba9b",
+        "docs/requirements/requirements-history.md": "2bcb6468609a4909822e4656364e934d413526ce393cff6adaef9da3eef8dd82",
+        "docs/pm/traceability.md": "8550f923770daf9af6eed0c4fa93a311476dfc711f72cd0528fa2a6abfd4fc01",
+        ".sdlc/requirements.json": "a7f3d3d14015216b4ca006adafe0c33c2b254a80ba867abada1c8489d36b4c67",
+        "docs/requirements/changes/CR-038.md": "3e4135b508f5cf936cbb174d413b5143fe78a7eef0ee371fc0c2a8d04161321a",
+        ".sdlc/requirement_discussions.json": "629d48f6a0e5687e28a199ff01a3aef36aca41e753bbb16e955b6242a634443a",
+        ".sdlc/change_requests.json": "93393a87e7976e16692acbe6b7fa57e73192d18f1ada2ad8ff3145e9a04d0f64",
+        "docs/business/proposal.md": "fd524afcb3c1144a30adaeade49b641f63afeb46eedc2c590529986bd2259fc3"
       },
-      "requested_at": "2026-12-23T12:00:28+00:00",
+      "requested_at": "2026-12-23T16:26:53+00:00",
       "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T12:01:23+00:00",
+      "decided_at": "2026-12-23T16:28:41+00:00",
       "note": "",
-      "baseline": "BL-030",
-      "manifest_sha256": "c98f35f2ac86ff87d2640c6e8e72f80130b551402d2ea6828254e580aee29dbc",
+      "baseline": "BL-031",
+      "manifest_sha256": "be231c5920afedfa70cc026d4cd71df37fff19ecf87824a03ffa4dd4812d1bc7",
       "baselined_changes": [
-        "CR-037"
+        "CR-038"
       ]
     },
     "G2": {

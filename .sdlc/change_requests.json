@@ -815,5 +815,36 @@
       "rationale": "CR-037 is classified as requirement-neutral because it does not introduce or modify any approved requirement, business scope, priority, acceptance criteria, or expected business behaviour. The change is limited to the approved change scope and its technical implementation. Therefore, requirement re-baselining is not required. The required G1, G2, and G3 impact reviews must still be completed in the prescribed order."
     },
     "baseline": "BL-030"
+  },
+  {
+    "id": "CR-038",
+    "title": "Adopt industry-aligned SDD practices: risk-tiered change gating, GitHub-native approvals, modular CLI, MCP and Spec Kit interoperability",
+    "requester": "Parimal Shere",
+    "reason": "Framework evaluation against current spec-driven development practice: reduce per-change process weight, bind approvals to authenticated identities, reduce CLI maintenance cost, and interoperate with agent tooling and emerging spec standards.",
+    "requirements": [
+      "REQ-049",
+      "REQ-036",
+      "REQ-023",
+      "REQ-028",
+      "REQ-026",
+      "REQ-077",
+      "REQ-078",
+      "REQ-079",
+      "REQ-080",
+      "REQ-081"
+    ],
+    "document": "docs/requirements/changes/CR-038.md",
+    "status": "baselined",
+    "created_at": "2026-12-23T16:00:21+00:00",
+    "verification_tier_required": true,
+    "triage_owner": "Copilot (BA triage)",
+    "triaged_at": "2026-12-23T16:02:11+00:00",
+    "priority": "High",
+    "urgency": "Normal",
+    "decided_by": "Parimal Shere",
+    "decided_at": "2026-12-23T16:09:32+00:00",
+    "note": "",
+    "document_hash": "3e4135b508f5cf936cbb174d413b5143fe78a7eef0ee371fc0c2a8d04161321a",
+    "baseline": "BL-031"
   }
 ]

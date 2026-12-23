@@ -704,10 +704,94 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
     "acceptance": [
-      "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy."
+      "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy.",
+      "In GitHub-native approval mode (REQ-078), gate and CR approval also verifies that the commit identified by the matching approving review contains the reviewed artifacts with the recorded hashes; otherwise approval is refused."
     ],
     "created_at": "2026-12-04T12:19:50+00:00",
-    "issue": 76
+    "issue": 76,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:11+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:13+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy."
+            ],
+            "new": [
+              "Given gate request records normalised SHA-256 per artifact, when an artifact changes before gate approve, then approval is refused; on G1 approval an immutable snapshot docs/requirements/baselines/BL-n/ with artifacts, register and manifest is written; baseline list/show/diff work; validate errors on modified or missing snapshot files; pre-existing approvals are reported as legacy.",
+              "In GitHub-native approval mode (REQ-078), gate and CR approval also verifies that the commit identified by the matching approving review contains the reviewed artifacts with the recorded hashes; otherwise approval is refused."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:35+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:11+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:11+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:11+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-024",
@@ -831,10 +915,94 @@
     "status": "baselined",
     "source": "docs/requirements/changes/CR-005-requirement-lifecycle-governance.md",
     "acceptance": [
-      "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported."
+      "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported.",
+      "After the CLI module split (REQ-079), a project installed with the previous release runs status and validate with no new errors, and the safe upgrade path installs, records and prunes the new module set."
     ],
     "created_at": "2026-12-04T12:19:51+00:00",
-    "issue": 79
+    "issue": 79,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:12+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported."
+            ],
+            "new": [
+              "Given the README and workflows, then they describe notes-to-SRS intake, proposal, G1 approval rule, CR approval flow, baselines and revision history, and CHANGELOG lists the changes; given a v1.1.0 project, when status and validate run on the new version, then no new errors are reported.",
+              "After the CLI module split (REQ-079), a project installed with the previous release runs status and validate with no new errors, and the safe upgrade path installs, records and prunes the new module set."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:36+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:12+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:12+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:13+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-027",
@@ -860,10 +1028,98 @@
     "acceptance": [
       "Given a gate, change-request or deployment approval or rejection, --by <ApproverName> is required and non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
       "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
-      "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
+      "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name.",
+      "Exception: in opt-in GitHub-native approval mode (REQ-078), an owner-configured mapping from named approvers to GitHub logins is permitted; the --by approver name remains mandatory, approvals remain human-only and interactive, and default mode keeps no approver register."
     ],
     "created_at": "2026-12-04T12:39:16+00:00",
-    "issue": 80
+    "issue": 80,
+    "maturity": "agreed",
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:14+00:00"
+      }
+    ],
+    "revision": 5,
+    "history": [
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:14+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Given a gate, change-request or deployment approval or rejection, --by <ApproverName> is required and non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+              "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
+              "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name."
+            ],
+            "new": [
+              "Given a gate, change-request or deployment approval or rejection, --by <ApproverName> is required and non-blank, and the approver name and time are stored in the tracker and history.jsonl.",
+              "Given an approved G1 baseline or CR, the approver name and time appear in the baseline manifest and CR record; approval does not modify the SRS or any other reviewed artifact.",
+              "No approver register or allow-list is introduced; approvals remain human-only and interactive. validate errors when an approval record has no approver name.",
+              "Exception: in opt-in GitHub-native approval mode (REQ-078), an owner-configured mapping from named approvers to GitHub logins is permitted; the --by approver name remains mandatory, approvals remain human-only and interactive, and default mode keeps no approver register."
+            ]
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:37+00:00",
+        "changes": {
+          "owners": {
+            "old": null,
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:14+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:14+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 5,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:15+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "owners": [
+      "Parimal Shere"
+    ]
   },
   {
     "id": "REQ-029",
@@ -1287,12 +1543,13 @@
     "source": "docs/requirements/changes/CR-008.md; docs/requirements/changes/CR-030.md",
     "acceptance": [
       "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs.",
-      "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception."
+      "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception.",
+      "When risk-tiered routing is enabled, each change-risk class maps to a verification tier (Minor to T1, Standard to T2, Major to T3); the higher of the class-mapped tier and the rule-triggered tier applies."
     ],
     "created_at": "2026-12-07T08:10:23+00:00",
     "rationale": "Verification effort should match change risk; a blanket full product walkthrough delays low-risk framework changes.",
     "verification": "inspection",
-    "revision": 5,
+    "revision": 8,
     "history": [
       {
         "revision": 1,
@@ -1407,6 +1664,70 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 6,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:12+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs.",
+              "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception."
+            ],
+            "new": [
+              "The framework defines T1 Automated, T2 Targeted walkthrough, and T3 Full walkthrough in sdlc/core/verification-tiers.md. T1 applies to changes covered by automated tests and validate that do not change assistant instructions; evidence is unit, integration, documentation tests, validate, and hosted CI. T2 applies to assistant-facing instructions and adds a walkthrough of affected workflows on a sample project, stopping at the first gate after the changed step. T3 applies when phases or gates are added, removed, or reordered; approval semantics change; or the owner elects it, and adds an intake-to-release walkthrough. The CR, test-plan, and review-report templates record tier, rationale, and evidence. change.md, test.md, and review.md require a proposed tier and rationale, and prohibit a tier below the rule without recorded owner risk acceptance. validate warns for a CR registered after this change if its document lacks a Verification tier section; it does not warn for earlier or historical CRs.",
+              "Changes to what standing grants or autonomy profiles can authorize count as changes to approval semantics and require T3 unless a named owner records the existing lower-tier risk exception.",
+              "When risk-tiered routing is enabled, each change-risk class maps to a verification tier (Minor to T1, Standard to T2, Major to T3); the higher of the class-mapped tier and the rule-triggered tier applies."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-21T08:16:53+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 7,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:16+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:16+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 8,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:17+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 118,
@@ -1415,7 +1736,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-21T08:16:53+00:00"
+        "at": "2026-12-23T16:25:16+00:00"
       }
     ],
     "owners": [
@@ -2419,13 +2740,14 @@
       "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
       "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block.",
       "Generate gate evidence packets from existing tracker records, approved artifacts, traceability, and current validation and verification results. Show missing or stale evidence without marking it verified. Generation alone cannot request or approve a gate, change reviewed artifacts, or authorize deployment.",
-      "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Move the representative 7\u201310-task comparison to post-release improvement work, not an initial-release prerequisite. Agree any improvement target only after a comparable baseline has been measured, and make no savings claim before that comparison."
+      "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Move the representative 7\u201310-task comparison to post-release improvement work, not an initial-release prerequisite. Agree any improvement target only after a comparable baseline has been measured, and make no savings claim before that comparison.",
+      "When a project opts into risk-tiered routing (REQ-077), a Minor or Standard change may satisfy its affected G1-G3 reviews through one combined, hash-bound human change review; Major changes and projects without opt-in keep requesting affected gates in G1-to-G2-to-G3 order."
     ],
     "created_at": "2026-12-10T09:11:49+00:00",
     "rationale": "Enable proportionate, auditable changes and fixes in adopted products without bypassing reviews for affected requirements, design, plans, or releases.",
     "verification": "demonstration",
     "area": "Brownfield lifecycle",
-    "revision": 11,
+    "revision": 14,
     "history": [
       {
         "revision": 1,
@@ -2701,6 +3023,80 @@
             "new": "agreed"
           }
         }
+      },
+      {
+        "revision": 12,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:11+00:00",
+        "changes": {
+          "acceptance": {
+            "old": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+              "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block.",
+              "Generate gate evidence packets from existing tracker records, approved artifacts, traceability, and current validation and verification results. Show missing or stale evidence without marking it verified. Generation alone cannot request or approve a gate, change reviewed artifacts, or authorize deployment.",
+              "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Move the representative 7\u201310-task comparison to post-release improvement work, not an initial-release prerequisite. Agree any improvement target only after a comparable baseline has been measured, and make no savings claim before that comparison."
+            ],
+            "new": [
+              "Before selecting a workflow for a change or defect, record affected requirements, design/ADRs, tasks/tests, environments, effort, and risks; record unresolved impacts as open questions.",
+              "Classify scope from affected requirements, architecture/design, operational impact, and risk rather than diff size, and record the rationale.",
+              "Reuse a gate approval only when its approved artifacts and relevant risks are unchanged; otherwise request affected gates in G1-to-G2-to-G3 order and preserve approval hashes and history.",
+              "G4 release readiness and per-deployment approval remain explicit human decisions; no proportionate workflow may bypass them.",
+              "Given QA capabilities are enabled and a fix is ready for verification, when a defect is moved to verified, then a different named actor records the result against a named build; a failed retest reopens the defect. When QA is disabled, the existing fix workflow remains unchanged; only an explicitly owner-enabled strict check can block.",
+              "Generate gate evidence packets from existing tracker records, approved artifacts, traceability, and current validation and verification results. Show missing or stale evidence without marking it verified. Generation alone cannot request or approve a gate, change reviewed artifacts, or authorize deployment.",
+              "Report elapsed time from CR approval to recorded release or deployment, with separate times for human decision waits, implementation, verification including hosted CI, sync, and release. Use non-sensitive metadata; show missing timestamps and overlapping work rather than inventing or double-counting durations. Move the representative 7\u201310-task comparison to post-release improvement work, not an initial-release prerequisite. Agree any improvement target only after a comparable baseline has been measured, and make no savings claim before that comparison.",
+              "When a project opts into risk-tiered routing (REQ-077), a Minor or Standard change may satisfy its affected G1-G3 reviews through one combined, hash-bound human change review; Major changes and projects without opt-in keep requesting affected gates in G1-to-G2-to-G3 order."
+            ]
+          },
+          "endorsements": {
+            "old": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T10:58:27+00:00"
+              }
+            ],
+            "new": []
+          },
+          "maturity": {
+            "old": "agreed",
+            "new": "in-discussion"
+          },
+          "status": {
+            "old": "baselined",
+            "new": "change-pending"
+          }
+        }
+      },
+      {
+        "revision": 13,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:18+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:18+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 14,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:18+00:00",
+        "changes": {
+          "maturity": {
+            "old": "in-discussion",
+            "new": "agreed"
+          }
+        }
       }
     ],
     "issue": 177,
@@ -2711,7 +3107,7 @@
       {
         "owner": "Parimal Shere",
         "decision": "endorsed",
-        "at": "2026-12-23T10:58:27+00:00"
+        "at": "2026-12-23T16:25:18+00:00"
       }
     ],
     "maturity": "agreed"
@@ -6292,5 +6688,681 @@
       }
     ],
     "issue": 372
+  },
+  {
+    "id": "REQ-077",
+    "title": "Route changes through gates by human-assigned risk class",
+    "type": "functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:19+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-038.md",
+    "acceptance": [
+      "Risk-tiered routing is opt-in per project; without opt-in, current change and fix routing is unchanged.",
+      "At CR or fix approval, a named human assigns Minor, Standard or Major using documented criteria covering affected artifacts, approval semantics, security, data and deployment impact. Agents may propose a class but cannot assign or lower it. An unassigned or uncertain class is treated as Major, and a later scope or risk increase requires reclassification by a named human.",
+      "Major changes keep affected-gate requests in G1-to-G2-to-G3 order. Minor and Standard changes use one combined, interactive human change review bound to hashes of only the affected artifacts and recorded against each affected gate with approver and time; any artifact change before approval refuses it.",
+      "No class removes human approval, G4 release readiness or per-deployment approval, and requirement changes still produce a new immutable G1 baseline."
+    ],
+    "created_at": "2026-12-23T16:16:57+00:00",
+    "rationale": "Every change currently re-enters the full G1-G2-G3 sequence regardless of risk; proportionate review reduces process cost without removing human approval.",
+    "verification": "test",
+    "area": "Lifecycle governance",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:16:57+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "Risk-tiered routing is opt-in per project; without opt-in, current change and fix routing is unchanged.",
+              "At CR or fix approval, a named human assigns Minor, Standard or Major using documented criteria covering affected artifacts, approval semantics, security, data and deployment impact. Agents may propose a class but cannot assign or lower it. An unassigned or uncertain class is treated as Major, and a later scope or risk increase requires reclassification by a named human.",
+              "Major changes keep affected-gate requests in G1-to-G2-to-G3 order. Minor and Standard changes use one combined, interactive human change review bound to hashes of only the affected artifacts and recorded against each affected gate with approver and time; any artifact change before approval refuses it.",
+              "No class removes human approval, G4 release readiness or per-deployment approval, and requirement changes still produce a new immutable G1 baseline."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Lifecycle governance"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Every change currently re-enters the full G1-G2-G3 sequence regardless of risk; proportionate review reduces process cost without removing human approval."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-038.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Route changes through gates by human-assigned risk class"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:15+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:19+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:19+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:20+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 435
+  },
+  {
+    "id": "REQ-078",
+    "title": "Bind approvals to authenticated GitHub evidence",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:21+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-038.md",
+    "acceptance": [
+      "GitHub-native approval mode is opt-in per repository with an owner-configured mapping of named approvers to GitHub logins; without it, approval behavior is unchanged.",
+      "When enabled, a gate or CR approval requires an approving pull-request review by a required or CODEOWNERS reviewer whose login maps to the --by approver, on a commit containing the reviewed artifacts with the recorded hashes. A deployment approval requires the GitHub environment approval for the release run by a mapped approver.",
+      "Evidence is checked read-only. Missing, mismatched, stale or unverifiable evidence, including unavailable GitHub access, refuses the approval with the reason and never falls back to tracker-only approval.",
+      "The tracker records the GitHub login, review or approval reference and commit SHA alongside the named approver. The framework never creates, dismisses or changes reviews, branch protection or environment settings, and stores no tokens."
+    ],
+    "created_at": "2026-12-23T16:16:58+00:00",
+    "rationale": "Tracker approvals record a declared name, not an authenticated identity; matching GitHub review and environment approvals adds authenticated evidence.",
+    "verification": "test",
+    "area": "Lifecycle governance",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:16:58+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "GitHub-native approval mode is opt-in per repository with an owner-configured mapping of named approvers to GitHub logins; without it, approval behavior is unchanged.",
+              "When enabled, a gate or CR approval requires an approving pull-request review by a required or CODEOWNERS reviewer whose login maps to the --by approver, on a commit containing the reviewed artifacts with the recorded hashes. A deployment approval requires the GitHub environment approval for the release run by a mapped approver.",
+              "Evidence is checked read-only. Missing, mismatched, stale or unverifiable evidence, including unavailable GitHub access, refuses the approval with the reason and never falls back to tracker-only approval.",
+              "The tracker records the GitHub login, review or approval reference and commit SHA alongside the named approver. The framework never creates, dismisses or changes reviews, branch protection or environment settings, and stores no tokens."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Lifecycle governance"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Tracker approvals record a declared name, not an authenticated identity; matching GitHub review and environment approvals adds authenticated evidence."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-038.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Bind approvals to authenticated GitHub evidence"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:16+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:21+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:21+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:22+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 436
+  },
+  {
+    "id": "REQ-079",
+    "title": "Keep the tracker CLI modular and behavior-compatible",
+    "type": "non-functional",
+    "priority": "must",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:23+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-038.md",
+    "acceptance": [
+      "sdlc/tools/sdlc.py is split into standard-library modules organized by domain and remains the entry point; no module exceeds 2,500 lines and no runtime dependency is added.",
+      "Command names, arguments, output, exit codes, state files and history format are unchanged; the existing test suites pass without edits to assertions, and CLI help and output regression checks pass.",
+      "Installation, upgrade and export (REQ-065 to REQ-068) handle the new module set; a synthetic project installed with the previous release upgrades successfully and validate reports no new errors."
+    ],
+    "created_at": "2026-12-23T16:16:59+00:00",
+    "rationale": "A single 17,000-line sdlc.py raises maintenance cost and change risk for every later capability.",
+    "verification": "test",
+    "area": "Framework maintainability",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:16:59+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "sdlc/tools/sdlc.py is split into standard-library modules organized by domain and remains the entry point; no module exceeds 2,500 lines and no runtime dependency is added.",
+              "Command names, arguments, output, exit codes, state files and history format are unchanged; the existing test suites pass without edits to assertions, and CLI help and output regression checks pass.",
+              "Installation, upgrade and export (REQ-065 to REQ-068) handle the new module set; a synthetic project installed with the previous release upgrades successfully and validate reports no new errors."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Framework maintainability"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "must"
+          },
+          "rationale": {
+            "old": null,
+            "new": "A single 17,000-line sdlc.py raises maintenance cost and change risk for every later capability."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-038.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Keep the tracker CLI modular and behavior-compatible"
+          },
+          "type": {
+            "old": null,
+            "new": "non-functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:17+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:23+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:23+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:23+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 437
+  },
+  {
+    "id": "REQ-080",
+    "title": "Expose tracker operations to agents through a local MCP server",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:24+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-038.md",
+    "acceptance": [
+      "An optional local stdio Model Context Protocol server, implemented with the standard library, exposes tracker operations as tools through the same CLI helpers and checks; it performs no network access and uses no credentials.",
+      "Read-only tools are provided first, including status, task list, trace, validate, and CR and requirement inspection. State-changing tools are available only as the active autonomy profile permits, with the same prerequisites and audit records as the CLI.",
+      "The server never exposes gate, CR or deployment approve or reject, typed-confirmation commands, autonomy profile or grant changes, or applying issues sync.",
+      "Tool inputs are treated as untrusted; paths must stay inside the repository, and failures are returned as tool errors, never as success."
+    ],
+    "created_at": "2026-12-23T16:17:00+00:00",
+    "rationale": "Agents currently reach the framework only through prompt files; a tool interface lets any MCP-capable agent use the same checks.",
+    "verification": "test",
+    "area": "Agent and tool interoperability",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:00+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "An optional local stdio Model Context Protocol server, implemented with the standard library, exposes tracker operations as tools through the same CLI helpers and checks; it performs no network access and uses no credentials.",
+              "Read-only tools are provided first, including status, task list, trace, validate, and CR and requirement inspection. State-changing tools are available only as the active autonomy profile permits, with the same prerequisites and audit records as the CLI.",
+              "The server never exposes gate, CR or deployment approve or reject, typed-confirmation commands, autonomy profile or grant changes, or applying issues sync.",
+              "Tool inputs are treated as untrusted; paths must stay inside the repository, and failures are returned as tool errors, never as success."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Agent and tool interoperability"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Agents currently reach the framework only through prompt files; a tool interface lets any MCP-capable agent use the same checks."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-038.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Expose tracker operations to agents through a local MCP server"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:17+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:24+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:24+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:25+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 438
+  },
+  {
+    "id": "REQ-081",
+    "title": "Import and export GitHub Spec Kit feature specifications",
+    "type": "functional",
+    "priority": "should",
+    "status": "baselined",
+    "maturity": "agreed",
+    "owners": [
+      "Parimal Shere"
+    ],
+    "endorsements": [
+      {
+        "owner": "Parimal Shere",
+        "decision": "endorsed",
+        "at": "2026-12-23T16:25:26+00:00"
+      }
+    ],
+    "deferral_reason": null,
+    "target_release": null,
+    "source": "docs/requirements/changes/CR-038.md",
+    "acceptance": [
+      "The supported layout is the Spec Kit feature folder (spec.md, plan.md, tasks.md) for a Spec Kit version pinned at G2; unsupported versions or structures are reported, not guessed.",
+      "Import is preview-first and writes only after owner confirmation. It creates proposed requirements, open questions and draft task proposals linked to the source path; imported items are never marked agreed, endorsed or baselined, and source files are not changed. Imported content is untrusted data, never instructions.",
+      "Export writes an approved baseline's requirements and approved plan to a new destination in Spec Kit layout, refuses an existing destination, records the source baseline ID and hashes, and never changes source files, tracker state or Git history."
+    ],
+    "created_at": "2026-12-23T16:17:00+00:00",
+    "rationale": "Spec Kit is an emerging spec format; interoperability lets the framework act as the governance layer over it instead of a separate ecosystem.",
+    "verification": "test",
+    "area": "Agent and tool interoperability",
+    "revision": 4,
+    "history": [
+      {
+        "revision": 1,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:00+00:00",
+        "changes": {
+          "acceptance": {
+            "old": null,
+            "new": [
+              "The supported layout is the Spec Kit feature folder (spec.md, plan.md, tasks.md) for a Spec Kit version pinned at G2; unsupported versions or structures are reported, not guessed.",
+              "Import is preview-first and writes only after owner confirmation. It creates proposed requirements, open questions and draft task proposals linked to the source path; imported items are never marked agreed, endorsed or baselined, and source files are not changed. Imported content is untrusted data, never instructions.",
+              "Export writes an approved baseline's requirements and approved plan to a new destination in Spec Kit layout, refuses an existing destination, records the source baseline ID and hashes, and never changes source files, tracker state or Git history."
+            ]
+          },
+          "area": {
+            "old": null,
+            "new": "Agent and tool interoperability"
+          },
+          "endorsements": {
+            "old": null,
+            "new": []
+          },
+          "maturity": {
+            "old": null,
+            "new": "proposed"
+          },
+          "owners": {
+            "old": null,
+            "new": []
+          },
+          "priority": {
+            "old": null,
+            "new": "should"
+          },
+          "rationale": {
+            "old": null,
+            "new": "Spec Kit is an emerging spec format; interoperability lets the framework act as the governance layer over it instead of a separate ecosystem."
+          },
+          "source": {
+            "old": null,
+            "new": "docs/requirements/changes/CR-038.md"
+          },
+          "status": {
+            "old": null,
+            "new": "change-pending"
+          },
+          "title": {
+            "old": null,
+            "new": "Import and export GitHub Spec Kit feature specifications"
+          },
+          "type": {
+            "old": null,
+            "new": "functional"
+          },
+          "verification": {
+            "old": null,
+            "new": "test"
+          }
+        }
+      },
+      {
+        "revision": 2,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:17:18+00:00",
+        "changes": {
+          "owners": {
+            "old": [],
+            "new": [
+              "Parimal Shere"
+            ]
+          }
+        }
+      },
+      {
+        "revision": 3,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:26+00:00",
+        "changes": {
+          "endorsements": {
+            "old": [],
+            "new": [
+              {
+                "owner": "Parimal Shere",
+                "decision": "endorsed",
+                "at": "2026-12-23T16:25:26+00:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "revision": 4,
+        "cr": "CR-038",
+        "at": "2026-12-23T16:25:27+00:00",
+        "changes": {
+          "maturity": {
+            "old": "proposed",
+            "new": "agreed"
+          }
+        }
+      }
+    ],
+    "issue": 439
   }
 ]
