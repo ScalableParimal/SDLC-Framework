@@ -2435,3 +2435,139 @@ fresh G4 review. CR-035 and its approved baseline remain unchanged.
   or retry writes without a fresh preview and per-run confirmation.
 - **G4 and deployment:** remain separate human decisions; no release or deployment is authorized
   by this plan amendment.
+
+
+## CR-038 G3 plan — risk-tiered routing, GitHub approval evidence, modular CLI and interoperability
+
+Status: Draft for G3 review. G1 baseline [BL-031](../requirements/baselines/BL-031/manifest.json)
+and the CR-038 G2 design are approved. The earlier G3 and G4 approvals predate this change and
+do not authorize CR-038 implementation or release.
+Scope: REQ-077–REQ-081 and the CR-038 additions to REQ-023, REQ-026, REQ-028, REQ-036 and
+REQ-049 under [CR-038](../requirements/changes/CR-038.md). The plan uses the approved design in
+[architecture section 32](../design/architecture.md#32-cr-038-risk-tiered-routing-github-approval-evidence-modular-cli-and-agent-interoperability)
+and ADRs [ADR-027](../adr/ADR-027-risk-tiered-change-routing.md),
+[ADR-028](../adr/ADR-028-github-native-approval-evidence.md),
+[ADR-029](../adr/ADR-029-modular-tracker-cli.md) and
+[ADR-030](../adr/ADR-030-local-mcp-server-and-spec-kit-interoperability.md).
+
+### Planning context and summary
+
+- 28 tasks, T-270–T-297, across four milestones, M84–M87. Each milestone is a separate release:
+  - v1.22.0: M1, the modular CLI;
+  - v1.23.0: M2, risk routing;
+  - v1.24.0: M3, GitHub approval evidence;
+  - v1.25.0: M4, MCP and Spec Kit.
+
+  Each release has its own G4 and deployment approval.
+- Schedule is approval-based, with no committed target date, in four sequential, unscheduled
+  one-week iterations per milestone. Iteration length is a planning cadence, not a release
+  commitment.
+- Team: Parimal Shere is owner and reviewer. One implementation stream is assumed after G3
+  approval. Effort estimates stay unset until capacity is known.
+- The plan reuses the existing Python CLI, `unittest` suites and hosted governance CI. It adds no
+  runtime dependency, application scaffold or deployable service.
+- The definition of done is the project default plus requirement-mapped focused tests,
+  documentation outcomes, `validate`, hosted governance CI and a synthetic T3 walkthrough per
+  milestone. Synthetic events never create real approvals or GitHub writes.
+- No CR-038 task is classified for Autonomous review bypass; every task gets individual review.
+  CR-038 changes approval semantics, so no
+  `docs/plan/autonomy-eligibility.json` entry is added.
+- M4 ships read-only MCP tools plus a minimal autonomy-gated set: task start, transition to
+  review, evidence add and documentation outcome. Nothing exposed can complete tasks or approve.
+
+### Milestones and iterations
+
+| Milestone | Scope | Release | Tasks | Exit criteria |
+|---|---|---|---|---|
+| M84 — CR-038 M1 modular tracker CLI package | REQ-079, REQ-026 | v1.22.0 | T-270–T-277 | Code lives in `sdlc_cli` modules of at most 2,500 lines each. CLI help, output, exit codes and state are unchanged. Test edits are limited to patch targets. Install, upgrade and export work with the new module set. |
+| M85 — CR-038 M2 risk-tiered change routing | REQ-077, REQ-036, REQ-049 | v1.23.0 | T-278–T-283 | Opt-in, human-assigned classes; uncertain or stale routes as Major; combined reviews are hash-bound with per-gate entries; tier floor applies; G4 and deployment unchanged. |
+| M86 — CR-038 M3 GitHub-native approval evidence | REQ-078, REQ-023, REQ-028 | v1.24.0 | T-284–T-289 | Opt-in mapping; approvals verify PR review, CODEOWNERS authority and artifact digests, or environment approval; fail closed; no GitHub writes or stored tokens. |
+| M87 — CR-038 M4 MCP server and Spec Kit interoperability | REQ-080, REQ-081 | v1.25.0 | T-290–T-297 | Standard-library stdio MCP server; read-only and autonomy-gated tools only, with exclusions enforced. Spec Kit v1.5.1 import is preview-first into proposed items; export goes to a new destination. |
+
+| Iteration | Dates | Milestone | Tasks | Estimate |
+|---|---|---|---|---|
+| 1 | Unscheduled; one week | M84 | T-270–T-277 | Input needed |
+| 2 | Unscheduled; one week | M85 | T-278–T-283 | Input needed |
+| 3 | Unscheduled; one week | M86 | T-284–T-289 | Input needed |
+| 4 | Unscheduled; one week | M87 | T-290–T-297 | Input needed |
+
+### Task sequence and acceptance evidence
+
+| Task | Type | REQ links | Depends on | Milestone | Planned exit evidence |
+|---|---|---|---|---|---|
+| T-270 — Add CLI split regression harness | test | REQ-079 | — | M84 | Golden help and output captured from the unsplit CLI. Module-size, standard-library-import and patch-target diff checks run and pass on the current code. |
+| T-271 — Create `sdlc_cli` package, seams module and `sdlc.py` facade | change | REQ-079 | T-270 | M84 | Seams are called at call time; the facade re-exports test-used names; seam patch targets are retargeted with no assertion changes; full suites pass. |
+| T-272 — Move store, requirements, discussion and baseline domains | change | REQ-079 | T-271 | M84 | Mechanical moves only; golden comparisons and full suites pass. |
+| T-273 — Move change-request, gate, task, bug, batch and deployment domains | change | REQ-079 | T-272 | M84 | As T-272. |
+| T-274 — Move verification, sync, autonomy, QA, documentation, report, validation and parser domains | change | REQ-079 | T-273 | M84 | `sdlc.py` is a thin facade; every module is at most 2,500 lines; no non-standard-library imports. |
+| T-275 — Verify install, upgrade from v1.21.0 and export with the new module set | test | REQ-079, REQ-026 | T-274 | M84 | A synthetic v1.21.0 project upgrades; receipts record and prune correctly; `status` and `validate` show no new errors; the export includes the package. |
+| T-276 — Update developer guide and framework docs for the package | doc | REQ-079, REQ-026 | T-275 | M84 | Developer guide and README describe the layout, seams and size limit; documentation outcome recorded. |
+| T-277 — M1 T3 walkthrough and v1.22.0 readiness | test | REQ-079, REQ-026 | T-275, T-276 | M84 | Synthetic walkthrough, full suites and hosted governance CI evidenced; any gap reported. |
+| T-278 — Opt-in risk routing, criteria and human `cr`/`bug risk` | change | REQ-077, REQ-036 | T-277 | M85 | Typed-confirmed assignment; non-authoritative agent proposals; staleness detection; `risk-classes.md`. |
+| T-279 — `change-review request/approve/reject` | change | REQ-077, REQ-049 | T-278 | M85 | Digests of only the affected artifacts; refusal on change; per-gate approval entries; G1 baseline when G1 is affected. |
+| T-280 — Show class and review source in reports | change | REQ-077, REQ-049 | T-279 | M85 | `status`, `validate`, `trace` and gate packets show class, staleness and review source. |
+| T-281 — Risk routing tests | test | REQ-077, REQ-036, REQ-049 | T-280 | M85 | Covers opt-in default, uncertain treated as Major, agent refusal, staleness, hash refusal, tier floor, and unchanged G4 and deployment. |
+| T-282 — Update change, fix and lifecycle workflows and guides | doc | REQ-077, REQ-036, REQ-049 | T-281 | M85 | Workflows describe classification and combined review; documentation outcome recorded. |
+| T-283 — M2 T3 walkthrough and v1.23.0 readiness | test | REQ-077, REQ-036, REQ-049 | T-281, T-282 | M85 | Minor change through combined review and Major change through sequential gates, both synthetic. |
+| T-284 — GitHub approval mode and approver mapping | change | REQ-078, REQ-028 | T-283 | M86 | Typed-confirmed enable and map changes with audit; default mode unchanged. |
+| T-285 — Verify PR review, CODEOWNERS and digests for approvals | change | REQ-078, REQ-023 | T-284 | M86 | Read-only `run_gh` checks; each refusal reason is specific; evidence recorded without tokens. |
+| T-286 — Verify environment approval for deployments | change | REQ-078 | T-284 | M86 | Approval state, login, environment and run head SHA must all match. |
+| T-287 — GitHub approval evidence tests | test | REQ-078, REQ-023, REQ-028 | T-285, T-286 | M86 | Recorded fixtures cover all refusals, CODEOWNERS precedence and last match, digest normalization, disabled mode and the absence of write calls. |
+| T-288 — Update review, deploy and approval workflows and guides | doc | REQ-078, REQ-023, REQ-028 | T-287 | M86 | Request, commit, PR, CODEOWNERS review and approve flow documented; documentation outcome recorded. |
+| T-289 — M3 T3 walkthrough and v1.24.0 readiness | test | REQ-078, REQ-023, REQ-028 | T-287, T-288 | M86 | Synthetic fixture walkthrough; no real approvals or GitHub writes. |
+| T-290 — Stdio MCP server and read-only tools | change | REQ-080 | T-289 | M87 | Protocol revisions 2026-07-28 and 2025-11-25; allowlisted CLI argument arrays; tool errors on failure. |
+| T-291 — Autonomy-gated MCP state-changing tools | change | REQ-080 | T-290 | M87 | Task start, transition to review, evidence add and documentation outcome are registered only as the active profile permits; excluded commands are never listed. |
+| T-292 — Spec Kit v1.5.1 import preview and confirmed apply | change | REQ-081 | T-289 | M87 | Proposed items with source locators; clarification markers become questions; draft tasks stay in cache; unsupported structure reported. |
+| T-293 — Spec Kit export from an approved baseline | change | REQ-081 | T-292 | M87 | Writes to a new destination only; manifest records baseline ID and hashes; no state, source or Git changes. |
+| T-294 — MCP tests | test | REQ-080 | T-291 | M87 | Negotiation, schemas, exclusions, autonomy gating, path containment, failure mapping and no network use. |
+| T-295 — Spec Kit tests | test | REQ-081 | T-293 | M87 | Synthetic fixtures cover preview, apply, idempotency, refusals and export. |
+| T-296 — Document MCP host configuration and Spec Kit use | doc | REQ-080, REQ-081 | T-294, T-295 | M87 | Guides and workflows updated; `.vscode/mcp.json` example kept as documentation only; documentation outcome recorded. |
+| T-297 — M4 T3 walkthrough and v1.25.0 readiness | test | REQ-080, REQ-081 | T-294–T-296 | M87 | Synthetic MCP read-only calls and Spec Kit import and export; final CR-038 readiness evidence. |
+
+The critical path is T-270 → T-271 → T-272 → T-273 → T-274 → T-275 → T-277, then T-278 → T-279
+→ T-280 → T-281 → T-283, then T-284 → T-285 → T-287 → T-289. In M4, T-290 → T-291 → T-294 and
+T-292 → T-293 → T-295 run as two branches before T-296 → T-297. Elapsed duration is unknown
+until capacity and estimates are supplied.
+
+### Definition of done and risk register
+
+- M1 moves code mechanically without behavior change. Test diffs may change only patch targets;
+  golden help and output, module-size and import checks pass; defects are recorded separately.
+- Risk classes stay human-owned; uncertain or stale means Major; combined reviews are hash-bound.
+  No class removes G4, deployment approval or G1 baselining.
+- GitHub evidence is read-only, fail-closed and token-free. The framework makes no GitHub review,
+  CODEOWNERS, protection or environment writes.
+- MCP never exposes approvals, typed-confirmation commands, profile, grant or mapping changes,
+  or `issues sync`. Spec Kit imports stay proposed and never agreed or baselined.
+- Complete the project definition of done, documentation outcomes, `validate`, hosted
+  governance CI and the per-milestone synthetic T3 walkthrough. Each release's G4 and deployment
+  approval remain separate human decisions.
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| The split changes behavior or breaks tests (M1) | Medium | High | Golden help and output; full suites per move; patch-target-only diff check; mechanical moves in dependency order. |
+| Installed projects fail to upgrade to the package layout | Medium | High | Upgrade test from a synthetic v1.21.0 project; receipt-verified pruning; partial-apply reporting (ADR-017). |
+| Risk routing lets significant changes skip gates | Low | High | Human-only typed assignment; uncertain or stale treated as Major; criteria document; T3 walkthrough of both routes. |
+| GitHub evidence verifies the wrong content or approver | Low | High | Mapped login, review state, CODEOWNERS last match, commit and normalized digests all required; fixtures for each refusal. |
+| MCP widens agent authority or accepts injected input | Low | High | Allowlisted argument arrays through the CLI; exclusions enforced by tests; schema and path validation; no network. |
+
+### Dependencies, traceability and synchronization
+
+- G1 BL-031 and G2 are approved. CR-038 affects G3, so this is a fresh G3 request; the earlier G3
+  approval is not reused. No implementation starts before human G3 approval, and the prior G4
+  approval does not authorize any CR-038 release.
+- The owner confirmed:
+  - no committed target date, one-week iterations and one implementation stream;
+  - estimates left unset;
+  - per-milestone releases v1.22.0–v1.25.0;
+  - no Autonomous review-bypass eligibility;
+  - the minimal autonomy-gated MCP write tools.
+- The revised [product instructions](../../.github/instructions/product.instructions.md) were
+  reviewed by the owner before G3 and are included as a request artifact.
+- All CR-038 tasks link to CR-038 and to their affected requirements; REQ-065–REQ-068 are
+  deliberately not linked, so their completed Feature issues stay closed. Traceability must
+  show tasks for every active Must requirement (REQ-077, REQ-079).
+- Project sync was applied after owner confirmation of each preview (fingerprints `78f9c4cd…`,
+  `d85f52a6…` residual Project fields/links, `90c8e9b5…` dependency-link bodies). Epics M84–M87
+  are #440–#443 and tasks T-270–T-297 are #444–#471; the final dry-run reports no pending
+  changes (`unchanged=458`).

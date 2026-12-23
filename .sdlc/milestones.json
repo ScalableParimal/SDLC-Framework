@@ -544,5 +544,33 @@
     "due_date": null,
     "created_at": "2026-12-23T12:06:57+00:00",
     "issue": 433
+  },
+  {
+    "id": "M84",
+    "title": "CR-038 M1 modular tracker CLI package (v1.22.0)",
+    "due_date": null,
+    "created_at": "2026-12-23T16:52:49+00:00",
+    "issue": 440
+  },
+  {
+    "id": "M85",
+    "title": "CR-038 M2 risk-tiered change routing (v1.23.0)",
+    "due_date": null,
+    "created_at": "2026-12-23T16:52:49+00:00",
+    "issue": 441
+  },
+  {
+    "id": "M86",
+    "title": "CR-038 M3 GitHub-native approval evidence (v1.24.0)",
+    "due_date": null,
+    "created_at": "2026-12-23T16:52:50+00:00",
+    "issue": 442
+  },
+  {
+    "id": "M87",
+    "title": "CR-038 M4 MCP server and Spec Kit interoperability (v1.25.0)",
+    "due_date": null,
+    "created_at": "2026-12-23T16:52:50+00:00",
+    "issue": 443
   }
 ]

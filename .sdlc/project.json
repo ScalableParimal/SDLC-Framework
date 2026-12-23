@@ -42,7 +42,7 @@
       ]
     },
     "G2": {
-      "status": "pending",
+      "status": "approved",
       "summary": "Stdlib Python CLI split into sdlc_cli package; opt-in risk routing, GitHub approval evidence, stdio MCP server, Spec Kit v1.5.1 adapter; 4 ADRs (CR-038)",
       "artifacts": [
         "docs/design/architecture.md",
@@ -58,43 +58,25 @@
         "docs/adr/ADR-029-modular-tracker-cli.md": "4a044eb39aa40a8d2d8c697b7d7d1896350cbff3cff08a9bb05098494bad7e6a",
         "docs/adr/ADR-030-local-mcp-server-and-spec-kit-interoperability.md": "2c7c49158b067d0ca277f7f0d36c7aa0f4d1c78804e500db66d4d1d4a92c4635"
       },
-      "requested_at": "2026-12-23T16:46:39+00:00"
+      "requested_at": "2026-12-23T16:46:39+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-23T16:48:24+00:00",
+      "note": ""
     },
     "G3": {
-      "status": "approved",
-      "summary": "Fresh CR-037 G3 review for v1.21.0 documentation reconciliation: 269 tracked tasks, with only T-269 open; M83 is unestimated and T-269 depends on completed T-268. Owner-selected release scope is CR-033 through CR-036. Residual sync updates were applied, but four PS-005 postconditions and PS-001\u2013PS-004 remain pending despite a zero-action dry run. Preserve all deferrals and the No-go state; no release or deployment is authorized.",
+      "status": "pending",
+      "summary": "28 tasks over 4 milestones (M84-M87), per-milestone releases v1.22.0-v1.25.0; product instructions owner-reviewed (CR-038)",
       "artifacts": [
         "docs/plan/delivery-plan.md",
         "docs/pm/traceability.md",
-        ".github/instructions/product.instructions.md",
-        "docs/test/test-plan.md",
-        "docs/pm/cycle-time-baseline.md",
-        "docs/requirements/open-questions.md",
-        "docs/requirements/changes/CR-036.md",
-        "docs/requirements/baselines/BL-030/manifest.json",
-        "docs/design/architecture.md",
-        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md",
-        "docs/requirements/changes/CR-037.md",
-        "docs/business/client-handover.md"
+        ".github/instructions/product.instructions.md"
       ],
       "artifact_hashes": {
-        "docs/plan/delivery-plan.md": "cfc4c55ff4cc49867f23a1804e32e1660d1820baa56c3131276cdc9f9f258625",
-        "docs/pm/traceability.md": "fc9725d5cae93f21aa07debbb40257890d9f7e2c83fe5494578dff3dbaf2e308",
-        ".github/instructions/product.instructions.md": "31a47b0086bf49bb3018d06f6c95e09ae2e336a227aacfb3d0c0f2ab518e42aa",
-        "docs/test/test-plan.md": "e87d2cef3e52b18fd1be9c9dc0bc9b55f303b1c967be5f8340059ed7b6a54b5b",
-        "docs/pm/cycle-time-baseline.md": "ae174f6c3e2b98a9c4392b0e568cc4169f5bf84f4a0448e70567b67142b48af0",
-        "docs/requirements/open-questions.md": "05d96811fc6c9c690e866fce0b31925db57b2eab25d49caadbb15e3f85423c27",
-        "docs/requirements/changes/CR-036.md": "9d4172731fa9303d4a5bf6465a8bbddb5293936b68604a09fe17d2266fa76bb4",
-        "docs/requirements/baselines/BL-030/manifest.json": "c98f35f2ac86ff87d2640c6e8e72f80130b551402d2ea6828254e580aee29dbc",
-        "docs/design/architecture.md": "7925f0146221a0fead828cb6707f4df857bae1494255b9c360a8fa6d6efcb0cb",
-        "docs/adr/ADR-025-batched-sdlc-delivery-and-gate-evidence.md": "685213fb1d02575d2ef9c6996c60236b300beed812f62c54314c40f5a0ae72f6",
-        "docs/requirements/changes/CR-037.md": "5a5bd4380466e8e03979ce4aadf8128591777682a77e51065311d052e4a97372",
-        "docs/business/client-handover.md": "383757c8c0362d29839ac2e06c70c90e2b1c67b200b0981464677917a91754a2"
+        "docs/plan/delivery-plan.md": "476e6b48eb9c9fe38cb1792f20b55578848866a866a2b74370f5bc0c6cc693da",
+        "docs/pm/traceability.md": "2baf73de55a267a3e715dbc6919b836d1a0b978e62e780653395e5b244d96d8c",
+        ".github/instructions/product.instructions.md": "c1fdcac9b84479366f4f219fafea9ddd2f0ce0d30a182d81dea6cc0a631903da"
       },
-      "requested_at": "2026-12-23T12:23:22+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T12:26:09+00:00",
-      "note": ""
+      "requested_at": "2026-12-23T17:07:59+00:00"
     },
     "G4": {
       "status": "approved",

@@ -7927,5 +7927,774 @@
         "docs/pm/traceability.md"
       ]
     }
+  },
+  {
+    "id": "T-270",
+    "title": "Add CLI split regression harness: golden help/output, module-size, stdlib-import and patch-target diff checks",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-079"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:51+00:00",
+    "updated_at": "2026-12-23T16:52:51+00:00",
+    "ui": false,
+    "issue": 444
+  },
+  {
+    "id": "T-271",
+    "title": "Create sdlc_cli package, seams module and sdlc.py facade; retarget seam patch targets",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-079"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-270"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:51+00:00",
+    "updated_at": "2026-12-23T16:55:10+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 445
+  },
+  {
+    "id": "T-272",
+    "title": "Move store, requirements, discussion and baseline domains into sdlc_cli",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-079"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-271"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:52+00:00",
+    "updated_at": "2026-12-23T16:55:11+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 446
+  },
+  {
+    "id": "T-273",
+    "title": "Move change-request, gate, task, bug, batch and deployment domains into sdlc_cli",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-079"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-272"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:52+00:00",
+    "updated_at": "2026-12-23T16:55:12+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 447
+  },
+  {
+    "id": "T-274",
+    "title": "Move verification, GitHub sync, autonomy, QA, documentation, report, validation and CLI parser domains",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-079"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-273"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:53+00:00",
+    "updated_at": "2026-12-23T16:55:12+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 448
+  },
+  {
+    "id": "T-275",
+    "title": "Verify install, upgrade from v1.21.0 and export with the new module set",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-079",
+      "REQ-026"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-274"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:53+00:00",
+    "updated_at": "2026-12-23T16:52:53+00:00",
+    "ui": false,
+    "issue": 449
+  },
+  {
+    "id": "T-276",
+    "title": "Update developer guide and framework docs for the sdlc_cli package",
+    "type": "doc",
+    "status": "todo",
+    "requirements": [
+      "REQ-079",
+      "REQ-026"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-275"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:54+00:00",
+    "updated_at": "2026-12-23T16:52:54+00:00",
+    "ui": false,
+    "issue": 450
+  },
+  {
+    "id": "T-277",
+    "title": "Run CR-038 M1 T3 walkthrough and assemble v1.22.0 readiness evidence",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-079",
+      "REQ-026"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-275",
+      "T-276"
+    ],
+    "milestone": "M84",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:54+00:00",
+    "updated_at": "2026-12-23T16:52:54+00:00",
+    "ui": false,
+    "issue": 451
+  },
+  {
+    "id": "T-278",
+    "title": "Add opt-in risk routing, risk-class criteria and human cr/bug risk assignment with agent proposals and staleness",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-036"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-277"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:55+00:00",
+    "updated_at": "2026-12-23T16:55:13+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 452
+  },
+  {
+    "id": "T-279",
+    "title": "Add change-review request/approve/reject with per-gate approval entries and G1 baselining",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-278"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:55+00:00",
+    "updated_at": "2026-12-23T16:55:14+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 453
+  },
+  {
+    "id": "T-280",
+    "title": "Show risk class and change-review source in status, validate, trace and gate evidence packets",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-279"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:56+00:00",
+    "updated_at": "2026-12-23T16:55:15+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 454
+  },
+  {
+    "id": "T-281",
+    "title": "Test risk routing: opt-in default, uncertain-as-Major, agent refusal, staleness, hash refusal, tier floor, unchanged G4/deploy",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-036",
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-280"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:56+00:00",
+    "updated_at": "2026-12-23T16:52:56+00:00",
+    "ui": false,
+    "issue": 455
+  },
+  {
+    "id": "T-282",
+    "title": "Update change, fix and lifecycle workflows and guides for risk-tiered routing",
+    "type": "doc",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-036",
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-281"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:57+00:00",
+    "updated_at": "2026-12-23T16:52:57+00:00",
+    "ui": false,
+    "issue": 456
+  },
+  {
+    "id": "T-283",
+    "title": "Run CR-038 M2 T3 walkthrough and assemble v1.23.0 readiness evidence",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-077",
+      "REQ-036",
+      "REQ-049"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-281",
+      "T-282"
+    ],
+    "milestone": "M85",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:57+00:00",
+    "updated_at": "2026-12-23T16:52:57+00:00",
+    "ui": false,
+    "issue": 457
+  },
+  {
+    "id": "T-284",
+    "title": "Add opt-in GitHub approval mode and approver-to-login mapping with typed confirmation and audit",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-078",
+      "REQ-028"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-283"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:58+00:00",
+    "updated_at": "2026-12-23T16:55:16+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 458
+  },
+  {
+    "id": "T-285",
+    "title": "Verify PR review, CODEOWNERS authority and artifact digests for gate, CR and change-review approvals",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-078",
+      "REQ-023"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-284"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:59+00:00",
+    "updated_at": "2026-12-23T16:55:17+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 459
+  },
+  {
+    "id": "T-286",
+    "title": "Verify GitHub environment approval for deployment approvals",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-078"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-284"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:52:59+00:00",
+    "updated_at": "2026-12-23T16:55:17+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 460
+  },
+  {
+    "id": "T-287",
+    "title": "Test GitHub approval evidence refusals and records with recorded run_gh fixtures and no writes",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-078",
+      "REQ-023",
+      "REQ-028"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-285",
+      "T-286"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:00+00:00",
+    "updated_at": "2026-12-23T16:53:00+00:00",
+    "ui": false,
+    "issue": 461
+  },
+  {
+    "id": "T-288",
+    "title": "Update review, deploy and approval workflows and guides for GitHub-native approval evidence",
+    "type": "doc",
+    "status": "todo",
+    "requirements": [
+      "REQ-078",
+      "REQ-023",
+      "REQ-028"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-287"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:00+00:00",
+    "updated_at": "2026-12-23T16:53:00+00:00",
+    "ui": false,
+    "issue": 462
+  },
+  {
+    "id": "T-289",
+    "title": "Run CR-038 M3 T3 walkthrough and assemble v1.24.0 readiness evidence",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-078",
+      "REQ-023",
+      "REQ-028"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-287",
+      "T-288"
+    ],
+    "milestone": "M86",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:01+00:00",
+    "updated_at": "2026-12-23T16:53:01+00:00",
+    "ui": false,
+    "issue": 463
+  },
+  {
+    "id": "T-290",
+    "title": "Add stdio MCP server with protocol negotiation and read-only tracker tools",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-080"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-289"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:01+00:00",
+    "updated_at": "2026-12-23T16:55:18+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 464
+  },
+  {
+    "id": "T-291",
+    "title": "Add autonomy-gated MCP tools for task start, review transition, evidence and documentation outcome",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-080"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-290"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:02+00:00",
+    "updated_at": "2026-12-23T16:55:19+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 465
+  },
+  {
+    "id": "T-292",
+    "title": "Add Spec Kit v1.5.1 import preview and confirmed apply into proposed items",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-081"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-289"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:02+00:00",
+    "updated_at": "2026-12-23T16:55:20+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 466
+  },
+  {
+    "id": "T-293",
+    "title": "Add Spec Kit export from an approved baseline to a new destination",
+    "type": "change",
+    "status": "todo",
+    "requirements": [
+      "REQ-081"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-292"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:03+00:00",
+    "updated_at": "2026-12-23T16:55:20+00:00",
+    "ui": false,
+    "documentation_outcome": {
+      "paths": [
+        "docs/plan/delivery-plan.md"
+      ]
+    },
+    "issue": 467
+  },
+  {
+    "id": "T-294",
+    "title": "Test MCP negotiation, schemas, exclusions, autonomy gating, path containment and failure mapping",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-080"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-291"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:03+00:00",
+    "updated_at": "2026-12-23T16:53:03+00:00",
+    "ui": false,
+    "issue": 468
+  },
+  {
+    "id": "T-295",
+    "title": "Test Spec Kit import preview/apply/refusals and export with synthetic fixtures",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-081"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-293"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:04+00:00",
+    "updated_at": "2026-12-23T16:53:04+00:00",
+    "ui": false,
+    "issue": 469
+  },
+  {
+    "id": "T-296",
+    "title": "Document MCP host configuration and Spec Kit import/export in guides and workflows",
+    "type": "doc",
+    "status": "todo",
+    "requirements": [
+      "REQ-080",
+      "REQ-081"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-294",
+      "T-295"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:04+00:00",
+    "updated_at": "2026-12-23T16:53:04+00:00",
+    "ui": false,
+    "issue": 470
+  },
+  {
+    "id": "T-297",
+    "title": "Run CR-038 M4 T3 walkthrough and assemble v1.25.0 readiness evidence",
+    "type": "test",
+    "status": "todo",
+    "requirements": [
+      "REQ-080",
+      "REQ-081"
+    ],
+    "change_requests": [
+      "CR-038"
+    ],
+    "impact_assessments": [],
+    "depends_on": [
+      "T-294",
+      "T-295",
+      "T-296"
+    ],
+    "milestone": "M87",
+    "estimate": "",
+    "evidence": [],
+    "notes": [],
+    "created_at": "2026-12-23T16:53:05+00:00",
+    "updated_at": "2026-12-23T16:53:05+00:00",
+    "ui": false,
+    "issue": 471
   }
 ]

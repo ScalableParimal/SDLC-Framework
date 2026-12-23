@@ -10,6 +10,9 @@ applyTo: "**"
   use the standard library unless a reviewed design approves otherwise. [README.md; architecture.md, sections 4 and 6]
 - For APICM, use Python 3.10+ and standard-library SQLite; probe FTS5 availability and disclose
   the deterministic standard-library fallback when needed. [REQ-071; ADR-021; architecture.md, section 28]
+- Pin Spec Kit interoperability to v1.5.1 and support MCP protocol revisions 2026-07-28 and
+  2025-11-25; moving either pin requires a framework CR. [REQ-080, REQ-081; ADR-030;
+  architecture.md, section 32]
 - Treat Markdown as the human-reviewed workflow and design format, JSON as tracker state, and Git
   as the versioned source of record. [architecture.md, sections 4 and 12]
 
@@ -210,6 +213,23 @@ applyTo: "**"
 - Add QA defect fields to GitHub only when QA is enabled; preview project schema/field changes
   and obtain per-run authorization before applying sync. [REQ-017, REQ-018; ADR-024;
   architecture.md, section 30]
+- Keep risk routing opt-in. Only a named human assigns Minor/Standard/Major with typed
+  confirmation; agents may only propose. Route unassigned, uncertain or stale classes as Major,
+  and bind combined change reviews to digests of only the affected artifacts. No class removes
+  G4, deployment approval or a new G1 baseline for requirement changes. [REQ-077; ADR-027;
+  architecture.md, section 32]
+- Keep GitHub approval evidence opt-in, read-only and fail-closed: verify the mapped login's
+  approving PR review, CODEOWNERS authority and artifact digests at the reviewed commit, or the
+  environment approval for deployments. Never fall back to tracker-only approval while enabled,
+  and never write reviews, CODEOWNERS, protection or environment settings. [REQ-078, REQ-028;
+  ADR-028; architecture.md, section 32]
+- Run MCP tools only through the trusted CLI with allowlisted argument arrays. Never expose
+  approve/reject, risk assignment, typed-confirmation commands, autonomy profile/grant or
+  approver-mapping changes, or `issues sync` (apply or dry-run); register state-changing tools
+  only as the active autonomy profile permits. [REQ-080, REQ-072; ADR-030; architecture.md, section 32]
+- Keep Spec Kit import preview-first and limited to proposed items linked to their source; never
+  mark imports agreed, endorsed or baselined. Export only an approved baseline to a new
+  destination. [REQ-081; ADR-030; architecture.md, section 32]
 
 ## Folder layout
 
@@ -234,6 +254,11 @@ applyTo: "**"
   area, never in Git. [REQ-071; ADR-021; architecture.md, section 28]
 - Keep QA state in CLI-managed `.sdlc/qa.json` and generated QA reports under `docs/test/`.
   [REQ-073–REQ-076; ADR-024; architecture.md, section 30]
+- Put tracker domain logic in the `sdlc/tools/sdlc_cli/` package, the MCP server in
+  `sdlc/tools/sdlc_mcp.py`, and keep `sdlc/tools/sdlc.py` as the entry point and facade. Keep
+  change reviews in `.sdlc/change_reviews.json`, approver mappings in `.sdlc/github-approvers.json`,
+  and Spec Kit import drafts in ignored `.sdlc/cache/speckit/`. [REQ-077–REQ-081; ADR-027–ADR-030;
+  architecture.md, section 32]
 
 ## Coding conventions
 
@@ -247,6 +272,10 @@ applyTo: "**"
   for all new state and keep legacy records readable without rewriting them on load. [ADR-015;
   architecture.md, section 22]
 - Add focused tests named or tagged with the requirement ID being verified. [AGENTS.md; sdlc/tools/test_sdlc.py]
+- Keep each `sdlc_cli` module at or below 2,500 lines. Call clock, `gh`, human-confirmation and
+  process effects through `sdlc_cli.seams` at call time, never through names bound at import.
+  Split code by mechanical moves without behavior changes; record defects found separately.
+  [REQ-079; ADR-029; architecture.md, section 32]
 
 ## Error handling and logging
 
@@ -347,6 +376,12 @@ applyTo: "**"
   invalidation, deterministic gate packets, and missing/overlapping timing. Include the T3
   synthetic walkthrough and hosted governance CI evidence. [REQ-038, REQ-049, REQ-051, REQ-072;
   ADR-025; architecture.md, section 31]
+- For the CLI split, change test lines only to retarget patch targets, enforced by the
+  patch-target diff check. Keep golden CLI help/output, module-size and standard-library-import
+  checks passing, plus install/upgrade/export of the new module set. Cover risk-routing refusals,
+  GitHub-evidence refusal reasons from recorded `run_gh` fixtures, MCP tool exclusions and
+  path containment, and Spec Kit preview/apply/export refusals with synthetic fixtures.
+  [REQ-077–REQ-081; ADR-027–ADR-030; architecture.md, section 32]
 - Run relevant tests and `python sdlc/tools/sdlc.py validate`; report warnings and failures
   explicitly. [AGENTS.md; sdlc/core/evidence-policy.md]
 
