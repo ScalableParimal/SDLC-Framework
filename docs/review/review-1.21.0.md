@@ -3,7 +3,7 @@
 Type: Release readiness
 Reviewer: AI (proposed) + human
 Scope: CR-033 through CR-036; current approved requirement baseline BL-030
-Previous candidate commit: `cfbb7336d8879c998b8f9d728e072a16b4f5c77d` on `release/R1.0-candidate`; hosted governance CI passed on that pre-alignment commit.
+Version-aligned candidate commit: `430e87ab8243df7fe73d6e0fbbf081c021d215b3` on `release/R1.0-candidate`; hosted governance CI passed on this commit.
 Gate state: G1 BL-030, G2, and G3 are approved. G4 was approved for the pre-alignment candidate while `sdlc/VERSION` was `1.20.0`; after correcting the version to `1.21.0`, this candidate requires fresh verification and G4 review.
 
 ## Verification tier evidence
@@ -31,13 +31,14 @@ Gate state: G1 BL-030, G2, and G3 are approved. G4 was approved for the pre-alig
 - T-268 and T-269 evidence is recorded in the [v1.21.0 test report](../test/test-report-1.21.0.md). T-269's documentation was accepted by the owner; release approval remains separate.
 - `python sdlc/tools/sdlc.py validate`: exit 0; legacy D-001/D-002 baseline-link warnings remain.
 - `python sdlc/tools/sdlc.py docs status`: product documentation enabled; no missing task outcomes.
-- Fresh release-readiness checks: `python -X utf8 sdlc/tools/test_docs.py` passed 22 tests; `validate` exited 0 with legacy D-001/D-002 warnings; `docs status` reported no missing outcomes; traceability was regenerated.
+- Fresh release-readiness checks: `python -X utf8 sdlc/tools/test_docs.py` passed 22 tests; `python -m unittest discover -s sdlc\tools -p test_install.py` passed 30 tests; `validate` exited 0 with legacy D-001/D-002 warnings; `docs status` reported no missing outcomes; version metadata matches v1.21.0.
 - The task-start, review, and completion Project sync previews were applied with explicit confirmation. The fresh G4 checkpoint dry run reported zero actions (fingerprint `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4`); older PS-001–PS-005 actions remain pending and the preview is not proof of their reconciliation.
-- The previous G4 packet input fingerprint was `66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335`; packet SHA-256 was `e070896fd9fed2c9ffecf2604050d53d136e200c9ef16e4d17fa58dcb79a86fd`. It reports the four accepted historical gate-artifact hashes and no configured release verification commands. Regenerate for the version-aligned candidate.
+- The previous G4 packet input fingerprint was `66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335`; packet SHA-256 was `e070896fd9fed2c9ffecf2604050d53d136e200c9ef16e4d17fa58dcb79a86fd`. It predates the version-aligned candidate and is superseded.
 - Read-only inspection of issues #127, #360, #433, and #434 confirms their current state is closed. The pending verifier still reports 64 unknown and 7 mismatched older outcomes; no action was manually resolved.
 - Parimal Shere explicitly accepted the 71 unresolved actions as release risk, citing a manual GitHub cross-check. This is recorded as owner-reported rationale, not framework-verified evidence; the local pending ledger remains unchanged.
 - Earlier CR-033–CR-036 hosted governance CI: [run 51321736392](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51321736392), success on `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`.
-- Current candidate hosted governance CI: [run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423), success on `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`.
+- Pre-alignment hosted governance CI: [run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423), success on `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`.
+- Version-aligned hosted governance CI: [run 51344022912](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51344022912), success on `430e87ab8243df7fe73d6e0fbbf081c021d215b3`. Actions checkout/setup-python emitted the existing Node.js 20 deprecation warning; all job steps succeeded.
 - Open question Q-024 remains non-blocking for this release; do not use CR-033 as a comparator or claim savings before the post-release comparability review and measurement.
 
 ## Release checklist

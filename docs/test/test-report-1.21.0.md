@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 Environment: Windows, Python 3.14.7
-Candidate commit: `cfbb7336d8879c998b8f9d728e072a16b4f5c77d` (pushed to `release/R1.0-candidate`)
+Version-aligned candidate commit: `430e87ab8243df7fe73d6e0fbbf081c021d215b3` (pushed to `release/R1.0-candidate`)
 
 T-268 hosted CI evidence below is from the earlier candidate commit
 `ef03e1d40c8ada0007e6d1556ff40b93d1ef7098`. T-269 documentation and tracker changes are in the
@@ -48,18 +48,18 @@ candidate verification and G4 decision are required.
 | Legacy sync investigation | `python sdlc/tools/sdlc.py issues pending verify`; `gh issue view 127 --json number,title,state,body,url`; `gh issue view 360 --json number,title,state,body,url`; `gh issue view 433 --json number,title,state,body,url`; `gh issue view 434 --json number,title,state,body,url` | 71 older actions remain pending: 64 unknown actions in PS-001–PS-003 have no supported postcondition descriptor; 7 applied actions in PS-004/PS-005 mismatch their recorded postconditions. Those mismatches map to four issue-creation snapshots (M82, T-268, M83, T-269) and three issue-body snapshots (#177, #127, #360). The four current issues exist and are closed, and the latest dry run has zero actions; neither fact proves the historical action-specific outcomes. No pending record was manually resolved. |
 | Owner risk decision | User decision recorded in this review | Parimal Shere accepted the 71 unresolved actions as release risk, citing a manual GitHub cross-check. This is owner-reported rationale, not framework-verified evidence; the pending ledger and historical verification results are unchanged. |
 | Fresh G4 checkpoint | `python sdlc/tools/sdlc.py issues sync --dry-run` | Preview fingerprint `8d9a710579e637659eaa5ad0f06eb189fa8a149c782c36e439c9e61cfae204c4`: created=0, updated=0, closed=0, reopened=0, linked=0; 421 unchanged. This confirms no current projection diff, not historical pending-action resolution. |
-| Fresh G4 evidence | `python sdlc/tools/sdlc.py gate evidence G4` | Generated [G4 packet](../review/gate-evidence/G4-66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335.md), input fingerprint `66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335`, SHA-256 `e070896fd9fed2c9ffecf2604050d53d136e200c9ef16e4d17fa58dcb79a86fd`. The packet reports four stale historical gate-artifact hashes and no configured release verification commands; the review records the implications. |
-| Pre-alignment candidate governance CI | [Run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423) | Passed on commit `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`; it does not verify the version-aligned candidate. |
+| Pre-alignment G4 evidence | `python sdlc/tools/sdlc.py gate evidence G4` | Superseded [packet](../review/gate-evidence/G4-66758c2d95fe5c8a566f9542f174ae970ef78dd5546e4261497a19e34c928335.md), generated before `sdlc/VERSION` was aligned. Do not use for the current candidate. |
+| Pre-alignment governance CI | [Run 51335746423](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51335746423) | Passed on commit `cfbb7336d8879c998b8f9d728e072a16b4f5c77d`; it does not verify the version-aligned candidate. |
 
 ## Version-aligned candidate follow-up
 
 | Check | Command / evidence | Result |
 |---|---|---|
-| Release version metadata | `sdlc/VERSION`; `docs/release/release-notes-1.21.0.md`; `CHANGELOG.md` | `sdlc/VERSION` is now `1.21.0`; the draft release notes and Unreleased changelog cover v1.21.0. |
+| Release version metadata | `sdlc/VERSION`; `docs/release/release-notes-1.21.0.md`; `CHANGELOG.md` | `sdlc/VERSION` is `1.21.0`; the draft release notes and Unreleased changelog cover v1.21.0. |
 | Documentation tests | `python -X utf8 sdlc/tools/test_docs.py` | 22 passed, 0 failures. |
 | Installer tests | `python -m unittest discover -s sdlc\tools -p test_install.py` | 30 passed, 0 failures. |
 | Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0; legacy D-001/D-002 baseline-link warnings remain. |
-| Hosted governance CI | Pending on the version-aligned candidate commit. | Not yet run. |
+| Hosted governance CI | [Run 51344022912](https://github.com/ScalableParimal/SDLC-Framework/actions/runs/51344022912) | Passed on exact version-aligned candidate `430e87ab8243df7fe73d6e0fbbf081c021d215b3`; all steps succeeded. Actions checkout/setup-python emitted a non-failing Node.js 20 deprecation warning. |
 
 The prior G4 approval and packet predate this version alignment; do not use them to authorize
 deployment. No deployment request, publication, or tag change has been made. The APICM NFR-04
