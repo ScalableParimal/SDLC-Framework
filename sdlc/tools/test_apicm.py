@@ -1489,6 +1489,8 @@ class ApicmRepositoryTest(TrackerCase):
 
     def test_req_071_repair_acceptance_refuses_changed_accepted_record(self):
         record_path, _, repair_id = self.make_repair_proposal("PK-STALE-REPAIR")
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(apicm_index.show_proposal(self.root, repair_id)["status"], "pending")
         original_record = json.loads(record_path.read_text(encoding="utf-8"))
         changed_record = dict(original_record)
         changed_record["claim"] = "Changed after repair proposal"
@@ -1507,6 +1509,52 @@ class ApicmRepositoryTest(TrackerCase):
         self.assertEqual(
             json.loads(record_path.read_text(encoding="utf-8"))["claim"],
             "Changed after repair proposal",
+        )
+
+    def test_req_071_bug_015_repair_retargets_record_with_pending_citation_refresh(self):
+        record_paths, _, proposal_ids = self.make_citation_proposals(1)
+        record_path, refresh_id = record_paths[0], proposal_ids[0]
+        implementation = self.root / "src" / "orders_impl.py"
+        implementation.write_text(
+            "def create_order():\n    return 'moved implementation'\n", encoding="utf-8"
+        )
+        self.commit_fixture("Move order implementation")
+        draft = json.loads(record_path.read_text(encoding="utf-8"))
+        draft["evidence"] = [{
+            "path": "src/orders_impl.py",
+            "fingerprint": "sha256:" + hashlib.sha256(implementation.read_bytes()).hexdigest(),
+            "evidence_type": "source",
+            "symbol": "create_order",
+            "line": 1,
+        }]
+        _, draft_relative = self.write_draft_record(draft, "retarget.json")
+
+        self.assertEqual(
+            self.run_cli(
+                "apicm", "proposal", "repair", refresh_id,
+                "--record", draft_relative, "--by", "Pat",
+            ),
+            0,
+            self.err,
+        )
+        repair_id = json.loads(self.out)["id"]
+        self.assertEqual(self.run_cli("apicm", "refresh"), 0, self.err)
+        self.assertEqual(apicm_index.show_proposal(self.root, repair_id)["status"], "pending")
+        self.assertEqual(apicm_index.show_proposal(self.root, refresh_id)["status"], "pending")
+        self.assertEqual(
+            self.human(
+                "apicm", "proposal", "accept", repair_id, "--by", "Pat",
+                typed=f"ACCEPT APICM PROPOSAL {repair_id}",
+            ),
+            0,
+            self.err,
+        )
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(record["id"], "PK-BATCH-0")
+        self.assertEqual(record["claim"], "Order workflow 0")
+        self.assertEqual([item["path"] for item in record["evidence"]], ["src/orders_impl.py"])
+        self.assertEqual(
+            apicm_index.show_proposal(self.root, refresh_id)["status"], "superseded"
         )
 
     def test_req_071_refresh_proposes_citation_only_update_for_resolved_symbol(self):

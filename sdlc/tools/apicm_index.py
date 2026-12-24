@@ -26,6 +26,8 @@ PROPOSAL_STATUSES = frozenset(
 PROPOSAL_TYPES = frozenset({"citation-refresh", "new-record", "repair"})
 EMPTY_RECORD_HASH = hashlib.sha256(b"").hexdigest()
 REPAIR_SUPERSEDED_REASON = "Superseded by an accepted repair proposal."
+# A pending citation refresh also marks an invalidated record, so it can seed a repair.
+REPAIR_SOURCE_TYPES = frozenset({None, "citation-refresh"})
 QUERY_TOKEN = re.compile(r"[a-z0-9_]+", re.I)
 SOURCE_SUFFIXES = frozenset({
     ".c", ".cc", ".cpp", ".cs", ".css", ".go", ".h", ".hpp", ".java", ".js",
@@ -173,6 +175,13 @@ def _supersede_proposal(path: Path, proposal: dict, reason: str) -> None:
     )
     proposal["superseded_reason"] = reason
     _write_json_atomic(path, proposal)
+
+
+def _repairs_source(proposal: dict, source: dict) -> bool:
+    return (
+        proposal.get("type") == "repair"
+        and proposal.get("source_proposal_id") == source["id"]
+    )
 
 
 def _citation_refresh_candidate(
@@ -354,7 +363,7 @@ def _create_invalidation_proposals(
                 key=lambda proposal: (proposal.get("created_at", ""), proposal["id"]),
             )
             for duplicate in pending:
-                if duplicate["id"] != keeper["id"]:
+                if duplicate["id"] != keeper["id"] and not _repairs_source(duplicate, keeper):
                     duplicate_path, _ = _read_proposal(root, duplicate["id"])
                     _supersede_proposal(
                         duplicate_path,
@@ -471,7 +480,7 @@ def _create_invalidation_proposals(
                 key=lambda proposal: (proposal.get("created_at", ""), proposal["id"]),
             )
             for duplicate in pending:
-                if duplicate["id"] != keeper["id"]:
+                if duplicate["id"] != keeper["id"] and not _repairs_source(duplicate, keeper):
                     duplicate_path, _ = _read_proposal(root, duplicate["id"])
                     _supersede_proposal(
                         duplicate_path,
@@ -902,8 +911,13 @@ def create_repair_proposal(
     reviewer = _configured_reviewer(settings, reviewer)
     excluded_paths = excluded_paths or []
     _, source_proposal = _read_proposal(root, source_proposal_id)
-    if source_proposal["status"] != "pending" or source_proposal.get("type") is not None:
-        raise ValueError("APICM repair requires a pending invalidation proposal.")
+    if (
+        source_proposal["status"] != "pending"
+        or source_proposal.get("type") not in REPAIR_SOURCE_TYPES
+    ):
+        raise ValueError(
+            "APICM repair requires a pending invalidation or citation-refresh proposal."
+        )
     record_path, record_data, current = _load_proposal_record(root, source_proposal)
     current_hash = hashlib.sha256(record_data).hexdigest()
     if current_hash != source_proposal["record_hash"]:
@@ -1083,7 +1097,7 @@ def _accept_record_proposal(
         _, source_proposal = _read_proposal(root, source_id)
         source_is_pending = (
             source_proposal["status"] == "pending"
-            and source_proposal.get("type") is None
+            and source_proposal.get("type") in REPAIR_SOURCE_TYPES
         )
         source_was_superseded = (
             already_applied

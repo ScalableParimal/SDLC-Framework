@@ -705,10 +705,11 @@ A configured owner or delegate can defer a pending proposal with a nonblank rati
 requires typing `DEFER APICM PROPOSAL <id>` and records the name, time, and rationale locally.
 Deferral changes no accepted record and removes the proposal from pending summaries.
 An owner or delegate can create a new-record proposal from a repository-relative JSON draft, or
-propose a repair linked to a pending invalidation. Drafts omit accepted-review metadata and are
+propose a repair linked to a pending invalidation or citation-refresh proposal, for example to
+point citations at code that moved to another file. Drafts omit accepted-review metadata and are
 validated against current citations; proposal metadata contains no copied source excerpts. A
 repair must preserve the accepted record ID and path. Only typed-confirmed acceptance writes the
-accepted record and refreshes the index; accepting a repair also supersedes its invalidation.
+accepted record and refreshes the index; accepting a repair also supersedes its source proposal.
 Drafting or rejecting a proposal does not change accepted records. If acceptance is interrupted
 after writing the record, the same reviewer can rerun the command to finish proposal finalization.
 Acceptance of an invalidation proposal marks the record stale and records the reviewer without

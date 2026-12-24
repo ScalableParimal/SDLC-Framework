@@ -454,7 +454,8 @@ configured owner or delegate can defer a pending proposal with `proposal defer <
 time, and rationale in the disposable cache; it does not edit accepted records.
 An owner or delegate can create a pending new-record proposal from a repository-relative JSON
 draft with `proposal create --record <path> --by <name>`, or propose a correction to a pending
-invalidation with `proposal repair <invalidation-id> --record <path> --by <name>`. Drafts contain
+invalidation or citation-refresh proposal with `proposal repair <proposal-id> --record <path> --by <name>`;
+use this to retarget citations to code that moved. A later refresh keeps the repair pending. Drafts contain
 no accepted-review metadata and are validated against current local citations; proposal files
 store record metadata and fingerprints, not source excerpts. Repair preserves the accepted
 record's ID and path. Only typed-confirmed owner/delegate acceptance writes the accepted record

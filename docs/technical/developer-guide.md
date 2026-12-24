@@ -134,8 +134,10 @@ and reasons, counts pending proposals by kind, and compares accepted-record requ
 baselined, agreed, non-deferred requirements. A stale record still provides coverage, with its
 invalid freshness shown separately.
 Use `apicm proposal create --record <repo-relative-draft.json> --by <owner-or-delegate>` to create
-a new-record proposal, and `apicm proposal repair <invalidation-id> --record
-<repo-relative-draft.json> --by <owner-or-delegate>` to propose a correction. Drafts must omit
+a new-record proposal, and `apicm proposal repair <invalidation-or-citation-refresh-id> --record
+<repo-relative-draft.json> --by <owner-or-delegate>` to propose a correction, for example to
+retarget citations to code that moved. Refresh keeps a pending repair while its source proposal is
+kept. Drafts must omit
 review metadata and pass local record/citation validation. Repair proposals bind the accepted
 record hash and preserve its ID and path. Acceptance rechecks proposal evidence and, for repairs,
 the accepted-record hash before writing review metadata and refreshing the index. A repair's

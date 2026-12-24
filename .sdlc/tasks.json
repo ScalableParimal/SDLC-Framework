@@ -8841,7 +8841,7 @@
     "id": "T-298",
     "title": "BUG-015 APICM cannot retarget a record whose cited symbol moved behind a re-export",
     "type": "bug",
-    "status": "todo",
+    "status": "review",
     "requirements": [
       "REQ-071"
     ],
@@ -8850,13 +8850,18 @@
     "depends_on": [],
     "milestone": null,
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "BUG-015 fix: repair accepts pending invalidation or citation-refresh source; refresh keeps a repair bound to its kept source; split guard pinned to M1 commit b940b43. Regression test test_req_071_bug_015_repair_retargets_record_with_pending_citation_refresh failed before (repair requires a pending invalidation proposal) and passes after. python -m unittest discover -s sdlc\\tools -p test_*.py: 552 tests OK; test_docs+test_apicm after doc edits: 71 OK; validate exit 0."
+    ],
     "notes": [],
     "created_at": "2026-12-24T09:10:06+00:00",
-    "updated_at": "2026-12-24T09:10:55+00:00",
+    "updated_at": "2026-12-24T10:00:31+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
         "docs/test/bugs/BUG-015-apicm-retarget-moved-citation.md"
       ]
     },

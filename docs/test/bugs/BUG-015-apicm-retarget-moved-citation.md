@@ -38,20 +38,41 @@ Severity: low (proposed; owner confirmation pending) | Found in: v1.25.0, Window
 
 ## Root cause
 
-To be confirmed in the fix workflow, with a failing test first. Initial reading: the repair
-route only accepts invalidations, and a record whose symbol is still uniquely present cannot
-reach an invalidation.
+Confirmed with a failing test (`ApicmRepositoryTest.test_req_071_bug_015_repair_retargets_record_with_pending_citation_refresh`,
+which failed with `error: APICM repair requires a pending invalidation proposal.`).
+
+1. `create_repair_proposal` and the repair acceptance path in `sdlc/tools/apicm_index.py` only
+   accepted an untyped invalidation as the source proposal. REQ-071 FR-06 allows a repair for any
+   invalidated record, and a record with a pending `citation-refresh` proposal is invalidated
+   (`apicm report` shows it as invalid). ADR-029 also expects repair proposals for records that
+   cite moved `sdlc.py` symbols.
+2. Found during the fix: `_create_invalidation_proposals` treated a pending repair as a duplicate
+   of its own source proposal, so any later `apicm refresh` (including the one run when a code
+   task moves to review) superseded the repair before it could be accepted. This affected
+   invalidation-sourced repairs too.
+3. Found during the fix: the CR-038 split guard
+   `CliSplitRegressionTest.test_req_079_existing_test_changes_are_patch_targets_only` bounded its
+   diff with tag `v1.22.0`, which was never created (v1.22.0–v1.24.0 shipped inside v1.25.0). It
+   therefore compared against the working tree and refused any later edit to an existing test file.
 
 ## Impact and gate review
 
-- **Affected:** REQ-071 (APICM review workflow); ADR-021 and ADR-026. Accepted records whose
-  source symbols moved behind re-exports during the CR-038 split.
-- **Current workaround:** the owner accepts the citation refresh. The claim stays true and the
-  cited symbol still exists, but the record keeps citing the facade rather than the
-  implementing module.
-- **Gates:** to be assessed with the fix proposal. A change to the accepted repair route may
-  affect the G2 design (ADR-021) and needs owner review before coding.
+- **Affected:** REQ-071 (APICM review workflow) and REQ-079 (split guard test only). One component
+  (`apicm_index.py`) plus test code. No requirement, ADR or plan change: the fix implements the
+  approved FR-06 repair behaviour and the ADR-029 expectation.
+- **Workaround used before the fix:** the owner accepted the citation refresh for
+  `PK-UX-REFERENCES-OFFLINE`; it still cites the `sdlc.py` re-export. Because that record is now
+  current, it can only be retargeted after its next invalidation or citation refresh.
+- **Gates:** no gate re-request is needed for the fix itself; it ships through the normal G4 and
+  deployment path.
 
 ## Fix and regression test
 
-Pending.
+- `apicm_index.py`: `REPAIR_SOURCE_TYPES` allows a pending invalidation or citation-refresh
+  proposal as a repair source on creation and acceptance; `_repairs_source` keeps a pending repair
+  when refresh keeps its source proposal.
+- `test_cli_split.py`: the guard uses the M1 split commit `b940b43` as its end bound when the
+  `v1.22.0` tag is absent, and skips if that commit is not in the clone.
+- Regression tests: `ApicmRepositoryTest.test_req_071_bug_015_repair_retargets_record_with_pending_citation_refresh`
+  (new), and a refresh-survival assertion added to
+  `ApicmRepositoryTest.test_req_071_repair_acceptance_refuses_changed_accepted_record`.

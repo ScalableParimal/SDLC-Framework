@@ -34,6 +34,8 @@ GOLDEN = TOOLS / "testdata" / "cli_split"
 PACKAGE = TOOLS / "sdlc_cli"
 SPLIT_BASE = "7d3431e278f2844a5b2cb085d3d71ba8c9a8a5e4"
 SPLIT_END_TAG = "v1.22.0"
+# v1.22.0 shipped inside v1.25.0 and was never tagged, so the M1 split commit bounds the diff.
+SPLIT_END = "b940b439c7dfe99240af193c241af605931a98f5"
 MODULE_LINE_LIMIT = 2500
 # Modules allowed to exceed the limit while the split is in progress (none once T-274 completes).
 TRANSITIONAL_MODULES: frozenset[str] = frozenset()
@@ -426,14 +428,19 @@ class CliSplitRegressionTest(unittest.TestCase):
             self.skipTest("git is not available")
         if git("cat-file", "-e", f"{SPLIT_BASE}^{{commit}}").returncode != 0:
             self.skipTest(f"split base {SPLIT_BASE[:7]} is not in this clone (shallow checkout?)")
-        end = [SPLIT_END_TAG] if git("rev-parse", "-q", "--verify", f"refs/tags/{SPLIT_END_TAG}").returncode == 0 else []
+        if git("rev-parse", "-q", "--verify", f"refs/tags/{SPLIT_END_TAG}").returncode == 0:
+            end = SPLIT_END_TAG
+        elif git("cat-file", "-e", f"{SPLIT_END}^{{commit}}").returncode == 0:
+            end = SPLIT_END
+        else:
+            self.skipTest(f"split end {SPLIT_END[:7]} is not in this clone (shallow checkout?)")
         listed = git("ls-tree", "--name-only", SPLIT_BASE, "sdlc/tools/")
         self.assertEqual(listed.returncode, 0, listed.stderr)
         existing = [
             name for name in listed.stdout.splitlines()
             if re.fullmatch(r"sdlc/tools/test_[\w]+\.py", name)
         ]
-        diff = git("diff", "--no-color", "--no-ext-diff", "-U0", SPLIT_BASE, *end, "--", *existing)
+        diff = git("diff", "--no-color", "--no-ext-diff", "-U0", SPLIT_BASE, end, "--", *existing)
         self.assertEqual(diff.returncode, 0, diff.stderr)
         self.assertEqual(patch_target_violations(diff.stdout), [])
 
