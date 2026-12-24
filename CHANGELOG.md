@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.25.0 - Candidate (unreleased)
+## 1.25.0 - Published (2026-12-24)
 
 - Add a local, standard-library MCP server, `python sdlc/tools/sdlc_mcp.py [--root <repo>]`. It
   speaks newline-delimited JSON-RPC 2.0 over stdio and negotiates protocol revisions `2026-07-28`
@@ -44,7 +44,7 @@ Notable changes to the Agentic SDLC Framework are recorded here.
   and export, and the v1.25.0 candidate [test report](docs/test/test-report-1.25.0.md)
   (CR-038, T-297, REQ-080, REQ-081).
 
-## 1.24.0 - Candidate (unreleased)
+## 1.24.0 - Included in 1.25.0 (not published separately)
 
 - Add opt-in GitHub-native approval evidence settings. `github-approvals enable --repo
   OWNER/REPO [--environment TRACKER_ENV=GITHUB_ENV]` and `disable` record the mode, and
@@ -76,7 +76,7 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - Add a synthetic T3 walkthrough of G1–G4 and deployment approvals with GitHub evidence, and the
   v1.24.0 candidate [test report](docs/test/test-report-1.24.0.md) (CR-038, T-289, REQ-078).
 
-## 1.23.0 - Candidate (unreleased)
+## 1.23.0 - Included in 1.25.0 (not published separately)
 
 - Add opt-in risk-tiered change routing. `risk-routing enable` (named human, typed confirmation)
   turns it on; it is off by default and existing routing is unchanged while off. A named human
@@ -104,7 +104,7 @@ Notable changes to the Agentic SDLC Framework are recorded here.
 - `test_cli_split.py` declares commands added after the split and strips them before golden
   comparison, so all pre-existing CLI surface is still compared exactly (CR-038, T-278, REQ-079).
 
-## 1.22.0 - Candidate (unreleased)
+## 1.22.0 - Included in 1.25.0 (not published separately)
 
 - Split the 17,000-line tracker CLI into the `sdlc/tools/sdlc_cli/` package of standard-library
   modules, each at most 2,500 lines. `sdlc/tools/sdlc.py` remains the entry point and a
