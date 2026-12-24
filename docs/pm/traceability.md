@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-23T17:07:47+00:00 by `sdlc trace`.
+Generated 2026-12-24T04:09:44+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@ Generated 2026-12-23T17:07:47+00:00 by `sdlc trace`.
 | REQ-023 Bind approvals to reviewed content and keep approved baselines | must | baselined | T-052 (done), T-053 (done), T-285 (todo), T-288 (todo) | T-058 (done), T-060 (done), T-287 (todo), T-289 (todo) | no |
 | REQ-024 Approve changes before they are applied | must | baselined | T-055 (done), T-056 (done), T-057 (done), T-213 (done), T-217 (done), T-218 (done) | T-058 (done), T-060 (done), T-214 (done), T-219 (done), T-220 (done) | yes |
 | REQ-025 Keep requirement revision history | must | baselined | T-056 (done) | T-058 (done), T-060 (done) | yes |
-| REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done), T-276 (todo) | T-047 (done), T-058 (done), T-060 (done), T-275 (todo), T-277 (todo) | no |
+| REQ-026 Document the requirement lifecycle and keep existing projects working | must | baselined | T-059 (done), T-276 (done) | T-047 (done), T-058 (done), T-060 (done), T-275 (done), T-277 (done) | yes |
 | REQ-028 Record the named approver without changing approved artifacts | must | baselined | T-053 (done), T-055 (done), T-284 (todo), T-288 (todo) | T-058 (done), T-060 (done), T-287 (todo), T-289 (todo) | no |
 | REQ-029 Link each release to its approved requirement baseline | must | baselined | T-061 (done), T-069 (done) | T-068 (done), T-070 (done) | yes |
 | REQ-030 Generate a requirements history report | must | baselined | T-066 (done), T-069 (done), T-071 (done) | T-068 (done), T-070 (done) | yes |
@@ -80,7 +80,7 @@ Generated 2026-12-23T17:07:47+00:00 by `sdlc trace`.
 | REQ-076 Provide opt-in QA metrics, quarantine, and test-readiness reporting | should | baselined | T-221 (done), T-228 (done), T-234 (done), T-235 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
 | REQ-077 Route changes through gates by human-assigned risk class | must | baselined | T-278 (todo), T-279 (todo), T-280 (todo), T-282 (todo) | T-281 (todo), T-283 (todo) | no |
 | REQ-078 Bind approvals to authenticated GitHub evidence | should | baselined | T-284 (todo), T-285 (todo), T-286 (todo), T-288 (todo) | T-287 (todo), T-289 (todo) | no |
-| REQ-079 Keep the tracker CLI modular and behavior-compatible | must | baselined | T-271 (todo), T-272 (todo), T-273 (todo), T-274 (todo), T-276 (todo) | T-270 (todo), T-275 (todo), T-277 (todo) | no |
+| REQ-079 Keep the tracker CLI modular and behavior-compatible | must | baselined | T-271 (done), T-272 (done), T-273 (done), T-274 (done), T-276 (done) | T-270 (done), T-275 (done), T-277 (done) | yes |
 | REQ-080 Expose tracker operations to agents through a local MCP server | should | baselined | T-290 (todo), T-291 (todo), T-296 (todo) | T-294 (todo), T-297 (todo) | no |
 | REQ-081 Import and export GitHub Spec Kit feature specifications | should | baselined | T-292 (todo), T-293 (todo), T-296 (todo) | T-295 (todo), T-297 (todo) | no |
 
