@@ -356,6 +356,9 @@ python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list  # approve takes --github-run RUN_ID while GitHub approval evidence is on
 python sdlc/tools/sdlc.py deploy supersede D-001 --replacement D-002 --by NAME --reason "..."  # HUMAN ONLY
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
+python sdlc/tools/sdlc.py task show T-001                   # also `cr show CR-001` and `req show REQ-001`: one record as JSON
+python sdlc/tools/sdlc.py speckit import --from specs/001-feature [--apply --by NAME [--cr CR-001]]  # preview; --apply is HUMAN ONLY (typed)
+python sdlc/tools/sdlc.py speckit export --baseline BL-001 --out exports/bl-001   # new folder only; no tracker changes
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
 python sdlc/tools/sdlc.py issues import --repo OWNER/REPO --number N [--apply --type TYPE --req REQ-001]
 python sdlc/tools/sdlc.py issues sync [--dry-run] [--repo OWNER/REPO]   # mirror tracker work to GitHub Issues
@@ -1070,7 +1073,7 @@ security/                 opt-in security profile, schemas and scanner documenta
 sdlc/core/                lifecycle, gates, evidence policy
 sdlc/workflows/           one interactive workflow per SDLC activity
 sdlc/templates/           SRS, ADR, architecture, plan, test, review, deployment, CR, bug, BRD, CI pipelines, ...
-sdlc/tools/               tracker CLI (sdlc.py facade + sdlc_cli/ package), installer (install.py), security tools + tests
+sdlc/tools/               tracker CLI (sdlc.py facade + sdlc_cli/ package), local MCP server (sdlc_mcp.py), installer (install.py), security tools + tests
 requirements/             your input documents
 docs/, .sdlc/             created by `init`: generated artifacts and tracker state
 ```
@@ -1080,6 +1083,50 @@ docs/, .sdlc/             created by `init`: generated artifacts and tracker sta
 Point the tool at `AGENTS.md` (many tools read it automatically) and ask it to "follow
 `sdlc/workflows/start.md`". The workflows only rely on reading and writing files and running the
 Python tracker.
+
+### Local MCP server (unreleased)
+
+`python sdlc/tools/sdlc_mcp.py` is a local stdio [Model Context Protocol](https://modelcontextprotocol.io)
+server for agent hosts. It supports protocol revisions `2026-07-28` and `2025-11-25`, uses no
+network, and runs each tool as the trusted CLI with a fixed argument array. Read-only tools cover
+status, validate, trace, task/CR/requirement lists and records, requirement history, baselines
+and questions. `task_start`, `task_submit_for_review`, `task_add_evidence` and
+`task_record_documentation_outcome` are listed only while the owner-set autonomy profile is
+Balanced or Autonomous. Approvals, rejections, risk assignment, typed-confirmation commands,
+autonomy and approver settings, `issues sync` (including `--dry-run`) and `speckit import` are
+never exposed. The framework does not install a host configuration; a VS Code example for
+`.vscode/mcp.json` is:
+
+```json
+{
+  "servers": {
+    "sdlc": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/sdlc/tools/sdlc_mcp.py", "--root", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
+### Spec Kit interoperability (unreleased)
+
+`speckit import --from <feature-folder>` reads a GitHub Spec Kit v1.5.1 feature folder
+(`spec.md`, optional `plan.md` and `tasks.md`) inside the repository and previews proposed
+requirements: user stories with their acceptance scenarios, and `FR-nnn` lines. Each
+`[NEEDS CLARIFICATION: …]` marker in a story or FR becomes a linked blocking question; other
+markers are listed and not imported. Spec Kit tasks stay as draft proposals in ignored
+`.sdlc/cache/speckit/` and never enter the approved plan. Unsupported structure is reported with
+its location and nothing is imported. The owner applies the preview with
+`--apply --by NAME` and the typed phrase `IMPORT SPECKIT <fingerprint>`; after the first G1, an
+approved CR covering the new requirement IDs is also needed (`--cr`). Imported items are
+`proposed` only, never endorsed, agreed or baselined, and source files are not changed.
+Re-applying is idempotent, and items changed in the source since import are reported, not updated.
+
+`speckit export --baseline BL-n --out <new-folder>` writes the approved baseline and the approved
+G3 plan in Spec Kit layout with an `sdlc-export.json` manifest (baseline and plan hashes, pinned
+version, file hashes). G3 artifacts that changed since approval are omitted and listed. The
+destination must not exist, and export changes no tracker state, source files or Git history.
 
 ## Limits of this version
 

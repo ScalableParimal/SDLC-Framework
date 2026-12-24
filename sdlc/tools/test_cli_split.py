@@ -48,6 +48,10 @@ POST_SPLIT_COMMANDS = (
     ("change-review",),  # CR-038 T-279 (REQ-077)
     ("github-approvals",),  # CR-038 T-284 (REQ-078)
     ("approvers",),  # CR-038 T-284 (REQ-078)
+    ("task", "show"),  # CR-038 T-290 (REQ-080)
+    ("cr", "show"),  # CR-038 T-290 (REQ-080)
+    ("req", "show"),  # CR-038 T-290 (REQ-080)
+    ("speckit",),  # CR-038 T-292 (REQ-081)
 )
 # Options added to pre-existing commands after the split; stripped the same way.
 POST_SPLIT_OPTIONS = (

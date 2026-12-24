@@ -18,6 +18,11 @@ replace tracker records or count as approval.
   result for every completeness topic and flag gaps, ambiguities, contradictions, and
   unmeasurable statements using the requirement quality checklist. Cite file and section
   references for findings, or record that the source does not address the topic.
+- If the input is a GitHub Spec Kit v1.5.1 feature folder, run
+  `python sdlc/tools/sdlc.py speckit import --from <folder>` and show the full preview. Do not run
+  `--apply`: the owner applies it in an interactive terminal with typed confirmation (and
+  `--cr CR-xxx` after the first G1). Imported requirements are `proposed`, and their
+  `[NEEDS CLARIFICATION]` questions are blocking; clarify them like any other requirement.
 
 ## 2. Clarify interactively
 

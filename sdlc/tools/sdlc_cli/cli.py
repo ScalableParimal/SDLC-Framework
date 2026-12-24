@@ -7,8 +7,8 @@ import sys
 from . import (
     apicm_cli, autonomy_policy, baseline_records, change_control, change_review, deployment_records,
     documentation, gates, github_approvals, github_project, github_sync, issue_projection, lifecycle, qa,
-    reconcile, reports, requirement_discussion, requirement_register, risk_routing,
-    security_handover, sync_state, task_batches, task_tracking, tracker_validation, ux_workflow,
+    reconcile, record_views, reports, requirement_discussion, requirement_register, risk_routing,
+    security_handover, speckit, sync_state, task_batches, task_tracking, tracker_validation, ux_workflow,
     verification_runner,
 )
 from .core import (
@@ -516,6 +516,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=change_control.cmd_cr_import)
     p = cr.add_parser("list")
     p.set_defaults(func=change_control.cmd_cr_list)
+    p = cr.add_parser("show", help="Show one change request record as JSON (read-only)")
+    p.add_argument("id")
+    p.set_defaults(func=record_views.cmd_cr_show)
     p = cr.add_parser("triage", help="Record BA triage for a submitted or deferred request")
     p.add_argument("id")
     p.add_argument("--by", required=True, help="Named BA triage owner")
@@ -682,6 +685,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--status", choices=REQ_STATUSES)
     p.add_argument("--area", help="Filter by subject area (case-insensitive)")
     p.set_defaults(func=requirement_register.cmd_req_list)
+    p = req.add_parser("show", help="Show one requirement record as JSON (read-only)")
+    p.add_argument("id")
+    p.set_defaults(func=record_views.cmd_req_show)
     p = req.add_parser("history")
     p.add_argument("id")
     p.set_defaults(func=requirement_register.cmd_req_history)
@@ -798,6 +804,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = task.add_parser("list")
     p.add_argument("--status", choices=TASK_STATUSES)
     p.set_defaults(func=task_tracking.cmd_task_list)
+    p = task.add_parser("show", help="Show one task record as JSON (read-only)")
+    p.add_argument("id")
+    p.set_defaults(func=record_views.cmd_task_show)
     batch = task.add_parser("batch", help="Plan and authorize one-use task batches")
     batch_actions = batch.add_subparsers(dest="batch_action", required=True)
     p = batch_actions.add_parser("plan", help="Create a batch plan bound to the approved G3 scope")
@@ -1034,6 +1043,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("validate", help="Check state consistency; exit 1 on errors")
     p.set_defaults(func=tracker_validation.cmd_validate)
+
+    speckit_commands = sub.add_parser(
+        "speckit", help=f"Import or export Spec Kit v{speckit.SPECKIT_VERSION} feature folders"
+    ).add_subparsers(dest="action", required=True)
+    p = speckit_commands.add_parser(
+        "import", help="Preview (default) or, with --apply, import a feature folder as proposed items"
+    )
+    p.add_argument("--from", dest="source", required=True, help="Repository-relative feature folder")
+    p.add_argument("--apply", action="store_true", help="Write the previewed items after typed confirmation")
+    p.add_argument("--by", help="Named owner confirming --apply; also owns created questions")
+    p.add_argument("--cr", help="Approved change request covering the new requirement IDs (after first G1)")
+    p.set_defaults(func=speckit.cmd_speckit_import)
+    p = speckit_commands.add_parser(
+        "export", help="Write an approved baseline and the approved G3 plan to a new Spec Kit folder"
+    )
+    p.add_argument("--baseline", required=True, help="Approved requirement baseline ID, e.g. BL-3")
+    p.add_argument("--out", required=True, help="New destination folder (must not exist)")
+    p.set_defaults(func=speckit.cmd_speckit_export)
 
     security = sub.add_parser("security", help="Security policy and human risk decisions")
     security_sub = security.add_subparsers(dest="security_command", required=True)

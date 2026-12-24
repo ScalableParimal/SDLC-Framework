@@ -83,6 +83,12 @@ principles as guidance for UI work, not as a start gate.
 If the user wants a different approach mid-task, update the plan and continue. Do not discard
 work without asking.
 
+When the host connects through the local MCP server (`sdlc/tools/sdlc_mcp.py`), use its tools
+for the same tracker steps. The `task_start`, `task_submit_for_review`, `task_add_evidence` and
+`task_record_documentation_outcome` tools exist only under the owner's Balanced or Autonomous
+profile; otherwise use the CLI commands above. The steps, evidence rules and owner
+review above are unchanged.
+
 ## Optional batch execution (CR-034)
 
 Batching is opt-in for each run. Use it only when the owner explicitly requests it, and select

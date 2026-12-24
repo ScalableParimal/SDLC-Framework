@@ -56,7 +56,8 @@ to `sdlc_cli.cli.main`. The implementation lives in `sdlc/tools/sdlc_cli/`:
 | Requirements and change | `requirement_register`, `requirement_discussion`, `baseline_records`, `change_control` |
 | Delivery | `lifecycle`, `gates`, `task_tracking`, `task_batches`, `autonomy_policy`, `verification_runner`, `deployment_records`, `documentation` |
 | GitHub projection | `github_project`, `github_sync`, `issue_projection`, `sync_state` |
-| Reporting and checks | `reports`, `tracker_validation`, `reconcile`, `qa`, `ux_workflow`, `security_handover`, `apicm_cli` |
+| Reporting and checks | `reports`, `record_views`, `tracker_validation`, `reconcile`, `qa`, `ux_workflow`, `security_handover`, `apicm_cli` |
+| Interoperability | `speckit` (Spec Kit v1.5.1 import and export) |
 | Entry point | `cli` (argparse parser and dispatch) |
 
 Rules for changing the package:
@@ -330,6 +331,38 @@ in the audit log. Eligibility and validation use the order of the request events
 not timestamps or array order. A successful result must precede the supersession decision.
 Existing deployment records need no migration. See [ADR-019](../adr/ADR-019-explicit-deployment-supersession.md).
 
+### Local MCP server and Spec Kit adapter (ADR-030)
+
+`sdlc/tools/sdlc_mcp.py` is a standard-library, newline-delimited JSON-RPC 2.0 server over stdio.
+It negotiates only `SUPPORTED_PROTOCOL_VERSIONS` (`2026-07-28`, `2025-11-25`), refuses everything
+but `ping` before `initialize`, and maps each tool to a fixed CLI command tuple:
+
+- `run_cli` starts `sys.executable sdlc/tools/sdlc.py --root <root> …` with an argument array,
+  `shell=False`, `stdin=DEVNULL`, a 120-second timeout and a 200,000-character output cap. A
+  non-zero exit becomes a tool result with `isError: true`; protocol faults are JSON-RPC errors.
+- Arguments are checked against each tool's closed JSON schema (no extra properties, no control
+  characters, ID patterns, enums). Untrusted values are passed as `--name=value` so they cannot
+  become options, and documentation paths go through `contained_path`.
+- `EXCLUDED_COMMAND_PREFIXES` lists commands that must never be exposed; `check_tool_table` runs at
+  import and fails if a tool maps to one. To add a tool, add a `Tool` entry, keep it out of the
+  excluded prefixes, and extend `test_mcp.py`.
+- `STATE_CHANGING_TOOLS` are listed and callable only when `autonomy status` reports Balanced or
+  Autonomous. The profile is read on every `tools/list` and `tools/call`; any failure counts as
+  Assisted.
+
+The read-only `task show`, `cr show` and `req show` commands (`sdlc_cli/record_views.py`) print one
+record as JSON for the server and for scripts.
+
+`sdlc_cli/speckit.py` pins `SPECKIT_VERSION = "1.5.1"` and parses fixed structure rules, never
+version strings from the files. Front matter, HTML comments and fenced code are ignored. Import
+writes `draft.json` (with a fingerprint over the parsed document and planned IDs) to
+`.sdlc/cache/speckit/<hash of folder>/`; apply recomputes both and refuses on drift, checks
+`authorize_requirement_edit` for each new ID, asks `seams.confirm_human`, then adds requirements
+through `record_requirement_revision` and questions through the discussion store. The requirement
+`source` (`<folder>/spec.md#US1` or `#FR-001`) is the idempotency key. Export reads the baseline
+through `baseline_records.load_baseline`, includes only G3 artifacts whose `artifact_digest` still
+matches, and renames a staged folder into the new destination.
+
 ### Tests
 
 All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/):
@@ -341,6 +374,8 @@ All tests use standard-library `unittest` under [sdlc/tools/](../../sdlc/tools/)
 | `test_qa.py` | QA defaults, on-demand skips, audit, and write safeguards |
 | `test_install.py` | Install, adopt, receipts, upgrade plans, pruning |
 | `test_cli_split.py` | CLI split compatibility: parser/help/transcript goldens, module size and import rules, patch-target-only test changes, package install, upgrade and export (REQ-079) |
+| `test_mcp.py` | MCP negotiation, schemas, excluded tools, autonomy gating, path containment, failure mapping and a stdio round trip (REQ-080) |
+| `test_speckit.py` | Spec Kit import preview/apply/idempotency/refusals and export, with synthetic v1.5.1-shaped fixtures (REQ-081) |
 | `test_docs.py` | README command table and documentation consistency |
 | `test_security_*.py` | Security profile, adapters, normalization, reports, schemas, policy, DAST safety |
 

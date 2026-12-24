@@ -147,6 +147,23 @@ writes review provenance, and refreshes the index; repair acceptance also supers
 invalidation. Rejection and proposal creation do not alter accepted records. If a write is
 interrupted, only the same reviewer may resume it.
 
+### Local MCP server and Spec Kit files (unreleased)
+
+- `sdlc/tools/sdlc_mcp.py` runs only as a local stdio process started by the user's agent host.
+  It opens no ports, makes no network calls, needs no credentials and stores nothing. The host
+  configuration (for example `.vscode/mcp.json`) belongs to the user or product team; the
+  installer does not create it.
+- What the agent can change through MCP follows the owner's autonomy profile (`autonomy status`).
+  To withdraw the state-changing tools, the owner sets the profile back to Assisted; the next
+  `tools/list` or `tools/call` reflects it. Stop the host's server process to withdraw access
+  entirely.
+- A tool failure reports the CLI's exit code and message to the agent; reproduce it by running
+  the same `python sdlc/tools/sdlc.py …` command in a terminal.
+- `speckit import` previews live in the ignored `.sdlc/cache/speckit/` folder. They can be deleted
+  at any time and are rebuilt by the next preview. Do not commit them.
+- `speckit export` writes only to a new folder you name; delete or archive it like any other
+  generated output. Check `sdlc-export.json` for omitted G3 artifacts before sharing an export.
+
 ## Deployment and rollback
 
 A deployment is the publication of a GitHub Release. Each one needs a fresh G4 for its scope and

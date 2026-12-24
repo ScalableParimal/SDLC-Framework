@@ -947,6 +947,43 @@ For a phase-by-phase checklist of optional QA steps, see the
 [testing workflow](../../sdlc/workflows/test.md#optional-qa-toolkit). Use the plan and report
 templates' optional sections only for the evidence you collect.
 
+### 24. Connect an AI host through MCP (unreleased)
+
+An agent host that speaks the Model Context Protocol, such as VS Code, can call the tracker
+through the local server `python sdlc/tools/sdlc_mcp.py --root <repository>`. Add it to your
+host's configuration yourself; the framework does not install one (the README shows a
+`.vscode/mcp.json` example). The server runs on your machine only and makes no network calls.
+
+- With the default **Assisted** profile, the agent can only read: status, validate, trace,
+  tasks, change requests, requirements, baselines and questions.
+- With **Balanced** or **Autonomous** (set by the owner with `autonomy`), it can also start a
+  task, submit it for review with evidence, add evidence, and record a documentation outcome.
+  The CLI still enforces G3, dependencies and change pauses.
+- Approvals, rejections, risk classes, anything that needs typed confirmation, autonomy and
+  approver settings, GitHub sync and Spec Kit import are never available through MCP. Run those
+  yourself in a terminal.
+
+### 25. Import or export a Spec Kit feature (unreleased)
+
+If a team wrote a feature with GitHub Spec Kit v1.5.1, bring it in as proposals:
+
+1. Copy the feature folder (with `spec.md`, and optionally `plan.md` and `tasks.md`) into the
+   repository, then preview: `python sdlc/tools/sdlc.py speckit import --from specs/001-feature`.
+   Nothing is changed. The preview lists the requirement IDs it would create, the open questions
+   from `[NEEDS CLARIFICATION: …]` markers, and any structure it cannot read, with its location.
+2. To apply, run the command the preview prints, with `--apply --by "Your name"`, in your
+   terminal and type `IMPORT SPECKIT <code>`. After the first G1 you also need an approved CR
+   covering the new requirement IDs: add `--cr CR-<n>`.
+3. Review the new requirements like any other: they start as `proposed`, with blocking questions
+   you own. Spec Kit tasks are kept only as drafts and never become plan tasks. Running the
+   import again adds only new items; edits to already-imported items are reported, not applied.
+
+To share an approved baseline with Spec Kit tools, run
+`python sdlc/tools/sdlc.py speckit export --baseline BL-<n> --out exports/bl-<n>`. The folder must
+be new. It gets `spec.md`, `plan.md`, `tasks.md` and `sdlc-export.json`, which records the
+baseline, the approved plan hashes and the file hashes. Plan documents changed since G3 approval
+are left out and listed.
+
 ## Workflow and CLI reference
 
 ### Copilot slash commands
@@ -981,12 +1018,12 @@ Run `python sdlc/tools/sdlc.py <group> --help` for full options.
 | `phase` | `intake` … `operations` | Move to a phase (gate-checked) |
 | `gate` | `request`, `check`, `evidence`, `approve`*, `reject`* | Evidence packets and human approval gates |
 | `baseline` | `list`, `show`, `edition`, `diff` | Approved G1 snapshots |
-| `req` | `add`, `update`, `maturity`, `owner`, `endorse`, `list`, `history`, `report`, `round` | Requirements register |
+| `req` | `add`, `update`, `maturity`, `owner`, `endorse`, `list`, `show`, `history`, `report`, `round` | Requirements register |
 | `discussion` | `question`, `decision` | BA questions and decisions |
 | `clarification` | `add`, `list` | Wording-only addenda |
-| `cr` | `add`, `import`, `list`, `triage`, `defer`, `withdraw`, `impact`, `approve`*, `reject`* | Change requests |
+| `cr` | `add`, `import`, `list`, `show`, `triage`, `defer`, `withdraw`, `impact`, `approve`*, `reject`* | Change requests |
 | `milestone` | `add`, `list` | Delivery milestones |
-| `task` | `add`, `update`, `impact`, `list` | Backlog and documentation outcomes |
+| `task` | `add`, `update`, `impact`, `list`, `show` | Backlog and documentation outcomes |
 | `ux` | `check`, `reference`, `enable`, `set-level`, `disable` | Optional UX gate |
 | `docs` | `status`, `enable`, `disable` | Optional documentation enforcement |
 | `deploy` | `request`, `approve`*, `check`, `record`, `list`, `supersede`* | Deployment approvals and unused-approval retirement |
@@ -998,6 +1035,7 @@ Run `python sdlc/tools/sdlc.py <group> --help` for full options.
 | `verify` | `add`, `list`, `fingerprint`, `remove`, `run` | Named verification commands and reusable-run fingerprints |
 | `evidence` | `add`, `list` | External CI/CD evidence |
 | `validate` | – | Check state consistency (exit 1 on errors) |
+| `speckit` | `import` (`--apply`*), `export` | Spec Kit v1.5.1 feature folders |
 | `security` | `decision`, `policy` | Security policy and risk decisions |
 
 \* Human-only. Requires an interactive terminal and typed confirmation. The AI must never run it.

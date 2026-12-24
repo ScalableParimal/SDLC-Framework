@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .sdlc/*.tmp
 .sdlc/cache/apicm/
+.sdlc/cache/speckit/
 security-output/
 .env
 .env.*

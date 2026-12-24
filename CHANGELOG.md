@@ -2,6 +2,48 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.25.0 - Candidate (unreleased)
+
+- Add a local, standard-library MCP server, `python sdlc/tools/sdlc_mcp.py [--root <repo>]`. It
+  speaks newline-delimited JSON-RPC 2.0 over stdio and negotiates protocol revisions `2026-07-28`
+  and `2025-11-25`. Requests other than `ping` are refused before `initialize`. Each tool runs
+  the trusted CLI with a fixed argument array (no shell, no stdin, 120-second timeout, output
+  capped). Arguments are checked against closed schemas and passed as `--name=value`. A CLI
+  failure becomes a tool error with its message (CR-038, T-290, REQ-080, ADR-030).
+- Read-only MCP tools: status, validate, trace, task/CR/requirement list and show, requirement
+  history, baseline show and question list. New read-only CLI commands `task show`, `cr show` and
+  `req show` print one record as JSON. `task_start`, `task_submit_for_review`,
+  `task_add_evidence` and `task_record_documentation_outcome` are listed and callable only while
+  the owner-set autonomy profile is Balanced or Autonomous. The profile is rechecked on every call
+  and treated as Assisted when it cannot be read. An import-time check refuses any tool that maps
+  to an excluded command: approvals and rejections, risk assignment, typed-confirmation commands,
+  autonomy, GitHub-approval and approver settings, `issues` (sync and dry-run), project, security,
+  handover, task batches, state reconcile and `speckit import` (CR-038, T-291, REQ-080, REQ-072).
+- Add `speckit import --from <folder>` for GitHub Spec Kit v1.5.1 feature folders inside the
+  repository. The preview is read-only. It reports user stories and `FR-nnn` lines as proposed
+  requirements with source locators, and `[NEEDS CLARIFICATION]` markers as blocking questions.
+  Unsupported structure is reported with its location and nothing is imported. Draft tasks are
+  cached in ignored `.sdlc/cache/speckit/`. `--apply --by NAME` rechecks the source fingerprint
+  and planned IDs, needs an approved CR (`--cr`) after G1 and the typed phrase
+  `IMPORT SPECKIT <fingerprint>`, creates only `proposed` items, and never changes source files.
+  Re-applying is idempotent, and changed items are reported, not updated (CR-038, T-292,
+  REQ-081, ADR-030).
+- Add `speckit export --baseline BL-n --out <new folder>`. It needs G3 approval and writes
+  `spec.md`, `plan.md` and `tasks.md` in Spec Kit layout through a staging folder, plus an
+  `sdlc-export.json` manifest with baseline and plan hashes, the pinned version and file hashes.
+  G3 plan artifacts changed since approval are omitted and listed; export is refused if none still
+  match. The destination must be new and outside `.sdlc/`. Tracker state, source files and Git
+  history are unchanged (CR-038, T-293, REQ-081).
+- Add `test_mcp.py` and `test_speckit.py`. They cover protocol negotiation, closed schemas,
+  exclusions checked against the real parser, autonomy gating, path containment, failure mapping,
+  a stdio round trip, import preview/apply/idempotency/refusals and export (CR-038, T-294, T-295).
+- Document MCP host configuration (a `.vscode/mcp.json` example; not installed) and Spec Kit use
+  in the README, the intake and implement workflows, and the user, developer and operations
+  guides (CR-038, T-296).
+- Add a synthetic T3 walkthrough covering Spec Kit import, MCP read-only calls over stdio, G1–G3
+  and export, and the v1.25.0 candidate [test report](docs/test/test-report-1.25.0.md)
+  (CR-038, T-297, REQ-080, REQ-081).
+
 ## 1.24.0 - Candidate (unreleased)
 
 - Add opt-in GitHub-native approval evidence settings. `github-approvals enable --repo

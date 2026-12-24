@@ -8579,7 +8579,7 @@
     "id": "T-290",
     "title": "Add stdio MCP server with protocol negotiation and read-only tracker tools",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-080"
     ],
@@ -8592,15 +8592,17 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "stdio smoke (2026-12-24): unsupported 2024-11-05 -> -32602 with supported list; 2025-11-25 negotiated; tools/list before initialize refused; 12 read-only tools listed; task_show T-290 ok; id '--help' rejected by schema as isError; CR-999 CLI failure -> isError with CLI message; task_start not registered under Assisted; parse error -32700. test_cli_split: 9 tests OK (new task/cr/req show subcommands stripped via POST_SPLIT_COMMANDS)."
+    ],
+    "notes": [
+      "2026-12-24T07:10:13+00:00 Owner review approved 2026-12-24 (Parimal Shere)."
+    ],
     "created_at": "2026-12-23T16:53:01+00:00",
-    "updated_at": "2026-12-23T16:55:18+00:00",
+    "updated_at": "2026-12-24T07:10:13+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "MCP host configuration and tool reference are documented in T-296 (guides, workflows, .vscode/mcp.json example)."
     },
     "issue": 464
   },
@@ -8608,7 +8610,7 @@
     "id": "T-291",
     "title": "Add autonomy-gated MCP tools for task start, review transition, evidence and documentation outcome",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-080"
     ],
@@ -8621,15 +8623,17 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "In-process smoke (2026-12-24) on a synthetic sample project, real CLI, profile read stubbed: Assisted lists 12 read-only tools and task_start is unknown (-32602); Balanced lists 16. task_start/task_submit_for_review/task_add_evidence/task_record_documentation_outcome run 'task update' with identical CLI checks and audit. '../outside.md' and both-or-neither docs inputs rejected as isError; evidence '--status=done' stored literally (no option injection). No tool completes tasks; excluded prefixes enforced by check_tool_table."
+    ],
+    "notes": [
+      "2026-12-24T07:19:25+00:00 Owner review approved 2026-12-24 (Parimal Shere)."
+    ],
     "created_at": "2026-12-23T16:53:02+00:00",
-    "updated_at": "2026-12-23T16:55:19+00:00",
+    "updated_at": "2026-12-24T07:19:25+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "Gated tool list and profile rules are documented in T-296."
     },
     "issue": 465
   },
@@ -8637,7 +8641,7 @@
     "id": "T-292",
     "title": "Add Spec Kit v1.5.1 import preview and confirmed apply into proposed items",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-081"
     ],
@@ -8650,15 +8654,17 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "speckit import preview/apply smoke on synthetic v1.5.1 folder: 4 proposed REQs, 2 linked blocking questions, idempotent re-apply, malformed/outside-repo refusals, sources unchanged; test_cli_split OK"
+    ],
+    "notes": [
+      "2026-12-24T07:25:33+00:00 Owner (Parimal Shere) approved T-292 review via ask_user"
+    ],
     "created_at": "2026-12-23T16:53:02+00:00",
-    "updated_at": "2026-12-23T16:55:20+00:00",
+    "updated_at": "2026-12-24T07:25:33+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "User and developer docs for speckit import are delivered in T-296"
     },
     "issue": 466
   },
@@ -8666,7 +8672,7 @@
     "id": "T-293",
     "title": "Add Spec Kit export from an approved baseline to a new destination",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-081"
     ],
@@ -8679,15 +8685,17 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "speckit export BL-031 smoke: 79 REQs/281 tasks to new temp folder with sdlc-export.json; exported folder re-parses with importer (0 errors); existing destination and .sdlc/ destination refused; unknown baseline refused; tracker JSON hashes unchanged; G3 artifacts changed since approval omitted and listed; test_cli_split OK"
+    ],
+    "notes": [
+      "2026-12-24T07:33:27+00:00 Owner (Parimal Shere) approved T-293 review via ask_user, including omitting G3 artifacts changed since approval"
+    ],
     "created_at": "2026-12-23T16:53:03+00:00",
-    "updated_at": "2026-12-23T16:55:20+00:00",
+    "updated_at": "2026-12-24T07:33:27+00:00",
     "ui": false,
     "documentation_outcome": {
-      "paths": [
-        "docs/plan/delivery-plan.md"
-      ]
+      "reason": "User and developer docs for speckit export are delivered in T-296"
     },
     "issue": 467
   },
@@ -8695,7 +8703,7 @@
     "id": "T-294",
     "title": "Test MCP negotiation, schemas, exclusions, autonomy gating, path containment and failure mapping",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-080"
     ],
@@ -8708,18 +8716,25 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "python -m unittest test_mcp (sdlc/tools): Ran 21 tests OK on Python 3.14; py -3.12: Ran 21 tests OK. Covers version negotiation/refusal, pre-init refusal, JSON-RPC errors, closed schemas, excluded prefixes vs real CLI parser, autonomy gating + fail-closed + per-call recheck, option-injection, path containment, failure mapping, no-network imports, stdio round trip on a sample project"
+    ],
+    "notes": [
+      "2026-12-24T07:35:39+00:00 Owner (Parimal Shere) approved T-294 review via ask_user"
+    ],
     "created_at": "2026-12-23T16:53:03+00:00",
-    "updated_at": "2026-12-23T16:53:03+00:00",
+    "updated_at": "2026-12-24T07:35:39+00:00",
     "ui": false,
-    "issue": 468
+    "issue": 468,
+    "documentation_outcome": {
+      "reason": "Test-only task; no user-facing documentation change"
+    }
   },
   {
     "id": "T-295",
     "title": "Test Spec Kit import preview/apply/refusals and export with synthetic fixtures",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-081"
     ],
@@ -8732,18 +8747,25 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "python -m unittest test_speckit (sdlc/tools): Ran 10 tests OK on Python 3.14, py -3.12 OK, and with stdin from NUL OK. Synthetic v1.5.1-shaped fixtures; covers read-only preview, typed-confirmed apply into proposed items + linked questions + cache-only draft tasks, idempotency and changed-item non-update, refusals (no preview, no --by, wrong phrase, non-TTY, stale sources, stale tracker), 9 malformed-structure cases, containment, post-G1 CR requirement, export layout/manifest/no-state-change/round-trip, export refusals, changed G3 artifact omission"
+    ],
+    "notes": [
+      "2026-12-24T07:43:14+00:00 Owner (Parimal Shere) approved T-295 review via ask_user"
+    ],
     "created_at": "2026-12-23T16:53:04+00:00",
-    "updated_at": "2026-12-23T16:53:04+00:00",
+    "updated_at": "2026-12-24T07:43:14+00:00",
     "ui": false,
-    "issue": 469
+    "issue": 469,
+    "documentation_outcome": {
+      "reason": "Test-only task; no user-facing documentation change"
+    }
   },
   {
     "id": "T-296",
     "title": "Document MCP host configuration and Spec Kit import/export in guides and workflows",
     "type": "doc",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-080",
       "REQ-081"
@@ -8758,18 +8780,30 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "Docs: README (CLI table, MCP server section with .vscode/mcp.json example, Spec Kit section, layout), user guide sec 24-25 + CLI table, developer guide (module table, ADR-030 section, test suites), operations guide (MCP/Spec Kit ops), intake.md and implement.md workflows; facts checked against sdlc_mcp.py and speckit.py; python -m unittest test_docs test_mcp test_speckit -> 53 OK; validate 0 errors (2 legacy D-001/D-002 warnings); git diff --check clean"
+    ],
+    "notes": [
+      "2026-12-24T07:53:45+00:00 Owner (Parimal Shere) approved T-296 docs review."
+    ],
     "created_at": "2026-12-23T16:53:04+00:00",
-    "updated_at": "2026-12-23T16:53:04+00:00",
+    "updated_at": "2026-12-24T07:53:45+00:00",
     "ui": false,
-    "issue": 470
+    "issue": 470,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md"
+      ]
+    }
   },
   {
     "id": "T-297",
     "title": "Run CR-038 M4 T3 walkthrough and assemble v1.25.0 readiness evidence",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-080",
       "REQ-081"
@@ -8785,11 +8819,21 @@
     ],
     "milestone": "M87",
     "estimate": "",
-    "evidence": [],
-    "notes": [],
+    "evidence": [
+      "T3 walkthrough test_speckit.McpSpecKitT3WalkthroughTest 1 passed (Spec Kit import apply, MCP stdio read-only sessions, excluded tool refused, G1-G3, export re-parses, state unchanged, validate 0); full suite py3.14 551 OK; py3.12 551 OK (1 skip); validate exit 0 (2 legacy warnings); git diff --check 0; docs/test/test-report-1.25.0.md; CHANGELOG 1.25.0; sdlc/VERSION 1.25.0"
+    ],
+    "notes": [
+      "2026-12-24T08:09:34+00:00 Owner (Parimal Shere) approved T-297 review; authorized commit, push and CI."
+    ],
     "created_at": "2026-12-23T16:53:05+00:00",
-    "updated_at": "2026-12-23T16:53:05+00:00",
+    "updated_at": "2026-12-24T08:09:34+00:00",
     "ui": false,
-    "issue": 471
+    "issue": 471,
+    "documentation_outcome": {
+      "paths": [
+        "CHANGELOG.md",
+        "docs/test/test-report-1.25.0.md"
+      ]
+    }
   }
 ]
