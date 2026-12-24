@@ -1,6 +1,6 @@
 # Traceability matrix - Agentic SDLC Framework
 
-Generated 2026-12-24T08:21:41+00:00 by `sdlc trace`.
+Generated 2026-12-24T11:42:33+00:00 by `sdlc trace`.
 
 | Requirement | Priority | Status | Implementation tasks | Test tasks | Covered |
 |---|---|---|---|---|---|
@@ -72,7 +72,7 @@ Generated 2026-12-24T08:21:41+00:00 by `sdlc trace`.
 | REQ-068 Safely upgrade adopted product repositories | must | baselined | T-166 (done), T-167 (done), T-168 (done), T-169 (done), T-170 (done), T-172 (done) | T-171 (done), T-173 (done) | yes |
 | REQ-069 Maintain complete product documentation throughout change delivery | must | baselined | T-174 (done), T-175 (done), T-176 (done), T-177 (done), T-179 (done), T-192 (done), T-193 (done), T-236 (done) | T-178 (done), T-180 (done) | yes |
 | REQ-070 Explicitly supersede unused deployment approvals | must | baselined | T-181 (done), T-182 (done), T-184 (done), T-186 (cancelled), T-191 (done), T-192 (done) | T-183 (done), T-185 (done) | yes |
-| REQ-071 Provide evidence-backed product intelligence and context management | must | baselined | T-194 (done), T-196 (done), T-197 (done), T-198 (done), T-199 (done), T-200 (done), T-201 (done), T-202 (done), T-203 (done), T-204 (done), T-208 (done), T-210 (done), T-212 (done), T-238 (done), T-239 (done), T-240 (done), T-242 (done), T-257 (done), T-258 (done), T-259 (done), T-260 (done), T-261 (done), T-262 (done), T-265 (done) | T-195 (done), T-205 (done), T-206 (done), T-207 (done), T-209 (done), T-211 (cancelled), T-241 (done), T-243 (done), T-263 (done), T-264 (done), T-266 (done) | yes |
+| REQ-071 Provide evidence-backed product intelligence and context management | must | baselined | T-194 (done), T-196 (done), T-197 (done), T-198 (done), T-199 (done), T-200 (done), T-201 (done), T-202 (done), T-203 (done), T-204 (done), T-208 (done), T-210 (done), T-212 (done), T-238 (done), T-239 (done), T-240 (done), T-242 (done), T-257 (done), T-258 (done), T-259 (done), T-260 (done), T-261 (done), T-262 (done), T-265 (done), T-298 (done) | T-195 (done), T-205 (done), T-206 (done), T-207 (done), T-209 (done), T-211 (cancelled), T-241 (done), T-243 (done), T-263 (done), T-264 (done), T-266 (done) | yes |
 | REQ-072 Reduce routine SDLC confirmations through owner-controlled autonomy | should | baselined | T-213 (done), T-215 (done), T-216 (done), T-217 (done), T-218 (done), T-244 (done), T-245 (done), T-246 (done), T-247 (done), T-254 (done), T-267 (done), T-269 (done) | T-214 (done), T-219 (done), T-220 (done), T-251 (done), T-252 (done), T-255 (done) | yes |
 | REQ-073 Provide opt-in defect lifecycle and independent fix verification | should | baselined | T-221 (done), T-222 (done), T-223 (done), T-224 (done), T-235 (done), T-236 (done) | T-225 (done), T-237 (done) | yes |
 | REQ-074 Provide opt-in early QA and acceptance-criterion coverage | should | baselined | T-221 (done), T-226 (done), T-227 (done), T-228 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
@@ -80,7 +80,7 @@ Generated 2026-12-24T08:21:41+00:00 by `sdlc trace`.
 | REQ-076 Provide opt-in QA metrics, quarantine, and test-readiness reporting | should | baselined | T-221 (done), T-228 (done), T-234 (done), T-235 (done), T-236 (done) | T-229 (done), T-237 (done) | yes |
 | REQ-077 Route changes through gates by human-assigned risk class | must | baselined | T-278 (done), T-279 (done), T-280 (done), T-282 (done) | T-281 (done), T-283 (done) | yes |
 | REQ-078 Bind approvals to authenticated GitHub evidence | should | baselined | T-284 (done), T-285 (done), T-286 (done), T-288 (done) | T-287 (done), T-289 (done) | yes |
-| REQ-079 Keep the tracker CLI modular and behavior-compatible | must | baselined | T-271 (done), T-272 (done), T-273 (done), T-274 (done), T-276 (done) | T-270 (done), T-275 (done), T-277 (done) | yes |
+| REQ-079 Keep the tracker CLI modular and behavior-compatible | must | baselined | T-271 (done), T-272 (done), T-273 (done), T-274 (done), T-276 (done), T-299 (done) | T-270 (done), T-275 (done), T-277 (done) | yes |
 | REQ-080 Expose tracker operations to agents through a local MCP server | should | baselined | T-290 (done), T-291 (done), T-296 (done) | T-294 (done), T-297 (done) | yes |
 | REQ-081 Import and export GitHub Spec Kit feature specifications | should | baselined | T-292 (done), T-293 (done), T-296 (done) | T-295 (done), T-297 (done) | yes |
 
@@ -112,3 +112,4 @@ Generated 2026-12-24T08:21:41+00:00 by `sdlc trace`.
 | D-022 | succeeded | github-release | 1.19.0 | BL-024 |
 | D-023 | succeeded | github-release | 1.20.0 | BL-025 |
 | D-024 | succeeded | github-release | 1.21.0 | BL-030 |
+| D-025 | succeeded | github-release | 1.25.0 | BL-031 |
