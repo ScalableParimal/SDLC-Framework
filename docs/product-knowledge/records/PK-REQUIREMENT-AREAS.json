@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "id": "PK-REQUIREMENT-AREAS",
+  "category": "business-rule",
+  "claim": "Requirement subject areas are optional, trimmed and must not be blank. After G1, setting an area on an existing requirement needs an approved --cr and is recorded in field history. req list --area matches case-insensitively, and the SRS template groups functional and quality requirements by area with General as the default.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-035"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_register.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "normalized_requirement_area"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:180de5fb1573ce20920e172a820a76e7b58a83e9abfddf79ba65539a697617f3"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_035_areas_are_optional_cr_authorized_and_case_insensitive"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ccb7afdeafdbe7c4f1ee5ac239dd5d84c9e7f6ecb42844fc9105452dea704894"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SrsDocumentGuidanceTests.test_req_035_srs_template_groups_both_requirement_tables_by_area"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:50a3e1efe054042387f030400af138e931786573678a1fa8f0d0546a64535d30"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:35:51.239618Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "id": "PK-SRS-HEADER-NO-APPROVAL-STATUS",
+  "category": "business-rule",
+  "claim": "The working SRS header must not state approval status: the template records only a status at submission, and validate warns (without failing) when the header uses approved, baselined or pending wording, pointing to tracker status, the baseline manifest or an approved edition instead.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-032"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "srs_header_warnings"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9eef3342ef5a838332f882cb83129e2a8622f47edbd3185cb1ea4ea5d0deafcd"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_032_validate_warns_only_for_approval_status_in_srs_header"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8c81f78432d718b4db831e0fd54901f538487eb3104478dd8c519c2c531a043a"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SrsDocumentGuidanceTests.test_req_032_template_and_workflows_keep_gate_status_out_of_srs_header"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:b67462f2b3e0267da716750ba50e85de96c2d28ce01dc68bce1012575c4f5884"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:34:35.198732Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

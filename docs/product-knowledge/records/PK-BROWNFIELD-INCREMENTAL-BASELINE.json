@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "id": "PK-BROWNFIELD-INCREMENTAL-BASELINE",
+  "category": "workflow",
+  "claim": "For an adopted product with pending requirement changes, a G1 re-baseline request must include the revised SRS at the configured requirements path and is refused with that expected --artifact otherwise. G1 records the existing-code Git commit, and approval baselines the changed requirements, leaves unaffected requirement records unchanged and preserves the submitted SRS bytes in the snapshot. Gate reuse is refused when a baseline snapshot file has changed.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-050",
+    "REQ-049"
+  ],
+  "adr_ids": [
+    "ADR-011"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/gates.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "g1_request_parts"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:b7193f25bb1490cb8ee1da802faf9a55b197b7aa19d26ec2ad1661077e0afc5c"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/gates.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "capture_existing_code_commit"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:497c68a9034a76f7d8415620d442b64c01387e23c98c4d5412e98e4dc9a2c625"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "snapshot_baseline"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:e4749469be92dc492e5d3f530b13edab70169723ab2829b76feb1281168f3c8e"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_050_incremental_brownfield_baseline_requires_and_preserves_revised_srs"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6324b8b144ae6e18006c33408aaf1adefcc435f34799ac815bbd664682d763ae"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_049_req_050_gate_reuse_rejects_tampered_baseline_snapshot"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:fc670b554f33a898eefe1f0ffbedcc397e8bec5579fa8ef347d1c8fc71539637"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:36:24.383543Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

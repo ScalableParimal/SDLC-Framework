@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "id": "PK-PROPOSAL-REQUIREMENT-CHECKS",
+  "category": "business-rule",
+  "claim": "When a Project Proposal exists, validate warns, without failing, if it references removed or unknown requirement IDs or omits an active must-have requirement. Inactive must-have requirements are not demanded, and a missing proposal produces no proposal warnings.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-021"
+  ],
+  "adr_ids": [
+    "ADR-005"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "proposal_warnings"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:ba43c2fb9a4490f78d09a56e53877d7e835926e1fc2a0aeadbd84c37743b89d8"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_021_proposal_checks_requirement_references_without_blocking"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:079c29737ab7187f0aa53d988b644008609feba3341ecec4e80401323cb37f69"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_021_absent_proposal_does_not_warn"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:fc16442d674c95fd53a1f7bd5770b4de9511aee74381c2c582af680f967c83b0"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:33:20.426102Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

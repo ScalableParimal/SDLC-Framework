@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "id": "PK-DEPLOYMENT-BASELINE-LINK",
+  "category": "business-rule",
+  "claim": "deploy request records the latest approved requirement baseline ID on the deployment and its audit event, and shows it in deploy list and the trace deployment-baseline table. Requirement changes still pending G1 do not move the link; the request warns and names the affected requirements and CRs. Legacy projects without a recorded baseline get a null link as a warning, not an error, and validate fails when a deployment's baseline does not match its deploy-request audit event.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-029"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/deployment_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_deploy_request"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:07641c44dc0078b9c984e2bb032b7cd70f296412a819a278a62deabf226cf83d"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "latest_baseline_id"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7dc5815e05744948b506bd00715e53d31a1cccf8e8fd12ccef1dc9f79acdb8cc"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_029_deployment_records_latest_approved_baseline"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3fa326f027191ac375e6879b0e110a0c1c35f3c429f8650bbf69ca1fbfaa587b"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_029_deployment_warns_for_changes_pending_g1"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e4766286ac2a8b7d7271a3ee4a945c3da0864a260c95c47bba424be821319dbf"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_029_legacy_deployment_without_baseline_is_warning_not_error"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6f925b2b6ec0a0f709432444c388bebd2cf535eaca689b99c3b6c74df6a170d4"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:33:34.551979Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

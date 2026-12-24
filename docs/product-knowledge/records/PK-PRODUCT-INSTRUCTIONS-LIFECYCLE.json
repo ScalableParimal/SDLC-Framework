@@ -1,0 +1,88 @@
+{
+  "format_version": 1,
+  "id": "PK-PRODUCT-INSTRUCTIONS-LIFECYCLE",
+  "category": "business-rule",
+  "claim": "The installer ships the product-instructions template but never creates or upgrades project-owned .github/instructions files. validate warns, without failing, that product instructions are missing only after G3 approval or once work has started, and that they are stale when older than the newest approved design source, which it names. Frontend instruction checks apply only after UX approval.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-044",
+    "REQ-045"
+  ],
+  "adr_ids": [
+    "ADR-009"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "instruction_freshness_warnings"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:511e01128d097e15b6bd88feff4da7a3bd960cf9fcf46badbc741c55fd0f5ca1"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_045_missing_product_instructions_warn_only_after_g3_or_started_work"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:cc6352760113e8731f9b5556c0c1fbd621fdc2ed5c6b65c2d18e744221c6f571"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_045_missing_product_instructions_warn_after_g3_approval"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9243fbfbe62185e01620e163801bdef759c03f0d87bc8d77a62c0283197bcd99"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_045_stale_product_instructions_name_newest_approved_design_source"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e67062133b88ccf3cc94089b08e936afcb8a385e61e138107a3eb1c7a4ebbdd3"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_045_frontend_instruction_checks_require_approved_ux"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:04135e399d00eab267245c793b96af11cc40f92e0b7ab191e78f183e73878daf"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_044_installs_template_without_activating_product_instructions"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c89d2a20ab98b00b3359d1f6dafe53abe50314fd2388f4a524946e6e656d7fbd"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_044_upgrade_preview_excludes_product_instructions"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:aeab3fe4f8f56279a5d85a9f7c90fac1d60d5da23f87a6776872edeb9613518b"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:38:44.769928Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

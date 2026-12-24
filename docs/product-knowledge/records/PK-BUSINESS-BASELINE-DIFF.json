@@ -1,0 +1,62 @@
+{
+  "format_version": 1,
+  "id": "PK-BUSINESS-BASELINE-DIFF",
+  "category": "workflow",
+  "claim": "baseline diff compares two approved baselines as JSON, Markdown with snapshot artifact changes, or --format business. The business format lists requirements added, changed, deferred (with target release) and removed by ID and title, the linked CRs with their business reasons, and states that it does not infer cost, schedule or risk; it omits tracker internals such as issue numbers. Wording-only clarification addenda appear in a separate section marked as not baseline changes, and diffs spanning several baselines list every linked CR. Output is deterministic.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-064",
+    "REQ-033"
+  ],
+  "adr_ids": [
+    "ADR-015",
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "business_baseline_diff_markdown"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:84e2d370fdeb587ff6e580873ddfb1111375bba9554b27cf6d21e5e13e8beadf"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_baseline_diff"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:a67de68660247c4b4239db3bbe610fe5eca3230cb1c8745dc7ddfd889e178aa1"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d581ad7cb63db6bd6c1f23de4f7705800154d2a1f6a8c66091ddcc2402e89ced"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_064_business_baseline_diff_separates_clarification_addenda"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6d995e0e8ea4304b8097a0812bd87c82ad590be4eee9b129c996192698c40840"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:37:21.321679Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

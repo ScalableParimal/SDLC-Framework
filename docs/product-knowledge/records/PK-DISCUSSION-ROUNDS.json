@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "id": "PK-DISCUSSION-ROUNDS",
+  "category": "workflow",
+  "claim": "req round capture saves a named draft discussion round (RD-nnn) whose label must be unique ignoring case; a refused capture creates no round folder. req round diff deterministically compares two rounds: requirements added, changed, deferred (with reason) and removed, plus question and decision changes. A round whose saved artifacts change or have unsafe paths is reported by validate and refused by diff.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-060"
+  ],
+  "adr_ids": [
+    "ADR-015"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_discussion.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_req_round_capture"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:67a888194e7fe8cd9cdd104b5fb96fef4e788fe820d303b7c5f2a8952732e542"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_discussion.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "load_discussion_round"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:eaee8479506a10763252d4de813baa11a2b622e1baee7398fa7f662caea977db"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_discussion.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "discussion_round_diff_markdown"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:b7df09f9c5a446b8141e56cb4971202f25a8cb05ddf73a717283fd054a7a6a70"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_060_discussion_round_capture_and_diff_show_requirement_and_decision_changes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:05ae11a92bd5421c4bbf3747be276c537936a2c30723ba5d00b2decaafc77d46"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_060_discussion_round_labels_are_unique_and_artifacts_are_verified"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:2d34a41da648e4ff9280fe06dbc53eee2c1d42dcf5a3945494ba6c5d5de8017b"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:36:48.967303Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

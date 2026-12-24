@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "id": "PK-REQUIREMENTS-HISTORY-REPORT",
+  "category": "workflow",
+  "claim": "req report generates a deterministic, read-only requirements history: source SRS path, each approved baseline with its CRs (requester and requirements added, changed or removed), historical CRs marked as approved outside the tracker, linked deployments, and the current requirement set grouped by area with status. It handles projects without baselines or optional tracker files. --out must be a project-relative path without parent traversal and must not target tracker state.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-030",
+    "REQ-034"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_register.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "requirements_history_markdown"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9466a3b8771317a7e8bfc4a12b674826b00e43356e01514db286f6c2b557490f"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_register.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_req_report"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:a1f517996c7cc8896739fccd53ab0d36d907f3fa771602b3eaaebbc5ee366dd1"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_030_requirements_history_report_is_complete_deterministic_and_read_only"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:05ceb266a9c27a4eaa1b8fcb6601b144f555aa2bd562ac2242a7664f73176787"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_030_requirements_history_report_handles_project_without_baselines"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d707695fe92ba7fbf9b3b950c95d81c2dbd340aeeef9347b48893893b6dd03dc"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_034_legacy_tracker_without_optional_files_imports_and_reports_history"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c0051deaca29c6cd5c15afa7177fc429f729a3f8a535d3177b5842fb80c7aa94"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:33:50.440354Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "format_version": 1,
+  "id": "PK-GITHUB-ISSUE-HIERARCHY-LABELS",
+  "category": "workflow",
+  "claim": "issues sync projects milestones as Epic issues, requirements as Feature issues under the Epic of their earliest assigned milestone, and tasks under their Feature (unlinked tasks under the Epic), moving Features when milestones change. Parent status and open or closed state roll up from linked tasks and reopen on regression. It applies one type label, priority labels and GitHub milestones (title, due date and sdlc marker) to Features, tasks and bugs but not Epics, migrates legacy labels and clears stale milestones. Dry runs make no changes, and a rerun with no tracker changes makes none.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-015",
+    "REQ-016",
+    "REQ-017"
+  ],
+  "adr_ids": [
+    "ADR-004"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/github_sync.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "_cmd_issues_sync"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:3354354ab6ec211300496e3e4f02889f106ba6aaf7a568a6e7bf2a6a0ada4f51"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_015_sync_creates_and_reconciles_milestone_requirement_and_task_issues"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:88f58fef502e33e820ce2c4ff47b3bfc3f07bf35096148b3f7a602027cd3b653"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_015_parent_status_rollup_and_reopen"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0fe5867c6185c6965858ad11ed74194b5e3dfd56bce2699e68a0d8c40fa88282"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_015_sync_moves_feature_to_earliest_assigned_milestone"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4675a68b843637423b30e89f826ab8ef44b7a01fd284fcbcb87190c079da0436"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_016_syncs_type_priority_labels_and_github_milestones"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:aba6504709d088dcb8a26584c4eafd87cb7f1f042e0758172e3fe7b8e4b3b4a4"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_016_migrates_legacy_type_label_and_clears_stale_milestone"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c75d7c0b25116ee01af046b66b29119a50dd2beab04241690de127af64d61e20"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:39:07.106775Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

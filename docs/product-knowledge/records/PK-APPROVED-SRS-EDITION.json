@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "id": "PK-APPROVED-SRS-EDITION",
+  "category": "workflow",
+  "claim": "baseline edition generates an approved SRS edition from a baseline's verified snapshot, with the baseline ID, approver and manifest SHA-256, requirements grouped by area, a removed or superseded section, and historical CRs marked as not included in a tracker-approved baseline. It never modifies the working SRS or the snapshot, regeneration is byte-identical, and validate warns (without failing) when an edition differs from regenerated output.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-031"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "approved_edition_content"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:22578cbeb157617e40f0b77890457b01f098c66daa7ec3b2fb47aae7c2d2b498"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_baseline_edition"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:5d86f6a801247f646a33269806f0947babb5247bcd39b12f720a119f82028301"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "approved_edition_drift_warning"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:e88a4905e603628464c7f6f3101695a72b66f027ceb743be25c530665f41840a"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_031_approved_edition_uses_verified_snapshot_and_reports_drift"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5a93f9f47881c4515c2547fca7f6b61f2a6514032914c2b69d97ca5b692e585d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:34:13.876355Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}

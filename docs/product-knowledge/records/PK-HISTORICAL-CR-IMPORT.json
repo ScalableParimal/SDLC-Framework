@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "id": "PK-HISTORICAL-CR-IMPORT",
+  "category": "business-rule",
+  "claim": "cr import records a change approved before the CR registry existed, only in an interactive terminal, with requester, decision date, requirement links and an existing document whose hash is stored with import provenance. Imported CRs have status historical, are listed as decisions made outside the tracker, cannot authorize requirement edits or enter baselined changes, and cannot be imported twice. Invalid metadata or missing documents write nothing, and validate fails if the document or the import audit changes afterwards.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-034"
+  ],
+  "adr_ids": [
+    "ADR-006"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/change_control.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_cr_import"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:76dc9337a1291e8bc389bea0c2489ff753f31d8ce6cd47fcaa15d03815fa5546"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cr_audit_issues"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:71e9e010f055cc18865853d2cb36784dc5adf3139bbd2874dc309229abc65677"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_034_historical_import_is_confirmed_audited_and_non_authorizing"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:53edf81e77c00d01ed50c0cdfdef1ed20d4a6e4e21b82ef1a169d23105992095"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_034_import_rejects_missing_documents_and_invalid_metadata"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c2d8824a77a26dd748bdf98d9abcdc65450c54edb0cb555e5c3c0e6b1291bdc2"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_034_validate_checks_historical_import_audit_provenance"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:fd5d6626a96f6c9aa7d80b43733a523f245649c07e4faad1c92619d65c1cbe91"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:34:56.800582Z",
+    "source_revision": "15cb57576a9b9396da4f7349c8d4876d4fa3a00a"
+  }
+}
