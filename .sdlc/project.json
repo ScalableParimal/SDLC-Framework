@@ -82,22 +82,19 @@
       "note": ""
     },
     "G4": {
-      "status": "approved",
-      "summary": "v1.21.0 release readiness: Go (version-aligned candidate 430e87a)",
+      "status": "pending",
+      "summary": "CR-038 combined release readiness v1.25.0 (includes held v1.22.0-v1.24.0): M1-M4 complete, T3 evidence per milestone, CI green, no critical/high findings; owner accepted PS-001..PS-006 and confirmed stale hashes",
       "artifacts": [
-        "docs/review/review-1.21.0.md",
-        "docs/test/test-report-1.21.0.md",
-        "docs/review/gate-evidence/G4-ba3b20e34e772c132a6944651e9d0da27a941bee49c77237796f25ab547cc88e.md"
+        "docs/review/review-1.25.0.md",
+        "docs/test/test-report-1.25.0.md",
+        "docs/review/gate-evidence/G4-c5e40014ec31c42f091a7ff8978e5876db0fbf8d8738dc20d3cf1368b3532988.md"
       ],
       "artifact_hashes": {
-        "docs/review/review-1.21.0.md": "c5c0a62cd5dc5a84fd4078f4a405ddf59450832059f6c4eab9f638e2510d07b1",
-        "docs/test/test-report-1.21.0.md": "bd340ce87ef34d503bebcf5994009ca4dcc84838abea959fac1e355d4cdaed44",
-        "docs/review/gate-evidence/G4-ba3b20e34e772c132a6944651e9d0da27a941bee49c77237796f25ab547cc88e.md": "d3c6f06eb08311248ebbbd4c4931de31ead1d40e92ba3b70311040081df5dc81"
+        "docs/review/review-1.25.0.md": "1b978d7732346dea1f364a0e0bb43fc7e46114f7162844423bc3c6d436460d9b",
+        "docs/test/test-report-1.25.0.md": "a122c778147c064184d722b50a1ed614c13db78f21ff3fc1a17101d3ff810a74",
+        "docs/review/gate-evidence/G4-c5e40014ec31c42f091a7ff8978e5876db0fbf8d8738dc20d3cf1368b3532988.md": "b6feb362ac7c073a3d6fa50bb77e0cba7f7d9ea82ff2305e1cfa41267b25d76a"
       },
-      "requested_at": "2026-12-23T13:34:19+00:00",
-      "decided_by": "Parimal Shere",
-      "decided_at": "2026-12-23T13:37:17+00:00",
-      "note": ""
+      "requested_at": "2026-12-24T08:28:06+00:00"
     }
   },
   "deployments": [
