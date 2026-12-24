@@ -2,6 +2,18 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.25.1 - Unreleased
+
+- Fix BUG-016: tracker CLI commands no longer crash with `UnicodeEncodeError` when they print
+  non-ASCII tracker text (for example a CR title containing `→`) to a console or redirected
+  output that uses a legacy encoding such as Windows cp1252. Characters the stream cannot encode
+  are printed as `?`; stored tracker data is unchanged (T-299, REQ-079).
+- Fix BUG-015: `apicm proposal repair` now accepts a pending `citation-refresh` proposal as its
+  source, so an owner can retarget a record whose cited symbol moved to another module and review
+  the repair through the normal accept path. A pending repair also survives a refresh that keeps
+  its source proposal. The CLI-split guard test no longer depends on the `v1.22.0` tag being
+  present (T-298, REQ-071).
+
 ## 1.25.0 - Published (2026-12-24)
 
 - Add a local, standard-library MCP server, `python sdlc/tools/sdlc_mcp.py [--root <repo>]`. It

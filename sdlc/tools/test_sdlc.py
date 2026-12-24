@@ -8816,6 +8816,23 @@ class StateReconcileUnitTest(TrackerCase):
         self.assertEqual(after, before)
 
 
+class CliOutputEncodingTest(TrackerCase):
+    def test_bug_016_req_079_cli_output_survives_cp1252_stdout(self):
+        self.assertEqual(self.run_cli("cr", "add", "--title", "Move A \u2192 B", "--requester",
+                                      "Pat", "--reason", "Encoding check", "--req", "REQ-001"), 0,
+                         self.err)
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+        env.update({"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"})
+        script = Path(__file__).resolve().parent / "sdlc.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--root", str(self.root), "cr", "list"],
+            env=env, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode("cp1252", "replace"))
+        self.assertIn(b"Move A ? B", result.stdout)
+
+
 class IssuesImportTest(TrackerCase):
     def setUp(self):
         super().setUp()
