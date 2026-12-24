@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "id": "PK-README-FRAMEWORK-GUIDE",
+  "category": "workflow",
+  "claim": "The framework README is the user guide. Its command table lists every /sdlc-* workflow command, including /sdlc-security, and links to CHANGELOG.md. An optional security scanning section links to security/README.md for enforcement mode, risk acceptance and DAST rules. The docs test suite fails when a prompt command is missing from the table.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-011",
+    "REQ-012"
+  ],
+  "adr_ids": [],
+  "evidence": [
+    {
+      "path": "README.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Agentic SDLC Framework > Workflows (Copilot slash commands)"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:7ffd106046d73e064605e61f0bd6adf28fe74e5c7017dd5bc6cc06fad390ec1b"
+    },
+    {
+      "path": "README.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Agentic SDLC Framework > Optional security scanning"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:6a37a6ce209298995dee5cd5b88832d12ad82ec6113a50ff289cc161600a5233"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ReadmeCommandTableTests.test_req_012_every_prompt_has_readme_row"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8f81a4308e2964cff743b5b4894d63b79bd1a8a8177aa0617c092cb939390698"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ReadmeCommandTableTests.test_req_012_missing_row_is_reported_by_name"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:355bb908cc776be8812d3e0b2802858f266732bf84c4d611f701c152712dc983"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T11:01:55.204966Z",
+    "source_revision": "f6f294ea2e6f1e5fa3edfcd6e7fef77e83a7b70d"
+  }
+}

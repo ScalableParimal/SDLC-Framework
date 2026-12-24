@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "id": "PK-BROWNFIELD-DISCOVERY-INSTRUCTIONS",
+  "category": "workflow",
+  "claim": "Adopting an existing repository starts with read-only discovery that changes no product files and runs no repository scripts. The current-state report cites repository paths for languages, versions, structure, conventions, tests, CI/CD and hosting, and records unobserved or conflicting facts as open questions. Build, test and lint commands stay proposed until an authorized run succeeds in-session, with its result recorded; failures stay explicit. Product instructions are drafted from the template only after the owner accepts the report. They cite report sections and repository paths, and the owner reviews them before G1.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-047",
+    "REQ-046",
+    "REQ-048"
+  ],
+  "adr_ids": [],
+  "evidence": [
+    {
+      "path": "sdlc/workflows/adopt.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: adopt an existing product repository > 2. Discover using repository evidence"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:bf4d31787aec1d5912404270bc797feb93712bdcafe1763e25111beafcb2eea3"
+    },
+    {
+      "path": "sdlc/workflows/adopt.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: adopt an existing product repository > 3. Clarify and review the report"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:c3d6b2235ed11b3c0b416d61b67c15e4b5efa60300996a67ec956fe385fce261"
+    },
+    {
+      "path": "sdlc/workflows/adopt.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: adopt an existing product repository > 4. Draft product instructions from accepted evidence"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:560250bf7bd99f8ae4136247e307cc25687e2e198284e50e87d317b1d0687afb"
+    },
+    {
+      "path": "sdlc/templates/current-state.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Current-state report: <product> > Build, test, and lint commands"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:072a1f507769300954006ee853d5917037abc801c027bf3b59fcad98d5e7aad9"
+    },
+    {
+      "path": "sdlc/templates/current-state.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Current-state report: <product> > Open questions"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:25d35a0f78aca2ba58f2fe8d483b6bb35f61dccea36a1a28026055ccebf49793"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_046_047_048_brownfield_t3_adopt_to_release"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:58fb2944ac32ab57ebba1a2c94655ada592a07c1fc1443ece5ec3a3e947f51b4"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T11:04:50.060231Z",
+    "source_revision": "f6f294ea2e6f1e5fa3edfcd6e7fef77e83a7b70d"
+  }
+}

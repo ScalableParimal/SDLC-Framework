@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "id": "PK-DOCS-IN-DEFINITION-OF-DONE",
+  "category": "workflow",
+  "claim": "Documentation is part of the definition of done. A task that adds or changes something users see is not ready for review until README.md (and any user guide) and the unreleased CHANGELOG.md entry are updated, or the task evidence says why no update is needed. G4 release readiness checks README and CHANGELOG directly for each user-facing change and verifies any no-update reason. An unexplained gap is a No-go. This is workflow guidance, not a tracker-enforced check.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "untested",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-013"
+  ],
+  "adr_ids": [],
+  "evidence": [
+    {
+      "path": "sdlc/workflows/implement.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: implement (develop)"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:e9f1879318166f2338fe8f24b113f22979023b5a37244e6f549846037992577c"
+    },
+    {
+      "path": "sdlc/workflows/review.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: review (code, design, release readiness → G4) > Release readiness (G4)"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:efd8c6462b18500ed31616d82a18964ff976c811872d3b3784d76e55cd8b6b4d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T11:02:35.282073Z",
+    "source_revision": "f6f294ea2e6f1e5fa3edfcd6e7fef77e83a7b70d"
+  }
+}

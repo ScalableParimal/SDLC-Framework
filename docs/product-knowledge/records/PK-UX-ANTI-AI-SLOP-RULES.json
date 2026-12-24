@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "id": "PK-UX-ANTI-AI-SLOP-RULES",
+  "category": "business-rule",
+  "claim": "UX design directions and prototype screens must trace to requirements, personas, workflow steps and UX objectives. Generic dashboard or scaffold themes need a documented product reason. Components come from the named design system, and visual values from approved tokens. The UX validation record contains an Anti-AI-Slop checklist covering purpose-free decoration, accessibility and responsiveness, plus a per-screen Reference fidelity table with deviations and reasons; a reference never replaces the design system, tokens or checklist. When UX is enabled, the UX gate request requires the validation record and G3 is refused until UX is approved; when it is off, these rules are guidance.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-042",
+    "REQ-040"
+  ],
+  "adr_ids": [
+    "ADR-008",
+    "ADR-014"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/workflows/ux.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: opt-in UX design and prototype"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:ee7e85bfcf080ddbf376ead4ad21d4f8381e097c782e5781a22c63e76587b70d"
+    },
+    {
+      "path": "sdlc/templates/ux-validation.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "UX validation: <product and baseline> > Reference fidelity"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:91df0fc2fac5a6319af1c8470f70a765ba8050d734097bf0ef7aafe09e15653a"
+    },
+    {
+      "path": "sdlc/templates/ux-validation.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "UX validation: <product and baseline> > Anti-AI-Slop checklist"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:e0e9300d6ca67e7661389a93e69f2a93a515470fcb3a5f350b4f86492a7688ca"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "UxPrototypeTests.test_req_056_ux_workflow_and_templates_cover_reference_intake"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6126cc953c736f2b54b9e39a398e3cf8ab4e646f5648270a8fa5d5182df9d328"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_040_ux_blocks_new_g3_until_current_baseline_is_approved"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:90eca78c97f4ea106236693a428b9e8a5796f1c463fecc9f30fa99cf59c25d19"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T11:03:49.980498Z",
+    "source_revision": "f6f294ea2e6f1e5fa3edfcd6e7fef77e83a7b70d"
+  }
+}

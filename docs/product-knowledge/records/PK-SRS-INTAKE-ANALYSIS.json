@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "id": "PK-SRS-INTAKE-ANALYSIS",
+  "category": "workflow",
+  "claim": "Intake turns incomplete notes into an SRS without inventing details. It first writes a requirements analysis against a completeness checklist and an IEEE 29148-style quality checklist (necessary, unambiguous, singular, feasible, verifiable and so on), citing sources. Each gap becomes a question with a recommended default; the owner is asked 3-5 at a time, and answers are recorded in the tracker. The SRS is written from the template, with document control, references, scope and product perspective, interfaces, quality attributes and traceability. Every requirement has an ID, priority, source, acceptance criterion and verification method. This is workflow guidance; validate checks only the acceptance criteria and vague terms.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "untested",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-019"
+  ],
+  "adr_ids": [
+    "ADR-005"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/workflows/intake.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: intake → requirements baseline (G1) > 1. Analyse (no questions yet)"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:c98e208f0ebbbefb310630fb1ce3a4cb79734b467d782ea3fd32612eec0b7fd4"
+    },
+    {
+      "path": "sdlc/workflows/intake.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: intake → requirements baseline (G1) > 2. Clarify interactively"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:6dcc76c315b2af79e627fa564ba07092b62f9397875d039736de1544df58a1e6"
+    },
+    {
+      "path": "sdlc/workflows/intake.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Workflow: intake → requirements baseline (G1) > 3. Write the baseline"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:faef6176e90dff4b22e835a9d2e5b5cfcb90d077c0dcc3f4b05c708976dd20dd"
+    },
+    {
+      "path": "sdlc/templates/requirements-review.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Requirements analysis - <project> > Completeness review"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:9554ad563b50059e5bde14f73a9f40edf0aa7ac26de0c71482d8c51aa3cd2b4c"
+    },
+    {
+      "path": "sdlc/templates/requirements-review.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Requirements analysis - <project> > Requirement quality review"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:a4e9fc521a6bc1c061710ab4f59aafeedb20a20f1cc5c0fa6bc2d2d3d2b6d38d"
+    },
+    {
+      "path": "sdlc/templates/srs.md",
+      "anchor": {
+        "kind": "section",
+        "locator": "Software Requirements Specification - <project>"
+      },
+      "evidence_type": "documentation",
+      "fingerprint": "sha256:931f464c44150060f2652a459973cb2d31af5d6ef3d470ada6f12a9690d7f0b3"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T11:03:01.035516Z",
+    "source_revision": "f6f294ea2e6f1e5fa3edfcd6e7fef77e83a7b70d"
+  }
+}
