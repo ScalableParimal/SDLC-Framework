@@ -82,7 +82,7 @@
       "note": ""
     },
     "G4": {
-      "status": "pending",
+      "status": "approved",
       "summary": "CR-038 combined release readiness v1.25.0 (includes held v1.22.0-v1.24.0): M1-M4 complete, T3 evidence per milestone, CI green, no critical/high findings; owner accepted PS-001..PS-006 and confirmed stale hashes",
       "artifacts": [
         "docs/review/review-1.25.0.md",
@@ -94,7 +94,10 @@
         "docs/test/test-report-1.25.0.md": "a122c778147c064184d722b50a1ed614c13db78f21ff3fc1a17101d3ff810a74",
         "docs/review/gate-evidence/G4-c5e40014ec31c42f091a7ff8978e5876db0fbf8d8738dc20d3cf1368b3532988.md": "b6feb362ac7c073a3d6fa50bb77e0cba7f7d9ea82ff2305e1cfa41267b25d76a"
       },
-      "requested_at": "2026-12-24T08:28:06+00:00"
+      "requested_at": "2026-12-24T08:28:06+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-24T08:36:37+00:00",
+      "note": ""
     }
   },
   "deployments": [
@@ -411,6 +414,15 @@
       "approved_at": "2026-12-23T13:44:08+00:00",
       "evidence": "https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.21.0 published 2026-12-23T13:48:09Z (not draft or prerelease); verified final notes and annotated tag target 430e87ab8243df7fe73d6e0fbbf081c021d215b3 with sdlc/VERSION=1.21.0; governance CI run 51344022912 succeeded on that commit.",
       "finished_at": "2026-12-23T13:48:21+00:00"
+    },
+    {
+      "id": "D-025",
+      "env": "github-release",
+      "version": "1.25.0",
+      "plan": "docs/release/deployment-plan-1.25.0.md",
+      "baseline_id": "BL-031",
+      "status": "requested",
+      "requested_at": "2026-12-24T08:49:14+00:00"
     }
   ],
   "github_project": "ScalableParimal/5",
