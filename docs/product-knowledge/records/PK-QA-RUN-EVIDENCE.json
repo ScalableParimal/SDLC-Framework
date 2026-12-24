@@ -1,0 +1,81 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-RUN-EVIDENCE",
+  "category": "business-rule",
+  "claim": "qa run record stores manual declarations of passed, failed, skipped, blocked or unrun results for named cases or a suite in a specific build and environment, and runs no command; run lists count results only within the requested build and environment. qa run execute runs only the verification command mapped to the case, after interactive consent naming the command fingerprint. It records the exit-code outcome as a command result, not an individual case result, and never stores command output.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-075",
+    "REQ-051",
+    "REQ-052"
+  ],
+  "adr_ids": [
+    "ADR-024",
+    "ADR-011"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_append_run"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9eab25fb620068c571e08554bbfd1b87fa9ca08c8ed0ce4db1c28d8d3364298e"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_run_record"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:a1216bb5eb66e8ac98c5cc88be99b9f3cb1a5a0f51eb6a68a34d2ed2a50ae8a7"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_run_execute"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:60c91647ef17a804abf50882f7a23f14c286c1e7d12fc1f01e7b749ebd40bfcc"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_run_list"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:68a3858992ae2b3466f654de8b7974675a2fffa6b8b311527369487d312e63cd"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaRunEvidenceTest.test_req_051_075_manual_run_counts_are_scoped_and_do_not_execute_commands"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:21815e69e9fff120e63d2162a20369b65e28e592456e97aa8a906aad23961763"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaRunEvidenceTest.test_req_051_052_075_only_authorized_command_outcomes_are_recorded"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:20e2a0ff714591a215c3ec266bf00349d1951d201fb3996d095fd60bd97a142d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:24:39.448212Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}

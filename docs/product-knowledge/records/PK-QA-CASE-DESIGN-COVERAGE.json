@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-CASE-DESIGN-COVERAGE",
+  "category": "business-rule",
+  "claim": "QA test cases link to current registered criteria and declare full or partial design coverage; qa coverage reports each criterion as covered, partial or uncovered and states that this is not an execution result or task completion. Retired criteria keep their historical case links but give no current coverage. A case can reference a named verification command, which is validated but never executed. Test plans may record unknown NFR inputs as input needed, refuse production personal data and raw configuration values, and are not execution evidence. trace includes criterion coverage only when QA is enabled (and not with --skip-qa), and incomplete QA design never blocks G1.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-074",
+    "REQ-075",
+    "REQ-076",
+    "REQ-020"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_case_add"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:a55023c2c8853967ff26901b33e087087a1503e4429ebbbac28ccf4fb5f8350e"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_coverage_markdown"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6c8141192494b32e571d8df66325568d5f9211b63c08c0bc58311e2de72ba18f"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_plan_save"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:a187639a95d3c73953fe621739b7f03a4e0b6846581645e1f44b06cee73fe701"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCaseCoverageTest.test_req_074_075_case_design_covers_criteria_without_implying_execution"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5442736e335631df9aa5efc4c5396dceab38e1218acd5a55a62f4260d53eac80"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCaseCoverageTest.test_req_074_075_retired_criterion_holds_historical_links_without_current_coverage"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4e2bf931d709c126c1ef1f64afffb646bf736115bb8440dad234d95a9e8279db"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCaseCoverageTest.test_req_075_verify_command_reference_is_validated_but_not_executed"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:45895541d41b76f0b06e00ef8c8777736d72c2cb4e31f82f4ed08984f711d925"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaPlanTest.test_req_074_076_unknown_nfr_inputs_can_be_recorded_and_filled_later"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:cb48749c95fd3709f1ee7da7e21785b1fdffb9e526c0e989e98a5ab292679197"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaPlanTest.test_req_076_test_plan_rejects_production_data_and_raw_configuration_values"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c3f05564dfd74f3a6995af69ff8294bab7f9d2026453c8c95359298169c823bb"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaMilestoneTwoCompatibilityTest.test_req_020_074_075_076_incomplete_qa_design_is_visible_but_does_not_block_g1"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f9c129822249e00fbcd8b3846608ff64d597b4cf8b2d6268f831ee66fd1844ca"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:24:27.100826Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}

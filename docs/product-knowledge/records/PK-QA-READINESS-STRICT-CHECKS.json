@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-READINESS-STRICT-CHECKS",
+  "category": "business-rule",
+  "claim": "QA readiness checks are advisory unless a human turns on a strict check for the G4 or deployment boundary with typed confirmation. A strict check can refuse only that G4 request or deployment request; it cannot be skipped and refuses when QA state cannot be read. Unselected checks only warn, and a skipped check is reported as skipped, not passed. Expired quarantines fail quarantine review. Deferred defects pass only when a human accepts the deferral for the selected build with typed confirmation. Must-priority criteria need complete design coverage and case evidence in the selected build and environment.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-076",
+    "REQ-073"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_strict"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:03a54e60990dcb99d235261f024ab2a21fff882e074627ffaa8acbb61a8aa57a"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_readiness_check"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:633f5ffc3b36267efcee01a2517641f28eacbd75e4294b30ac408649bd5ccd7b"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_must_readiness"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:e0465cbfd2a144542d7a9732fa74a16800620c8e34a4e98837beaa723ef229c7"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_request_checks"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6992d2b19fe665b676d59f3dd9bee1f1f3dbee1d0b2ad337da2f5f791a363c2a"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_deferral"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6ee4446830cd5ac93b2cb4442f350f640173507a978921c99eb33ef35229a8fe"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaReadinessTest.test_req_073_076_strict_selection_is_human_only_and_isolated_to_request_boundaries"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3f70e80a54fa91d9a224db487b3f0120c4e1cee86ddff8a4d2d5daa1af1dcd0a"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaReadinessTest.test_req_076_deferred_defects_require_human_acceptance_for_selected_build"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6af4d2f3ba61ec47bd8fd2d57ed42b100566d7f500f5335ee47679b3bbdceea1"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaReadinessTest.test_req_076_must_criteria_require_complete_design_and_scoped_case_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5fb8a0581037ee6c3ff648ae58280b0c6429997e0053515655ae0f3175dae361"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaReadinessTest.test_req_076_expired_quarantine_excludes_observed_passes_until_resolved"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bf1e925ec5c6e6ed5451bb7766cdefa87aab3747db4ebbfd0445b483c16e7778"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:25:17.158237Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}

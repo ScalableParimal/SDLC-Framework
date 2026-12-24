@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-REGRESSION-UAT-EXPLORATION",
+  "category": "workflow",
+  "claim": "qa regression plan for a CR or bug task records a tier, suites, cases, build, environment and rationale, and lists source and test candidates that are advisory, not confirmed or exhaustive; it executes nothing. Suite status counts only suite-level records in the plan's exact build and environment, otherwise unrun. UAT sessions stay manual, keep every recorded outcome including skips, and grant no lifecycle approval. Exploratory sessions need a positive time box and may link only existing defects. None of these records approve G4, which stays a human decision.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-075",
+    "REQ-051"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_regression_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:afa2bc8a0bc4864bc61f36c67a4c04bd6310163bb52d72843d92c376a5ca0ee5"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_regression_suite_runs"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:4d154c8110bba10382433be2c33d46115e92a1e88daa586de6d2a614c283a8fa"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_session_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:cb52b73ee07bb74ccef4f9d1a65d51167ae6345ee0f96791d82bfc4080cb0beb"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_session_record"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:96e6fba8aa3d935a5a44b7242107a50dc9a71a950be7b10038084a259748ce20"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaRegressionTest.test_req_075_regression_plan_preserves_candidates_and_scopes_suite_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:30875d19becc03eacf23f9d84d8f4473df05c1f010ffc2c254f5957b0bb560ce"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaRegressionTest.test_req_075_bug_regression_plans_disclose_missing_impact_and_refuse_invalid_scope"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:41d03e5919167da88673a17cac471ba2f67055807bdf52aa495917522073f0b8"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaSessionTest.test_req_075_uat_stays_manual_and_preserves_a_skip_before_business_acceptance"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9f67ee23e59c810c535867f5051c207309a0f5dcdb8f7c05d91b01a16163c8e2"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaSessionTest.test_req_075_exploration_requires_time_box_and_records_findings_independently"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:dc58ba6e8b4b5467204510d597fd53c7a0645199f37ee057e258b74515dd798d"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaMilestoneThreeCompatibilityTest.test_req_051_075_mixed_regression_and_manual_sessions_leave_g4_a_human_decision"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:948be7d14e82a420bef7e2f2f343c13444a295d092cb645d0c311cba1c2de397"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:24:52.207206Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}

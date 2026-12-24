@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-METRICS-DENOMINATORS",
+  "category": "business-rule",
+  "claim": "qa metrics is read-only and scoped to named builds, an environment, a date window and optionally a release or plan. Defect density needs declared LOC with evidence; leakage and removal efficiency need every defect release-classified; the reopen rate uses reopened fixes over verified fixes. Each is reported as unavailable, with its counts, when the denominator is missing or zero. Execution progress applies only to a named plan in the exact scope, with skipped, blocked, unsupported and unrun cases shown separately; the pass-rate trend shows manual and command records separately. Passes on quarantined cases are reported as observed but excluded until the quarantine is resolved.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-076"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_metrics"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:15ff4f2e973067d36758e0cc962f27b1cf5570603216e7f38a92993dbd4f3903"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_execution_progress"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:00b6626552d81c1c2a3107819ec2e8cfb7f7e227f66dbce1a889f60eaf74ab7b"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_quarantines"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:af0728d28e1c174922422c7d9b29e8987d305b7829dcc90873560b45a1169371"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_append_run"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9eab25fb620068c571e08554bbfd1b87fa9ca08c8ed0ce4db1c28d8d3364298e"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaMetricsTest.test_req_076_metrics_report_declared_release_density_and_reopen_denominators"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c582851f7dc67399621564001f1e1789a5606afcde9dc0bfedaee2831ec16d04"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaMetricsTest.test_req_076_metrics_separate_declared_case_progress_from_run_outcomes_in_exact_scope"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d380a672023df4258b574d62969378ce990c4318e42aa613a0c46f06ed3a92fe"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaReadinessTest.test_req_076_expired_quarantine_excludes_observed_passes_until_resolved"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bf1e925ec5c6e6ed5451bb7766cdefa87aab3747db4ebbfd0445b483c16e7778"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:25:04.185150Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}

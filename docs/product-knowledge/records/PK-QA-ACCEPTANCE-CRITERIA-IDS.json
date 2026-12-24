@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-ACCEPTANCE-CRITERIA-IDS",
+  "category": "business-rule",
+  "claim": "qa review checks requirement acceptance criteria for testability (vague terms, missing observable outcome, missing positive, negative and boundary scenarios) and is read-only unless --register is given. Registration assigns stable REQ-nnn.AC-nn IDs that survive reordering; changed criterion text retires the old ID and gets a new one, and retired IDs are never reused. While a requirement revision awaits G1 re-baselining, registration waits and keeps the registered criteria.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-074",
+    "REQ-020"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "qa_register_criteria"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:ec77c9426b4ccec9d073141960c32d39a9f80d9af0c7b53142b46960c612f67a"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "print_qa_testability_review"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:bfea7cf0e6a84edef0b7ae92827b78978f813e5187aec355be5c9a92f124a410"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_review"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:af495b4e4c65a54c9c4d341d5ed85d6913c943c7d88ae9bb4107ccefb6e5fefb"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCriteriaTest.test_req_020_074_testability_review_is_read_only_before_g1"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a2031f198ff3e54c36674734a3f0cd3c72bd4bffee31beafcd537f2634bf5636"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCriteriaTest.test_req_074_criterion_ids_survive_reordering_and_are_not_reused_after_retirement"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0331f46bd5015ec1baee4a7ab590b9aa3a0506ae4d759ddf2b78e3ed44a0cd05"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaCriteriaTest.test_req_074_pending_requirement_revision_does_not_replace_registered_criteria"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:03be481dbb97930995f358d08970aeb952720ddbdff35639e2050e9702d58fa5"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:24:15.145840Z",
+    "source_revision": "8f2edb6145fd366352d5c44a5b91ac9b3d96edd5"
+  }
+}
