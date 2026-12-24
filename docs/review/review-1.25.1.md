@@ -33,8 +33,8 @@ See the [v1.25.1 test report](../test/test-report-1.25.1.md).
 
 | # | Severity | Location | Finding | Required follow-up | Status |
 |---|---|---|---|---|---|
-| 1 | Medium | [Pending sync ledger](../../.sdlc/pending_sync.json) | PS-001 to PS-008 remain pending. PS-001 to PS-006 were accepted by the owner for v1.25.0. **PS-007** (2 actions, 2026-12-24 09:12) and **PS-008** (2 actions, from the first T-299 sync, where GitHub did not return issue IDs) are new. A fresh `issues pending verify` (read-only) verified 1 PS-008 action. The remaining actions stay pending because the creation and field postconditions recorded at the time no longer match the issues, which later confirmed syncs updated. The G4 dry run after the confirmed sync reports zero actions, with 460 unchanged. | Owner accepts PS-007 and PS-008 as release risk for v1.25.1, and reconfirms PS-001 to PS-006. Do not resolve ledger entries by hand. | Owner decision needed |
-| 2 | Low | Gate evidence packet, Gate artifact hashes | The same 4 stale snapshot hashes as in v1.25.0: G1 `.sdlc/change_requests.json`, `.sdlc/requirements.json` and `docs/pm/traceability.md`, and G3 `docs/pm/traceability.md`. `git diff ef21d2f HEAD -- .sdlc/requirements.json .sdlc/change_requests.json` is empty, so the requirement and CR files are unchanged since the BL-031 baseline commit. The traceability drift reflects task progress (T-298, T-299). | Owner confirms these are lifecycle or progress snapshots, not content changes. | Owner decision needed |
+| 1 | Medium | [Pending sync ledger](../../.sdlc/pending_sync.json) | PS-001 to PS-008 remain pending. PS-001 to PS-006 were accepted by the owner for v1.25.0. **PS-007** (2 actions, 2026-12-24 09:12) and **PS-008** (2 actions, from the first T-299 sync, where GitHub did not return issue IDs) are new. A fresh `issues pending verify` (read-only) verified 1 PS-008 action. The remaining actions stay pending because the creation and field postconditions recorded at the time no longer match the issues, which later confirmed syncs updated. The G4 dry run after the confirmed sync reports zero actions, with 460 unchanged. | Owner accepts PS-007 and PS-008 as release risk for v1.25.1, and reconfirms PS-001 to PS-006. Do not resolve ledger entries by hand. | Accepted by owner Parimal Shere for v1.25.1 |
+| 2 | Low | Gate evidence packet, Gate artifact hashes | The same 4 stale snapshot hashes as in v1.25.0: G1 `.sdlc/change_requests.json`, `.sdlc/requirements.json` and `docs/pm/traceability.md`, and G3 `docs/pm/traceability.md`. `git diff ef21d2f HEAD -- .sdlc/requirements.json .sdlc/change_requests.json` is empty, so the requirement and CR files are unchanged since the BL-031 baseline commit. The traceability drift reflects task progress (T-298, T-299). | Owner confirms these are lifecycle or progress snapshots, not content changes. | Confirmed by owner Parimal Shere |
 | 3 | Low | APICM | `current=59, invalid=13; pending=13` citation-refresh proposals. The new BUG-016 test class changed the whole-file fingerprint of `test_sdlc.py`, which these records cite. The claims are unchanged. Informational under ADR-022; nothing is blocked. | Owner can accept the batch with `apicm proposal review-batch` at any time. | Informational |
 | 4 | Low | Output fidelity | On a legacy console, characters outside its encoding print as `?`. Only the display is affected, not tracker data. Documented in the release notes. | None. | Disclosed |
 | 5 | Info | Verification outcomes | No named verification commands are configured, so the packet reports `missing` for release verification. The test evidence is in the test report and hosted CI. | None for this release. | Disclosed |
@@ -71,14 +71,14 @@ All checks were run in this session on 2026-12-24.
       candidate commit.
 - [x] No open critical or high findings.
 - [x] Docs, changelog, version and release notes are ready.
-- [ ] Owner decision on the PS-007/PS-008 sync risk and reconfirmation of PS-001 to PS-006
+- [x] Owner decision on the PS-007/PS-008 sync risk and reconfirmation of PS-001 to PS-006
       (finding 1), and the stale-hash confirmation (finding 2).
 - [ ] Fresh human G4 approval recorded.
 - [ ] Separate deployment approval recorded.
 
 ## Recommendation: Go to request G4
 
-Request G4 for v1.25.1 once the owner accepts finding 1 and confirms finding 2.
+Request G4 for v1.25.1. The owner accepted finding 1 and confirmed finding 2.
 
 - Both fixes are small, have regression tests, and change no approved requirement or design.
 - The full suites and hosted CI pass on the candidate.
