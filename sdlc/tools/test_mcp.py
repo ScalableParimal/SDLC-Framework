@@ -238,7 +238,8 @@ class ArgumentTests(McpCase):
 
     def test_req080_documentation_paths_must_stay_inside_the_repository(self):
         server, runner = self.server(StubRunner("Autonomy: Autonomous"))
-        for path in ("../outside.md", "docs/../../x.md", "/etc/passwd", "C:/Windows/x.md", "\\\\host\\share\\x"):
+        for path in ("../outside.md", "docs/../../x.md", "/etc/passwd", "C:/Windows/x.md", "\\\\host\\share\\x",
+                     "docs\\..\\..\\x.md", "C:x.md"):
             result = self.call(server, "task_record_documentation_outcome",
                                {"id": "T-001", "updated_paths": [path]})["result"]
             self.assertTrue(result["isError"], path)

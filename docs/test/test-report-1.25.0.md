@@ -24,6 +24,12 @@ Candidate: the T-297 commit on `release/R1.0-candidate` (hash recorded in the T-
 
 ## Failures, skips, and limitations
 
+- Hosted CI run 51542633883 on `3e41b9b` failed one test on Linux:
+  `test_req080_documentation_paths_must_stay_inside_the_repository`. On POSIX, `C:/Windows/x.md`
+  parses as a relative path, so the MCP `contained_path` check accepted it. A backslash `..\`
+  would have slipped through the same way. The fix applies the Windows path rules on every
+  platform. The test now also covers `docs\..\..\x.md` and `C:x.md`, and the fix was re-verified
+  in hosted CI (see the T-297 task evidence).
 - No local failures. The single 3.12 skip is the 3.14-only help golden.
 - All Spec Kit fixtures are synthetic files shaped like v1.5.1 output. No folder produced by the
   real Spec Kit CLI was imported, and none of its tools consumed the exported folder.

@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Callable
 
 if __name__ == "__main__":
@@ -112,7 +112,10 @@ def option(name: str, value: str) -> str:
 
 def contained_path(root: Path, value: str) -> str:
     path = Path(value)
-    if path.is_absolute() or path.drive or path.root or not path.parts or ".." in path.parts:
+    # Check Windows forms on every platform: on POSIX `C:/x` and `..\x` would otherwise look relative.
+    windows = PureWindowsPath(value)
+    if (path.is_absolute() or path.drive or path.root or not path.parts or ".." in path.parts
+            or windows.drive or windows.root or ".." in windows.parts):
         raise ToolInputError(f"Path must be repository-relative without parent traversal: {value!r}")
     resolved = (root / path).resolve()
     if not resolved.is_relative_to(root.resolve()):
