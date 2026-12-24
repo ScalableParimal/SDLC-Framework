@@ -51,8 +51,11 @@ All checks were run in this session on 2026-12-24.
 - `python sdlc/tools/sdlc.py docs status`: documentation is enabled, and no task is missing a
   documentation outcome. T-299 records `CHANGELOG.md`. T-298 updated `README.md` (the
   `apicm proposal repair` description).
-- `python sdlc/tools/sdlc.py gate evidence G4`: packet path and SHA-256 are attached to the G4
-  request. Local validation passed and there are no open questions.
+- `python sdlc/tools/sdlc.py gate evidence G4`: packet
+  `docs/review/gate-evidence/G4-814adc6c…67cc.md`, packet SHA-256
+  `b51555710665d47f4a3b4121331cbfd50c15cb7ae9ca8d9f3279214c7e913fee`. It was regenerated after
+  the reports were committed, and the fingerprint is unchanged. Local validation passed and there
+  are no open questions.
 - `python sdlc/tools/sdlc.py issues sync --dry-run` (G4 checkpoint): 6 actions closing T-299
   and REQ-079. Applied after owner confirmation. The follow-up dry run reports zero actions, with
   460 unchanged.
