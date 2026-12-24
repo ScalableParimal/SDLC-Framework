@@ -1,6 +1,8 @@
 # Deployment plan - v1.25.1 to github-release
 
-Status: Requested as D-026. Waiting on the owner's deployment approval.
+Status: D-026 succeeded. [v1.25.1](https://github.com/ScalableParimal/SDLC-Framework/releases/tag/v1.25.1)
+was published on 2026-12-24 at 12:03:48 UTC and is marked Latest. The published body matched the
+release notes, and the annotated tag (dc74b77) resolves to the approved candidate 6f52ed4.
 Deployment ID: D-026.
 Environment: `github-release` | Method: annotated Git tag and GitHub Release draft.
 Window: None (source-only patch release) | Owner: Parimal Shere.
