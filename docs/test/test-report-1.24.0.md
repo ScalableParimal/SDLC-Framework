@@ -4,8 +4,7 @@ Date: 2026-12-23
 Environment: Windows, Python 3.14.7 and Python 3.12
 Scope: CR-038 M3 (M86, T-284–T-289): opt-in GitHub-native approval evidence for gate, CR,
 change-review and deployment approvals (REQ-078, REQ-028; ADR-028)
-Candidate: uncommitted working tree on `release/R1.0-candidate`; the commit and hosted CI
-results are recorded after push.
+Candidate: commit `fbba743` on `release/R1.0-candidate`.
 
 ## T-289 — CR-038 M3 T3 walkthrough
 
@@ -20,7 +19,7 @@ results are recorded after push.
 | Tracker validation | `python sdlc/tools/sdlc.py validate` | Exit 0. The legacy D-001/D-002 baseline-link warnings remain. The mode is not enabled in this repository, so `status` output is unchanged. |
 | Module size | Line count of `sdlc/tools/sdlc_cli/*.py` | Largest is `qa.py` at 1,733 lines; `github_approvals.py` is 498. All under the 2,500-line limit. |
 | Whitespace | `git diff --check` | Exit 0. |
-| Hosted governance CI | Pending | To be recorded after the M86 commit is pushed. |
+| Hosted governance CI | `gh run watch 51528867938 --exit-status` | Succeeded on `fbba743` (workflow_dispatch, `release/R1.0-candidate`): tracker self-test, `validate`, APICM advisory and traceability steps passed. |
 
 ## Failures, skips, and limitations
 
