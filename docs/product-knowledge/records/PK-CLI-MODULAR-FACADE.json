@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "id": "PK-CLI-MODULAR-FACADE",
+  "category": "architecture",
+  "claim": "sdlc/tools/sdlc.py is a compatibility facade over the sdlc_cli package. Parser structure, help and a representative transcript are compared with goldens from the unsplit CLI; every sdlc_cli module stays at or below 2,500 lines and imports only the standard library. Clock, gh and human-confirmation effects are called through sdlc_cli.seams.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-079",
+    "REQ-026"
+  ],
+  "adr_ids": [
+    "ADR-029"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/seams.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "confirm_human"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6ea21b25de154201f6e721e60b404631c72e23062be55c1326a40da8c10de77e"
+    },
+    {
+      "path": "sdlc/tools/test_cli_split.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "CliSplitRegressionTest.test_req_079_parser_structure_matches_unsplit_golden"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d016f8b6e6a05c0ac60ec416b0a933eb47f74f8ccd409b7d8956366df514966c"
+    },
+    {
+      "path": "sdlc/tools/test_cli_split.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "CliSplitRegressionTest.test_req_079_representative_transcript_matches_unsplit_golden"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3bc637320b41f2735e07226e7724b710b29c39914f1ebc89a015f03cab2ac1c4"
+    },
+    {
+      "path": "sdlc/tools/test_cli_split.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "CliSplitRegressionTest.test_req_079_cli_modules_stay_within_line_limit"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:eeeafa06a72bcbecd60b2718a39f6403f18f634a6e987d12d43ca04269cdd4b4"
+    },
+    {
+      "path": "sdlc/tools/test_cli_split.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "CliSplitRegressionTest.test_req_079_cli_imports_standard_library_only"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5b8a74a41913d0c881e7cf8093be836969da285b838b86093a8a33d75dfd1c6d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:27:09.594857Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}

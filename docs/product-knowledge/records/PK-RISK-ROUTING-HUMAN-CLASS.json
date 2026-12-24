@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "id": "PK-RISK-ROUTING-HUMAN-CLASS",
+  "category": "business-rule",
+  "claim": "Risk-tiered change routing is opt-in and off by default; while off, existing gate routing applies. Only a named human with interactive typed confirmation enables routing or assigns a Minor, Standard or Major class; agent proposals never route. Unassigned, uncertain, trigger-bearing or stale classes route as Major, and each class sets a verification-tier floor.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-077",
+    "REQ-036"
+  ],
+  "adr_ids": [
+    "ADR-027"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "risk_state"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:02ca39c5abb2b6c74389b93b8f3e2be4ecbd6fd681c777e3925c7e25a1845409"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_risk"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:92da4cf0d761a2d68ed080fa516710caeca4966f206c69be47371dce5ce6a0e6"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RiskRoutingTest.test_req_077_routing_is_off_by_default_and_existing_routing_applies"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4a04e7e5f9e933c116f500794b1a7b95f94118694ee7aed1a8a8714faa4c1e44"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RiskRoutingTest.test_req_077_agent_proposal_never_routes_and_unassigned_is_major"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:b40f8fd06002ea885c9582b6e27cc6ded3a0dc0a29d63706f1d5477570654a9c"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RiskRoutingTest.test_req_077_uncertain_impact_or_major_trigger_requires_major"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5464e1bdcf8d149227161cab4667078c935defffc0ef06ca6bc1e3144aa83b48"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:26:00.165951Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}

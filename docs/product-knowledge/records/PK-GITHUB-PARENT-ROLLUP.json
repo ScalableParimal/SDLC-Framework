@@ -17,15 +17,15 @@
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_017_parent_rollup_uses_tracker_assignments_and_requirement_links",
-      "line": 7849,
+      "line": 9370,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-21T16:20:11.990743Z",
-    "source_revision": "415450f817bb47aa797ab7e67a88d5467a60bb60"
+    "accepted_at": "2026-12-24T09:25:28.578050Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "id": "PK-GITHUB-APPROVAL-EVIDENCE",
+  "category": "integration",
+  "claim": "GitHub approval evidence is opt-in and off by default. While on, gate, CR and change-review approvals require a PR whose latest non-dismissed review by the approver's mapped login is APPROVED, with CODEOWNERS authority and matching artifact digests at the reviewed commit; deployment approvals require a matching environment approval for the candidate revision. Verification uses read-only gh API calls, refuses with a reason on any mismatch, and never falls back to tracker-only approval while on.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-078",
+    "REQ-028"
+  ],
+  "adr_ids": [
+    "ADR-028"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_pr_review"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7944f0e25611053c1be260a42e7ad7b1f0a640cb7d4afc1f52f1bcaf0e73a803"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_environment_approval"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9e9a8d83a55faa5f4b5ad5ae84dedc6c13f2f8e2844b65ca6fdf1a97a155308d"
+    },
+    {
+      "path": "sdlc/tools/test_github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "GitHubApprovalSettingsTest.test_req_078_mode_is_off_by_default_and_status_is_unchanged"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:560f1c50a35d6dfd31aba686e8ffa5bc28046ade3fac08f128d6e54b0f554a88"
+    },
+    {
+      "path": "sdlc/tools/test_github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RefusalReasonTest.test_req_078_codeowners_rules"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f5f08835d8eefe88c5215936467f114a7c1adf2389853c81d2ac655ea8d0df52"
+    },
+    {
+      "path": "sdlc/tools/test_github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RefusalReasonTest.test_req_078_artifact_missing_or_changed_refuses"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:af5b5d64e7447ba0dd9958cc01f2ba3710134a14d91c9480873dde1b461c6c14"
+    },
+    {
+      "path": "sdlc/tools/test_github_approvals.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "DeploymentEvidenceTest.test_req_078_deployment_approval_records_environment_approval_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5b8770413c1a7f754ba65694a834006ce8f2313d1946b3806d341629bd705e1c"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:26:48.868308Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}

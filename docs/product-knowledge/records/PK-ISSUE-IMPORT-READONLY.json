@@ -17,22 +17,22 @@
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_054_issue_import_preview_is_read_only_and_shows_candidates",
-      "line": 7382,
+      "line": 8846,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     },
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_054_issue_import_requires_explicit_type_and_maps_only_selected_requirements",
-      "line": 7396,
+      "line": 8860,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-21T16:20:11.997602Z",
-    "source_revision": "415450f817bb47aa797ab7e67a88d5467a60bb60"
+    "accepted_at": "2026-12-24T09:25:28.524873Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

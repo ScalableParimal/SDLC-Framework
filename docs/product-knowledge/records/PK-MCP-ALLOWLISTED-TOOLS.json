@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "id": "PK-MCP-ALLOWLISTED-TOOLS",
+  "category": "api",
+  "claim": "The local MCP server runs tracker tools only through the trusted CLI with fixed argument arrays (no shell or stdin) and closed argument schemas. Commands for approvals, risk assignment, typed confirmations, autonomy, approver mappings and issues sync are never exposed. State-changing task tools are listed and callable only under the Balanced or Autonomous profile, rechecked on every call and treated as Assisted when the profile cannot be read; documentation paths must stay inside the repository.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-080",
+    "REQ-072"
+  ],
+  "adr_ids": [
+    "ADR-030"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "check_tool_table"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:b5597a3fa6a4874b4856a1cbf07098b10e429c172cb8c545b8504e06d215c2df"
+    },
+    {
+      "path": "sdlc/tools/sdlc_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "run_cli"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:48e48c2e77256ea22302f17e524ed7e82990cba0619b5991c5a6ffee6bc4b76c"
+    },
+    {
+      "path": "sdlc/tools/sdlc_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "contained_path"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:1b054f19eca45fd3b72cc509680e7e867f58e27eb37581976a9ec97a4808eaa8"
+    },
+    {
+      "path": "sdlc/tools/test_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ToolTableTests.test_req080_excluded_commands_are_never_listed_under_any_profile"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f0a5c0e26e3817794cc990c6718a0f6daa53dedc99db153410cd26cd53852430"
+    },
+    {
+      "path": "sdlc/tools/test_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ToolTableTests.test_req080_profile_read_failure_fails_closed_to_assisted"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:41241e2e3ba7144e842915d4671db8af315e0d56f1d67b74d590d4bad9646437"
+    },
+    {
+      "path": "sdlc/tools/test_mcp.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ArgumentTests.test_req080_documentation_paths_must_stay_inside_the_repository"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:fa5c6b875a894c1732d08a5fc6eff9812cbf3d32c92a6fe859b1d83253ce02d9"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:27:30.530647Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}

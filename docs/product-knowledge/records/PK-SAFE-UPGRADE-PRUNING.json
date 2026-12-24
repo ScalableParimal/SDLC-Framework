@@ -19,13 +19,13 @@
       "symbol": "test_req_068_prunes_only_verified_obsolete_content_with_opt_in",
       "line": 205,
       "evidence_type": "test",
-      "fingerprint": "sha256:9d044fc8377bfd9d4cdea4d00ae5598245c7380ab1108880c713a70c50b7464c"
+      "fingerprint": "sha256:4aab1fa3f03250a86068e3ed449ffab902b1740db79ba380521ec5a4e4b134b8"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-18T09:19:23.907703Z",
-    "source_revision": "b7e95ae4a055a9767a6588aec8a621417afa31c0"
+    "accepted_at": "2026-12-24T09:25:27.984217Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

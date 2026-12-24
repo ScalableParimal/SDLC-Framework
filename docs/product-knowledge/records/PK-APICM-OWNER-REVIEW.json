@@ -17,22 +17,22 @@
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_refresh_proposal_acceptance_marks_record_stale",
-      "line": 711,
+      "line": 1179,
       "evidence_type": "test",
-      "fingerprint": "sha256:78f245a23c67a610b91a3ad0dd3a18846ede61d9b5b210d91f2135578a6b6c17"
+      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
     },
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_rejected_proposal_leaves_record_unchanged",
-      "line": 1163,
+      "line": 1988,
       "evidence_type": "test",
-      "fingerprint": "sha256:78f245a23c67a610b91a3ad0dd3a18846ede61d9b5b210d91f2135578a6b6c17"
+      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-22T11:03:08.307866Z",
-    "source_revision": "c99e9dba9684acf4d841685ac7187cca4108aa89"
+    "accepted_at": "2026-12-24T09:25:28.418881Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

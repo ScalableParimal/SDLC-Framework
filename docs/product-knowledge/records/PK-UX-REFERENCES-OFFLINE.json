@@ -17,29 +17,29 @@
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_056_reference_add_and_list_write_offline_registry",
-      "line": 1665,
+      "line": 1876,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     },
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_056_url_reference_source_rejects_credentials_and_query_strings",
-      "line": 1846,
+      "line": 2057,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     },
     {
       "path": "sdlc/tools/sdlc.py",
       "symbol": "cmd_ux_reference_add",
-      "line": 1241,
+      "line": 198,
       "evidence_type": "source",
-      "fingerprint": "sha256:353aa62573452bda6a7edde145d14e88e489f7b1162c12722d1c1bdc85e721d1"
+      "fingerprint": "sha256:638074dcd25ec65cc71860ac08eef08dcbd300a7f82a23bbfa3c053ae99ad73c"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-21T16:20:12.023936Z",
-    "source_revision": "415450f817bb47aa797ab7e67a88d5467a60bb60"
+    "accepted_at": "2026-12-24T09:25:28.170299Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

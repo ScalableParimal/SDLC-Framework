@@ -17,22 +17,22 @@
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_budgeted_context_returns_ranked_record_citations",
-      "line": 1419,
+      "line": 2244,
       "evidence_type": "test",
-      "fingerprint": "sha256:78f245a23c67a610b91a3ad0dd3a18846ede61d9b5b210d91f2135578a6b6c17"
+      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
     },
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_context_ranks_records_by_matched_terms",
-      "line": 1494,
+      "line": 2319,
       "evidence_type": "test",
-      "fingerprint": "sha256:78f245a23c67a610b91a3ad0dd3a18846ede61d9b5b210d91f2135578a6b6c17"
+      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-22T11:03:08.355870Z",
-    "source_revision": "c99e9dba9684acf4d841685ac7187cca4108aa89"
+    "accepted_at": "2026-12-24T09:25:28.676038Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "id": "PK-SPECKIT-PROPOSED-ONLY",
+  "category": "integration",
+  "claim": "Spec Kit import previews read-only and, on typed-confirmed apply, creates only proposed requirements and blocking questions linked to their source; it never marks items agreed or baselined, updates changed items, or modifies source files, and after G1 it needs an approved CR. Spec Kit export writes only a G3-approved baseline to a new destination outside .sdlc, omitting plan artifacts changed since G3, and leaves tracker state unchanged.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-081"
+  ],
+  "adr_ids": [
+    "ADR-030"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_speckit_import"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:95a305e1774e13bd09ccb1b815d3cca8f23b08f880009bed8cd1a6455df9da7c"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_speckit_export"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:8cebb5386fe340086a64782f88431c6e1adae0b5996da85b148ffdc08845e9ea"
+    },
+    {
+      "path": "sdlc/tools/test_speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ImportTests.test_req081_apply_creates_only_proposed_items_after_typed_confirmation"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:89380a6e32d2922b4887df2c1da6e52dbc47498053639ecdeaf4dfc4fa12eaa1"
+    },
+    {
+      "path": "sdlc/tools/test_speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ImportTests.test_req081_apply_is_idempotent_and_never_updates_changed_items"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8d6846b4506edcafbf11e506223a661f717c960c16228183c0ba23df18a32a61"
+    },
+    {
+      "path": "sdlc/tools/test_speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ImportTests.test_req081_after_g1_apply_needs_an_approved_change_request"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:25603db45572f319959114dff2ebea9d03158ad11e83aa75d45e4c760bdcabb0"
+    },
+    {
+      "path": "sdlc/tools/test_speckit.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ExportTests.test_req081_export_includes_only_plan_artifacts_still_matching_g3"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:98525465f2e7c5add714ed379fd45c644659cd33d434978ad5465f5493c9813c"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:27:50.151502Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}

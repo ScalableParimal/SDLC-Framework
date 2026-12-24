@@ -18,21 +18,21 @@
     {
       "path": "sdlc/tools/test_sdlc.py",
       "symbol": "test_req_057_req_062_neutral_evidence_validation_and_reports",
-      "line": 3802,
+      "line": 4013,
       "evidence_type": "test",
-      "fingerprint": "sha256:e5cefae945c567fb10ac3c9b722a04871520839d553ee81cf620581517a4e448"
+      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
     },
     {
       "path": ".github/instructions/product.instructions.md",
       "line": 96,
       "evidence_type": "documentation",
-      "fingerprint": "sha256:7e15189e68034397fe3e7420f9f9931bc782e4063221405af73d5a8719a1f2ed"
+      "fingerprint": "sha256:34ba53934d3674ae8e4d70edf917841e7198096653f5d673b730612fd4760a6d"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-22T11:03:08.256293Z",
-    "source_revision": "c99e9dba9684acf4d841685ac7187cca4108aa89"
+    "accepted_at": "2026-12-24T09:25:28.123702Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
   }
 }

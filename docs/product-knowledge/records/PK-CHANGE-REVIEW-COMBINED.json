@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "id": "PK-CHANGE-REVIEW-COMBINED",
+  "category": "workflow",
+  "claim": "A combined change review covers only the gates assessed as affected for a Minor or Standard CR or bug task. Every artifact hash is rechecked at approval, and a changed artifact, wrong route or stale class refuses approval. Approval writes the normal gate audit pair tagged with the review ID, and a G1-affecting review creates a new baseline. G4 and deployment approval stay outside risk routing.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-077",
+    "REQ-049"
+  ],
+  "adr_ids": [
+    "ADR-027"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/change_review.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_review"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9ab98d3d03af818d7398eb8674ff06b96181651f05f877ba0fdb7bee1c146b9f"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/change_review.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_change_review_approve"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:de4b3ec1aca08c7a53eb6b9c2d93a1a2ee0874909c0bd479a4614b824e399b2e"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ChangeReviewTest.test_req_077_review_refuses_changed_artifact_and_wrong_routes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3a821233cc915d6c1d57923725aadf631eed13cb099c0b454e27c751ad377bdc"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ChangeReviewTest.test_req_077_combined_g1_review_creates_new_baseline"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:66d064f9cc32bf9a19ad2b61a5161e75b5a56a772f787dae9ba88ecd714572a4"
+    },
+    {
+      "path": "sdlc/tools/test_risk_routing.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ChangeReviewTest.test_req_077_req_049_g4_and_deployment_stay_outside_risk_routing"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a38a7ecd0669747ac3980e4c9a30fffa2c4af73a8c9a08c9abb7847811324ed1"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T09:26:18.865682Z",
+    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+  }
+}
