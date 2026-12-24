@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from . import baseline_records, qa, seams, state_store
+from . import baseline_records, github_approvals, qa, seams, state_store
 from .core import SdlcError
 
 
@@ -23,6 +23,7 @@ def cmd_deploy_request(args) -> int:
     )
     plan = s.rel(args.plan)
     qa.qa_request_checks(s, args, "deployment")
+    revision = github_approvals.candidate_revision(s)
     deps = s.project["deployments"]
     dep = {
         "id": state_store.next_id(deps, "D"),
@@ -33,16 +34,21 @@ def cmd_deploy_request(args) -> int:
         "status": "requested",
         "requested_at": seams.now(),
     }
+    if revision is not None:
+        dep["candidate_revision"] = revision
     deps.append(dep)
     s.save_all()
     s.log("deploy-request", **dep)
     print(f"{dep['id']} requested: {args.version} -> {args.env}. A human must run:")
     print(f"  Requirement baseline: {baseline_id or 'not recorded (legacy project)'}")
+    if revision is not None:
+        print(f"  Candidate revision: {revision} (GitHub environment approval must be for a run of this commit)")
     if pending_requirements or pending_changes:
         print("[warning] Requirement changes are pending G1 re-baselining: "
               f"requirements={', '.join(pending_requirements) or '-'}; "
               f"change requests={', '.join(pending_changes) or '-'}")
-    print(f"  python sdlc/tools/sdlc.py deploy approve {dep['id']} --by <name>")
+    suffix = " --github-run <run-id>" if revision is not None else ""
+    print(f"  python sdlc/tools/sdlc.py deploy approve {dep['id']} --by <name>{suffix}")
     return 0
 
 
@@ -55,11 +61,19 @@ def cmd_deploy_approve(args) -> int:
     if dep["status"] != "requested":
         raise SdlcError(f"{dep['id']} is '{dep['status']}', not requested.")
     print(f"{dep['id']}: version {dep['version']} to {dep['env']} using {dep['plan']}")
+    evidence = github_approvals.require_run_evidence(s, args, dep)
+    if evidence is not None:
+        print(f"GitHub evidence: @{evidence['login']} approved environment {evidence['environment']} "
+              f"for run {evidence['run_id']} at {evidence['head_sha'][:12]}")
     seams.confirm_human(f"DEPLOY {dep['id']} TO {dep['env']}")
     at = seams.now()
     dep.update(status="approved", approved_by=by, approved_at=at)
+    extra = {}
+    if evidence is not None:
+        dep["github_evidence"] = evidence
+        extra["github_evidence"] = evidence
     s.save_all()
-    s.log("deploy-approve", id=dep["id"], by=by, at=at)
+    s.log("deploy-approve", id=dep["id"], by=by, at=at, **extra)
     print(f"{dep['id']} approved by {by}.")
     return 0
 

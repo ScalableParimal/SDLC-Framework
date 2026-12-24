@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import (
     apicm_cli, autonomy_policy, baseline_records, change_control, deployment_records,
-    documentation, qa, reports, requirement_discussion, requirement_register, risk_routing, seams,
+    documentation, github_approvals, qa, reports, requirement_discussion, requirement_register, risk_routing, seams,
     state_store, sync_state, tracker_validation, ux_workflow, verification_runner,
 )
 from .core import (
@@ -493,10 +493,15 @@ def _decide(args, decision: str) -> int:
     gate = s.gate(gate_id)
     if gate["status"] != "pending":
         raise SdlcError(f"{gate_id} is '{gate['status']}', not pending. Request it first.")
+    evidence = None
     if decision == "approve":
         verify_gate_artifacts(s, gate_id, gate)
+        evidence = github_approvals.require_pr_evidence(s, args, by, gate.get("artifact_hashes") or {})
     print(f"{gate_id} {GATES[gate_id][0]}: {gate.get('summary', '')}")
     print("Artifacts: " + ", ".join(gate.get("artifacts", [])))
+    if evidence:
+        print(f"GitHub evidence: approving review by @{evidence['login']} on PR #{evidence['pull_request']} "
+              f"at {evidence['reviewed_commit'][:12]}")
     seams.confirm_human(f"{decision.upper()} {gate_id}")
     s.load_all()
     current_gate = s.gate(gate_id)
@@ -521,19 +526,21 @@ def _decide(args, decision: str) -> int:
             autonomy_policy.assert_autonomy_g3_binding(s, gate, contents)
         if gate_id == "G1":
             baseline, changes = g1_approval(s, gate, contents, by, decided_at)
+    github = {"github_evidence": evidence} if evidence else {}
     gate.update(
         status="approved" if decision == "approve" else "rejected",
         decided_by=by,
         decided_at=decided_at,
         note=args.note or "",
         **baseline,
+        **github,
     )
     if decision == "approve" and gate_id == "G1":
         promote_g1(s, gate, baseline, changes)
     s._save("project.json", s.project)
     s.log(f"gate-{decision}", gate=gate_id, by=by, note=args.note or "", at=decided_at,
           artifact_hashes=gate.get("artifact_hashes"),
-          autonomy_binding=gate.get("autonomy_binding"), **baseline)
+          autonomy_binding=gate.get("autonomy_binding"), **baseline, **github)
     print(f"{gate_id} {gate['status']} by {by}.")
     return 0
 

@@ -43,6 +43,10 @@ Precondition: `gate check G4` exits 0. Deployment is always human-approved, once
 
    Ask the user to review the plan and run
    `python sdlc/tools/sdlc.py deploy approve D-00x --by "<name>"` themselves.
+   If GitHub approval evidence is on (`github-approvals status`), the request records the HEAD
+   commit as the candidate revision (and is refused without one). The approver first approves the
+   GitHub environment for a workflow run of that exact commit, then adds `--github-run <run-id>`.
+   Approval is refused if the run, commit, environment or approver login does not match.
 4. **Execute** only after `python sdlc/tools/sdlc.py deploy check D-00x` exits 0. Run the steps
    exactly as planned and stop at the first failure. When a step fails, report it, propose a
    rollback or fix, and wait for the user's decision.

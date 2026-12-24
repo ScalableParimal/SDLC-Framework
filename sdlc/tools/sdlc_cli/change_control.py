@@ -8,7 +8,7 @@ import re
 from pathlib import Path, PureWindowsPath
 
 from . import (
-    autonomy_policy, baseline_records, gates, requirement_discussion, seams, state_store,
+    autonomy_policy, baseline_records, gates, github_approvals, requirement_discussion, seams, state_store,
     task_tracking, tracker_validation,
 )
 from .core import (
@@ -789,7 +789,14 @@ def cmd_cr_decide(args) -> int:
         document_hash = gates.artifact_digest(gates.artifact_bytes(s, cr["document"]), cr["document"])
     else:
         document_hash = None
+    evidence = (
+        github_approvals.require_pr_evidence(s, args, by, {cr["document"]: document_hash})
+        if args.action == "approve" else None
+    )
     print(f"{cr['id']}: {cr['title']} ({', '.join(cr['requirements'])}); review {cr['document']}.")
+    if evidence:
+        print(f"GitHub evidence: approving review by @{evidence['login']} on PR #{evidence['pull_request']} "
+              f"at {evidence['reviewed_commit'][:12]}")
     seams.confirm_human(f"{args.action.upper()} {cr['id']}")
     s.load_all()
     current = s.find(s.change_requests, cr["id"], "change request")
@@ -800,9 +807,11 @@ def cmd_cr_decide(args) -> int:
     ) != document_hash:
         raise SdlcError(f"{cr['id']} document changed during confirmation. Review it again.")
     at = seams.now()
+    github = {"github_evidence": evidence} if evidence else {}
     current.update(status="approved" if args.action == "approve" else "rejected",
-                   decided_by=by, decided_at=at, note=args.note or "", document_hash=document_hash)
+                   decided_by=by, decided_at=at, note=args.note or "", document_hash=document_hash, **github)
     s._save(CR_FILENAME, s.change_requests)
-    s.log(f"cr-{args.action}", id=cr["id"], by=by, note=current["note"], at=at, document_hash=document_hash)
+    s.log(f"cr-{args.action}", id=cr["id"], by=by, note=current["note"], at=at, document_hash=document_hash,
+          **github)
     print(f"{cr['id']} {current['status']} by {by}.")
     return 0

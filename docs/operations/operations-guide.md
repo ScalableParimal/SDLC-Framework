@@ -216,6 +216,20 @@ confirm with `status` or `change-review list` that each review was approved by a
 and run `validate` to confirm reviews and their gate events agree. G4, publication and each
 deployment still need their own human approvals, whatever the change's risk class.
 
+### GitHub approval evidence (optional)
+
+When `github-approvals status` reports the mode on:
+
+- `deploy request` records the HEAD commit as the candidate revision. Run it from the exact
+  release commit, and refuse to continue if HEAD is unavailable.
+- Before step 4, the owner approves the mapped GitHub environment for a workflow run of that
+  commit. They then run `deploy approve D-<n> --by "Name" --github-run <run-id>`.
+- The operator's `gh` authentication must be able to read pull requests, contents and Actions
+  runs. Any `gh` failure refuses the approval; do not disable the mode to work around it without
+  the owner's explicit decision.
+- Environment protection rules and CODEOWNERS are managed in GitHub by the owner; the framework
+  only reads them. Current settings: [Input needed].
+
 ### Post-deployment checks
 
 - The tag peels to the intended commit, `isDraft=false`, and the body matches the release notes.

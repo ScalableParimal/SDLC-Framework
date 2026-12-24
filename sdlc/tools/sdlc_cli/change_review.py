@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from . import autonomy_policy, change_control, gates, risk_routing, seams, state_store
+from . import autonomy_policy, change_control, gates, github_approvals, risk_routing, seams, state_store
 from .core import CHANGE_REVIEW_FILENAME, GATE_ORDER, GATES, SdlcError
 
 REVIEW_STATUSES = ("pending", "approved", "rejected")
@@ -166,11 +166,19 @@ def _decide(args, decision: str) -> int:
     review_id = review["id"]
     if review.get("status") != "pending":
         raise SdlcError(f"{review_id} is '{review.get('status')}', not pending.")
+    evidence = None
     if decision == "approve":
         verify_review(s, review)
+        reviewed = {}
+        for entry in review["gates"].values():
+            reviewed.update(entry.get("artifact_hashes") or {})
+        evidence = github_approvals.require_pr_evidence(s, args, by, reviewed)
     print(f"{review_id} for {review['subject']} ({review['class']}): {review['summary']}")
     for gate_id, entry in review["gates"].items():
         print(f"  {gate_id} {GATES[gate_id][0]}: {', '.join(entry['artifacts'])}")
+    if evidence:
+        print(f"GitHub evidence: approving review by @{evidence['login']} on PR #{evidence['pull_request']} "
+              f"at {evidence['reviewed_commit'][:12]}")
     seams.confirm_human(f"{decision.upper()} {review_id}")
     s.load_all()
     reviews = load_reviews(s)
@@ -181,6 +189,7 @@ def _decide(args, decision: str) -> int:
     decided_at = seams.now()
     note = args.note or ""
     baselines = {}
+    github = {"github_evidence": evidence} if evidence else {}
     if decision == "approve":
         contents = verify_review(s, review)
         for gate_id in GATE_ORDER:
@@ -195,19 +204,19 @@ def _decide(args, decision: str) -> int:
                 baseline, changes = gates.g1_approval(s, gate, contents[gate_id], by, decided_at)
                 baselines = baseline
             gate.update(status="approved", decided_by=by, decided_at=decided_at, note=note,
-                        change_review=review_id, **baseline)
+                        change_review=review_id, **baseline, **github)
             if gate_id == "G1":
                 gates.promote_g1(s, gate, baseline, changes)
             s.log("gate-request", gate=gate_id, summary=review["summary"], change_review=review_id, **entry)
             s.log("gate-approve", gate=gate_id, by=by, note=note, at=decided_at,
                   artifact_hashes=entry["artifact_hashes"], autonomy_binding=None,
-                  change_review=review_id, **baseline)
+                  change_review=review_id, **baseline, **github)
         s._save("project.json", s.project)
     review.update(status="approved" if decision == "approve" else "rejected",
-                  decided_by=by, decided_at=decided_at, note=note, **baselines)
+                  decided_by=by, decided_at=decided_at, note=note, **baselines, **github)
     s._save(CHANGE_REVIEW_FILENAME, reviews)
     s.log(f"change-review-{decision}", id=review_id, by=by, at=decided_at, note=note,
-          gates=list(review["gates"]), **baselines)
+          gates=list(review["gates"]), **baselines, **github)
     print(f"{review_id} {review['status']} by {by}.")
     if decision == "approve":
         print("G4 and each deployment still require separate human approval.")

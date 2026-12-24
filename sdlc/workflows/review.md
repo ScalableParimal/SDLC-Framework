@@ -89,3 +89,16 @@ Preconditions: every task is done or cancelled (`task list`), and a current test
 
    The human approves with `gate approve G4 --by "<name>"`. Then run `phase release` and
    continue with [deploy.md](deploy.md).
+
+## GitHub approval evidence (optional)
+
+When `github-approvals status` reports the mode on, every gate approval needs
+`--github-pr <number>`. Before asking the human to approve, make sure:
+
+- the requested artifacts are committed and pushed in that PR, unchanged since the request;
+- the approver's mapped GitHub login is an individual (not team-only) CODEOWNER of every
+  artifact, including tracker files such as `.sdlc/requirements.json` for G1;
+- the approver's latest review on the PR is APPROVED (a later comment replaces it).
+
+Never create, dismiss or edit reviews, CODEOWNERS or branch protection. If verification refuses,
+report the reason; there is no tracker-only fallback while the mode is on.

@@ -303,6 +303,27 @@ hash, then writes the normal `gate-request`/`gate-approve` pair per affected gat
 identical to a sequential G1. `status`, `trace` and gate evidence packets add risk sections only
 once routing or a review exists, which keeps disabled-mode output byte-identical.
 
+### GitHub-native approval evidence
+
+`sdlc_cli/github_approvals.py` holds the opt-in settings in `.sdlc/github-approvers.json`
+(repository, tracker-to-GitHub environment map, `--by` name to login map). Every change is a
+typed-confirmed `github-approvals-*` or `approver-*` event, and `validate` replays them and fails on
+drift. The file is deliberately not a `reconcile` state file, so divergent worktrees stop.
+`require_pr_evidence` (gate, CR and change-review approval) and `require_run_evidence` (deployment
+approval) return `None` while the mode is off, so behavior is unchanged. While it is on, they
+verify through `seams.run_gh(["api", endpoint])` GETs only, before the typed confirmation:
+
+- PR base repository; the mapped login's latest non-DISMISSED, non-PENDING review is APPROVED;
+- CODEOWNERS from `.github/`, root, then `docs/` at the reviewed commit, using the last matching
+  rule, with team or email owners refused as unverifiable;
+- `gates.artifact_digest` of every artifact at the reviewed commit equals the requested hash;
+- for deployments, the run's repository, `head_sha` against the request's `candidate_revision`,
+  and an `approved` (and no other) decision by the login for the mapped environment.
+
+The evidence dictionary is stored on the decision record and its history event. Tests replay
+recorded fixtures through the `run_gh` seam in `test_github_approvals.py` and assert GET-only
+calls.
+
 For REQ-070, the source deployment stores the `superseded` status and a `supersession` object
 with `replacement_id`, `by`, `reason`, and `at`. `deploy-supersede` mirrors those decision fields
 in the audit log. Eligibility and validation use the order of the request events in the log,

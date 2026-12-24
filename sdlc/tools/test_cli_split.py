@@ -46,6 +46,14 @@ POST_SPLIT_COMMANDS = (
     ("risk-routing",),  # CR-038 T-278 (REQ-077)
     ("cr", "risk"),  # CR-038 T-278 (REQ-077)
     ("change-review",),  # CR-038 T-279 (REQ-077)
+    ("github-approvals",),  # CR-038 T-284 (REQ-078)
+    ("approvers",),  # CR-038 T-284 (REQ-078)
+)
+# Options added to pre-existing commands after the split; stripped the same way.
+POST_SPLIT_OPTIONS = (
+    (("gate", "approve"), "--github-pr"),  # CR-038 T-285 (REQ-078)
+    (("cr", "approve"), "--github-pr"),  # CR-038 T-285 (REQ-078)
+    (("deploy", "approve"), "--github-run"),  # CR-038 T-286 (REQ-078)
 )
 
 TRANSCRIPT = (
@@ -154,6 +162,19 @@ def split_parser(build=None) -> argparse.ArgumentParser:
             raise AssertionError(f"declared post-split command not found: {' '.join(path)}")
         del action.choices[path[-1]]
         action._choices_actions = [item for item in action._choices_actions if item.dest != path[-1]]
+    for path, option in POST_SPLIT_OPTIONS:
+        owner = parser
+        for name in path:
+            owner = subparsers_of(owner).choices[name]
+        found = owner._option_string_actions.get(option)
+        if found is None:
+            raise AssertionError(f"declared post-split option not found: {' '.join(path)} {option}")
+        owner._remove_action(found)
+        for group in owner._action_groups:
+            if found in group._group_actions:
+                group._group_actions.remove(found)
+        for string in found.option_strings:
+            del owner._option_string_actions[string]
     return parser
 
 

@@ -6,7 +6,7 @@ import sys
 
 from . import (
     apicm_cli, autonomy_policy, baseline_records, change_control, change_review, deployment_records,
-    documentation, gates, github_project, github_sync, issue_projection, lifecycle, qa,
+    documentation, gates, github_approvals, github_project, github_sync, issue_projection, lifecycle, qa,
     reconcile, reports, requirement_discussion, requirement_register, risk_routing,
     security_handover, sync_state, task_batches, task_tracking, tracker_validation, ux_workflow,
     verification_runner,
@@ -21,6 +21,11 @@ from .core import (
     REQUIREMENTS_HISTORY_REPORT, SAMPLE_PHASES, SdlcError, TASK_IMPACT_DECISIONS, TASK_STATUSES,
     TASK_TYPES, VERIFICATION_EFFECTS,
 )
+
+
+def add_github_pr(p) -> None:
+    p.add_argument("--github-pr", type=int, metavar="N",
+                   help="PR with the approver's CODEOWNERS review (required while GitHub approval evidence is on)")
 
 
 def add_risk_parser(group, kind: str) -> None:
@@ -465,6 +470,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("gate")
         p.add_argument("--by", required=True)
         p.add_argument("--note", required=(name == "reject"))
+        if name == "approve":
+            add_github_pr(p)
         p.set_defaults(func=func)
     p = gate.add_parser("check", help="Exit 0 only if the gate is approved")
     p.add_argument("gate")
@@ -545,6 +552,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("id")
         p.add_argument("--by", required=True)
         p.add_argument("--note", required=action == "reject")
+        if action == "approve":
+            add_github_pr(p)
         p.set_defaults(func=change_control.cmd_cr_decide)
 
     clarification = sub.add_parser(
@@ -589,9 +598,36 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("id")
         p.add_argument("--by", required=True, help="Named human reviewer")
         p.add_argument("--note")
+        if action == "approve":
+            add_github_pr(p)
         p.set_defaults(func=getattr(change_review, f"cmd_change_review_{action}"))
     p = review.add_parser("list", help="List change reviews")
     p.set_defaults(func=change_review.cmd_change_review_list)
+
+    github = sub.add_parser(
+        "github-approvals", help="Configure opt-in GitHub-native approval evidence"
+    ).add_subparsers(dest="action", required=True)
+    p = github.add_parser("enable", help="Human decision; interactive confirmation required")
+    p.add_argument("--repo", required=True, help="OWNER/REPO whose PR reviews and runs are verified")
+    p.add_argument("--environment", action="append", default=[], metavar="TRACKER_ENV=GITHUB_ENV",
+                   help="GitHub environment for a tracker deployment env (repeatable; default: same name)")
+    p.add_argument("--by", required=True, help="Named human decision maker")
+    p.set_defaults(func=github_approvals.cmd_github_approvals)
+    p = github.add_parser("disable", help="Human decision; interactive confirmation required")
+    p.add_argument("--by", required=True, help="Named human decision maker")
+    p.set_defaults(func=github_approvals.cmd_github_approvals)
+    p = github.add_parser("status", help="Show the mode, repository, environments and approver mapping")
+    p.set_defaults(func=github_approvals.cmd_github_approvals)
+
+    approvers = sub.add_parser(
+        "approvers", help="Map named approvers to GitHub logins"
+    ).add_subparsers(dest="action", required=True)
+    for action in ("map", "unmap"):
+        p = approvers.add_parser(action, help="Human decision; interactive confirmation required")
+        p.add_argument("--name", required=True, help="Approver name used with --by")
+        p.add_argument("--login", required=action == "map", help="GitHub login")
+        p.add_argument("--by", required=True, help="Named human decision maker")
+        p.set_defaults(func=github_approvals.cmd_approvers)
 
     req = sub.add_parser("req", help="Requirements register").add_subparsers(dest="action", required=True)
     p = req.add_parser("add")
@@ -809,6 +845,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = dep.add_parser("approve", help="Human only; interactive confirmation required")
     p.add_argument("id")
     p.add_argument("--by", required=True)
+    p.add_argument("--github-run", type=int, metavar="RUN_ID",
+                   help="Workflow run whose GitHub environment approval is the evidence (mode on only)")
     p.set_defaults(func=deployment_records.cmd_deploy_approve)
     p = dep.add_parser("supersede", help="Retire an unused approval; human confirmation required")
     p.add_argument("id")

@@ -2,6 +2,38 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.24.0 - Candidate (unreleased)
+
+- Add opt-in GitHub-native approval evidence settings. `github-approvals enable --repo
+  OWNER/REPO [--environment TRACKER_ENV=GITHUB_ENV]` and `disable` record the mode, and
+  `approvers map|unmap --name <name> --login <login>` maps `--by` names to GitHub logins (one
+  login per name). Every change needs a named human and an interactive typed confirmation, is
+  recorded in history, and is stored in CLI-managed `.sdlc/github-approvers.json`, which
+  `validate` replays against history. `status` reports the mode only while it is on; behavior is
+  unchanged while off. `reconcile` deliberately stops on divergent settings (CR-038, T-284,
+  REQ-078, REQ-028, ADR-028).
+- While the mode is on, `gate approve`, `cr approve` and `change-review approve` require
+  `--github-pr N`. Before the typed confirmation, the CLI verifies with read-only `gh api` calls
+  that the approver's mapped login's latest non-dismissed review on that PR is APPROVED, that the
+  login is a CODEOWNER (last matching rule, `.github/` then root then `docs/`) for every reviewed
+  artifact at the reviewed commit, and that each artifact's digest at that commit matches the
+  requested hash. Verified evidence (review ID, URL, reviewed commit) is stored on the decision
+  and its history event. Any failure refuses with a reason; there is no tracker-only fallback
+  while the mode is on (CR-038, T-285, REQ-078, ADR-028).
+- While the mode is on, `deploy request` binds the deployment to the repository HEAD commit
+  (`candidate_revision`; refused if HEAD is unavailable), and `deploy approve` requires
+  `--github-run RUN_ID`. The CLI verifies that the run belongs to the configured repository and
+  ran the candidate revision, and that the approver's mapped login approved the mapped GitHub
+  environment (default: the tracker environment name) with no rejection for it. The evidence
+  (run ID and URL, environment, login, head SHA) is stored on the deployment and its
+  `deploy-approve` event (CR-038, T-286, REQ-078, ADR-028).
+- Document the GitHub approval evidence mode in the README, lifecycle, review, change and deploy
+  workflows, and the user, developer and operations guides, including the CODEOWNERS coverage
+  needed for tracker artifacts and that a comment after approving replaces the approval
+  (CR-038, T-288, REQ-078).
+- Add a synthetic T3 walkthrough of G1–G4 and deployment approvals with GitHub evidence, and the
+  v1.24.0 candidate [test report](docs/test/test-report-1.24.0.md) (CR-038, T-289, REQ-078).
+
 ## 1.23.0 - Candidate (unreleased)
 
 - Add opt-in risk-tiered change routing. `risk-routing enable` (named human, typed confirmation)

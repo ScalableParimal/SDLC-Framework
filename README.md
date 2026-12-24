@@ -348,9 +348,12 @@ python sdlc/tools/sdlc.py cr risk CR-001 --propose minor --rationale "..."  # ag
 python sdlc/tools/sdlc.py cr risk CR-001 --class minor --by NAME --rationale "..." --gate-impact G2 affected  # HUMAN ONLY; also `bug risk T-xxx`
 python sdlc/tools/sdlc.py change-review request CR-001 --artifact G2 docs/design/x.md --summary "..."
 python sdlc/tools/sdlc.py change-review approve|reject RV-001 --by NAME  # HUMAN ONLY (interactive)
+python sdlc/tools/sdlc.py github-approvals enable --repo OWNER/REPO [--environment TRACKER_ENV=GITHUB_ENV] --by NAME  # HUMAN ONLY; also disable|status
+python sdlc/tools/sdlc.py approvers map --name NAME --login GITHUB_LOGIN --by NAME  # HUMAN ONLY; also unmap
+python sdlc/tools/sdlc.py gate approve G2 --by NAME --github-pr 42  # while GitHub approval evidence is on; also cr/change-review approve
 python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
 python sdlc/tools/sdlc.py clarification list
-python sdlc/tools/sdlc.py deploy request|approve|check|record|list
+python sdlc/tools/sdlc.py deploy request|approve|check|record|list  # approve takes --github-run RUN_ID while GitHub approval evidence is on
 python sdlc/tools/sdlc.py deploy supersede D-001 --replacement D-002 --by NAME --reason "..."  # HUMAN ONLY
 python sdlc/tools/sdlc.py trace --out docs/pm/traceability.md
 python sdlc/tools/sdlc.py validate                          # checks state and warns about unsynced items when GitHub sync is in use
@@ -593,6 +596,21 @@ and Standard changes can take their affected G1–G3 gates through one combined,
 `change-review`; Major, unassigned, uncertain or stale changes use sequential gates. Each class
 sets a verification-tier floor, and `status`, `trace`, `validate` and gate evidence packets show
 the class and any review that approved a gate. G4 and deployment approval are unchanged.
+
+GitHub-native approval evidence is also opt-in. After a named human runs
+`github-approvals enable --repo OWNER/REPO` and maps each approver with
+`approvers map --name NAME --login LOGIN` (both with typed confirmation), `gate approve`,
+`cr approve` and `change-review approve` need `--github-pr N`, and `deploy approve` needs
+`--github-run RUN_ID`. Before the typed confirmation, the CLI checks through read-only `gh api`
+calls that the approver's latest non-dismissed review on the PR is APPROVED, that the login is an
+individual CODEOWNER of every reviewed artifact at the reviewed commit, and that each artifact's
+digest there matches the request. For deployments it checks that the approver approved the
+mapped GitHub environment for a run of the deployment's recorded candidate revision. Any failure
+refuses; there is no tracker-only fallback while the mode is on. Only the login, review or run ID
+and URL, commit SHA, method and time are stored. The framework never writes reviews, CODEOWNERS,
+branch protection or environment settings. CODEOWNERS must cover tracker artifacts such as
+`.sdlc/requirements.json` that G1 reviews, and a comment by the approver after approving makes
+the latest review non-approving.
 
 `cr impact` also reports evidence-linked candidate source files and regression tests.
 Use repeatable `--path` options to include known repository-relative source or test files:

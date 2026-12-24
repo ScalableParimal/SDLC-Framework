@@ -54,6 +54,7 @@ Cross-cutting workflows can run in any phase:
 | Gate and CR decisions and deployment approvals must match human decisions in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
 | Optional risk routing: only a named human enables it or assigns Minor/Standard/Major; unassigned, uncertain or stale classes route as Major | `risk-routing enable`, `cr risk`, `bug risk`, `validate` |
 | A combined change review approves only affected G1–G3 gates, rechecks artifact hashes, and never covers G4 or deployment | `change-review request/approve/reject`, `validate` |
+| Optional GitHub approval evidence: when a named human enables it, approvals also need a verified GitHub PR review (CODEOWNER, reviewed-commit digests) or environment approval; refuses with no tracker-only fallback | `github-approvals enable`, `approvers map`, `--github-pr`, `--github-run`, `validate` |
 
 ## Requirement history and release evidence
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import (
     autonomy_policy, baseline_records, change_control, change_review, deployment_records, documentation, gates,
-    issue_projection, lifecycle, requirement_discussion, requirement_register, risk_routing, seams,
+    github_approvals, issue_projection, lifecycle, requirement_discussion, requirement_register, risk_routing, seams,
     state_store, sync_state, task_batches, ux_workflow, verification_runner,
 )
 from .core import (
@@ -1527,6 +1527,7 @@ def audit_issues(s: state_store.Store) -> list[str]:
         errors.extend(audit_decisions(decision_state, events))
     errors.extend(risk_routing.risk_routing_issues(s))
     errors.extend(change_review.change_review_issues(s))
+    errors.extend(github_approvals.github_approvals_issues(s))
     return errors
 
 

@@ -51,6 +51,10 @@ Use this workflow for new features, or for changes to requirements that are alre
    Do not edit the approved CR document; its hash is checked when applying changes. Read
    decisions and approvers from the tracker. The owner reviews the proposed verification tier
    and any risk acceptance as part of the CR decision.
+   If GitHub approval evidence is on, the approver adds `--github-pr <number>` for a PR containing
+   the unchanged CR document, which they approved as its CODEOWNER (see
+   [review.md](review.md#github-approval-evidence-optional)). The same applies to
+   `change-review approve`.
 4. **Update the baseline:**
    - For brownfield projects, after the CR is approved and before writing implementation
      code, use `cr impact CR-xxx --rationale "<artifact and risk assessment>"` with

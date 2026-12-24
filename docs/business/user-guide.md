@@ -340,6 +340,15 @@ CR-001 is a historical record and cannot be approved or classified.
   `change-review request`, decided by a human with `change-review approve RV-001 --by "Name"`.
   Major, unassigned or out-of-date classes follow the normal gate order. G4 and deployment
   approvals are never combined.
+- GitHub approval evidence is off unless the owner runs
+  `github-approvals enable --repo OWNER/REPO --by "Name"` and types `ENABLE GITHUB APPROVALS`.
+  Each approver is then linked to a GitHub login with
+  `approvers map --name "Name" --login their-login --by "Name"` (typed `MAP Name TO their-login`).
+  From then on, approvals also need proof on GitHub. For a gate, CR or change review, approve the
+  pull request that contains the reviewed documents as their code owner, then add
+  `--github-pr <number>`. For a deployment, approve the GitHub environment for the release run,
+  then add `--github-run <run-id>`. If the proof does not match, the approval is refused with the
+  reason. Commenting on the PR after approving counts as your latest review, so approve again.
 - `cr timing CR-001` writes `docs/pm/cycle-time-CR-001.md`; use `--out` for another
   project-relative path. The report derives durations from recorded tracker timestamps and
   verification durations, and shows missing timestamps and overlaps instead of filling gaps.

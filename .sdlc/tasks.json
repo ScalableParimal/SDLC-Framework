@@ -8380,7 +8380,7 @@
     "id": "T-284",
     "title": "Add opt-in GitHub approval mode and approver-to-login mapping with typed confirmation and audit",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078",
       "REQ-028"
@@ -8394,14 +8394,16 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "python -m unittest test_github_approvals test_cli_split: 13 tests OK (after fixing one test typo); validate: 0 errors, 2 known D-001/D-002 warnings"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:58+00:00",
-    "updated_at": "2026-12-23T16:55:16+00:00",
+    "updated_at": "2026-12-24T05:56:12+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [
-        "docs/plan/delivery-plan.md"
+        "CHANGELOG.md"
       ]
     },
     "issue": 458
@@ -8410,7 +8412,7 @@
     "id": "T-285",
     "title": "Verify PR review, CODEOWNERS authority and artifact digests for gate, CR and change-review approvals",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078",
       "REQ-023"
@@ -8424,14 +8426,16 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "PR review/CODEOWNERS/digest verification in sdlc_cli/github_approvals.py hooked into gate, CR and change-review approve; python -m unittest test_github_approvals test_cli_split test_risk_routing passing"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:59+00:00",
-    "updated_at": "2026-12-23T16:55:17+00:00",
+    "updated_at": "2026-12-24T06:06:18+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [
-        "docs/plan/delivery-plan.md"
+        "CHANGELOG.md"
       ]
     },
     "issue": 459
@@ -8440,7 +8444,7 @@
     "id": "T-286",
     "title": "Verify GitHub environment approval for deployment approvals",
     "type": "change",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078"
     ],
@@ -8453,14 +8457,16 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "deploy request candidate_revision + deploy approve --github-run environment-approval verification; test_github_approvals, test_cli_split (20 OK) and test_sdlc -k deploy/supersed/release (15 OK)"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:52:59+00:00",
-    "updated_at": "2026-12-23T16:55:17+00:00",
+    "updated_at": "2026-12-24T06:10:44+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [
-        "docs/plan/delivery-plan.md"
+        "CHANGELOG.md"
       ]
     },
     "issue": 460
@@ -8469,7 +8475,7 @@
     "id": "T-287",
     "title": "Test GitHub approval evidence refusals and records with recorded run_gh fixtures and no writes",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078",
       "REQ-023",
@@ -8485,18 +8491,23 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "test_github_approvals.RefusalReasonTest: gh failure, repo mismatch, review states incl. comment-after-approval and dismissed, CODEOWNERS missing/unmatched/last-match/team/email/nested/precedence, artifact missing/changed, CRLF, environment repo/head/env/login/rejected; GET-only asserted; 6 tests OK"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:53:00+00:00",
-    "updated_at": "2026-12-23T16:53:00+00:00",
+    "updated_at": "2026-12-24T06:23:00+00:00",
     "ui": false,
-    "issue": 461
+    "issue": 461,
+    "documentation_outcome": {
+      "reason": "Test-only task; user-facing behavior documented by T-285/T-286 CHANGELOG entries and T-288 docs"
+    }
   },
   {
     "id": "T-288",
     "title": "Update review, deploy and approval workflows and guides for GitHub-native approval evidence",
     "type": "doc",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078",
       "REQ-023",
@@ -8511,18 +8522,29 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "Docs updated: README, sdlc/core/lifecycle.md, workflows review/change/deploy, user/developer/operations guides, CHANGELOG; test_docs 22 OK; validate 0 errors (2 known warnings); git diff --check clean"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:53:00+00:00",
-    "updated_at": "2026-12-23T16:53:00+00:00",
+    "updated_at": "2026-12-24T06:27:19+00:00",
     "ui": false,
-    "issue": 462
+    "issue": 462,
+    "documentation_outcome": {
+      "paths": [
+        "README.md",
+        "docs/business/user-guide.md",
+        "docs/technical/developer-guide.md",
+        "docs/operations/operations-guide.md",
+        "CHANGELOG.md"
+      ]
+    }
   },
   {
     "id": "T-289",
     "title": "Run CR-038 M3 T3 walkthrough and assemble v1.24.0 readiness evidence",
     "type": "test",
-    "status": "todo",
+    "status": "done",
     "requirements": [
       "REQ-078",
       "REQ-023",
@@ -8538,12 +8560,20 @@
     ],
     "milestone": "M86",
     "estimate": "",
-    "evidence": [],
+    "evidence": [
+      "T3 walkthrough test_github_approvals.GitHubApprovalT3WalkthroughTest passed; full suite 519 OK on 3.14 and 519 OK (1 skip) on 3.12; validate exit 0; git diff --check clean; docs/test/test-report-1.24.0.md; VERSION 1.24.0"
+    ],
     "notes": [],
     "created_at": "2026-12-23T16:53:01+00:00",
-    "updated_at": "2026-12-23T16:53:01+00:00",
+    "updated_at": "2026-12-24T06:40:51+00:00",
     "ui": false,
-    "issue": 463
+    "issue": 463,
+    "documentation_outcome": {
+      "paths": [
+        "docs/test/test-report-1.24.0.md",
+        "CHANGELOG.md"
+      ]
+    }
   },
   {
     "id": "T-290",

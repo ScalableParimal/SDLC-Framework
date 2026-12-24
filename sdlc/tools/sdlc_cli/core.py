@@ -102,6 +102,8 @@ AUTONOMY_PROHIBITED_PATH_PARTS = (
 )
 EXTERNAL_EVIDENCE_FILENAME = "external-evidence.json"
 CHANGE_REVIEW_FILENAME = "change_reviews.json"
+# Deliberately not reconciled: divergent approval-evidence settings stop `reconcile` (fail closed).
+GITHUB_APPROVERS_FILENAME = "github-approvers.json"
 RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/project.json": "project",
     f"{STATE_DIR}/requirements.json": "records",

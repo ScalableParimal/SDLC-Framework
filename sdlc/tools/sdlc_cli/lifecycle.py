@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import apicm_cli, requirement_register, risk_routing, seams, state_store, ux_workflow
+from . import apicm_cli, github_approvals, requirement_register, risk_routing, seams, state_store, ux_workflow
 from .core import (
     CR_FILENAME, DEFAULT_DOCS_ROOT, DEFAULT_REQUIREMENTS_ROOT, DOC_DIRS, GATE_ORDER, GATES,
     PHASE_GATE, SAMPLE_DOCUMENTS, SAMPLE_PHASES, SdlcError, STATE_DIR,
@@ -264,6 +264,8 @@ def cmd_status(args) -> int:
     print(f"Deploys : {len(p['deployments'])} ({counts(p['deployments'], 'status')})")
     print(f"Next    : {next_step(s)}")
     for line in risk_routing.risk_status_lines(s):
+        print(line)
+    for line in github_approvals.github_status_lines(s):
         print(line)
     apicm_summary = apicm_cli.apicm_lifecycle_summary(s)
     if apicm_summary is not None:
