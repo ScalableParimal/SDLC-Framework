@@ -209,6 +209,13 @@ and obtain separate G4, publication, and deployment approvals as required. Class
 approval alone must not change published release notes, tags, deployment outcomes, or
 supersession records.
 
+### Risk-routed changes
+
+A combined change review (`change-review approve`) is a G1–G3 decision only. Before a release,
+confirm with `status` or `change-review list` that each review was approved by a named human,
+and run `validate` to confirm reviews and their gate events agree. G4, publication and each
+deployment still need their own human approvals, whatever the change's risk class.
+
 ### Post-deployment checks
 
 - The tag peels to the intended commit, `isDraft=false`, and the body matches the release notes.

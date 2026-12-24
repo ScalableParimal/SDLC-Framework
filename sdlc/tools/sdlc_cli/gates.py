@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import (
     apicm_cli, autonomy_policy, baseline_records, change_control, deployment_records,
-    documentation, qa, reports, requirement_discussion, requirement_register, seams,
+    documentation, qa, reports, requirement_discussion, requirement_register, risk_routing, seams,
     state_store, sync_state, tracker_validation, ux_workflow, verification_runner,
 )
 from .core import (
@@ -336,6 +336,87 @@ def capture_existing_code_commit(s: state_store.Store) -> str:
     return commit
 
 
+def g1_request_parts(
+    s: state_store.Store, gate: dict, explicit: list[str]
+) -> tuple[list[str], dict[str, bytes], dict, list[dict]]:
+    """Artifacts, contents, request details and baselined CRs for a G1 (or combined G1) request."""
+    if not [r for r in s.requirements if r["status"] != "removed"]:
+        raise SdlcError("Register requirements (req add) before requesting G1.")
+    details = {}
+    if s.project.get("mode") == "brownfield":
+        details["existing_code_commit"] = capture_existing_code_commit(s)
+    effective_baseline = gate.get("effective_baseline")
+    if gate.get("status") == "approved":
+        effective_baseline = gate.get("baseline")
+    if effective_baseline:
+        if baseline_records.latest_baseline_id(s) != effective_baseline:
+            raise SdlcError("G1 effective baseline does not match the latest approved snapshot.")
+        details["effective_baseline"] = effective_baseline
+    changes = changes_for_baseline(s)
+    require_g1_scope_controls(s)
+    sources = [*explicit, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)]
+    if (s.dir / DISCUSSION_FILENAME).is_file():
+        sources.append(DISCUSSION_ARTIFACT)
+    artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
+    if changes and s.project.get("mode") == "brownfield":
+        srs = s.docs_relative("requirements", "srs.md")
+        if srs not in artifacts:
+            label = "revised " if any("classification" not in cr for cr in changes) else ""
+            raise SdlcError(f"Include the {label}SRS with --artifact {srs} before requesting G1.")
+    contents = {artifact: artifact_bytes(s, artifact) for artifact in artifacts}
+    for cr in changes:
+        verify_cr_document(cr, contents[cr["document"]])
+    if CR_ARTIFACT not in contents:
+        if not (s.root / CR_ARTIFACT).exists():
+            s._save(CR_FILENAME, [])
+        contents[CR_ARTIFACT] = artifact_bytes(s, CR_ARTIFACT)
+        artifacts.append(CR_ARTIFACT)
+    return artifacts, contents, details, changes
+
+
+def g1_approval(
+    s: state_store.Store, gate: dict, contents: dict[str, bytes], by: str, decided_at: str
+) -> tuple[dict, list[dict]]:
+    """Recheck verified G1 contents against live registers and snapshot the new baseline."""
+    require_g1_scope_controls(s)
+    if s.project.get("mode") == "brownfield" and not re.fullmatch(
+        r"(?:[0-9a-f]{40}|[0-9a-f]{64})",
+        gate.get("existing_code_commit", ""),
+    ):
+        raise SdlcError("Brownfield G1 request has no valid existing-code commit SHA. Request G1 again.")
+    if REQUIREMENTS_ARTIFACT not in contents or CR_ARTIFACT not in contents:
+        raise SdlcError("G1 request does not include the requirements and CR registers. Request G1 again.")
+    if json.loads(contents[REQUIREMENTS_ARTIFACT]) != s.requirements:
+        raise SdlcError("G1 requirements changed while being read. Request G1 again.")
+    if json.loads(contents[CR_ARTIFACT]) != s.change_requests:
+        raise SdlcError("G1 change requests changed while being read. Request G1 again.")
+    if (s.dir / DISCUSSION_FILENAME).is_file() and DISCUSSION_ARTIFACT not in contents:
+        raise SdlcError(
+            "Requirement discussions were added after G1 was requested. Request G1 again."
+        )
+    if DISCUSSION_ARTIFACT in contents and json.loads(contents[DISCUSSION_ARTIFACT]) != s.discussions:
+        raise SdlcError("G1 requirement discussions changed while being read. Request G1 again.")
+    changes = changes_for_baseline(s)
+    for cr in changes:
+        if cr["document"] not in contents:
+            raise SdlcError(f"G1 request does not include {cr['id']}. Request G1 again.")
+        verify_cr_document(cr, contents[cr["document"]])
+    return baseline_records.snapshot_baseline(s, gate, contents, by, decided_at, changes), changes
+
+
+def promote_g1(s: state_store.Store, gate: dict, baseline: dict, changes: list[dict]) -> None:
+    """G1 approval promotes reviewed requirements and closes the baselined CRs."""
+    for r in s.requirements:
+        if r["status"] in ("draft", "change-pending"):
+            r["status"] = "baselined"
+    s._save("requirements.json", s.requirements)
+    if changes:
+        for cr in changes:
+            cr.update(status="baselined", baseline=baseline["baseline"])
+        s._save(CR_FILENAME, s.change_requests)
+    gate.pop("effective_baseline", None)
+
+
 def cmd_gate_request(args) -> int:
     s = state_store.open_store(args)
     gate_id = args.gate.upper()
@@ -350,8 +431,6 @@ def cmd_gate_request(args) -> int:
         request_details["requirements_baseline"] = s.gate("G1").get("baseline")
     if gate_id == "G3":
         require_ux_for_g3(s)
-    if gate_id == "G1" and not [r for r in s.requirements if r["status"] != "removed"]:
-        raise SdlcError("Register requirements (req add) before requesting G1.")
     if gate_id == "G3" and not s.tasks:
         raise SdlcError("Add planned tasks (task add) before requesting G3.")
     if gate_id == "G4":
@@ -360,32 +439,11 @@ def cmd_gate_request(args) -> int:
         open_tasks = [t["id"] for t in s.tasks if t["status"] not in ("done", "cancelled")]
         if open_tasks:
             raise SdlcError("All tasks must be done or cancelled before G4. Open: " + ", ".join(open_tasks))
-    if gate_id == "G1" and s.project.get("mode") == "brownfield":
-        request_details["existing_code_commit"] = capture_existing_code_commit(s)
     if gate_id == "G1":
-        effective_baseline = gate.get("effective_baseline")
-        if gate.get("status") == "approved":
-            effective_baseline = gate.get("baseline")
-        if effective_baseline:
-            if baseline_records.latest_baseline_id(s) != effective_baseline:
-                raise SdlcError("G1 effective baseline does not match the latest approved snapshot.")
-            request_details["effective_baseline"] = effective_baseline
-    changes = changes_for_baseline(s) if gate_id == "G1" else []
-    if gate_id == "G1":
-        require_g1_scope_controls(s)
-    sources = (
-        [*args.artifact, REQUIREMENTS_ARTIFACT, *(cr["document"] for cr in changes)]
-        if gate_id == "G1"
-        else args.artifact
-    )
-    if gate_id == "G1" and (s.dir / DISCUSSION_FILENAME).is_file():
-        sources.append(DISCUSSION_ARTIFACT)
-    artifacts = list(dict.fromkeys(s.rel(a) for a in sources))
-    if changes and s.project.get("mode") == "brownfield":
-        srs = s.docs_relative("requirements", "srs.md")
-        if srs not in artifacts:
-            label = "revised " if any("classification" not in cr for cr in changes) else ""
-            raise SdlcError(f"Include the {label}SRS with --artifact {srs} before requesting G1.")
+        artifacts, contents, g1_details, _ = g1_request_parts(s, gate, args.artifact)
+        request_details.update(g1_details)
+    else:
+        artifacts = list(dict.fromkeys(s.rel(a) for a in args.artifact))
     if gate_id == "UX":
         required_ux_artifacts = {s.rel(artifact) for artifact in ux_workflow.UX_REQUIRED_ARTIFACTS}
         if missing := required_ux_artifacts.difference(artifacts):
@@ -398,14 +456,8 @@ def cmd_gate_request(args) -> int:
             *(s.rel(str(path)) for path in sorted(prototype.rglob("*"))
               if path.is_file() and path.suffix.lower() in (".html", ".css")),
         ]))
-    contents = {artifact: artifact_bytes(s, artifact) for artifact in artifacts}
-    for cr in changes:
-        verify_cr_document(cr, contents[cr["document"]])
-    if gate_id == "G1" and CR_ARTIFACT not in contents:
-        if not (s.root / CR_ARTIFACT).exists():
-            s._save(CR_FILENAME, [])
-        contents[CR_ARTIFACT] = artifact_bytes(s, CR_ARTIFACT)
-        artifacts.append(CR_ARTIFACT)
+    if gate_id != "G1":
+        contents = {artifact: artifact_bytes(s, artifact) for artifact in artifacts}
     hashes = {artifact: artifact_digest(data, artifact) for artifact, data in contents.items()}
     if gate_id == "G3":
         eligibility_path = autonomy_policy.autonomy_eligibility_path(s)
@@ -468,30 +520,7 @@ def _decide(args, decision: str) -> int:
         if gate_id == "G3":
             autonomy_policy.assert_autonomy_g3_binding(s, gate, contents)
         if gate_id == "G1":
-            require_g1_scope_controls(s)
-            if s.project.get("mode") == "brownfield" and not re.fullmatch(
-                r"(?:[0-9a-f]{40}|[0-9a-f]{64})",
-                gate.get("existing_code_commit", ""),
-            ):
-                raise SdlcError("Brownfield G1 request has no valid existing-code commit SHA. Request G1 again.")
-            if REQUIREMENTS_ARTIFACT not in contents or CR_ARTIFACT not in contents:
-                raise SdlcError("G1 request does not include the requirements and CR registers. Request G1 again.")
-            if json.loads(contents[REQUIREMENTS_ARTIFACT]) != s.requirements:
-                raise SdlcError("G1 requirements changed while being read. Request G1 again.")
-            if json.loads(contents[CR_ARTIFACT]) != s.change_requests:
-                raise SdlcError("G1 change requests changed while being read. Request G1 again.")
-            if (s.dir / DISCUSSION_FILENAME).is_file() and DISCUSSION_ARTIFACT not in contents:
-                raise SdlcError(
-                    "Requirement discussions were added after G1 was requested. Request G1 again."
-                )
-            if DISCUSSION_ARTIFACT in contents and json.loads(contents[DISCUSSION_ARTIFACT]) != s.discussions:
-                raise SdlcError("G1 requirement discussions changed while being read. Request G1 again.")
-            changes = changes_for_baseline(s)
-            for cr in changes:
-                if cr["document"] not in contents:
-                    raise SdlcError(f"G1 request does not include {cr['id']}. Request G1 again.")
-                verify_cr_document(cr, contents[cr["document"]])
-            baseline = baseline_records.snapshot_baseline(s, gate, contents, by, decided_at, changes)
+            baseline, changes = g1_approval(s, gate, contents, by, decided_at)
     gate.update(
         status="approved" if decision == "approve" else "rejected",
         decided_by=by,
@@ -500,15 +529,7 @@ def _decide(args, decision: str) -> int:
         **baseline,
     )
     if decision == "approve" and gate_id == "G1":
-        for r in s.requirements:
-            if r["status"] in ("draft", "change-pending"):
-                r["status"] = "baselined"
-        s._save("requirements.json", s.requirements)
-        if changes:
-            for cr in changes:
-                cr.update(status="baselined", baseline=baseline["baseline"])
-            s._save(CR_FILENAME, s.change_requests)
-        gate.pop("effective_baseline", None)
+        promote_g1(s, gate, baseline, changes)
     s._save("project.json", s.project)
     s.log(f"gate-{decision}", gate=gate_id, by=by, note=args.note or "", at=decided_at,
           artifact_hashes=gate.get("artifact_hashes"),
@@ -886,6 +907,14 @@ def gate_evidence_markdown(payload: dict) -> str:
             )
     else:
         lines.append("No open questions.")
+    if "risk_routing" in payload:
+        lines.extend([
+            "",
+            risk_routing.risk_routing_markdown(
+                payload["risk_routing"], baseline_records.markdown_table_cell
+            ).rstrip(),
+            "",
+        ])
     if "apicm" in payload:
         lines.extend([
             "## APICM (informational)",
@@ -941,6 +970,8 @@ def cmd_gate_evidence(args) -> int:
         "open_questions": gate_evidence_open_questions(s),
         "pending_sync": gate_evidence_pending_sync(s),
     }
+    if risk_routing.risk_reporting_active(s):
+        payload["risk_routing"] = risk_routing.risk_routing_snapshot(s)
     if gate_id == "G4":
         apicm_summary = apicm_cli.apicm_lifecycle_summary(s)
         if apicm_summary is not None:

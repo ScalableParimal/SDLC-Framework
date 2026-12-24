@@ -332,6 +332,14 @@ CR-001 is a historical record and cannot be approved or classified.
   classification audit evidence and G1 snapshot agree; inconsistent evidence fails validation.
 - `cr impact CR-001 --gate-impact G1 affected ...` recommends which gates to re-request. Unknown
   impact is treated as affected.
+- Risk-tiered routing is off unless the owner runs `risk-routing enable --by "Name"` and types
+  `ENABLE RISK ROUTING`. A named human then assigns a class with
+  `cr risk CR-001 --class minor|standard|major --by "Name" --rationale "..." --gate-impact G2 affected`
+  (or `bug risk T-xxx` for a bug task) and types `ASSIGN <CLASS> <ID>`. AI assistants can only
+  propose a class. A Minor or Standard change can have its affected gates reviewed together with
+  `change-review request`, decided by a human with `change-review approve RV-001 --by "Name"`.
+  Major, unassigned or out-of-date classes follow the normal gate order. G4 and deployment
+  approvals are never combined.
 - `cr timing CR-001` writes `docs/pm/cycle-time-CR-001.md`; use `--out` for another
   project-relative path. The report derives durations from recorded tracker timestamps and
   verification durations, and shows missing timestamps and overlaps instead of filling gaps.

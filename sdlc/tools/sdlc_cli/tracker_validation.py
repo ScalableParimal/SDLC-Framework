@@ -7,8 +7,8 @@ import subprocess
 from pathlib import Path
 
 from . import (
-    autonomy_policy, baseline_records, change_control, deployment_records, documentation, gates,
-    issue_projection, lifecycle, requirement_discussion, requirement_register, seams,
+    autonomy_policy, baseline_records, change_control, change_review, deployment_records, documentation, gates,
+    issue_projection, lifecycle, requirement_discussion, requirement_register, risk_routing, seams,
     state_store, sync_state, task_batches, ux_workflow, verification_runner,
 )
 from .core import (
@@ -982,6 +982,7 @@ def find_issues(s: state_store.Store) -> tuple[list[str], list[str]]:
                 errors.append(f"Must-have {r['id']} has no task.")
     warnings.extend(proposal_warnings(s))
     warnings.extend(verification_tier_warnings(s))
+    warnings.extend(risk_routing.risk_routing_warnings(s))
     warnings.extend(srs_header_warnings(s))
     warnings.extend(product_instruction_warnings(s))
     for baseline_id, event in baseline_records.baseline_events(s).items():
@@ -1524,6 +1525,8 @@ def audit_issues(s: state_store.Store) -> list[str]:
         errors.append(f"security decision state is invalid: {exc}")
     else:
         errors.extend(audit_decisions(decision_state, events))
+    errors.extend(risk_routing.risk_routing_issues(s))
+    errors.extend(change_review.change_review_issues(s))
     return errors
 
 

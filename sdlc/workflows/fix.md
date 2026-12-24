@@ -29,6 +29,11 @@
    CI/CD references with `evidence add` and their source revision and provenance status. A
    linked or source-reported result is not framework-verified evidence. Reuse only approvals
    whose reviewed hashes and relevant risks remain unchanged; size alone does not justify reuse.
+   If the owner has enabled risk routing, a named human may classify the bug task with
+   `bug risk T-x --class <class> --by "<name>" --rationale "<why>" --gate-impact ...`; agents
+   may only `--propose`. A Minor or Standard bug may use one `change-review request T-x` for its
+   affected G2/G3 artifacts; a bug that affects G1 needs a change request, and anything
+   unassigned, uncertain or stale routes as Major (see [change.md](change.md)).
 4. **Fix.** Make the change. Run the new test, the related suite, and the linter, and quote the results.
    If the root cause or an associated approved CR/ADR changes a stack or coding convention, update
    `.github/instructions/product.instructions.md` from that approved decision. Update

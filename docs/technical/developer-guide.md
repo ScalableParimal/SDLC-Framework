@@ -287,6 +287,22 @@ baseline association is consistent. Mismatches fail validation. Legacy baselines
 classification remain readable. The task guard continues to hold approved CR work until G1
 baselines that CR; classifying one CR does not clear other CR or requirement-impact holds.
 
+### Risk-tiered routing and combined change reviews
+
+`sdlc_cli/risk_routing.py` holds the opt-in setting (`project.json` `risk_routing`), the
+human-assigned `risk` object on a CR or bug task, and the reporting helpers. An assignment is
+bound to a fingerprint of the linked requirements, the CR document hash and the gate-impact
+assessment; any change makes it stale, and `risk_state` then fails closed to Major. `validate`
+checks settings, proposals and assignments against `risk-routing-*`, `risk-propose` and `risk-assign` events,
+warns about stale classes, and warns when a CR's Verification tier is below the class floor.
+
+`sdlc_cli/change_review.py` stores reviews in `.sdlc/change_reviews.json` (registered for
+`reconcile`). Approval rechecks the class, affected gates, unchanged-gate reuse and every artifact
+hash, then writes the normal `gate-request`/`gate-approve` pair per affected gate, tagged with
+`change_review`. G1 uses the shared `gates.g1_approval`/`promote_g1` helpers, so baselines stay
+identical to a sequential G1. `status`, `trace` and gate evidence packets add risk sections only
+once routing or a review exists, which keeps disabled-mode output byte-identical.
+
 For REQ-070, the source deployment stores the `superseded` status and a `supersession` object
 with `replacement_id`, `by`, `reason`, and `at`. `deploy-supersede` mirrors those decision fields
 in the audit log. Eligibility and validation use the order of the request events in the log,

@@ -52,6 +52,8 @@ Cross-cutting workflows can run in any phase:
 | Post-baseline requirement edits need an approved CR and record field-level revisions | `req add --cr`, `req update --cr`, `req history` |
 | Work linked to pending requirement changes pauses until G1 baselines them | `task update` refuses |
 | Gate and CR decisions and deployment approvals must match human decisions in `history.jsonl` | `validate` (also run in CI by `.github/workflows/sdlc-governance.yml`) |
+| Optional risk routing: only a named human enables it or assigns Minor/Standard/Major; unassigned, uncertain or stale classes route as Major | `risk-routing enable`, `cr risk`, `bug risk`, `validate` |
+| A combined change review approves only affected G1–G3 gates, rechecks artifact hashes, and never covers G4 or deployment | `change-review request/approve/reject`, `validate` |
 
 ## Requirement history and release evidence
 
@@ -77,6 +79,11 @@ Cross-cutting workflows can run in any phase:
    and the included CRs close. Re-request affected gates in G1–G3 order. For brownfield changes,
    reuse a gate only when its reviewed artifacts and relevant risks are unchanged; treat unknown
    impact as affected. G4 and deployment retain separate human decisions.
+4. When the owner has enabled risk routing, a human-assigned Minor or Standard change may take
+   its affected G1–G3 gates through one combined, hash-bound `change-review` instead of
+   sequential gate requests. A G1-affecting review still creates a new immutable baseline. Major,
+   unassigned or stale changes use the sequential route above. See
+   [risk-classes.md](risk-classes.md).
 
 ## Project layout
 

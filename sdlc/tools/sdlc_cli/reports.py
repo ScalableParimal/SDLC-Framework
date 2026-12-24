@@ -5,7 +5,7 @@ import datetime as _dt
 from pathlib import Path
 
 from . import (
-    baseline_records, deployment_records, qa, requirement_discussion, seams, state_store,
+    baseline_records, deployment_records, qa, requirement_discussion, risk_routing, seams, state_store,
     verification_runner,
 )
 from .core import SdlcError
@@ -690,6 +690,8 @@ def trace_markdown(
             f"| {cell(deployment['id'])} | {cell(deployment_records.deployment_status_label(deployment))} | "
             f"{cell(deployment['env'])} | {cell(deployment['version'])} | {cell(baseline)} |"
         )
+    if risk_routing.risk_reporting_active(s):
+        lines.extend(["", risk_routing.risk_routing_markdown(risk_routing.risk_routing_snapshot(s), cell).rstrip()])
     if include_qa:
         try:
             qa_state = qa.read_qa_state(s)

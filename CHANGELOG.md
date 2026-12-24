@@ -2,6 +2,34 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
+## 1.23.0 - Candidate (unreleased)
+
+- Add opt-in risk-tiered change routing. `risk-routing enable` (named human, typed confirmation)
+  turns it on; it is off by default and existing routing is unchanged while off. A named human
+  assigns Minor, Standard or Major with `cr risk` or `bug risk`, recording a gate-impact
+  assessment and any Major triggers from `sdlc/core/risk-classes.md`; agents may only `--propose`.
+  Unassigned, uncertain, trigger-bearing or stale classes route as Major, and each class sets a
+  verification-tier floor (T1/T2/T3). `validate` audits settings, proposals and assignments
+  against history (CR-038, T-278, REQ-077, ADR-027).
+- Add `change-review request|approve|reject|list`: one combined, hash-bound human review of only
+  the gates assessed as affected for a Minor or Standard CR or bug task. Unchanged gates must
+  pass existing reuse checks, every artifact hash is rechecked at approval, and a stale or
+  changed class refuses approval. Approval writes the normal gate request/approval audit pair
+  tagged with the review ID, and a G1-affecting review creates a new immutable baseline. G4 and
+  deployment approval are unchanged. Reviews live in `.sdlc/change_reviews.json` and are audited
+  by `validate` (CR-038, T-279, REQ-077, ADR-027).
+- Report risk routing once it is in use: `status` shows each CR or open bug's class, route and
+  tier floor, pending change reviews, and gates approved through a review. `trace` and gate
+  evidence packets add a deterministic Risk routing section. `validate` warns about stale classes
+  and a CR's declared Verification tier below its class floor. Output is unchanged while routing
+  has never been used (CR-038, T-280, REQ-077, REQ-049).
+- Document risk-tiered routing in the change, fix and lifecycle workflows, the README and the
+  user, developer and operations guides (CR-038, T-282). Add a synthetic T3 walkthrough
+  (Minor through a combined review, Major through sequential gates) and the v1.23.0 test report;
+  bump `sdlc/VERSION` to 1.23.0 (CR-038, T-283).
+- `test_cli_split.py` declares commands added after the split and strips them before golden
+  comparison, so all pre-existing CLI surface is still compared exactly (CR-038, T-278, REQ-079).
+
 ## 1.22.0 - Candidate (unreleased)
 
 - Split the 17,000-line tracker CLI into the `sdlc/tools/sdlc_cli/` package of standard-library

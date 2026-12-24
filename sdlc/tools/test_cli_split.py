@@ -28,6 +28,7 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 
 import sdlc  # noqa: E402
+import sdlc_cli.cli  # noqa: E402
 
 GOLDEN = TOOLS / "testdata" / "cli_split"
 PACKAGE = TOOLS / "sdlc_cli"
@@ -38,6 +39,14 @@ MODULE_LINE_LIMIT = 2500
 TRANSITIONAL_MODULES: frozenset[str] = frozenset()
 HELP_GOLDEN_PYTHON = "3.14"
 HELP_ENV = {"COLUMNS": "100", "LINES": "50", "NO_COLOR": "1", "PYTHON_COLORS": "0"}
+# Commands added after the split by approved CRs. They are stripped before golden comparison so
+# every pre-existing command, help text and transcript step is still compared exactly.
+POST_SPLIT_COMMANDS = (
+    ("bug",),  # CR-038 T-278 (REQ-077)
+    ("risk-routing",),  # CR-038 T-278 (REQ-077)
+    ("cr", "risk"),  # CR-038 T-278 (REQ-077)
+    ("change-review",),  # CR-038 T-279 (REQ-077)
+)
 
 TRANSCRIPT = (
     ("init", "--name", "Golden"),
@@ -129,6 +138,25 @@ def cli_modules() -> list[Path]:
     return sorted(PACKAGE.glob("*.py")) if PACKAGE.is_dir() else []
 
 
+def subparsers_of(parser: argparse.ArgumentParser) -> argparse._SubParsersAction:
+    return next(action for action in parser._actions if isinstance(action, argparse._SubParsersAction))
+
+
+def split_parser(build=None) -> argparse.ArgumentParser:
+    """The current parser without POST_SPLIT_COMMANDS, i.e. the surface the goldens describe."""
+    parser = (build or sdlc.build_parser)()
+    for path in POST_SPLIT_COMMANDS:
+        owner = parser
+        for name in path[:-1]:
+            owner = subparsers_of(owner).choices[name]
+        action = subparsers_of(owner)
+        if path[-1] not in action.choices:
+            raise AssertionError(f"declared post-split command not found: {' '.join(path)}")
+        del action.choices[path[-1]]
+        action._choices_actions = [item for item in action._choices_actions if item.dest != path[-1]]
+    return parser
+
+
 def value_name(value: object) -> object:
     if callable(value) and hasattr(value, "__name__"):
         return value.__name__
@@ -186,7 +214,7 @@ def help_texts() -> dict[str, str]:
                     walk(child, f"{path} {name}")
 
     with mock.patch.dict(os.environ, HELP_ENV):
-        walk(sdlc.build_parser(), "sdlc")
+        walk(split_parser(), "sdlc")
     return texts
 
 
@@ -217,11 +245,13 @@ def run_transcript() -> dict:
         (root / "requirements" / "spec.md").write_text("# Spec\n", encoding="utf-8")
         replacements = path_replacements(tmp)
         steps = []
+        original = sdlc_cli.cli.build_parser
         for argv in TRANSCRIPT:
             resolved = [item.replace("<TMP>", str(tmp)) for item in argv]
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), redirect_stderr(err), mock.patch.dict(os.environ, HELP_ENV), \
-                    mock.patch.object(sys.stdin, "isatty", return_value=False):
+                    mock.patch.object(sys.stdin, "isatty", return_value=False), \
+                    mock.patch.object(sdlc_cli.cli, "build_parser", lambda: split_parser(original)):
                 try:
                     code = sdlc.main(["--root", str(root), *resolved])
                 except SystemExit as exc:
@@ -307,7 +337,7 @@ class CliSplitRegressionTest(unittest.TestCase):
     maxDiff = None
 
     def test_req_079_parser_structure_matches_unsplit_golden(self):
-        self.assertEqual(parser_tree(sdlc.build_parser()), load_golden("parser.json")["parser"])
+        self.assertEqual(parser_tree(split_parser()), load_golden("parser.json")["parser"])
 
     def test_req_079_help_text_matches_unsplit_golden(self):
         version = f"{sys.version_info.major}.{sys.version_info.minor}"

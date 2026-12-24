@@ -5,10 +5,10 @@ import argparse
 import sys
 
 from . import (
-    apicm_cli, autonomy_policy, baseline_records, change_control, deployment_records,
+    apicm_cli, autonomy_policy, baseline_records, change_control, change_review, deployment_records,
     documentation, gates, github_project, github_sync, issue_projection, lifecycle, qa,
-    reconcile, reports, requirement_discussion, requirement_register, security_handover,
-    sync_state, task_batches, task_tracking, tracker_validation, ux_workflow,
+    reconcile, reports, requirement_discussion, requirement_register, risk_routing,
+    security_handover, sync_state, task_batches, task_tracking, tracker_validation, ux_workflow,
     verification_runner,
 )
 from .core import (
@@ -21,6 +21,26 @@ from .core import (
     REQUIREMENTS_HISTORY_REPORT, SAMPLE_PHASES, SdlcError, TASK_IMPACT_DECISIONS, TASK_STATUSES,
     TASK_TYPES, VERIFICATION_EFFECTS,
 )
+
+
+def add_risk_parser(group, kind: str) -> None:
+    subject = "approved change request" if kind == "cr" else "open bug task"
+    p = group.add_parser(
+        "risk", help=f"Assign (human only) or propose a risk class for an {subject}"
+    )
+    p.add_argument("id")
+    choice = p.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--class", dest="risk_class", choices=risk_routing.RISK_CLASSES,
+                        help="Human assignment; interactive confirmation required")
+    choice.add_argument("--propose", choices=risk_routing.RISK_CLASSES,
+                        help="Record a non-authoritative proposal; never routes work")
+    p.add_argument("--by", help="Named human (required with --class); proposer label with --propose")
+    p.add_argument("--rationale", required=True)
+    p.add_argument("--gate-impact", action="append", nargs=2, metavar=("GATE", "IMPACT"), default=[],
+                   help="G1, G2 or G3, followed by unchanged, affected or unknown (repeatable; missing is unknown)")
+    p.add_argument("--trigger", action="append", choices=risk_routing.RISK_TRIGGERS, default=[],
+                   help="Major trigger from sdlc/core/risk-classes.md (repeatable)")
+    p.set_defaults(func=risk_routing.cmd_risk, kind=kind)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -519,6 +539,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", required=True)
     p.add_argument("--rationale", required=True)
     p.set_defaults(func=change_control.cmd_cr_classify)
+    add_risk_parser(cr, "cr")
     for action in ("approve", "reject"):
         p = cr.add_parser(action, help="Human only; interactive confirmation required")
         p.add_argument("id")
@@ -540,6 +561,37 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=change_control.cmd_clarification_add)
     p = clarification.add_parser("list", help="List integrity-verified clarification addenda")
     p.set_defaults(func=change_control.cmd_clarification_list)
+
+    bug = sub.add_parser("bug", help="Bug-task change routing").add_subparsers(dest="action", required=True)
+    add_risk_parser(bug, "bug")
+
+    routing = sub.add_parser(
+        "risk-routing", help="Configure opt-in risk-tiered change routing"
+    ).add_subparsers(dest="action", required=True)
+    for action in ("enable", "disable"):
+        p = routing.add_parser(action, help="Human decision; enable needs interactive confirmation")
+        p.add_argument("--by", required=True, help="Named human decision maker")
+        p.set_defaults(func=risk_routing.cmd_risk_routing)
+    p = routing.add_parser("status", help="Show the setting and each change's effective route")
+    p.set_defaults(func=risk_routing.cmd_risk_routing)
+
+    review = sub.add_parser(
+        "change-review", help="Combined, hash-bound review for human-classified Minor/Standard changes"
+    ).add_subparsers(dest="action", required=True)
+    p = review.add_parser("request", help="Request one review of the affected gates for a CR or bug task")
+    p.add_argument("id", help="CR-nnn or bug task T-nnn")
+    p.add_argument("--artifact", action="append", nargs=2, metavar=("GATE", "PATH"), default=[],
+                   help="Reviewed artifact for an affected gate (repeatable; one or more per affected gate)")
+    p.add_argument("--summary", required=True)
+    p.set_defaults(func=change_review.cmd_change_review_request)
+    for action in ("approve", "reject"):
+        p = review.add_parser(action, help="Human only; requires interactive confirmation")
+        p.add_argument("id")
+        p.add_argument("--by", required=True, help="Named human reviewer")
+        p.add_argument("--note")
+        p.set_defaults(func=getattr(change_review, f"cmd_change_review_{action}"))
+    p = review.add_parser("list", help="List change reviews")
+    p.set_defaults(func=change_review.cmd_change_review_list)
 
     req = sub.add_parser("req", help="Requirements register").add_subparsers(dest="action", required=True)
     p = req.add_parser("add")

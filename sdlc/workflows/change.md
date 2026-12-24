@@ -58,6 +58,18 @@ Use this workflow for new features, or for changes to requirements that are alre
      Preserve the rationale and report in the delivery evidence, not in the signed CR.
      A reuse recommendation is not an approval; recheck affected artifacts and risks
      after the requirements, design and planning updates.
+   - **Optional risk-tiered routing** ([risk-classes.md](../core/risk-classes.md)). It applies only
+     after the owner runs `risk-routing enable --by "<name>"` (typed confirmation). You may
+     propose a class with `cr risk CR-xxx --propose minor|standard|major --rationale "<why>"`;
+     a proposal never routes. Only a named human assigns the class:
+     `cr risk CR-xxx --class <class> --by "<name>" --rationale "<why>" --gate-impact G1|G2|G3
+     unchanged|affected|unknown` (repeat per gate, add `--trigger <name>` for Major triggers).
+     Unassigned, uncertain, trigger-bearing or stale classes route as Major through the normal
+     sequential gates. For a Minor or Standard class, prepare the affected artifacts and run
+     `change-review request CR-xxx --artifact <gate> <path> --summary "<what changed>"`; the
+     human decides with `change-review approve|reject RV-nnn --by "<name>"`. Unchanged gates
+     must still pass reuse checks. The class also sets the minimum verification tier (T1/T2/T3).
+     A combined review never covers G4 or deployment approval.
    - Use `req add --id REQ-xxx --cr CR-xxx` or `req update REQ-xxx --cr CR-xxx` with the
      actual changes, then update the SRS. Use `--status removed` for retirement and
      `--replace-acceptance` to replace acceptance criteria. Use `--area "<area>"` to set or

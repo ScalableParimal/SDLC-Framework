@@ -343,6 +343,11 @@ python sdlc/tools/sdlc.py cr timing CR-001 [--out docs/pm/cycle-time-CR-001.md]
 python sdlc/tools/sdlc.py cr import CR-001 --requester NAME --decided-on YYYY-MM-DD --req REQ-001 [--commit SHA]
 python sdlc/tools/sdlc.py cr approve CR-001 --by NAME       # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py cr classify CR-001 --classification requirement-neutral --by NAME --rationale "..."  # replace with an active approved CR ID; HUMAN ONLY
+python sdlc/tools/sdlc.py risk-routing enable|disable|status [--by NAME]  # enable: HUMAN ONLY (interactive)
+python sdlc/tools/sdlc.py cr risk CR-001 --propose minor --rationale "..."  # agent proposal; never routes
+python sdlc/tools/sdlc.py cr risk CR-001 --class minor --by NAME --rationale "..." --gate-impact G2 affected  # HUMAN ONLY; also `bug risk T-xxx`
+python sdlc/tools/sdlc.py change-review request CR-001 --artifact G2 docs/design/x.md --summary "..."
+python sdlc/tools/sdlc.py change-review approve|reject RV-001 --by NAME  # HUMAN ONLY (interactive)
 python sdlc/tools/sdlc.py clarification add --cr CR-001 --req REQ-001 --baseline BL-001 --original-context "..." --clarification "..." --rationale "..." --by NAME
 python sdlc/tools/sdlc.py clarification list
 python sdlc/tools/sdlc.py deploy request|approve|check|record|list
@@ -581,6 +586,13 @@ The report checks reviewed evidence before recommending reuse and lists gates to
 request in order. It does not change approvals or replace human G4 or deployment review.
 The [change workflow](sdlc/workflows/change.md) and [fix workflow](sdlc/workflows/fix.md)
 explain when to reassess gates and how to handle unknown impact.
+
+Risk-tiered routing is opt-in. After the owner runs `risk-routing enable`, a named human may
+assign a CR or bug task Minor, Standard or Major ([criteria](sdlc/core/risk-classes.md)). Minor
+and Standard changes can take their affected G1–G3 gates through one combined, hash-bound
+`change-review`; Major, unassigned, uncertain or stale changes use sequential gates. Each class
+sets a verification-tier floor, and `status`, `trace`, `validate` and gate evidence packets show
+the class and any review that approved a gate. G4 and deployment approval are unchanged.
 
 `cr impact` also reports evidence-linked candidate source files and regression tests.
 Use repeatable `--path` options to include known repository-relative source or test files:

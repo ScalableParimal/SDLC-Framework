@@ -101,6 +101,7 @@ AUTONOMY_PROHIBITED_PATH_PARTS = (
     "deploy", "deployment", "deployments",
 )
 EXTERNAL_EVIDENCE_FILENAME = "external-evidence.json"
+CHANGE_REVIEW_FILENAME = "change_reviews.json"
 RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/project.json": "project",
     f"{STATE_DIR}/requirements.json": "records",
@@ -114,6 +115,7 @@ RECONCILE_STATE_FILES = {
     f"{STATE_DIR}/{VERIFICATION_FILENAME}": "verification",
     f"{STATE_DIR}/{EXTERNAL_EVIDENCE_FILENAME}": "evidence",
     f"{STATE_DIR}/security-decisions.json": "security",
+    f"{STATE_DIR}/{CHANGE_REVIEW_FILENAME}": "records",
 }
 RECONCILE_HISTORY_PATH = f"{STATE_DIR}/history.jsonl"
 VERIFICATION_PLATFORMS = ("windows", "linux", "darwin")
