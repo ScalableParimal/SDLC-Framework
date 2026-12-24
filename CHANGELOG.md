@@ -2,7 +2,7 @@
 
 Notable changes to the Agentic SDLC Framework are recorded here.
 
-## 1.25.1 - Unreleased
+## 1.25.1 - Candidate (unreleased)
 
 - Fix BUG-016: tracker CLI commands no longer crash with `UnicodeEncodeError` when they print
   non-ASCII tracker text (for example a CR title containing `→`) to a console or redirected

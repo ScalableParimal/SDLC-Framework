@@ -1,6 +1,6 @@
 # BUG-016: CLI crashes printing non-ASCII tracker text on a cp1252 console
 
-Severity: medium (proposed; owner confirmation pending) | Found in: v1.25.0, Windows/Python 3.14, cp1252 console | Task: T-299 | REQ: REQ-079
+Severity: medium (owner-confirmed) | Found in: v1.25.0, Windows/Python 3.14, cp1252 console | Task: T-299 | REQ: REQ-079
 
 ## Steps to reproduce
 
@@ -52,3 +52,5 @@ Nothing in the CLI entry point configured a tolerant error handler.
   and checks for exit 0 and the replaced title.
 - Verified in this session: the new test passes, and the full tool suite
   (`python -m unittest discover -s . -p "test_*.py"` in `sdlc/tools`) ran 553 tests, OK.
+- Owner Parimal Shere accepted the fix on 2026-12-24; T-299 is done and synced to GitHub #473.
+  Release: patch v1.25.1.
