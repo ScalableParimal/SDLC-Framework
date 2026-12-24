@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "id": "PK-UX-GATE-OPT-IN",
+  "category": "business-rule",
+  "claim": "The UX gate is opt-in. Enabling it requires an approved G1, valid unique surfaces and an interactive typed confirmation. While enabled, a new G3 request and the start of UI-classified tasks require UX approval for the current G1 baseline; unclassified tasks must be explicitly classified before starting, and non-UI tasks are unaffected. UX approval is interactive and artifact-hash bound, and it becomes stale when G1 is re-approved.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-040"
+  ],
+  "adr_ids": [
+    "ADR-008"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/gates.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "require_ux_for_g3"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:93b9b5364bb17581712be69ff4f1eaed3936f199dd287117444d85a6e63bc7b5"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_040_ux_enable_requires_g1_surfaces_and_human_confirmation"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:888e62485f275b4d146e139ccde05cad83abfa84fcf94f8bd6a8393accb26078"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_040_ux_blocks_new_g3_until_current_baseline_is_approved"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:90eca78c97f4ea106236693a428b9e8a5796f1c463fecc9f30fa99cf59c25d19"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_040_ui_task_start_only_needs_ux_approval_when_opted_in"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f7276ccb15ebdd2b6589b08480566716c2f78f47c19bdc274b6c964d002a6dac"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:08:03.004255Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}

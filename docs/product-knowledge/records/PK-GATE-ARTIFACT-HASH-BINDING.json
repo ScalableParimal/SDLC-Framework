@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "id": "PK-GATE-ARTIFACT-HASH-BINDING",
+  "category": "business-rule",
+  "claim": "A gate request records artifact hashes with normalized line endings. Gate approval re-verifies those hashes both before and after the typed confirmation and refuses a changed or missing artifact, leaving the gate pending with no approval event. G1 approval copies the reviewed bytes into an immutable baseline snapshot, and validate reports a changed or missing snapshot file.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-023",
+    "REQ-028"
+  ],
+  "adr_ids": [
+    "ADR-005"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/gates.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_gate_artifacts"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:19c3d78480e1322e91e549dbb2ec72cf2f1abe0a2c261a1e3125831252181b5a"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/baseline_records.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "read_baseline"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:f3ecc19637ae80745ca5a273bc343509b3b8519b4dee0bf7724234a5d811c264"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_023_gate_hashes_normalize_line_endings"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:83934d5f31dfef14b963f2442db068169ed2c326b2b7f96a2cf3d3b468be72ae"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_023_gate_refuses_stale_or_missing_artifact_before_prompt"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7177e567ff7a3d99d1b038b84fe4c7a200d0f41b1c5114cf8a2f041ecbdffeec"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_023_gate_rechecks_artifacts_after_confirmation"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e861ebbb8e2ad1f814cc0ab35ec4ccd31488142fb50a5a3b36d251453783fb6e"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_023_req_028_g1_snapshot_preserves_reviewed_bytes_and_approval"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:77a33983c7cc470de762899e7f96f7d52c46307d4c113d61dcbaa47dec57f12b"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:07:20.989106Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}

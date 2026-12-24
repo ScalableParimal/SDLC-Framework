@@ -17,15 +17,15 @@
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_impact_traverses_relationships_and_reports_unresolved_edges",
-      "line": 2347,
+      "line": 2395,
       "evidence_type": "test",
-      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
+      "fingerprint": "sha256:028b1548153e509a23c718a84185bbf9019ae1b93158129b82292b7a8cbd0662"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-24T09:25:27.938625Z",
-    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+    "accepted_at": "2026-12-24T10:06:30.422385Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
   }
 }

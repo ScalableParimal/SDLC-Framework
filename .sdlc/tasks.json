@@ -8841,7 +8841,7 @@
     "id": "T-298",
     "title": "BUG-015 APICM cannot retarget a record whose cited symbol moved behind a re-export",
     "type": "bug",
-    "status": "review",
+    "status": "done",
     "requirements": [
       "REQ-071"
     ],
@@ -8855,7 +8855,7 @@
     ],
     "notes": [],
     "created_at": "2026-12-24T09:10:06+00:00",
-    "updated_at": "2026-12-24T10:00:31+00:00",
+    "updated_at": "2026-12-24T10:09:49+00:00",
     "ui": false,
     "documentation_outcome": {
       "paths": [

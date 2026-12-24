@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "id": "PK-GITHUB-SYNC-REQUIRED-STEP",
+  "category": "workflow",
+  "claim": "status shows the configured GitHub Project target or 'not configured'. Once a Project target is configured or any issue mapping exists, validate warns, without calling GitHub, for each milestone, active requirement and task that has no issue number, ignoring removed requirements. Workflows and agent rules require an issues sync --dry-run, explicit user confirmation before applying, and recording a declined sync as pending; the review and deploy workflows list outstanding sync changes before G4 and deployment requests.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-038"
+  ],
+  "adr_ids": [
+    "ADR-004"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/lifecycle.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_status"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:b33acba971f072a954043101e915a35b551b2729b1174e0c9d7911ebada0600b"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_038_status_reports_github_project_target"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ebb420ddbcc933c66cde9f0797f081e56b2f27c85661f57ac17b39bcf02c9f31"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_038_validate_warns_for_unsynced_items_when_project_is_configured"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e4cdee21a1317c572cb7fff2d4e3bd2a3bf3bfe353f0152682edcb53828bb020"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_038_existing_mapping_enables_warnings_and_ignores_removed_requirements"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c22f160913f14ed90bd806911aef0e880f39bb56f9a4b18957006af5fdacf2e3"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RequiredProjectSyncGuidanceTests.test_req_038_workflows_require_confirmed_sync_and_track_pending_work"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:91cbd38bec052ca50303be5b49e3874f6057f691fb5e22b6ce0a67a2865c50fc"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RequiredProjectSyncGuidanceTests.test_req_038_readiness_workflows_list_sync_changes_before_gate_or_deploy"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bdf84562663a91e73002a42b74ced4b7b6246335cf7b2fdab3f638f47d95d3e2"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "RequiredProjectSyncGuidanceTests.test_req_038_agent_rules_require_sync_and_surface_pending_state"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:77458da390024055fd394224ac3f9e1b6e1923f10ecde69cdc895bc0e2511adf"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:07:42.941706Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}

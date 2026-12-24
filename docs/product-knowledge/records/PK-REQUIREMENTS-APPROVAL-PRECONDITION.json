@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "id": "PK-REQUIREMENTS-APPROVAL-PRECONDITION",
+  "category": "business-rule",
+  "claim": "Planning and delivery tracking require an approved G1. Adding milestones or tasks, moving a task to in-progress, review or done, and entering the planning phase are refused until G1 is approved, and again while a new G1 request is pending; a refusal leaves task status unchanged.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-022"
+  ],
+  "adr_ids": [
+    "ADR-005"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_register.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "require_requirements_approval"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:f26244974a0cfe03b7244b347df0f647838dadbad029ba1109d9b76019548f3c"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_022_planning_and_work_require_approved_requirements"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d5cd29565aaa9d159884ac90650ca535ef80e4f2679569904fd185f1a8b71042"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:07:01.540751Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}

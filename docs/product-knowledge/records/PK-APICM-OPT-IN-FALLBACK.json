@@ -19,20 +19,20 @@
       "symbol": "test_req_071_legacy_project_without_apicm_stays_disabled_and_unchanged",
       "line": 1145,
       "evidence_type": "test",
-      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
+      "fingerprint": "sha256:028b1548153e509a23c718a84185bbf9019ae1b93158129b82292b7a8cbd0662"
     },
     {
       "path": "sdlc/tools/test_apicm.py",
       "symbol": "test_req_071_budgeted_context_returns_ranked_record_citations",
-      "line": 2244,
+      "line": 2292,
       "evidence_type": "test",
-      "fingerprint": "sha256:dd0f0a621c8c13e9164f9199657c97feaf3d69fabb61ca82b75ba7d2d02af27b"
+      "fingerprint": "sha256:028b1548153e509a23c718a84185bbf9019ae1b93158129b82292b7a8cbd0662"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-24T09:25:27.891530Z",
-    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+    "accepted_at": "2026-12-24T10:06:30.319805Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
   }
 }

@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "id": "PK-CLARIFICATION-ADDENDA",
+  "category": "business-rule",
+  "claim": "A behavior-preserving wording clarification requires an approved change request and an interactive typed confirmation naming the CR, requirements and baseline (CONFIRM NO BEHAVIOR CHANGE ...). It records a CL addendum document and marks the CR clarified without changing the requirement register, the approved baseline snapshot, the SRS or gate state. Unapproved CRs are refused with no files written, and validate reports addenda without a creation event or with a changed document hash.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-063"
+  ],
+  "adr_ids": [
+    "ADR-015"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/change_control.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "clarification_confirmation_phrase"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:efc6cf7e683703c990f62dd5aec6b2da58773aa5021a7596109c085fbf33d024"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/change_control.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_clarification_add"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7d12394f44e7b798eb8db1e29421e3e305e5c3881c53cbca382eb42326c10fd0"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "clarification_state_issues"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:43097478e1605ace86034d8b44ab83a9dd3e2338a38e9e367180058981e9fa86"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_063_clarification_requires_human_review_and_preserves_approved_baseline"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:90d87dfe5e17de010a85cdfec64efe7f803b308190bd5b296f75cebe99c7a1c6"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_063_unapproved_change_request_cannot_be_clarified"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:b6b865c56c7459c5bc9be4bab05500510929ee01b0fc7fe5ed140480ef2925d1"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:08:43.569184Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}

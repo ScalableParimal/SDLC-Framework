@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "id": "PK-DISCUSSION-QUESTIONS-DECISIONS",
+  "category": "workflow",
+  "claim": "Requirement questions and decisions are CLI-managed in .sdlc/requirement_discussions.json, which status and validate never create. Questions must link to existing requirements and carry an owner, source, blocking flag and an optional recommended default that is shown as not accepted. Answers, reopenings, decisions and decision updates record the named actor and emit discussion-* audit events; a decision must link a question or requirement, and validate reports state that no longer matches its history snapshot.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-059"
+  ],
+  "adr_ids": [
+    "ADR-015"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_discussion.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_discussion_question_add"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6627293b807c4830bde84d1c7db1a93af21241dca358b4d83aa642aa1bbd6c8f"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/requirement_discussion.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_discussion_question_answer"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:2a9d25d3e75ffd482c083b907724b722b9344d66c4a175b879b8da969748c0fe"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_059_discussion_records_are_audited_and_legacy_load_is_read_only"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9d17f7d7db5c0a765bb29029680d355a834554a0985d2720a61e4d6d9240fe99"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_059_discussion_rejects_bad_links_and_detects_state_audit_drift"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:2416b69e11d0878d6855c74c134f0072a17ac05508ff1741469d15775bb73091"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:08:24.627867Z",
+    "source_revision": "9fbbd042f1645a706ff5fba2682b2510b9a67d76"
+  }
+}
