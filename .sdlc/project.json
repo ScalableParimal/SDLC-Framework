@@ -82,7 +82,7 @@
       "note": ""
     },
     "G4": {
-      "status": "pending",
+      "status": "approved",
       "summary": "v1.25.1 release readiness: Go",
       "artifacts": [
         "docs/review/review-1.25.1.md",
@@ -94,7 +94,10 @@
         "docs/test/test-report-1.25.1.md": "8e85a2ae42e20618251d19a3320d570231b094fa14a8b1a754b47c7c7313714c",
         "docs/review/gate-evidence/G4-814adc6c993f9885280ec083984dd84ef7f1c55499bea8508be05b04d47067cc.md": "b51555710665d47f4a3b4121331cbfd50c15cb7ae9ca8d9f3279214c7e913fee"
       },
-      "requested_at": "2026-12-24T11:53:32+00:00"
+      "requested_at": "2026-12-24T11:53:32+00:00",
+      "decided_by": "Parimal Shere",
+      "decided_at": "2026-12-24T11:57:34+00:00",
+      "note": ""
     }
   },
   "deployments": [

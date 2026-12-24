@@ -17,13 +17,13 @@
       "symbol": "test_req_033_markdown_baseline_diff_includes_register_and_artifact_changes",
       "line": 3406,
       "evidence_type": "test",
-      "fingerprint": "sha256:3ae041bd667147538efa15a8dbff3d5489c1ffdfbe47090826db41771e206d56"
+      "fingerprint": "sha256:2cfc403adc76232f183e6d300352579ef6e0a7d808fd1062583bca9336ebe8df"
     }
   ],
   "review": {
     "status": "accepted",
     "reviewer": "Parimal Shere",
-    "accepted_at": "2026-12-24T09:25:27.840714Z",
-    "source_revision": "8a1c9fd86198dfc39cc2c9209dd915a8bd03a863"
+    "accepted_at": "2026-12-24T11:57:49.188565Z",
+    "source_revision": "0251573d51d9239d78362dc191eb22389ad63ec6"
   }
 }
