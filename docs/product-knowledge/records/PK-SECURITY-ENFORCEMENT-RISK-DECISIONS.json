@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-ENFORCEMENT-RISK-DECISIONS",
+  "category": "business-rule",
+  "claim": "security policy check never blocks when security is disabled or advisory. In enforcement mode a High or Critical finding fails the check unless a valid, unexpired risk decision covers it. Risk decisions need an enabled enforcement profile, typed confirmation and a matching High or Critical finding in the report. They expire within 90 days for High and 30 days for Critical findings. Accepted findings stay visible with their reason and expiry. Incomplete-scan acknowledgements apply only to the same run and report hash. validate fails when recorded decisions are edited or do not match their audit history.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-010"
+  ],
+  "adr_ids": [
+    "ADR-002"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "evaluate_policy"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:0733636f81477addff7c192c512195a3870cfb66a62b0167be02acec07fdb25e"
+    },
+    {
+      "path": "sdlc/tools/security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "new_risk_decision"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:989db5bd872fd4a8fc49a8faf6174cc9479b3b6df207a9237104acc269430419"
+    },
+    {
+      "path": "sdlc/tools/security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "new_incomplete_ack"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:109091f71037f63f577b3030a99c39b44340ea34e34b2cbd4083ab3c5b0d651c"
+    },
+    {
+      "path": "sdlc/tools/security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "audit_decisions"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9d52d82b9af7edeb5fb39f9378ebca89a835f5213f8a13b7e4ecea1518672450"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/security_handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_security_decision_record"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:fa8cdd9dc1f5a99aefbbc52a91d230ae7c2c8a10fa9dce8b0b5c2a152e27ed2f"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/security_handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_security_policy_check"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:8cf7ca2f15dbfd4564af63a49ffa615aba1c0971e6bddd9bcb7e912f51d6b2a5"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_disabled_enforcement_does_not_block_incomplete_reports"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d99c06662fd64907ea2f484ab8b5bd4ae53a4f496ca58684e66444ba0932a70a"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_advisory_mode_never_blocks_findings_or_incomplete_scans"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e791f5375408fbf70d8c985155e1da1cbb02f20c8a470e082914ec1b4b6a2111"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_expiring_high_and_critical_decisions_have_separate_limits"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:61082bc8406e4d059c405771531062747978e6c8101df34d2c1d1253aa1a9491"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_risk_decisions_require_matching_high_or_critical_findings"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:107c831bdb7278b63bdc3c61d0ad09e6ec7b7815d5bbf4cb1040a44483373d2e"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_enforcement_keeps_accepted_findings_visible"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0aa84288e9b032f93eeffa440ffd96d799c1bf619077077628a3ea7105b4da17"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_expired_risk_decision_does_not_suppress_finding"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ff57e1114a9a75d24944e86244147950466b3135c19b2550f2111bb033ececd3"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_incomplete_ack_only_matches_same_run_and_report_hash"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d10c931f0babafbec5aea4b039cce0122db7f40144a27a14be0716b7ac90b364"
+    },
+    {
+      "path": "sdlc/tools/test_security_policy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityPolicyTest.test_req_010_audit_requires_state_and_history_to_match"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0430c3c52369daf8af4a6eb3b67d02a7cbe407e296247f4922fc73d6bfa50c54"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_010_enforcement_needs_typed_finding_decision"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6de4cfec46cb695d814c7496753a95f48b807696c72966a3902de4bc2de92af1"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_010_risk_decision_expiry_is_bounded"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d98dfd610e7b7259e37ddafa495ee8f3019bc5d713ea8964640f7f71bba5f3ca"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_010_risk_decision_requires_enforcement_profile"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6bd16b095394d13ff8f2855592ba03ba83534a49e96c15ed00caac3e5c14acf6"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_010_incomplete_ack_is_bound_to_exact_report"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:056125f17a50b09cdac5d168d64003eebdafccddea37364dea4248ba563f6973"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_010_validate_detects_edited_security_decision"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8e46ee17648af16ff158caeb354813f3c666d92ec6372e2f0b780aba63764f61"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:53:10.139110Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

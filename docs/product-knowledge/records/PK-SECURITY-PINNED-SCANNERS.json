@@ -1,0 +1,206 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-PINNED-SCANNERS",
+  "category": "business-rule",
+  "claim": "Scanner adapters refuse a disabled profile before checking tool versions and require the pinned Semgrep, Trivy and Gitleaks CLI versions. Semgrep uses only the pinned rules commit (a cache at another commit is refused) and scans only supported Python, JavaScript and TypeScript file types, without auto config. Trivy scans the filesystem for vulnerabilities and misconfigurations and produces a CycloneDX SBOM, scans only explicitly listed, safe and unique image references, and reports skipped image scans as a coverage gap. Gitleaks scans the working tree and Git history with full redaction and SARIF output.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-002",
+    "REQ-006",
+    "REQ-008"
+  ],
+  "adr_ids": [
+    "ADR-001"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_semgrep_version"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:38d076f79f5f947c801b5af6beb99e5c112909a9bcb63638f3c379abbb2c0549"
+    },
+    {
+      "path": "sdlc/tools/security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "prepare_semgrep_rules"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:272bd3b97dd824cf2d7bc23b823a4c0fec357590a20e10024b48ba4db1901695"
+    },
+    {
+      "path": "sdlc/tools/security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SemgrepAdapter.build_invocation"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:66346094393fe9476d37d7ca5d85f7462783ea862bcb056f2dc8aab25d62bb9a"
+    },
+    {
+      "path": "sdlc/tools/security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_trivy_version"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:2264ac66f34b106addc2d8f85f8a3359b583c1444f65547aac54dabe3772170c"
+    },
+    {
+      "path": "sdlc/tools/security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "TrivyAdapter.build_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:c5949367cf8efab58fb230aae0ea97383373e2a5b6473a2b223694af2e67b2c9"
+    },
+    {
+      "path": "sdlc/tools/security_gitleaks.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_gitleaks_version"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:dee397b73987e4c32d58f12e8f5cb16ee69371af2531e2bb0fdccaebd7391306"
+    },
+    {
+      "path": "sdlc/tools/security_gitleaks.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "GitleaksAdapter.build_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:de89eb84578af58f7777dca3787fbc17723760628e6bd8b534e08cb2576b060a"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_006_semgrep_invocation_targets_supported_languages_only"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:319eb92653fa07472b241a3ca5f924d69bd3c82b10d7263372c9c9edcffa6047"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_010_semgrep_refuses_disabled_profile"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9f096ddce8a73ce27a78101c473121455bad4fc20038cfebef8e3422a4d89a5f"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_006_semgrep_version_must_match_pinned_cli"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:33c2bdffe474d0f02b99b11707da6440af7a3e4a1dd18710089704a26105e2ae"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_006_fetches_only_the_pinned_rules_commit"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:59a717aa907b0a6fed8e2be5f8ca5eb8e989a00b8cb316d2888689d102ac0f56"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_006_rejects_a_rules_cache_at_another_commit"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:db7f4e20362047ba8846e5a0558ed7deeb9176e548acfe964cabed19c0201053"
+    },
+    {
+      "path": "sdlc/tools/test_security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityTrivyTest.test_req_002_builds_filesystem_findings_and_cyclonedx_invocations"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f5fd18894bd6bf3775f5dbf91b80ffb7c68d918a941d73b0db54915af175a2f3"
+    },
+    {
+      "path": "sdlc/tools/test_security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityTrivyTest.test_req_002_scans_only_explicit_image_targets"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ec201964df94de0fbd3a99cc35736f7007d3ceb3ec016bc743945a5b5c38a962"
+    },
+    {
+      "path": "sdlc/tools/test_security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityTrivyTest.test_req_002_rejects_unsafe_or_duplicate_image_references"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:b0a8eda0bd69c122f9f7f74f2f7911ae6cfa098f8a0253eef6c59cc83a3fb071"
+    },
+    {
+      "path": "sdlc/tools/test_security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityTrivyTest.test_req_010_refuses_disabled_profile_before_version_check"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:33915842aa267e393f1dd3d14545d7635f2463d63c5305795e2001557f019ac5"
+    },
+    {
+      "path": "sdlc/tools/test_security_trivy.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityTrivyTest.test_req_006_verifies_the_pinned_trivy_cli_version"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a8790fd0cf2588df84a6ac1bf57376815ece72bc92f690209a437a65cd0d8d7e"
+    },
+    {
+      "path": "sdlc/tools/test_security_gitleaks.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityGitleaksTest.test_req_008_builds_redacted_worktree_and_history_scans"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:152d40408fb5b2cc3487ab61adb5e1a1472014870b7c5e2858b843fb33c28b53"
+    },
+    {
+      "path": "sdlc/tools/test_security_gitleaks.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityGitleaksTest.test_req_010_refuses_disabled_profile_before_version_check"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:17ccdb618291707cee803c451b5f6db05aeffd4098aba9aa49e1fef0b7f4d365"
+    },
+    {
+      "path": "sdlc/tools/test_security_gitleaks.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityGitleaksTest.test_req_006_verifies_the_pinned_gitleaks_cli_version"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e8a25b1ca0ab1caf1da0d0730e44937f7e8ea6effd49c048b1d99010a8b4ad43"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:50:53.895752Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "id": "PK-GITHUB-SYNC-DRY-RUN-SAFETY",
+  "category": "business-rule",
+  "claim": "issues sync --dry-run makes no GitHub mutations and changes no tracker state. It still counts every planned action, including closing a newly created issue for a cancelled task. If reading the configured GitHub Project fails, sync stops with a non-zero exit and the GraphQL error, without mutating GitHub or the tracker.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-018"
+  ],
+  "adr_ids": [
+    "ADR-004"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/github_sync.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "_cmd_issues_sync"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:3354354ab6ec211300496e3e4f02889f106ba6aaf7a568a6e7bf2a6a0ada4f51"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_018_dry_run_counts_close_after_creating_cancelled_issue"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:58d321c9817d60d9353eab0c3086ad89e0f3f73079773bc9b273d89bbf190f0f"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "IssuesSyncTest.test_req_018_project_read_failure_is_reported_without_mutation"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ebe2d2ef917b4ebd4a3dcfd1b21f9ed6386c8d9c9b026b0549e39626b41c05e9"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:54:04.283339Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

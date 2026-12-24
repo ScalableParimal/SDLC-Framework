@@ -1,0 +1,134 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-HONEST-STATUS-COVERAGE",
+  "category": "business-rule",
+  "claim": "Scan reports never overstate results. Scanner errors, failed invocations, missing results and coverage gaps make the status incomplete instead of complete or findings, and missing scanner output is never treated as clean. ASVS and WSTG controls are reported as not tested unless explicit manual coverage evidence is supplied; a verified coverage entry needs evidence, and unlisted controls are not inferred. Reports note when Trivy database provenance is not recorded.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-009",
+    "REQ-006"
+  ],
+  "adr_ids": [
+    "ADR-001",
+    "ADR-003"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "report_status"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:718e3975763880daaa2006f33f545ff7944eb85bbcef10eb35dad1dd33e8340e"
+    },
+    {
+      "path": "sdlc/tools/security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "build_markdown_report"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9c06623a00758598e7499586146e5508c4e18fce40c799612f296d3338c3f430"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "load_coverage_evidence"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:867399567e22b0f00b24dd244f4c65bc38f8cb7626ca6f0be627b5c9a1cbe7e4"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_009_semgrep_errors_mark_the_scan_incomplete"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a59a7cb68158b98c7a6bce5c095740e6204c4df47a58c13f98514b7f620e78f1"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_009_missing_scanner_results_are_not_treated_as_clean"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:28ed9519508792d77895dcb1d5c94ee006bea6a48ca9aebb2168876851539a24"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_006_failed_gitleaks_invocation_is_incomplete"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4dfe260d40a6d8317cf3a6054909caa32e5c544ee1d5e9d90ee6ad5eb111736d"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_006_loads_only_explicit_manual_coverage_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:2b0ac03e18ea3102d165f5eaa3cc92a2024963c9c34d07f2c8f35ca0a3213e25"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_006_rejects_unsubstantiated_verified_coverage"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3537760011d84b41b34930a39c475b5e8f86f86a98939ed11a61aba304234e02"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_009_incomplete_scans_never_become_complete_or_findings"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:073e0db8cbc73c54412e07e86cf5c8e04d541120e7becd271a56d9ccd0e9cb84"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_009_coverage_gaps_prevent_a_complete_status"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6b5c5181fbe27c8132e8663d2e9f79b117354a7454e724158ae420a20bced6db"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_006_reports_missing_control_evidence_as_not_tested"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d46b05e6ed4b6f011f6c1c69111d6f2d0796d284521f823a2be929c20882f742"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_006_records_manual_coverage_without_inferring_unlisted_controls"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:cd3e88e70e8cc18a500a0559bb81cc23cdbaba331d20e9a9400572071772c9c0"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:52:46.429350Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-FINDING-NORMALIZATION",
+  "category": "business-rule",
+  "claim": "Semgrep, Trivy, Gitleaks and ZAP results are normalized into findings with severity, source severity, CWE, CVSS, component and fix details where available, and a tool-prefixed fingerprint. Normalization keeps no source snippets, secret text, scanner messages, URL query values or request evidence. Findings with colliding fingerprints at different locations are not merged. Generated Markdown escapes untrusted fields, and secret text never reaches generated reports.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-005",
+    "REQ-008"
+  ],
+  "adr_ids": [
+    "ADR-001",
+    "ADR-003"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "normalize_semgrep_json"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:34446cb8d3ced0d77826cec408a7acd76cea9a05b8adf59906399341177e49ae"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "normalize_trivy_json"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:dab7f894571c1f2999fd1b2bac66e4d2472521f8ca1f84ec3ef1e7323a145582"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "normalize_gitleaks_sarif"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:70a4dd4b8291ce384b8a8feb472a67a6e6477e34321824bc18f7b132feb646fc"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "normalize_zap_traditional_json"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:1b2325b3045a6a8782e6a11ef43c539d696744cbd41fcb6c08394308055e98e6"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "combine_findings"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:c80d5508d476af595b735b83a1ce8b0774fa81838f8402627b731cbc5b924b63"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_005_semgrep_normalization_omits_source_snippets"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:051ce93184146acac6f4c590e71dd8843b6f0f84a9a699364fd0524c7bb5348d"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_005_trivy_normalizes_vulnerabilities_and_misconfigurations"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:aafdfe5beef9a09eed3534da492b2e6fa475284475560a13c583711baf06e1d5"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_005_gitleaks_sarif_ignores_messages_and_secret_snippets"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ec0962c539309832f573a76e83859e6d5e4a18c8b5b9459ee2d7d44348e55ca1"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_005_fingerprint_collisions_do_not_merge_distinct_locations"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c7bf82dad94701826589fd03d422d1b879371e2cd5f0bf24f8f069ad45e1ff00"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_008_zap_normalization_omits_query_values_and_request_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4a5510dbdbe6edeb85e86f12e07becd05975386f0e7a53b14fe06eaf519ed2b7"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_008_markdown_escapes_untrusted_report_fields"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4afe97534c135a9304c3eea654b8ac2a9d2aa0ea0a9b3b5663555ee767541e8a"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_008_gitleaks_secret_text_does_not_reach_generated_reports"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7f9773e16e7e3b96ff74a12dce8a4a76b53f6286021d18ed9bb2c6f2eebbc28f"
+    },
+    {
+      "path": "sdlc/tools/test_security_schemas.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySchemaTest.test_req_002_scanner_fixtures_normalize_without_sensitive_source_fields"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ca13d41721e7033a8762a4b8cf2589e76599dfdbb257ac632fdfba8c7f2e9202"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:51:43.453324Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

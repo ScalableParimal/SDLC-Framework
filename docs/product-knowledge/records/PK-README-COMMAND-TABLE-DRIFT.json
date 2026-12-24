@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "id": "PK-README-COMMAND-TABLE-DRIFT",
+  "category": "business-rule",
+  "claim": "The framework docs test fails when any /sdlc-* prompt under .github/prompts has no row in the README command table, naming each missing command; mentions outside the table do not count. Installed product repositories without the framework table marker skip this check. The UX brief template offers the owner the 16 approved best practices P1?P16, with P1, P2, P7, P10 and P14 as defaults and the rest opt-in.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-012",
+    "REQ-043"
+  ],
+  "adr_ids": [
+    "ADR-008"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "missing_commands"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9dfcd29ad0de36817da4fed3f17687547df2d1f6b99d0a0a376d3793e0456670"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ReadmeCommandTableTests.test_req_012_every_prompt_has_readme_row"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8f81a4308e2964cff743b5b4894d63b79bd1a8a8177aa0617c092cb939390698"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ReadmeCommandTableTests.test_req_012_missing_row_is_reported_by_name"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:355bb908cc776be8812d3e0b2802858f266732bf84c4d611f701c152712dc983"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "UxPrototypeTests.test_req_043_ux_brief_offers_the_owner_the_approved_practice_set"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:47870f13ffd658779ca00637041e36bab84fcc27c653e15b531162bc0640980a"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:55:47.028704Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

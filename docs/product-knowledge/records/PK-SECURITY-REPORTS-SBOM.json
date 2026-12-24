@@ -1,0 +1,116 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-REPORTS-SBOM",
+  "category": "workflow",
+  "claim": "A security run writes a SARIF 2.1.0 report and a Markdown report. The SARIF report records finding and severity counts, scan status and tool versions, and conforms to the pinned schema. CycloneDX SBOMs are validated against the pinned schema before they are kept. The runner keeps only normalized reports and the validated SBOM, never raw scanner output. Findings do not fail the advisory run, and the report states it is not proof that the project is secure.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-005",
+    "REQ-001"
+  ],
+  "adr_ids": [
+    "ADR-001",
+    "ADR-003"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "build_sarif"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7888b6baa94c61d2f085efc2bff818676e60fc2baffdf00de8436cf293713bd7"
+    },
+    {
+      "path": "sdlc/tools/security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "write_security_reports"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:3f9f0feef96c10f5361bb51c72c7e6e0873a38b98447c368d726c3bcc2841831"
+    },
+    {
+      "path": "sdlc/tools/security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "validate_cyclonedx"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9b1fd93ca6b67890b55ac57f90996a903bfb4d33ebdcf3c92b82ab8e4ab43a2c"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_005_writes_sarif_21_with_normalized_provenance"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c38baef0368ebb00956ae4bec2310b743f3ce690479a9e3a97012c025cb347a7"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_005_writes_both_report_artifacts"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a6da699cfca8bc4d1a9ed9e73f5c4658b05acb6a04c69fd9b3a6878a1a7b16da"
+    },
+    {
+      "path": "sdlc/tools/test_security_findings.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityFindingsTest.test_req_005_validates_cyclonedx_format"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c46b1762e58b1afcf0253591e74abcd161944a958994dfb1a265bbcdc3a05b58"
+    },
+    {
+      "path": "sdlc/tools/test_security_schemas.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySchemaTest.test_req_005_cyclonedx_fixture_conforms_to_pinned_schema"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:1f06a0f0dd19e8e8b34fdc6cefb7e93c0238a847c698e1d6ccc925a573cb6553"
+    },
+    {
+      "path": "sdlc/tools/test_security_schemas.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySchemaTest.test_req_005_generated_sarif_conforms_to_pinned_schema"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f0c92653ced8456d2d1d44e2991a52019485268d9b3d9d2a10529cb22c0a9637"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_005_runner_retains_only_normalized_reports_and_validated_sbom"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c44f9b397f69bfc6eab2c9f05f1a9b57f5e54352f549839f449eb59d1cbbc4c6"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_001_req_009_req_010_fixture_run_is_advisory_and_redacted"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:98feb40a72614267171414149c8bedd7b8adfa1b656c4d318f50b62d152b7a16"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:52:23.740220Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "id": "PK-UX-CHECK-VALIDATION",
+  "category": "business-rule",
+  "claim": "ux check validates the UX design offline and works on a fixture root without tracker state. Unreadable design tokens, WCAG contrast failures (4.5:1 for normal text, or 7:1 when AAA is declared for that text size) and network-loading prototypes are errors. Errors fail ux check and block the UX gate request; warnings do not. Warnings cover screens missing requirement or persona traceability, approved UI requirements not covered by any screen, and hard-coded spacing values. When UX is enabled, G3 is refused until UX is approved for the current G1 baseline.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-041",
+    "REQ-039"
+  ],
+  "adr_ids": [
+    "ADR-008",
+    "ADR-014"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/ux_check.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "check_ux"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:8a3e648851dee5eb228619aed80184683f5597db5726c24267023540170b0661"
+    },
+    {
+      "path": "sdlc/tools/ux_check.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "token_errors"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:e183af1a2376abadc1c0cc503ac271d6793547273bfb4da456f4c488ade32d64"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/ux_workflow.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_ux_check"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:56d12492bc4feeb597e80d1f13b12ddf9f23007578b696d7dad19e8e728b9138"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/gates.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "require_ux_for_g3"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:93b9b5364bb17581712be69ff4f1eaed3936f199dd287117444d85a6e63bc7b5"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_041_aaa_threshold_depends_on_declared_text_size"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7ec71a8348de7faf379910cc5c6f6850e7f986f282b476163a8db6704c70eb57"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_041_ux_check_errors_block_request_but_warnings_do_not"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:1ac4c7319a718700af61b80a1a5bf7df1d9556783cefd2760d8d60b9cf83c3d7"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_041_ux_check_warns_for_missing_and_uncovered_screen_requirements"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:981cbf2fbccf3c2ed63c6c4c5983c2cb49e1233b1d253b70754333266308cf44"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_039_043_lite_sample_continuous_flow_uses_selected_direction"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0551a40e8d0c4a1f53b9c39363889b1d31a2067d3677b10c607b40f8ca71c12a"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "UxPrototypeTests.test_req_041_ux_check_accepts_fixture_root_without_tracker_state"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8f8ef033ebb44ff313292069e6956344b3654bf6c321642548bcfffca2324781"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "UxPrototypeTests.test_req_039_sample_prototype_passes_local_ux_checks"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:16bbdd7fda32300bd05b20046cade5ed1a304621ceafc288b5aa1a029c005ba4"
+    },
+    {
+      "path": "sdlc/tools/test_docs.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "UxPrototypeTests.test_req_039_starter_journey_links_work_without_a_server"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:2d31b44a3c643f6f5c9968994180008ea5316e265b1f9e93153aff367a3af5c4"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:54:37.525662Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "format_version": 1,
+  "id": "PK-SAMPLE-PROJECT-FIXTURES",
+  "category": "workflow",
+  "claim": "sample create builds a deterministic, isolated synthetic project at a chosen lifecycle phase, with phase-appropriate documents and gate decisions by sample-fixture that are marked synthetic in state and history. The destination must be empty, outside the framework repository and outside any existing SDLC project, and the calling project's tracker is never changed. status and validate identify the project and its gate decisions as synthetic test data, not human approvals. validate fails when a synthetic history decision is not marked synthetic in state.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-037"
+  ],
+  "adr_ids": [
+    "ADR-007"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/lifecycle.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "validate_sample_target"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:542bfcb0a8995e8ab6df0e5f7c39d9ef33aacc80a95615286c458630e3422d2e"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/lifecycle.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "create_sample_project"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:afd66dc80bbbcbda0e33532ee5b844c76418b5dc1ee03f4d0d495b3eb5e418fe"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/lifecycle.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_sample_create"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:0b6f2a3f11ecf9cb93a529e76e7816bd075b1f080e555ee224a4e7cd9404b57d"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/tracker_validation.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "audit_issues"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:568453e1e9f864f08e990762ae8452dcd78df1b04b410d5e837531a5fe5d287d"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_creates_phase_appropriate_isolated_projects"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:060b63a5c4d8e32ca7bf8dbcfb9e3c615bee589e65a49c993d06c94f8f332d78"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_refuses_nonempty_project_and_framework_destinations"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:75efcefb4e42983c0f0411225c6d6d82f4829da7e3d791b2e79063f755ddcabe"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_status_and_validate_identify_synthetic_gate_decisions"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9a942ac77219bc478538134953a797aceb02d294bf5ce98a317de989732bddb7"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_status_and_validate_detect_missing_synthetic_state_marker"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:960fc1840b1bc4b5b9187d5b2535b5a85125257ac85c84fdc964ef36f6ce04d3"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_refuses_destination_inside_existing_sdlc_project"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:4bb581149b74bb3a92464af3a1727486703040a76ebdfded0806abfd567e75a6"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_never_changes_calling_project_tracker"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:29fd9d4710fc2fbd2e8dcd130d2ab8c07a0456fea3ab0f5553bf6130464a4432"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SampleProjectCliTest.test_req_037_repeated_phase_generation_is_deterministic"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c2b187cb5f181b3a6e94582baeed2c18865b5d4efdd8992ebba9fa5409a8b755"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:53:37.230720Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

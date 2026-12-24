@@ -1,0 +1,142 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-DAST-AUTHORIZATION",
+  "category": "business-rule",
+  "claim": "DAST needs an enabled, non-production profile with an explicit target; disabled, production, missing or malformed targets are refused. Passive scans run the ZAP baseline against only that target. Active ZAP full scans need a valid, unused typed confirmation bound to the exact target, and without it CI runs no Docker DAST command and reports the scan as incomplete. Docker mount paths containing commas are refused, and DAST evidence in reports is redacted.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-004"
+  ],
+  "adr_ids": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "active_dast_confirmation"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:4f805eed5610f9a3d190f7297fa0a3ce9fb2660a56d9811e814e1273f2d85629"
+    },
+    {
+      "path": "sdlc/tools/security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "authorize_active_dast"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:546bfef8247409376589c714416caf401c763f57705ce74caf47b2f9ed8fa7d6"
+    },
+    {
+      "path": "sdlc/tools/security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "ZapAdapter.build_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:bd8b783a5229d2954e80b764d8a3833b65a8e8c5f28665f056654d43fdb30507"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_passive_plan_uses_only_the_explicit_target"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:0ac872856e41b6984062d340b6630ea372e1a3d6d5d020fd51b70836a17fb2be"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_active_plan_requires_exact_target_confirmation"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:903b62cd36bd81e806abb774795d4a59d78571156cf859b067012d09359717e1"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_authorization_is_bound_to_the_exact_target"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bc14f898e3381faab4533c31848c7a9fa7ba468458b7d8fa5c53e34f37dc8ea1"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_refuses_disabled_or_production_scope"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:1fcb4789825445f3c035d021b22a484c2f72e4c53384c477829d10a6ded9ddc5"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_refuses_missing_or_malformed_targets"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e212ad66c335eb4be8f5cfd0065eadfe43f15ec4c801a8133682d05af4de1f0b"
+    },
+    {
+      "path": "sdlc/tools/test_security_dast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityDastTest.test_req_004_refuses_unsafe_docker_mount_path"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ebd9b3e62479d7376858e504d7e8a33a299abf9106fb15fb1195021a6ce7d1e0"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_004_requires_enabled_nonproduction_dast_target"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5ac8c294a6e7c2414f7af5195aefa03f0d9c83cae3d7e297eb1efcfa6962263d"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_004_ci_runs_passive_dast_only_for_explicit_target_and_redacts_evidence"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7b5c7339845396f4831bf9795ce47106296981467f3a3e20ac7f76c2313933f2"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_004_ci_never_runs_active_dast_without_typed_authorization"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:089abaef1be1397e6614a3f8ad13a1b3ae1b49db34f456abe8fa7eae221a106f"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_004_ci_does_not_run_dast_for_invalid_scope"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:79838c022ea1a646673adaf89fa55b7dd177c3136cc2edae4c558d417da61d3d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:51:17.599305Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

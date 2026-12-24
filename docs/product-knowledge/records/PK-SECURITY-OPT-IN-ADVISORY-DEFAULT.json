@@ -1,0 +1,133 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-OPT-IN-ADVISORY-DEFAULT",
+  "category": "business-rule",
+  "claim": "Security testing is off by default: the default profile is disabled, advisory and has DAST disabled with no target. Unknown profile keys and unsupported policy modes are refused; enforcement must be chosen explicitly. Until the profile is enabled, CI preflight outputs enabled=false, the runner reports status disabled or not_run without invoking scanners, and the disabled report is not shown as an execution failure. The security workflow runs only by manual dispatch with an explicit input, read-only contents permission, and uploads only report.sarif, report.md and CycloneDX SBOMs.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-010"
+  ],
+  "adr_ids": [
+    "ADR-002"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "validate_profile"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:758c7ba42ae8504d58bbbc2407e731d865804d1c71bb174e41c448bdc96a35ba"
+    },
+    {
+      "path": "sdlc/tools/security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "preflight_profile"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:ec7175e62bf592f2c02634054cc06e27a4ff891d5c2512d62d43400498385e20"
+    },
+    {
+      "path": "sdlc/tools/security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "run_security_scan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7cca5b35a193ead1fd1d7ce2210170e8b6f6e50de291faf2d90e7e274f3c8f9f"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_010_default_profile_is_disabled_and_advisory"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9dd4c4974f4c29df4e5397d295b2eb8f21e828fdbd8c80e81c76a54201d69eca"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_010_rejects_unsupported_policy_mode"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5b9fc44551567d657f07fc7084b2b82bc88d9bfd84a5f91c576ed25aa76399d5"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_010_rejects_unknown_profile_fields"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:dd6d100a0e48e64800dcc0504cbefd7c662a6deb759ee94d02944d7216cf8735"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_010_accepts_explicit_enforcement_mode"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:76e15a9a2a7231731379a690565026eca0aebdf3bd3899b48019dca672f631c8"
+    },
+    {
+      "path": "sdlc/tools/test_security_profile.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityProfileTest.test_req_001_loads_configured_stacks_and_scanners"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5d8d1105ae86ae6386490b81a018ec194c8f9ce8fc32d0c760b9985ef35b8820"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_010_preflight_is_disabled_until_profile_is_enabled"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:aea5616f934020c388c7574e96aead255da8e4b00741d8ee965579dd62ee24d9"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_001_runner_requires_opt_in_and_profile_enablement"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:6fe7fcfea4325d95c3686215ded2cea3d68c07dc95af9286d97dee87b9d2a7d7"
+    },
+    {
+      "path": "sdlc/tools/test_security_ci.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityCiTest.test_req_010_workflow_is_manual_opt_in_and_uploads_only_safe_artifacts"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e1bc522a898b98805ae0dc3a96825d599172ea40cd7396a8ac046881402225c3"
+    },
+    {
+      "path": "sdlc/tools/test_security_reporting.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityReportingTest.test_req_001_disabled_scan_is_not_reported_as_an_execution_failure"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8acac27381c95f183b9894a734f2717b38a73cc09db99798dfc52c472e30e18e"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:50:07.617596Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}

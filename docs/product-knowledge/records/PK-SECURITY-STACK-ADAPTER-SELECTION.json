@@ -1,0 +1,151 @@
+{
+  "format_version": 1,
+  "id": "PK-SECURITY-STACK-ADAPTER-SELECTION",
+  "category": "business-rule",
+  "claim": "Security scanning detects Python, JavaScript, TypeScript and .NET projects, including nested ones, while ignoring generated and vendor directories, and refuses a non-existent project root. Only adapters supporting the detected or profile-limited stacks are selected; a disabled profile selects none. Missing configured adapters, unselected stacks and unsupported coverage (such as Semgrep for .NET) are reported as coverage gaps, and unknown stacks are refused. DAST is selected only when the profile enables it.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-002",
+    "REQ-003"
+  ],
+  "adr_ids": [
+    "ADR-001"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "detect_project_stacks"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:1b607bd71ab857e501d9f16f2d0f256872a8898ed341a78c57a8948dfc6ad8d0"
+    },
+    {
+      "path": "sdlc/tools/security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "resolve_profile_stacks"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:4b7f674ec2f35d9b797a6f3ec3c46f66166577abe286c936db21d164e237271e"
+    },
+    {
+      "path": "sdlc/tools/security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "select_profile_adapters"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:1a1a2e2cf2e6c716350481dc0966898c2189cf39ee51409dbffd23622d2ee5fa"
+    },
+    {
+      "path": "sdlc/tools/security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "select_adapters"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:188a9fe9e30f98ca102521f26fd81a00f279df11f6c76251cf222226defba5ac"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_003_detects_supported_stacks_in_nested_projects"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d38e29d0dbce1d739a9413251d881461b60324fc93370fa8a66e0498391b1724"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_003_ignores_generated_and_vendor_directories"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:eaa20ff148b8b81255d0f74520f3e2aa78515eb3d91f685d48917181e1adf16f"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_002_selects_only_adapters_supporting_detected_stacks"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e6e40e468fe2eed57e36b4e4041ec2f08cc5c019313e9c81438b273883a89c9b"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_010_disabled_profile_selects_no_adapters"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:69dc77b2fe220487f873b39e5753575ee1359f367351140e5bdc7554eb4e323f"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_002_selects_dast_only_when_profile_enables_it"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e967e41a672c2ec1ee3bfc954db837aad0e785e70687ca2641852860efc7e514"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_002_reports_missing_configured_adapter"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7311a27f0b3793870914431f94f4373892c303cfcd7913f3a80e9d8476225e4b"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_003_profile_limits_selected_stacks_and_reports_gaps"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:98890934a6737e59b3d556db0fd0bc6561dc8e49cabc8bb3b0414d10cb034310"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_002_rejects_unknown_stacks_and_empty_selection"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d0edfd4201cc609f4a9ae387b7ec34b088ce0c171073ef26c6b9238432d552b5"
+    },
+    {
+      "path": "sdlc/tools/test_security_adapters.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecurityAdaptersTest.test_req_003_rejects_nonexistent_project_root"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5a4c87fe7569a7c0e37f771c7e4fe28cd4a5320689aae2d84f28e168b1c729ef"
+    },
+    {
+      "path": "sdlc/tools/test_security_sast.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SecuritySastTest.test_req_003_reports_dotnet_coverage_gap_for_semgrep"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:3fa4187ca292840fd60ded87c4cc963e8a3267332946f4bd61a8d858965c18c8"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:50:32.160624Z",
+    "source_revision": "e8b8af5047acb926102286ba9d11830777fabe44"
+  }
+}
