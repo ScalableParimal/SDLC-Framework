@@ -1,0 +1,88 @@
+{
+  "format_version": 1,
+  "id": "PK-QA-DEFECT-INDEPENDENT-RETEST",
+  "category": "business-rule",
+  "claim": "QA defects are recorded in .sdlc/qa.json on explicit use, even while QA is disabled, and never modify existing bug tasks; links must reference existing requirements, tasks and test tasks. A defect moves new, triaged, in-progress, fixed (requires a fixed build), retest. Only qa defect verify, by a declared actor other than the fixer (compared ignoring case and spacing) with a non-blank build, records the retest result; a failed retest reopens the defect, and history keeps every fixed and retested build. Actor names are self-reported, not authenticated.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-073",
+    "REQ-049"
+  ],
+  "adr_ids": [
+    "ADR-024"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_defect_update"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:d7b6eddfd4d4ee89e5253d0e52b5a364a4fdd5207da45d14e22867ed75beabfd"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_qa_defect_verify"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:833f7e5d900f6805ede394df6a324d267499d16366e757dde112407c12ad1527"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaDefectTest.test_req_073_defect_records_and_links_do_not_modify_legacy_tasks"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:7057a797882e2ecc1b3955d72a8d405b73a0ed1b7f0d25d2a126f6874c8fafd7"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaDefectTest.test_req_073_defect_lifecycle_records_fixes_and_rejects_bypassed_retest"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a15b15bb4bbab0c477f4304ca5955a13b9c4d0cdd2228bd1f19a1187e16d57a0"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaDefectTest.test_req_073_unknown_defect_links_do_not_create_records"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:5493cc34e8b7650fd264e5533068d222fd303d897e71ed1f28805b57b2dee542"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaDefectTest.test_req_049_073_retest_rejects_self_verification_and_blank_build"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:d51b62bc716998834f471be66f82f7c5b653426b9b0519585ba28de5f41dff0e"
+    },
+    {
+      "path": "sdlc/tools/test_qa.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "QaDefectTest.test_req_049_073_failed_retest_reopens_and_later_pass_preserves_both_builds"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8ad147aabaeea7c7b4e440db0604ff4ca1d2ff4375c132680821104185ae831c"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:19:03.242962Z",
+    "source_revision": "12d752b32495d53a61d7e415c35bd9cff4e74e29"
+  }
+}

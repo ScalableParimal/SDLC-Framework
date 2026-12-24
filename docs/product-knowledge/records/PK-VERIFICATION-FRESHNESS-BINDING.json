@@ -1,0 +1,97 @@
+{
+  "format_version": 1,
+  "id": "PK-VERIFICATION-FRESHNESS-BINDING",
+  "category": "business-rule",
+  "claim": "Configured verification commands run only after an interactive consent phrase that names the command fingerprint. Consent is reused within one session only for an unchanged command declared without effects; changed or effectful commands need fresh consent. Release-stage results bind the command fingerprint, the local Git HEAD and a fingerprint of relevant inputs that excludes tracker state, and become stale when any of them changes; a release run without a Git revision is refused while focused runs stay available, and inputs that change during a run are recorded as stale-input.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-051"
+  ],
+  "adr_ids": [
+    "ADR-011",
+    "ADR-025"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/verification_runner.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "authorize_verification_command"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:7f291297fe8ab674e9cdb16d4f186e5bb81351225b9bc654a2d432d78d17baee"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/verification_runner.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verification_candidate_binding"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:46267f73329a0a1008f282546cc626e6c7c2e0a6486568392e51d81a4e1aa9b8"
+    },
+    {
+      "path": "sdlc/tools/sdlc_cli/verification_runner.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verification_result_freshness"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:f694562cd430c20ef710f82588c92e3e9deb0122e91a20224f67472826feca56"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_051_authorization_is_exact_session_local_and_fresh_for_effects"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a0f1b10279d99a10763feb0425e3f0677cc658a9b1d31cc12b4eab6ca9295515"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_051_focused_checks_remain_available_without_candidate_revision"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bf4fb1a77edcbdacf970dc91fb23d9ea9bbb9ae1bd34c4ab0d63643e0d47b8fe"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_051_release_verification_binds_command_candidate_and_inputs"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:f813b3cd0618d3f13466a337ed7e19548bf609c8ece3faf1772809b4adc7c7da"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_051_candidate_inputs_exclude_tracker_state_but_detect_product_changes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:52d0df9e478b17a039ad1c010654c575a3d917883d1364cdcf6096c9da93f1b2"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_051_candidate_revision_uses_local_git_head"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e80bae632df09d7b8f5748278ad9f7cab61176e6b2370c3a6c1b7d246950ce2e"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:18:21.280463Z",
+    "source_revision": "12d752b32495d53a61d7e415c35bd9cff4e74e29"
+  }
+}

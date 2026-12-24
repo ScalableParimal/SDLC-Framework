@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "id": "PK-CR-IMPACT-CANDIDATES",
+  "category": "workflow",
+  "claim": "cr impact for an approved change request lists evidence-linked candidate code and tests from requirement references in repository files, paths named in the CR document, and explicit --path arguments, with the evidence for each file. It reports missing evidence, unresolved scope and risks, leaves owner-confirmed impact empty, skips vendor content, refuses paths with parent traversal, and changes no tracker state or source files.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-053"
+  ],
+  "adr_ids": [
+    "ADR-012"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/sdlc_cli/change_control.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "cmd_cr_impact"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:c73ebcf7c609e31848305c23bbdb0d4d59e7f4ed1cadf6ed9e9688c6bf4b9485"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "SdlcCliTest.test_req_053_impact_reports_evidence_and_rejects_escaping_paths_read_only"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9ecc81c276d97bba796e1fb5ccba14b7a6998c726e4edee7773566c71340f146"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:18:04.989603Z",
+    "source_revision": "12d752b32495d53a61d7e415c35bd9cff4e74e29"
+  }
+}

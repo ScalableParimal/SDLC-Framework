@@ -1,0 +1,152 @@
+{
+  "format_version": 1,
+  "id": "PK-HANDOVER-EXPORT-PLAN",
+  "category": "workflow",
+  "claim": "handover plan writes a preview outside the repository from committed bytes at a recorded commit, excluding untracked files and private tracker state; Git LFS pointers and conflicting selections need review and a new plan. Known CI dependencies on framework paths block export, and uncertain references need an explicit review reference. handover export requires typing EXPORT <plan hash>, refuses a stale or edited plan, never replaces an existing destination and leaves the source working tree and Git history unchanged. handover verify checks the delivered copy against the plan fingerprints and reports product checks as not run.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-066",
+    "REQ-067",
+    "REQ-065"
+  ],
+  "adr_ids": [
+    "ADR-016"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "create_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:be34c29f66d6f6923a201ba0cecdae06386699cf5cc51b2c91a3e485d2d558d4"
+    },
+    {
+      "path": "sdlc/tools/handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "dependency_findings"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:6072e3a82fb037581554189a98de0ee4b1e6a84156d3a8067a71e23d9eed424a"
+    },
+    {
+      "path": "sdlc/tools/handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "export_plan"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:bae64d54100a779dfcc7915f0d0ac3500d36bb9b45a2fae14c869108685ae998"
+    },
+    {
+      "path": "sdlc/tools/handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "publish_new"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:4e507f7c50fca39a87e9e1eab3f70b9dff1474767af34adbd33194538a4c6a6f"
+    },
+    {
+      "path": "sdlc/tools/handover.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "verify_delivery"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:78ab69c27b10a1031088e80858bf4f894ee7c883f33491654e7f251835a06c4d"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_plan_uses_committed_bytes_and_excludes_private_state"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:cc7d7e506bb35dc663b03991275c1e41992625ddd22268f81d67a799c4116911"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_lfs_and_conflicting_selection_require_new_plan"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:56664e52f9a95f2250e856c521952b4760ce3e9973e72d3f63a1c2dc32c646e8"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_preview_refuses_in_repo_path_without_writing"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:51d9920b9c665e202ca0044d8120d4b7470981f5df431caf51d84d6ba57a1876"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_export_requires_confirmation_and_preserves_source"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:74046b09fd20b3f4185968d15f37e90afe8aac7c5bff758a2130660d9a578cc3"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_stale_plan_prevents_export"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:45efad9378ff9bd34eb5215565a071ec0fc7d3ba3757a6bda5cbda9b7b93d508"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_066_publish_never_replaces_existing_directory"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bbfe3fe0eccad1e765cac0f3237aa077102ced4f785ea65bb379ffca1f722d53"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_067_blocks_known_ci_dependency_and_requires_uncertain_review"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:bd0bf0541bc02d21d0ef92bde023956a26f1d532c5415fae76c08c8147cb9569"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverPlanTest.test_req_067_verify_checks_delivered_copy_and_reports_unrun_product_tests"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:693537acd4a2393008b809e1457a416b3284b0717ee803a45e67c70e69c7966e"
+    },
+    {
+      "path": "sdlc/tools/test_sdlc.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "HandoverWalkthroughTest.test_req_065_066_067_installed_products_export_without_framework"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:c00ef3360b98264fab3bc609d777a08ad83934e6b5df7fb8c00df3ad20722868"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:18:47.823828Z",
+    "source_revision": "12d752b32495d53a61d7e415c35bd9cff4e74e29"
+  }
+}

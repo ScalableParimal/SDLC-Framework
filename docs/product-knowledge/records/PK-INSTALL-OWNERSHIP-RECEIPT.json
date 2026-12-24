@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "id": "PK-INSTALL-OWNERSHIP-RECEIPT",
+  "category": "business-rule",
+  "claim": "The installer records in .sdlc/installation-manifest.json only framework changes it actually applied, with action, installer-created flag, prior and installed fingerprints and framework version. Identical existing files, unreplaced product collisions and supplied requirement documents are not recorded; a forced replacement is recorded as updated with the prior fingerprint. For adopted AGENTS.md only the managed section is fingerprinted. Dry runs do not write the receipt, and an invalid or non-canonical receipt stops the installer before any write. Ownership classification excludes unchanged installed files and sends changed, unreceipted or broken-marker files to review, keeping product bytes outside the managed section.",
+  "certainty": "observed",
+  "freshness": "current",
+  "verification": "test-referenced",
+  "relationships": [],
+  "requirement_ids": [
+    "REQ-065"
+  ],
+  "adr_ids": [
+    "ADR-016"
+  ],
+  "evidence": [
+    {
+      "path": "sdlc/tools/install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "parse_installation_manifest"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:631a33cbc15548164b4e43e5b0b904a18ed9de54fa76694107cc3316af20930f"
+    },
+    {
+      "path": "sdlc/tools/install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "classify_ownership"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:2bc08639d0cb4ae3886645538f030fb1501125596f9b7c7915e98d28c0a6c9d7"
+    },
+    {
+      "path": "sdlc/tools/install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "receipt_content"
+      },
+      "evidence_type": "source",
+      "fingerprint": "sha256:9ad11b272a34ad2080c1f08e62786c6eac650a19663279d144cb2a0c8535bbfc"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_receipt_records_only_applied_framework_changes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:a868510a827dbe0adc176890be8356ade9feebbcd920e401838ab94f5828edd3"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_adoption_receipt_fingerprints_only_managed_instructions"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:8f764d6a5f8341dfd7820670aeda7592cc0d470da6bf9d4ed5595547457078f4"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_invalid_receipt_stops_before_installer_writes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:150367247d746364f59889c92f2b6b8c8707876a1322ede89ab5d6674f332397"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_classifies_changed_and_legacy_files_for_review"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:e1d5642fc64d22bc1b4e5e12cfe89e9b9d181f23120896892861fa5787d24745"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_mixed_instruction_ownership_preserves_product_bytes"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:9ca6042239f25a4db3a099393edaf8a29d65fe27e8daf0aed9ec732edfd5ae28"
+    },
+    {
+      "path": "sdlc/tools/test_install.py",
+      "anchor": {
+        "kind": "symbol",
+        "locator": "InstallTest.test_req_065_receipt_rejects_noncanonical_entries"
+      },
+      "evidence_type": "test",
+      "fingerprint": "sha256:ad88e1158de42c9cfda46e61704f2a2dc3a8a755663a4b83f01a25e85f95112d"
+    }
+  ],
+  "review": {
+    "status": "accepted",
+    "reviewer": "Parimal Shere",
+    "accepted_at": "2026-12-24T10:18:35.499882Z",
+    "source_revision": "12d752b32495d53a61d7e415c35bd9cff4e74e29"
+  }
+}
